@@ -53,11 +53,13 @@ is included. The resulting comparison holds even for very small signals.
     \leanok
     \uses{def:cooperative_graph}
     Distinguish one site $v_i$ per occupied column.
-    Starting with the distinguished sites, one may add a new site $y$ along
-    an edge of strength $j>0$ from a site $x$ already included in the same
-    column. Charge $\pi/(4j)$ for this step. A cover of cut $i$ of cost $C_i$
-    is such a sequence reaching the endpoints of all positive edges in
-    $E_i$ at total cost $C_i$.
+    Starting with the distinguished sites, add a set of new sites per
+    round. Each new site chooses one parent in its column from the sites
+    included before the round. A parent may have several children.
+    If all chosen edges have strength at least $j>0$, the round costs
+    $\pi/(4j)$. A cover of cut $i$ of cost $C_i$ is a sequence of rounds
+    reaching the endpoints of all positive edges in $E_i$ at total cost
+    $C_i$.
     On qubits fix anticommuting Hermitian unitaries $X,Z$.
     A vector is ready if $\mathrm i Z_y X_y$ fixes it at all auxiliary
     sites $y$ (those other than the distinguished sites).
@@ -66,15 +68,23 @@ is included. The resulting comparison holds even for very small signals.
 \begin{lemma}[Preservation of readiness]
     \label{lem:cooperative_ready}
     \lean{ManyBody.WeakLink.LayeredGraph.Grow.subset, ManyBody.WeakLink.LayeredGraph.Grow.nonneg,
-        ManyBody.WeakLink.LayeredGraph.Ready.apply}
+        ManyBody.WeakLink.LayeredGraph.Grow.step, ManyBody.WeakLink.LayeredGraph.Ready.apply,
+        ManyBody.WeakLink.LayeredGraph.covers_of_depth}
     \leanok
     \uses{def:cooperative_cover}
     A cover includes the distinguished sites and has nonnegative cost.
     Any operator on those sites sends ready vectors to ready vectors.
+    A single edge gives a one-child round. More generally, give vertices
+    nonnegative integer depths. Suppose each auxiliary at depth at most
+    $k$ has a parent of smaller depth, with edge strength at least
+    $j_m>0$ at depth $m+1$. If the active endpoints have depth at most
+    $k$, a cover of cost $\sum_{m<k}\pi/(4j_m)$ exists.
 \end{lemma}
 \begin{proof}\leanok
     Each step only adds sites and positive cost. The operator commutes
-    with $\mathrm i Z_yX_y$ on every auxiliary site.
+    with $\mathrm i Z_yX_y$ on every auxiliary site. Add all auxiliary
+    sites of depth $m+1$ in round $m$. The parent condition excludes
+    any auxiliary at depth zero.
 \end{proof}
 
 \begin{theorem}[Simulation at the sum of strengths]
@@ -100,9 +110,13 @@ is included. The resulting comparison holds even for very small signals.
         lem:weak_link_pair, thm:weak_link_schedule}
     For this cut put $A_{v_{i-1}}=L_{v_{i-1}}$, $A_{v_i}=R_{v_i}$ and
     $A_x=Z_x$ everywhere else.
-    Along an internal step use the pulse $P=\exp(\mathrm i\pi A_xX_y/4)$.
-    Then $P^\dagger Z_yP=A_x(\mathrm i Z_yX_y)$. Previous pulses have
-    left $y$ untouched, and $P$ commutes with all previously copied axes.
+    Within a round use the generator $\sum_{x\to y}j A_x X_y$. The
+    summands commute because the children are distinct, every parent
+    was present before the round and shared parents use the same axis.
+    Distinct children also use distinct edges. Thus one may analyze
+    the resulting pulses $P=\exp(\mathrm i\pi A_xX_y/4)$ in any order.
+    Each satisfies $P^\dagger Z_yP=A_x(\mathrm i Z_yX_y)$. Earlier pulses
+    leave $y$ untouched, and $P$ commutes with all previously copied axes.
     Hence the product $F$ of the internal pulses satisfies
     $A_zF\phi=F A_{v_{p(z)}}\phi$ at every covered site for every ready
     $\phi$. Apply this identity twice at each crossing edge to find
@@ -334,10 +348,11 @@ qubit may start entangled with the others.
     $v_i=(i,0)$. For $0\leq k\leq d$ put
     \begin{align*}
         J_i(k)=\sum_{y=0}^k h_{iy},\qquad
-        L_x(k)=\frac{\pi}{4}\sum_{j=0}^{k-1}r_{xj}^{-1}.
+        L_i(k)=\frac{\pi}{4}\sum_{j=0}^{k-1}
+        \frac{1}{\min(r_{i-1,j},r_{i,j})}.
     \end{align*}
     For uniform strengths $h,r>0$ put
-    $T_k=\pi n\big(1/(4(k+1)h)+k/r\big)$.
+    $T_k=\pi n\big(1/(4(k+1)h)+k/(2r)\big)$.
 \end{definition}
 
 \begin{theorem}[Transmission along a strip]
@@ -352,15 +367,16 @@ qubit may start entangled with the others.
     connection in time
     \begin{align*}
         \frac{\pi}{4}\sum_{i=1}^n J_i(k)^{-1}
-        +2\sum_{i=1}^n\big(L_{i-1}(k)+L_i(k)\big).
+        +2\sum_{i=1}^nL_i(k).
     \end{align*}
     For uniform strengths the time is $T_k$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:cooperative_remote}
+    \uses{thm:cooperative_remote, lem:cooperative_ready}
     Each cut has one edge per row. Reduce horizontal budgets above row $k$
-    to zero. In the two columns at each cut, add sites from bottom to top,
-    stopping at row $k$. This covers every active horizontal edge. Apply
+    to zero. In the two columns at each cut, add the two sites at a given
+    height in parallel. Stop at row $k$ to cover all active horizontal
+    edges. Apply
     Theorem~\ref{thm:cooperative_remote} and sum the charges.
 \end{proof}
 
@@ -369,7 +385,7 @@ qubit may start entangled with the others.
     \lean{ManyBody.WeakLink.Grid.stripTime_le, ManyBody.WeakLink.Grid.signal_speedup}
     \leanok
     \uses{def:cooperative_grid, def:weak_link_uniform}
-    Let $n>0$ and $h,r>0$. If $4k(k+1)h\leq r$, then
+    Let $n>0$ and $h,r>0$. If $2k(k+1)h\leq r$, then
     $(k+1)h T_k\leq\pi n/2$. For every $c>0$ and $t\geq0$ the normalized
     signal under the aggregate budget $ch$ at each cut is at most
     \begin{align*}

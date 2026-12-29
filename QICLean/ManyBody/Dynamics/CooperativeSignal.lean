@@ -20,6 +20,7 @@ local rotations, prior shared correlations or measurements are assumed.
 ## Main results
 
 * `isEvolution` proves the universal bound using the total strength at each cut.
+* `covers_of_depth` bounds the charge by parallel depth, including shared parents.
 * `Covers.simulate_product` implements any product of Hermitian unitary axes as a pulse on
   the initialized subspace. The two root axes are independent of the auxiliary frame.
 * `simulate_sweep` composes these physical schedules without accumulating error.
@@ -162,14 +163,15 @@ columns do not matter. -/
 def roots (v : ℕ → V) : Finset V :=
   Finset.univ.filter fun x ↦ x = v (G.col x)
 
-/-- Grow a forest from the distinguished sites using internal edges. The
-one-way charge π/(4j) on an edge pays for a coherent copy of a single axis.
-Only the vertices needed by the next cut need to be reached. -/
+/-- Grow a forest from the distinguished sites in rounds. Each new site
+in the round chooses one parent already present in the same column.
+Parents may be shared. A round costs π/(4j) if every chosen edge can
+supply strength j. -/
 inductive Grow (v : ℕ → V) : Finset V → ℝ → Prop
   | roots : Grow v (G.roots v) 0
-  | step {S : Finset V} {t : ℝ} {x y : V} {e : E} :
-      Grow v S t → x ∈ S → y ∉ S → G.pair e = {x, y} → G.col x = G.col y →
-      0 < G.weight e → Grow v (insert y S) (t + Real.pi / 4 * (G.weight e)⁻¹)
+  | spread {S T : Finset V} {t j : ℝ} : Grow v S t → 0 < j →
+      (∀ y ∈ T, y ∉ S ∧ ∃ x ∈ S, G.col x = G.col y ∧ ∃ e, G.pair e = {x, y} ∧
+        j ≤ G.weight e) → Grow v (T ∪ S) (t + Real.pi / 4 * j⁻¹)
 
 /-- A forest reaching both endpoints of every positive edge across cut i. -/
 def Covers (v : ℕ → V) (i : ℕ) (C : ℝ) : Prop :=
@@ -183,14 +185,25 @@ omit [Fintype E] in
 theorem Grow.subset (h : G.Grow v S t) : G.roots v ⊆ S := by
   induction h with
   | roots => exact Finset.Subset.refl _
-  | step _ _ _ _ _ _ ih => exact ih.trans (Finset.subset_insert _ _)
+  | spread _ _ _ ih => exact ih.trans Finset.subset_union_right
 
 omit [Fintype E] in
 /-- The internal coordination cost is nonnegative. -/
 theorem Grow.nonneg (h : G.Grow v S t) : 0 ≤ t := by
   induction h with
   | roots => exact le_refl _
-  | step _ _ _ _ _ _ ih => positivity
+  | spread _ _ _ ih => positivity
+
+omit [Fintype E] in
+/-- A serial step is a round with a single child. -/
+theorem Grow.step {e : E} (h : G.Grow v S t) (hx : x ∈ S) (hy : y ∉ S)
+    (he : G.pair e = {x, y}) (hc : G.col x = G.col y) (hj : 0 < G.weight e) :
+    G.Grow v (insert y S) (t + Real.pi / 4 * (G.weight e)⁻¹) := by
+  rw [← Finset.singleton_union]
+  refine h.spread hj ?_
+  intro z hz
+  obtain rfl := Finset.mem_singleton.mp hz
+  exact ⟨hy, x, hx, hc, e, he, le_rfl⟩
 
 local notation "Q" => (fun _ : V ↦ Fin 2)
 local notation "Op" => Matrix (Config Q) (Config Q) ℂ
@@ -355,6 +368,99 @@ private theorem encodes_step (f : Frame X Z) (d : G.Axes v Z D)
       simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, mul_one, one_mul, h.eq]
     rw [mulVec_mulVec, hp.eq, ← mulVec_mulVec, hf φ hφ z hzS]
 
+variable {j : ℝ} {T : Finset V} {p : V → V}
+
+private theorem round_allowed (f : Frame X Z) (d : G.Axes v Z D) (hj : 0 < j)
+    (hx : ∀ y ∈ T, p y ∈ S) (hy : ∀ y ∈ T, y ∉ S)
+    (h : ∀ y ∈ T, ∃ e, G.pair e = {p y, y} ∧ j ≤ G.weight e) :
+    G.Allowed (∑ y ∈ T, j • (axis D (p y) * placeAt y X)) := by
+  classical
+  have : Nonempty V := ⟨v 0⟩
+  rcases T.eq_empty_or_nonempty with he | ⟨z, hz⟩
+  · subst T
+    refine ⟨fun _ ↦ 0, by simp, fun e ↦ ?_⟩
+    simp [G.nonneg e, Matrix.IsHermitian]
+  obtain ⟨e₀, _⟩ := h z hz
+  have : Nonempty E := ⟨e₀⟩
+  choose! e he hw using h
+  have hinj : Set.InjOn e T := by
+    intro y hy' z hz' heq
+    have hm : y ∈ G.pair (e z) := by rw [← heq, he y hy']; simp
+    rw [he z hz', Finset.mem_insert, Finset.mem_singleton] at hm
+    exact hm.resolve_left (fun hyz ↦ hy _ hy' (hyz.symm ▸ hx z hz'))
+  let A := fun y ↦ j • (axis D (p y) * placeAt y X)
+  let B := A ∘ Function.invFunOn e T
+  have he' (y : V) (hy : y ∈ T) : B (e y) = A y := by
+    exact congrArg A (hinj.leftInvOn_invFunOn hy)
+  have ha : G.Allowed (∑ l ∈ T.image e, B l) := by
+    apply allowed_sum
+    intro l hl
+    obtain ⟨y, hy', rfl⟩ := Finset.mem_image.mp hl
+    have hn : p y ≠ y := fun h ↦ hy y hy' (h ▸ hx y hy')
+    obtain ⟨hh, _, hm, ht⟩ := copy_term f d hn
+    rw [he', he _ hy']
+    · unfold A
+      refine ⟨hh.smul (IsSelfAdjoint.all _), ?_, ?_⟩
+      · rw [← Complex.coe_smul]
+        exact (supportedOperators Q _).smul_mem hm _
+      · rw [norm_smul, Real.norm_of_nonneg hj.le]
+        exact (mul_le_of_le_one_right hj.le ht).trans (hw y hy')
+    exact hy'
+  rw [Finset.sum_image hinj, Finset.sum_congr rfl he'] at ha
+  exact ha
+
+private theorem copy_comm (D : V → QubitOp) (X : QubitOp) (p : V → V)
+    (h₁ : p x ≠ y) (h₂ : x ≠ p y) (h₃ : x ≠ y) :
+    Commute (axis D (p x) * placeAt x X) (axis D (p y) * placeAt y X) := by
+  have ha := commute_of_mem_supportedOperators_of_disjoint (axis_mem D (p x))
+    (placeAt_mem_supportedOperators (X := Q) y X) (Finset.disjoint_singleton.mpr h₁)
+  have hb := commute_of_mem_supportedOperators_of_disjoint
+    (placeAt_mem_supportedOperators (X := Q) x X)
+    (axis_mem D (p y)) (Finset.disjoint_singleton.mpr h₂)
+  have hc := commute_of_mem_supportedOperators_of_disjoint
+    (placeAt_mem_supportedOperators (X := Q) x X)
+    (placeAt_mem_supportedOperators (X := Q) y X) (Finset.disjoint_singleton.mpr h₃)
+  exact ((axis_comm D (p x) (p y)).mul_right ha).mul_left (hb.mul_right hc)
+
+omit [Fintype E] in
+private theorem encodes_round (f : Frame X Z) (d : G.Axes v Z D) (hj : 0 < j)
+    {F : Op} (hF : F ∈ supportedOperators Q S) (hf : G.Encodes v X Z D S F)
+    (hS : G.roots v ⊆ S) (hx : ∀ y ∈ T, p y ∈ S) (hy : ∀ y ∈ T, y ∉ S)
+    (hc : ∀ y ∈ T, G.col (p y) = G.col y) :
+    let H := ∑ y ∈ T, j • (axis D (p y) * placeAt y X)
+    let K := H.hermitianUnitaryPath (Real.pi / 4 * j⁻¹) * F
+    K ∈ supportedOperators Q (T ∪ S) ∧ G.Encodes v X Z D (T ∪ S) K := by
+  induction T using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty, hermitianUnitaryPath, smul_zero, NormedSpace.exp_zero,
+      one_mul, Finset.empty_union]
+    exact ⟨hF, hf⟩
+  | @insert y T hyt ih =>
+    obtain ⟨hh, he⟩ := ih (fun z hz ↦ hx _ (Finset.mem_insert_of_mem hz))
+      (fun z hz ↦ hy _ (Finset.mem_insert_of_mem hz))
+      (fun z hz ↦ hc _ (Finset.mem_insert_of_mem hz))
+    have hyy := Finset.mem_insert_self y T
+    have hu := hx _ hyy
+    have hv := hy _ hyy
+    have hp : p y ≠ y := fun h ↦ hv (h ▸ hu)
+    obtain ⟨_, hs, hm, _⟩ := copy_term f d hp
+    have hcomm : Commute (j • (axis D (p y) * placeAt y X))
+        (∑ z ∈ T, j • (axis D (p z) * placeAt z X)) := by
+      refine Commute.sum_right _ _ _ fun z hz ↦ ?_
+      have h₁ : p y ≠ z := fun h ↦ hy _ (Finset.mem_insert_of_mem hz) (h ▸ hu)
+      have h₂ : y ≠ p z := fun h ↦ hv (h.symm ▸ hx _ (Finset.mem_insert_of_mem hz))
+      have h₃ : y ≠ z := fun h ↦ hyt (h.symm ▸ hz)
+      exact ((copy_comm D X p h₁ h₂ h₃).smul_left j).smul_right j
+    have hp' : p y ∈ T ∪ S := Finset.mem_union_right _ hu
+    have hy' : y ∉ T ∪ S := by simp [hyt, hv]
+    dsimp only
+    rw [Finset.sum_insert hyt, hermitianUnitaryPath_add_of_commute _ _ hcomm,
+      path_involution hs, mul_assoc, Finset.insert_union]
+    refine ⟨?_, encodes_step f d hh he (hS.trans Finset.subset_union_right) hp' hy' (hc _ hyy) hj⟩
+    refine mul_mem (pulse_supported (supportedOperators_mono ?_ hm) _ _)
+      (supportedOperators_mono (Finset.subset_insert _ _) hh)
+    simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, hu]
+
 private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (d : G.Axes v Z D) :
     ∃ F : Op, Schedule G.Allowed t F ∧ F ∈ supportedOperators Q S ∧
       G.Encodes v X Z D S F := by
@@ -364,28 +470,60 @@ private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (d : G.Axes v Z 
     refine ⟨1, .nil, one_mem _, fun φ _ z hz ↦ ?_⟩
     have h : z = v (G.col z) := (Finset.mem_filter.mp hz).2
     rw [one_mulVec, one_mulVec, ← h]
-  | @step S t x y e h hx hy hxy hc hj ih =>
+  | @spread S T t j h hj ht ih =>
     obtain ⟨F, hF, hf, he⟩ := ih
-    let A := axis D x * placeAt y X
-    have hn : x ≠ y := by rintro rfl; exact hy hx
-    obtain ⟨hh, hs, hD, hnorm⟩ := copy_term f d hn
-    have hA : G.Allowed (G.weight e • A) := by
-      have hm : A ∈ supportedOperators Q (G.pair e) := hxy.symm ▸ hD
-      have h' := allowed_sum (G := G) {e} (fun _ ↦ G.weight e • A)
-        (fun d hd ↦ by
-          obtain rfl := Finset.mem_singleton.mp hd
-          exact weighted hh hm hnorm)
-      simpa only [Finset.sum_singleton] using h'
-    let τ := Real.pi / 4 * (G.weight e)⁻¹
-    let P := involutionPulse A (G.weight e) τ
-    refine ⟨P * F, ?_, ?_, encodes_step f d hf he h.subset hx hy hc hj⟩
-    · have ht : 0 ≤ τ := by unfold τ; positivity
-      unfold P
-      rw [← path_involution hs]
-      exact hF.step hA (hh.smul (IsSelfAdjoint.all _)) ht
-    · refine mul_mem (pulse_supported (supportedOperators_mono ?_ hD) _ _)
-        (supportedOperators_mono (Finset.subset_insert _ _) hf)
-      simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, hx]
+    have : Nonempty V := ⟨v 0⟩
+    choose! p hx hc hw using fun y hy ↦ (ht y hy).2
+    have hy (y : V) (hy : y ∈ T) := (ht y hy).1
+    have ha := round_allowed f d hj hx hy hw
+    have hr := encodes_round f d hj hf he h.subset hx hy hc
+    exact ⟨_, hF.step ha ha.hermitian (by positivity), hr⟩
+
+/-- Each target at depth at most k has a parent at a strictly smaller
+depth joined by an internal edge meeting the budget for its round,
+unless already a root. Thus k parallel rounds suffice regardless of the
+branching. Round m adds sites at depth m+1. -/
+theorem covers_of_depth {k : ℕ} (depth : V → ℕ) {rate : ℕ → ℝ}
+    (hj : ∀ m < k, 0 < rate m)
+    (hp : ∀ y, depth y ≤ k → y ∉ G.roots v →
+      ∃ x, depth x < depth y ∧ G.col x = G.col y ∧
+        ∃ e, G.pair e = {x, y} ∧ rate (depth y - 1) ≤ G.weight e)
+    (hc : ∀ e ∈ G.cut i, 0 < G.weight e → depth (G.src e) ≤ k ∧ depth (G.dst e) ≤ k) :
+    G.Covers v i (∑ m ∈ Finset.range k, Real.pi / 4 * (rate m)⁻¹) := by
+  let D (n : ℕ) := G.roots v ∪ Finset.univ.filter fun y ↦ depth y ≤ n
+  have hd (n : ℕ) (z : V) : z ∈ D n ↔ z ∈ G.roots v ∨ depth z ≤ n := by simp [D]
+  have h (n : ℕ) (hn : n ≤ k) :
+      G.Grow v (D n) (∑ m ∈ Finset.range n, Real.pi / 4 * (rate m)⁻¹) := by
+    induction n with
+    | zero =>
+      have he : D 0 = G.roots v := by
+        ext z
+        rw [hd]
+        refine or_iff_left_of_imp ?_
+        intro h
+        by_contra hz
+        obtain ⟨x, hx, _⟩ := hp z (h.trans hn) hz
+        omega
+      rw [he, Finset.range_zero, Finset.sum_empty]
+      exact .roots
+    | succ n ih =>
+      have hs : D n ⊆ D (n + 1) := by
+        intro z hz
+        exact (hd _ z).mpr (((hd _ z).mp hz).imp_right Nat.le_succ_of_le)
+      have he : D (n + 1) = D (n + 1) \ D n ∪ D n := (Finset.sdiff_union_of_subset hs).symm
+      rw [he, Finset.sum_range_succ]
+      apply (ih (by omega)).spread (hj n hn)
+      intro y hy
+      obtain ⟨hy, hn'⟩ := Finset.mem_sdiff.mp hy
+      have hy' : y ∉ G.roots v := fun h ↦ hn' ((hd _ _).mpr (.inl h))
+      have hi := ((hd _ _).mp hy).resolve_left hy'
+      obtain ⟨x, hx, he⟩ := hp _ (hi.trans hn) hy'
+      have hy'' : n < depth y := lt_of_not_ge fun hy ↦ hn' ((hd _ _).mpr (.inr hy))
+      rw [show depth y - 1 = n by omega] at he
+      exact ⟨hn', x, (hd _ x).mpr (.inr (by omega)), he⟩
+  refine ⟨_, h k le_rfl, fun e he hj' ↦ ?_⟩
+  obtain ⟨h₁, h₂⟩ := hc e he hj'
+  exact ⟨(hd _ _).mpr (.inr h₁), (hd _ _).mpr (.inr h₂)⟩
 
 private noncomputable def cross (G : LayeredGraph V E) (D : V → QubitOp) (i : ℕ) : Op :=
   ∑ e ∈ G.cut i, G.weight e • (axis D (G.src e) * axis D (G.dst e))

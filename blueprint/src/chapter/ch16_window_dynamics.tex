@@ -230,7 +230,7 @@ at any time.
         c_w=520wh+1024r/w,\qquad
         v=\min\{(d+1)h,\max\{h,\sqrt{hr}\}\}.
     \end{align*}
-    For $h,r>0$ let $k=\lceil v/(2h)\rceil-1$.
+    For $h,r>0$ let $k=\lceil v/(\sqrt2 h)\rceil-1$.
 \end{definition}
 
 \begin{theorem}[A light cone independent of the total height]
@@ -293,9 +293,9 @@ at any time.
     \uses{def:window_grid, def:cooperative_slide, def:cooperative_sends}
     Take $h,r>0$. For uniform strengths a single product input and a
     bottom-left flip realize perfect readout throughout the bottom row
-    by time $\pi n/v$. Transferring an unknown qubit to the other end
-    takes at most $3\pi n/v$. Exchanging the endpoints with every other
-    register restored takes at most $6\pi n/v$. For arbitrary strengths
+    by time $\pi n/(\sqrt2 v)$. Transferring an unknown qubit to the other end
+    takes at most $3\pi n/(\sqrt2 v)$. Exchanging the endpoints with every other
+    register restored takes at most $6\pi n/(\sqrt2 v)$. For arbitrary strengths
     bounded by $h,r$ any bias between sites in columns $a,x$ is at most
     $\exp(1552vt-(x-a))$ at time $t$. Even perfect transmission of one
     classical bit from the first column to the last requires
@@ -304,10 +304,10 @@ at any time.
 \begin{proof}\leanok
     \uses{thm:cooperative_grid, thm:window_grid, lem:cooperative_sends, lem:cooperative_composition}
     The working strip fits since $v\leq(d+1)h$. Its last row $k$ satisfies
-    $v\leq2(k+1)h$ and $2kv\leq r$. For the second inequality either
-    $v\leq h$ and $k=0$, or $2k<v/h$ and $v^2\leq hr$. Thus
+    $v\leq\sqrt2(k+1)h$ and $\sqrt2 kv\leq r$. For the second inequality either
+    $v\leq h$ and $k=0$, or $\sqrt2 k<v/h$ and $v^2\leq hr$. Thus
     \begin{align*}
-        T_k v=\pi n\left(\frac{v}{4(k+1)h}+\frac{kv}{r}\right)\leq\pi n .
+        T_k v=\pi n\left(\frac{v}{4(k+1)h}+\frac{kv}{2r}\right)\leq\frac{\pi n}{\sqrt2}.
     \end{align*}
     For the converse the two possible readouts differ by twice their bias.
     This difference is at most the commutator norm, so

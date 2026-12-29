@@ -14,7 +14,7 @@ A strip of a nearest-neighbor grid implements broadcast, qubit transfer
 and exchange by combining horizontal bonds. The preparation charge
 only involves that strip, even if there are many other physical sites.
 With uniform strengths h and r and width k+1 the broadcast time per
-column is π/(4(k+1)h) + πk/r.
+column is π/(4(k+1)h) + πk/(2r).
 
 ## Main results
 
@@ -83,9 +83,9 @@ def bottom (n d : ℕ) (i : ℕ) : Vertex n d := (⟨min i n, by omega⟩, 0)
 noncomputable def total (d i : ℕ) : ℝ :=
   ∑ y : Fin (d + 1), G.horizontal i y.val
 
-/-- One-way time to reach the top of column x. -/
-noncomputable def climb (d x : ℕ) : ℝ :=
-  ∑ j ∈ Finset.range d, Real.pi / 4 * (G.vertical x j)⁻¹
+/-- Time to climb both columns of cut i in parallel to row k. -/
+noncomputable def climb (k i : ℕ) : ℝ :=
+  ∑ j ∈ Finset.range k, Real.pi / 4 * (min (G.vertical (i - 1) j) (G.vertical i j))⁻¹
 
 private theorem bottom_col (hi : i ≤ n) : (G.graph n d).col (bottom n d i) = i :=
   min_eq_left hi
@@ -110,7 +110,7 @@ theorem capacity (hi : 0 < i) (hi' : i ≤ n) :
   intro a _ b _ h
   exact (Prod.mk.inj (Sum.inl.inj h)).2
 
-variable {G} {x : Fin (n + 1)} {S : Finset (Vertex n d)} {t : ℝ}
+variable {G}
 
 private theorem root_iff (z : Vertex n d) :
     z ∈ (G.graph n d).roots (bottom n d) ↔ z.2.val = 0 := by
@@ -119,45 +119,6 @@ private theorem root_iff (z : Vertex n d) :
   change (x, y) = bottom n d x.val ↔ y.val = 0
   rw [bottom, Prod.mk.injEq, Fin.ext_iff, Fin.ext_iff]
   simp only [min_eq_left (Nat.le_of_lt_succ x.isLt), Fin.val_zero, true_and]
-
-private theorem grow_to (h : (G.graph n d).Grow (bottom n d) S t)
-    (hf : ∀ z ∈ S, z.1 = x → z.2.val = 0)
-    (k : ℕ) (hk : k ≤ d) (hp : ∀ j < k, 0 < G.vertical x.val j) :
-    ∃ S', (G.graph n d).Grow (bottom n d) S' (t + G.climb k x.val) ∧
-      ∀ z : Vertex n d, z ∈ S' ↔ z ∈ S ∨ z.1 = x ∧ z.2.val ≤ k := by
-  induction k with
-  | zero =>
-    refine ⟨S, by simpa [climb], fun z ↦ ⟨Or.inl, ?_⟩⟩
-    rintro (hz | ⟨_, hz⟩)
-    · exact hz
-    exact h.subset ((root_iff _).mpr (Nat.eq_zero_of_le_zero hz))
-  | succ k ih =>
-    obtain ⟨S', h', he⟩ := ih (by omega) (fun j hj ↦ hp j (by omega))
-    let j : Fin d := ⟨k, hk⟩
-    let u : Vertex n d := (x, j.castSucc)
-    let w : Vertex n d := (x, j.succ)
-    have hu : u ∈ S' := (he u).mpr (.inr ⟨rfl, le_rfl⟩)
-    have hw : w ∉ S' := by
-      intro hw'
-      rcases (he _).mp hw' with hh | hh
-      · exact Nat.succ_ne_zero _ (hf w hh rfl)
-      · exact Nat.not_succ_le_self k hh.2
-    refine ⟨insert w S', ?_, fun z ↦ ?_⟩
-    · rw [climb, Finset.sum_range_succ, ← add_assoc]
-      let e : Edge n d := Sum.inr (x, j)
-      have he' : (G.graph n d).pair e = {u, w} := rfl
-      exact h'.step hu hw he' rfl (hp k (Nat.lt_succ_self _))
-    rw [Finset.mem_insert, he]
-    constructor
-    · rintro (rfl | h₁ | ⟨h₁,h₂⟩)
-      · exact .inr ⟨rfl, le_rfl⟩
-      · exact .inl h₁
-      exact .inr ⟨h₁, Nat.le_succ_of_le h₂⟩
-    rintro (hz | ⟨h₁,h₂⟩)
-    · exact .inr (.inl hz)
-    rcases h₂.eq_or_lt with h₂ | h₂
-    · exact .inl (Prod.ext h₁ (Fin.ext h₂))
-    exact .inr (.inr ⟨h₁, Nat.le_of_lt_succ h₂⟩)
 
 variable {k : ℕ}
 
@@ -178,33 +139,43 @@ private theorem total_strip (hk : k ≤ d) :
   refine ⟨⟨y.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩
   exact Nat.le_of_lt_succ y.isLt
 
-private theorem covers (hk : k ≤ d)
-    (hv : ∀ x ≤ n, ∀ j < k, 0 < G.vertical x j)
+private theorem covers (hv : ∀ x ≤ n, ∀ j < k, 0 < G.vertical x j)
     (hi : i ∈ Finset.Ioc 0 n) :
-    ((G.strip k).graph n d).Covers (bottom n d) i (G.climb k (i - 1) + G.climb k i) := by
+    ((G.strip k).graph n d).Covers (bottom n d) i (G.climb k i) := by
   obtain ⟨hi, hi'⟩ := Finset.mem_Ioc.mp hi
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
   let a : Fin n := ⟨j, hi'⟩
-  let u := a.castSucc
-  let w := a.succ
-  have hne : w ≠ u := fun h ↦ Nat.succ_ne_self _ (congrArg Fin.val h)
-  let F := (G.strip k).graph n d
-  have h₀ : F.Grow (bottom n d) (F.roots (bottom n d)) 0 := .roots
-  obtain ⟨S₁, h₁, hS₁⟩ := grow_to (x := u) h₀ (fun z hz _ ↦ (root_iff z).mp hz)
-    k hk (hv _ (Nat.le_of_lt_succ u.isLt))
-  have hf (z : Vertex n d) (hz : z ∈ S₁) (he : z.1 = w) : z.2.val = 0 := by
-    rcases (hS₁ z).mp hz with h | ⟨h, _⟩
-    · exact (root_iff _).mp h
-    exact (hne (he.symm.trans h)).elim
-  obtain ⟨S₂, h₂, hS₂⟩ := grow_to h₁ hf k hk (hv _ hi')
-  rw [zero_add] at h₂
-  refine ⟨S₂, h₂, fun e he hpos ↦ ?_⟩
+  let depth := fun z : Vertex n d ↦
+    if z.1.val = j ∨ z.1.val = j + 1 then z.2.val else k + 1
+  let rate := fun m ↦ min (G.vertical j m) (G.vertical (j + 1) m)
+  refine LayeredGraph.covers_of_depth (k := k) (rate := rate) depth
+    (fun m hm ↦ lt_min (hv j (by omega) m hm) (hv (j + 1) hi' m hm)) ?_ ?_
+  · rintro ⟨x,y⟩ hy hn
+    have hx : x.val = j ∨ x.val = j + 1 := by
+      by_contra h
+      simp [depth, h] at hy
+    have hpos := mt (root_iff (G := G.strip k) (x,y)).mpr hn
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hpos
+    change y.val = m + 1 at hm
+    have hm' : m < d := by omega
+    let l : Fin d := ⟨m, hm'⟩
+    have he : y = l.succ := Fin.ext hm
+    subst y
+    refine ⟨(x,l.castSucc), ?_, rfl, Sum.inr (x,l), rfl, ?_⟩
+    · simp [depth, hx]
+    change rate (depth (x,l.succ) - 1) ≤ G.vertical x.val m
+    simp only [depth, hx, ↓reduceIte, Fin.val_succ, Nat.add_sub_cancel]
+    change min (G.vertical j m) (G.vertical (j + 1) m) ≤ G.vertical x.val m
+    rcases hx with h | h
+    · rw [h]; exact min_le_left _ _
+    rw [h]; exact min_le_right _ _
+  intro e he hpos
   rw [cut_eq (G.strip k) a, Finset.mem_image] at he
   obtain ⟨y, _, rfl⟩ := he
   have hy : y.val ≤ k := by
     by_contra hh
     simp [graph, strip, hh] at hpos
-  exact ⟨(hS₂ _).mpr (.inl ((hS₁ _).mpr (.inr ⟨rfl, hy⟩))), (hS₂ _).mpr (.inr ⟨rfl, hy⟩)⟩
+  simp [graph, depth, a, hy]
 
 /-- Realize broadcast, transfer and exchange using the bottom k+1 rows.
 Only the sum of their horizontal strengths at each cut needs to be positive. -/
@@ -212,14 +183,14 @@ theorem connects_strip (hk : k ≤ d) (hv : ∀ x ≤ n, ∀ j < k, 0 < G.vertic
     (hh : ∀ i ∈ Finset.Ioc 0 n, 0 < G.total k i) :
     (G.graph n d).Connects (bottom n d) 0 n
       (Real.pi / 4 * (∑ i ∈ Finset.Ioc 0 n, (G.total k i)⁻¹) +
-        2 * ∑ i ∈ Finset.Ioc 0 n, (G.climb k (i - 1) + G.climb k i)) := by
+        2 * ∑ i ∈ Finset.Ioc 0 n, G.climb k i) := by
   have hc (i : ℕ) (hi : i ∈ Finset.Ioc 0 n) :
       ((G.strip k).graph n d).capacity i = G.total k i :=
     ((G.strip k).capacity (Finset.mem_Ioc.mp hi).1 (Finset.mem_Ioc.mp hi).2).trans
       (total_strip hk)
   have he := LayeredGraph.connects_of_covers (Nat.zero_le n)
     (fun _ hi ↦ (G.strip k).bottom_col (Finset.mem_Icc.mp hi).2)
-    (fun _ hi ↦ covers hk hv hi) (fun i hi ↦ (hc i hi).symm ▸ hh i hi)
+    (fun _ hi ↦ covers hv hi) (fun i hi ↦ (hc i hi).symm ▸ hh i hi)
   rw [Finset.sum_congr rfl (fun i hi ↦ congrArg Inv.inv (hc i hi))] at he
   refine he.mono (fun _ ↦ rfl) ?_ rfl
   rintro (⟨x,y⟩ | ⟨x,j⟩)
@@ -235,7 +206,7 @@ def uniform (hh : 0 < h) (hr : 0 < r) : Grid :=
 
 /-- Time used by the strip of k+1 rows. -/
 noncomputable def stripTime (n k : ℕ) (h r : ℝ) : ℝ :=
-  Real.pi * n * (1 / (4 * (k + 1 : ℝ) * h) + k / r)
+  Real.pi * n * (1 / (4 * (k + 1 : ℝ) * h) + k / (2 * r))
 
 /-- Perfect broadcast and coherent transfer in a uniform strip, including
 every operation used to coordinate neighboring columns. -/
@@ -257,10 +228,10 @@ theorem connects_uniform (n : ℕ) (hh : 0 < h) (hr : 0 < r) (hk : k ≤ d) :
 /-- When the vertical coupling is strong enough, the preparation cost at
 most doubles the time of the collective horizontal pulses. -/
 theorem stripTime_le (n : ℕ) (hh : 0 < h) (hr : 0 < r)
-    (hfast : 4 * k * (k + 1 : ℝ) * h ≤ r) :
+    (hfast : 2 * k * (k + 1 : ℝ) * h ≤ r) :
     stripTime n k h r * ((k + 1 : ℝ) * h) ≤ Real.pi / 2 * n := by
-  have h' : (k : ℝ) / r ≤ 1 / (4 * (k + 1 : ℝ) * h) := by
-    rw [div_le_div_iff₀ hr (by positivity), one_mul]
+  have h' : (k : ℝ) / (2 * r) ≤ 1 / (4 * (k + 1 : ℝ) * h) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
     linarith
   rw [stripTime]
   refine (mul_le_mul_of_nonneg_right
@@ -279,7 +250,7 @@ by time t is at most 8πe c t / ((k+1) T), where T suffices for perfect
 readout using k+1 rows. In particular c = 1 covers every strategy using
 at most one edge across each cut at any instant. -/
 theorem signal_speedup {c : ℝ} (hn : 0 < n) (hh : 0 < h) (hr : 0 < r)
-    (hfast : 4 * k * (k + 1 : ℝ) * h ≤ r) (hc : 0 < c) (t : ℝ) :
+    (hfast : 2 * k * (k + 1 : ℝ) * h ≤ r) (hc : 0 < c) (t : ℝ) :
     SignalBound.{u, v} (fun _ ↦ c * h) 0 (n + 1) t
       (8 * Real.pi * Real.exp 1 * c * t / ((k + 1 : ℝ) * stripTime n k h r)) := by
   intro V _ _ X _ _ p U T hu hu₀ s hs hst A B ha hb

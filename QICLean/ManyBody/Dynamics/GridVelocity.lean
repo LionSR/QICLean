@@ -572,73 +572,77 @@ theorem Bounded.comm_le_speed (hG : G.Bounded n d h r) (hh : 0 < h) (hr : 0 < r)
     supportedOperators_mono (Finset.singleton_subset_iff.mpr (by simp [receiver])) hb
   exact (hG.comm_le hh.le hr hw hu ht ha hb').trans (by gcongr)
 
-/-- The working strip has about half as many rows as the desired speed
-measured in units of the horizontal coupling. -/
+/-- Round up the number of rows balancing preparation and crossing time. -/
 noncomputable def lastRow (d : ℕ) (h r : ℝ) : ℕ :=
-  ⌈speed d h r / (2 * h)⌉₊ - 1
+  ⌈speed d h r / (Real.sqrt 2 * h)⌉₊ - 1
 
 private theorem select_rows (d : ℕ) (hh : 0 < h) (hr : 0 < r) :
     let v := speed d h r
     let k := lastRow d h r
-    k ≤ d ∧ v ≤ 2 * (k + 1 : ℝ) * h ∧ 2 * k * v ≤ r := by
+    k ≤ d ∧ v ≤ Real.sqrt 2 * (k + 1 : ℝ) * h ∧ Real.sqrt 2 * k * v ≤ r := by
   let v := speed d h r
   have hv : 0 < v := lt_min (by positivity) (hh.trans_le (le_max_left _ _))
   have h₁ : v ≤ (d + 1 : ℝ) * h := min_le_left _ _
   have h₂ : v ≤ max h (Real.sqrt (h * r)) := min_le_right _ _
-  let m := ⌈v / (2 * h)⌉₊
+  have h₀ : h ≤ Real.sqrt 2 * h :=
+    le_mul_of_one_le_left hh.le (Real.one_le_sqrt.mpr (by norm_num))
+  let m := ⌈v / (Real.sqrt 2 * h)⌉₊
   have hm : 0 < m := Nat.ceil_pos.mpr (by positivity)
   have hm' : m ≤ d + 1 := by
     refine Nat.ceil_le.mpr ((div_le_iff₀ (by positivity)).mpr ?_)
     push_cast
-    linarith
+    exact h₁.trans (mul_le_mul_of_nonneg_left h₀ (by positivity))
   let k := m - 1
   have hk : (m : ℝ) = k + 1 := by exact_mod_cast (show m = k + 1 by omega)
   refine ⟨by change k ≤ d; omega, ?_, ?_⟩
-  · have h₃ : v ≤ (m : ℝ) * (2 * h) := (div_le_iff₀ (by positivity)).mp (Nat.le_ceil _)
-    change v ≤ 2 * (k + 1 : ℝ) * h
+  · have h₃ : v ≤ (m : ℝ) * (Real.sqrt 2 * h) :=
+      (div_le_iff₀ (by positivity)).mp (Nat.le_ceil _)
+    change v ≤ Real.sqrt 2 * (k + 1 : ℝ) * h
     rw [hk] at h₃
     linarith
-  change 2 * k * v ≤ r
+  change Real.sqrt 2 * k * v ≤ r
   rcases le_or_gt v h with hsmall | hlarge
   · have h₃ : m ≤ 1 := Nat.ceil_le.mpr (by
       rw [Nat.cast_one, div_le_iff₀ (by positivity), one_mul]
-      linarith)
+      exact hsmall.trans h₀)
     rw [show k = 0 by omega, Nat.cast_zero, mul_zero, zero_mul]
     exact hr.le
   have h₃ : v ≤ Real.sqrt (h * r) :=
     (le_max_iff.mp h₂).resolve_left (not_le.mpr hlarge)
   have h₄ : v ^ 2 ≤ h * r :=
     (pow_le_pow_left₀ hv.le h₃ 2).trans_eq (Real.sq_sqrt (mul_pos hh hr).le)
-  have h₅ : (k : ℝ) < v / (2 * h) :=
+  have h₅ : (k : ℝ) < v / (Real.sqrt 2 * h) :=
     Nat.lt_ceil.mp (show k < m by omega)
   apply le_of_mul_le_mul_left _ hh
   have h₆ := mul_le_mul_of_nonneg_right
-    ((lt_div_iff₀ (by positivity : 0 < 2 * h)).mp h₅).le hv.le
+    ((lt_div_iff₀ (by positivity : 0 < Real.sqrt 2 * h)).mp h₅).le hv.le
   linarith only [h₆, h₄]
 
 /-- **Attaining the speed scale.** A single product input and a flip at
-the bottom left realize a perfect broadcast in time at most π n / v.
+the bottom left realize a perfect broadcast by time π n / (√2 v).
 Coherent transfer and exchange take at most three and six times as long.
-The row formula is explicit, including in a rectangle narrower than the
-unconstrained optimum. -/
+The row formula also applies in a rectangle narrower than the unconstrained
+optimum. -/
 theorem connects_speed (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
     let k := lastRow d h r
     let T := stripTime n k h r
-    k ≤ d ∧ T * speed d h r ≤ Real.pi * n ∧
+    k ≤ d ∧ T * speed d h r ≤ Real.sqrt 2 / 2 * Real.pi * n ∧
       ((uniform hh hr).graph n d).Connects (bottom n d) 0 n T := by
-  obtain ⟨hk,h₁,h₂⟩ := select_rows d hh hr
+  obtain ⟨hk, h₁, h₂⟩ := select_rows d hh hr
   refine ⟨hk, ?_, connects_uniform n hh hr hk⟩
   let k := lastRow d h r
-  have h₃ : 1 / (4 * (k + 1 : ℝ) * h) * speed d h r ≤ 1 / 2 := by
+  have h₃ : 1 / (4 * (k + 1 : ℝ) * h) * speed d h r ≤ Real.sqrt 2 / 4 := by
     rw [div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) (by norm_num)]
-    change speed d h r ≤ 2 * (k + 1 : ℝ) * h at h₁
+    change speed d h r ≤ Real.sqrt 2 * (k + 1 : ℝ) * h at h₁
     linarith
-  have h₄ : (k : ℝ) / r * speed d h r ≤ 1 / 2 := by
-    rw [div_mul_eq_mul_div, div_le_div_iff₀ hr (by norm_num)]
-    change 2 * k * speed d h r ≤ r at h₂
+  have h₄ : (k : ℝ) / (2 * r) * speed d h r ≤ Real.sqrt 2 / 4 := by
+    rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+    change Real.sqrt 2 * k * speed d h r ≤ r at h₂
+    have he := mul_le_mul_of_nonneg_left h₂ (Real.sqrt_nonneg 2)
+    rw [← mul_assoc, ← mul_assoc, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)] at he
     linarith
   rw [stripTime, mul_assoc, add_mul]
-  exact mul_le_of_le_one_right (by positivity) ((add_le_add h₃ h₄).trans_eq (by norm_num))
+  exact (mul_le_mul_of_nonneg_left (add_le_add h₃ h₄) (by positivity)).trans_eq (by ring)
 
 /-- Single-use signalling between arbitrary sites, allowing any pure
 initial state and a time-dependent control within the edge budgets. -/
@@ -660,13 +664,13 @@ theorem Bounded.broadcast_le (hG : G.Bounded n d h r) (hh : 0 < h) (hr : 0 < r)
 
 /-- **Matching transmission scales.** In a uniform rectangle, v =
 min((d+1)h, max(h, √(hr))). The time to broadcast one bit is at most
-π n/v, to transfer a qubit at most 3π n/v, and to exchange the two
-endpoint registers at most 6π n/v. Even a single bit from the first
+π n/(√2 v), to transfer a qubit at most 3π n/(√2 v), and to exchange the
+two endpoint registers at most 6π n/(√2 v). Even a single bit from the first
 to the last column takes at least n/(1552 v) under arbitrary controls
 bounded by the same horizontal and vertical strengths. -/
 theorem optimal_transmission_time (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
     let v := speed d h r
-    (∃ T, T * v ≤ Real.pi * n ∧
+    (∃ T, T * v ≤ Real.sqrt 2 / 2 * Real.pi * n ∧
       ((uniform hh hr).graph n d).Connects (bottom n d) 0 n T) ∧
     ∀ (G : Grid) (x y : Vertex n d) (t : ℝ), G.Bounded n d h r →
       x.1.val = 0 → y.1.val = n → (G.graph n d).Sends x y t 1 → n ≤ 1552 * v * t := by
