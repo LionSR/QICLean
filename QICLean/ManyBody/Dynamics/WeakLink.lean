@@ -31,6 +31,7 @@ The estimate holds in operator norm for absolutely continuous unitary propagator
 
 ## Main results
 
+* `ManyBody.WeakLink.bounds_of_few_misses` gives a criterion in terms of dyadic windows.
 * `ManyBody.WeakLink.Bounds.join` adds the two delays with a correction for the bond.
 * `ManyBody.WeakLink.IsEvolution.of_interaction` verifies the hypothesis for range-one terms.
 * `ManyBody.WeakLink.Bounds.comm_le` bounds the evolved commutator from time zero.
@@ -568,5 +569,192 @@ theorem IsEvolution.of_constant {H : Op} (hH : H.IsHermitian)
   exact hasDerivAt_exp_smul_const' (𝕂 := ℝ) (Complex.I • H) t
 
 end Localization
+
+section Scales
+
+/-! ## Weak bonds at several scales -/
+
+/-- A window of bond positions near `x` on scale `2^k`. For a fixed direction the
+windows are disjoint. A left window can be shortened by the end of the chain. -/
+def window (x : ℕ) (right : Bool) (k : ℕ) : Finset ℕ :=
+  if right then Finset.Ico (x + 2 * 2 ^ k) (x + 3 * 2 ^ k)
+  else Finset.Ico (x - 3 * 2 ^ k) (x - 2 * 2 ^ k)
+
+/-- Scales below `N` at which a full window contains no bond of strength at most
+`K / 2^k`. -/
+noncomputable def misses (J : ℕ → ℝ) (K : ℝ) (N x : ℕ) (right : Bool) : Finset ℕ := by
+  classical
+  exact (Finset.range N).filter fun k ↦
+    2 ^ k ≤ (window x right k).card ∧ ∀ c ∈ window x right k, K / 2 ^ k < J c
+
+variable {J : ℕ → ℝ} {K : ℝ} {a b c k N x m n : ℕ} {right : Bool}
+
+theorem mem_misses : k ∈ misses J K N x right ↔ k < N ∧
+    2 ^ k ≤ (window x right k).card ∧ ∀ c ∈ window x right k, K / 2 ^ k < J c := by
+  classical
+  simp [misses]
+
+/-- A scale can be encountered several times as the interval shrinks. Its contribution
+decreases by at least one each time the construction has to use a strong bond. -/
+private def penalty (F : Finset ℕ) (m : ℕ) := ∑ k ∈ F, min 16 (m / 2 ^ k)
+
+private theorem penalty_le (F : Finset ℕ) (m : ℕ) : penalty F m ≤ 16 * F.card := by
+  calc
+    _ ≤ ∑ _k ∈ F, 16 := Finset.sum_le_sum fun _ _ ↦ min_le_left _ _
+    _ = _ := by simp [mul_comm]
+
+private theorem penalty_mono (F : Finset ℕ) (h : n ≤ m) : penalty F n ≤ penalty F m :=
+  Finset.sum_le_sum fun _ _ ↦ min_le_min_left _ (Nat.div_le_div_right h)
+
+private theorem penalty_step {F : Finset ℕ} (hk : k ∈ F)
+    (hm : m < 16 * 2 ^ k) (hn : n + 2 ^ k ≤ m) :
+    penalty F n + 1 ≤ penalty F m := by
+  have hs : 0 < 2 ^ k := by positivity
+  have ha := Nat.div_le_div_right (c := 2 ^ k) hn
+  rw [Nat.add_div_right _ hs] at ha
+  have hb := (Nat.div_lt_iff_lt_mul hs).mpr hm
+  have hc := penalty_mono (F.erase k) (by omega : n ≤ m)
+  unfold penalty at *
+  rw [← Finset.sum_erase_add _ _ hk, ← Finset.sum_erase_add F (fun j ↦ min 16 (m / 2 ^ j)) hk]
+  omega
+
+private theorem scale_exists (hm : 8 ≤ m) (hN : m < 2 ^ N) :
+    ∃ k < N, 8 * 2 ^ k ≤ m ∧ m < 16 * 2 ^ k := by
+  let k := Nat.log 2 (m / 8)
+  have hl : 2 ^ k ≤ m / 8 := Nat.pow_log_le_self 2 (by omega)
+  have hh : m / 8 < 2 ^ (k + 1) := Nat.lt_pow_succ_log_self (by decide) _
+  rw [pow_succ] at hh
+  exact ⟨k, (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp (by omega : 2 ^ k < 2 ^ N),
+    by omega, by omega⟩
+
+private def balanced (a b c : ℕ) : Prop :=
+  a < c ∧ c < b ∧ b - a ≤ 8 * (c - a) ∧ b - a ≤ 8 * (b - c)
+
+private theorem missed_scale (hk : k < N) (hl : 8 * 2 ^ k ≤ b - a)
+    (hh : b - a < 16 * 2 ^ k) (h : ¬∃ c, balanced a b c ∧ J c ≤ K / 2 ^ k)
+    (hax : a ≤ x) (hxb : x < b) :
+    k ∈ misses J K N x true ∪ misses J K N x false := by
+  have hJ (c : ℕ) (hc : balanced a b c) : K / 2 ^ k < J c :=
+    lt_of_not_ge fun h' ↦ h ⟨c, hc, h'⟩
+  have hs : 0 < 2 ^ k := by positivity
+  rw [Finset.mem_union, mem_misses, mem_misses]
+  by_cases hx : 2 * x ≤ a + b
+  · left
+    refine ⟨hk, ?_, fun c hc ↦ hJ c ?_⟩
+    · simp only [window, ite_true, Nat.card_Ico]
+      omega
+    · simp only [window, ite_true, Finset.mem_Ico] at hc
+      unfold balanced
+      omega
+  · right
+    refine ⟨hk, ?_, fun c hc ↦ hJ c ?_⟩
+    · simp only [window, Bool.false_eq_true, ite_false, Nat.card_Ico]
+      omega
+    · simp only [window, Bool.false_eq_true, ite_false, Finset.mem_Ico] at hc
+      unfold balanced
+      omega
+
+variable {τ D : ℝ}
+
+private theorem gain_of_weak {j : ℝ} (hτ : 0 < τ) (hj : 0 ≤ j)
+    (hj' : j ≤ K / 2 ^ k) (hs : m < 16 * 2 ^ k)
+    (hK : 32 * K * τ ≤ Real.exp (-D)) :
+    2 * j * (τ * m) ≤ Real.exp (-D) := by
+  have hm : (m : ℝ) ≤ 16 * 2 ^ k := by exact_mod_cast hs.le
+  have h := (le_div_iff₀ (by positivity : 0 < (2 : ℝ) ^ k)).mp hj'
+  calc
+    _ ≤ 2 * j * (τ * (16 * 2 ^ k)) := by gcongr
+    _ = 32 * (j * 2 ^ k) * τ := by ring
+    _ ≤ 32 * K * τ := by gcongr
+    _ ≤ _ := hK
+
+private theorem four_le_exp_two : (4 : ℝ) ≤ Real.exp 2 := by
+  have h : (2 : ℝ) ≤ Real.exp 1 := by linarith only [Real.add_one_le_exp 1]
+  rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
+  exact (show (4 : ℝ) = 2 * 2 by norm_num).le.trans (by gcongr)
+
+private theorem choose_cut {W : ℕ} (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ)
+    (hK : 32 * K * τ ≤ Real.exp (-D))
+    (hk : k < N) (hl : 8 * 2 ^ k ≤ b - a) (hh : b - a < 16 * 2 ^ k)
+    (hW : ∀ x ∈ Finset.Ico a b, penalty (misses J K N x true ∪ misses J K N x false)
+      (b - a) ≤ W) :
+    ∃ (c W' : ℕ) (g : ℝ), balanced a b c ∧
+      (2 * J c * (τ * (b - a : ℕ)) ≤ Real.exp (-g) ∨ 4 ≤ Real.exp (-g)) ∧
+      D - (D + 2) * W = g - (D + 2) * W' ∧
+      ∀ x ∈ Finset.Ico a b, ∀ n, n + 2 ^ k ≤ b - a →
+        penalty (misses J K N x true ∪ misses J K N x false) n ≤ W' := by
+  by_cases h : ∃ c, balanced a b c ∧ J c ≤ K / 2 ^ k
+  · obtain ⟨c, hc, hj⟩ := h
+    refine ⟨c, W, D, hc, .inl (gain_of_weak hτ (hJ c) hj hh hK), rfl, ?_⟩
+    exact fun x hx n hn ↦ (penalty_mono _ (by omega : n ≤ b - a)).trans (hW x hx)
+  have hs : 0 < 2 ^ k := by positivity
+  have hstep (x : ℕ) (hx : x ∈ Finset.Ico a b) (n : ℕ) (hn : n + 2 ^ k ≤ b - a) :
+      penalty (misses J K N x true ∪ misses J K N x false) n + 1 ≤ W := by
+    obtain ⟨hax, hxb⟩ := Finset.mem_Ico.mp hx
+    exact (penalty_step (missed_scale hk hl hh h hax hxb) hh hn).trans (hW x hx)
+  have hp := hstep a (Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩) 0 (by omega)
+  refine ⟨(a + b) / 2, W - 1, -2, ?_, .inr ?_, ?_, fun x hx n hn ↦ ?_⟩
+  · unfold balanced
+    omega
+  · rw [neg_neg]
+    exact four_le_exp_two
+  · rw [Nat.cast_sub (by omega : 1 ≤ W), Nat.cast_one]
+    ring
+  · have := hstep x hx n hn
+    omega
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
+  [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+  {p : V → ℕ} {U : ℝ → Matrix (Config X) (Config X) ℂ} {T : ℝ}
+
+private theorem bounds_on_scales (hu : IsEvolution p J T U)
+    (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ) (hD : 0 ≤ D)
+    (hK : 32 * K * τ ≤ Real.exp (-D))
+    {d W : ℕ} (hl : 8 ^ d ≤ b - a) (hh : b - a < 2 ^ N)
+    (hW : ∀ x ∈ Finset.Ico a b, penalty (misses J K N x true ∪ misses J K N x false)
+      (b - a) ≤ W) :
+    Bounds p U T a b (τ * (b - a : ℕ)) (D * d - (D + 2) * W) := by
+  induction d generalizing a b W with
+  | zero =>
+    have : 0 < b - a := (by simpa using hl : 1 ≤ b - a)
+    refine bounds_of_nonpos (by positivity) ?_
+    simp only [Nat.cast_zero, mul_zero, zero_sub, neg_nonpos]
+    positivity
+  | succ d ih =>
+    rw [pow_succ] at hl
+    have hpow : 0 < 8 ^ d := by positivity
+    obtain ⟨k, hk, hs, hs'⟩ := scale_exists (by omega : 8 ≤ b - a) hh
+    obtain ⟨c, W', g, ⟨hac, hcb, h₁, h₂⟩, hg, he, hw⟩ :=
+      choose_cut hJ hτ hK hk hs hs' hW
+    have hL := ih (a := a) (b := c) (W := W') (by omega) (by omega)
+      (fun x hx ↦ hw x (Finset.Ico_subset_Ico le_rfl hcb.le hx) _ (by omega))
+    have hR := ih (a := c) (b := b) (W := W') (by omega) (by omega)
+      (fun x hx ↦ hw x (Finset.Ico_subset_Ico hac.le le_rfl hx) _ (by omega))
+    have hc₁ : 0 < c - a := by omega
+    have hc₂ : 0 < b - c := by omega
+    have hadd : τ * (b - a : ℕ) = τ * (c - a : ℕ) + τ * (b - c : ℕ) := by
+      rw [← mul_add, ← Nat.cast_add, show c - a + (b - c) = b - a by omega]
+    rw [hadd, Nat.cast_succ, show D * (d + 1 : ℝ) - (D + 2) * W =
+      D * d - (D + 2) * W' + g by linarith only [he]]
+    refine hL.join hR hu hac hcb (by positivity) (by positivity) (hJ c) (by rw [add_mul]) ?_
+    rcases hg with hg | hg
+    · rw [hadd, mul_add] at hg
+      exact (add_le_add (min_le_left _ _) (min_le_left _ _)).trans hg
+    · exact (add_le_add (min_le_right _ _) (min_le_right _ _)).trans
+        ((show (2 : ℝ) + 2 ≤ 4 by norm_num).trans hg)
+
+/-- Propagation through an interval of at least `8^d` columns. If each column sees at
+most `W / 16` scales with an empty search for a weak bond, the exponential delay grows
+by `D` per level up to a loss `(D+2)W`. No upper bound on the strong bonds is needed. -/
+theorem bounds_of_few_misses (hu : IsEvolution p J T U)
+    (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ) (hD : 0 ≤ D)
+    (hK : 32 * K * τ ≤ Real.exp (-D))
+    {d W : ℕ} (hl : 8 ^ d ≤ b - a) (hh : b - a < 2 ^ N)
+    (hW : ∀ x ∈ Finset.Ico a b,
+      16 * (misses J K N x true ∪ misses J K N x false).card ≤ W) :
+    Bounds p U T a b (τ * (b - a : ℕ)) (D * d - (D + 2) * W) :=
+  bounds_on_scales hu hJ hτ hD hK hl hh fun x hx ↦ (penalty_le _ _).trans (hW x hx)
+
+end Scales
 
 end ManyBody.WeakLink

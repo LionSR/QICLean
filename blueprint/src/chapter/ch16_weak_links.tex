@@ -115,3 +115,48 @@ bonds at several length scales to contribute to the same bound.
     The nearest operators in the two balls commute. Subtracting them in turn
     in $[A_r,B_r]$ gives the claim.
 \end{proof}
+
+\section{Bonds on several scales}
+\label{sec:weak_link_scales}
+
+\begin{definition}[Windows and missed scales]
+    \label{def:weak_link_misses}
+    \lean{ManyBody.WeakLink.window, ManyBody.WeakLink.misses, ManyBody.WeakLink.mem_misses}
+    \leanok
+    For $x,k\in\N$ put $s=2^k$. The two windows at $x$ are the bond positions
+    in $[x+2s,x+3s)$ and $[x-3s,x-2s)$, intersected with $\N$. For a threshold
+    $K$ and integer $N$, let $F_x^+$ and $F_x^-$ consist of the indices $k<N$
+    for which the respective window has $s$ bonds and every one has strength
+    greater than $K/s$. Put $F_x=F_x^+\cup F_x^-$.
+\end{definition}
+
+\begin{theorem}[Delay from weak bonds at several scales]
+    \label{thm:weak_link_few_misses}
+    \lean{ManyBody.WeakLink.bounds_of_few_misses}
+    \leanok
+    \uses{def:weak_link_misses, def:weak_link_bound}
+    Suppose $J_c\geq0$ for all $c$. Let $\tau>0$, $D\geq0$ and
+    $32K\tau\leq e^{-D}$. On an interval $[a,b)$ of length $m$ with
+    $8^d\leq m<2^N$, assume $16|F_x|\leq W$ at every $a\leq x<b$.
+    Then
+    \begin{align*}
+        \mathcal B\big(a,b;\tau m,Dd-(D+2)W\big)
+    \end{align*}
+    holds for every evolution with these bond strengths.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_join, lem:weak_link_boundary}
+    Induct on $d$ under the weaker assumption
+    $\sum_{k\in F_x}\min\{16,\lfloor m/2^k\rfloor\}\leq W$.
+    The case $d=0$ follows from the nonpositive delay. Otherwise choose
+    $s=2^k$ with $8s\leq m<16s$. Consider cuts leaving each child at
+    least $m/8$ columns. If one has $J_c\leq K/s$, use it and apply the
+    induction hypothesis with the same $W$. The sum of the two coefficients
+    in Theorem~\ref{thm:weak_link_join} is at most $2J_c\tau m\leq e^{-D}$.
+    Otherwise split at the midpoint. For each $x$ in the left half its right
+    window consists entirely of admissible cuts, and conversely in the right
+    half. Thus $k\in F_x$ everywhere. Each child has length at most $m-s$,
+    so the summand for $k$ decreases by at least one. Use $W-1$ on the
+    children and $g=-2$ at the cut, since the sum of the coefficients is at
+    most $4\leq e^2$. This gives the same final delay.
+\end{proof}
