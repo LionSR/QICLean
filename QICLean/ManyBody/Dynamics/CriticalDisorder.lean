@@ -262,7 +262,7 @@ theorem ae_uniform_of_capped_mean (hi : iIndepFun J μ) (hm : ∀ i, Measurable 
       (∀ i, B m ≤ ∫ ω, bondCost (M m) (J i ω) ∂μ) ∧
       (q + 2 : ℝ) * Real.log m ≤ m * B m / (8 * M m)) :
     ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
-      UniformBound.{u, v} (fun i ↦ J i ω) a (a + m) (M m / (32 * Real.exp 1))
+      UniformBound.{u, v} (fun i ↦ J i ω) a (a + m) (M m / (16 * Real.exp 1))
         (m * B m / (8 * M m)) := by
   let E := shortIntervals J M B q
   have hs : Summable (fun m ↦ μ.real (E m)) := by
@@ -289,10 +289,10 @@ theorem ae_uniform_of_capped_mean (hi : iIndepFun J μ) (hm : ∀ i, Measurable 
 
 /-- Evaluate a bound obtained from a capped mean at half its delay. -/
 theorem UniformBound.signal_of_capped_mean {J : ℕ → ℝ} {a m : ℕ} (hM : 0 < M)
-    (h : UniformBound.{u, v} J a (a + m) (M / (32 * Real.exp 1)) (m * B / (8 * M))) :
-    SignalBound.{u, v} J a (a + m) (m * B / (512 * Real.exp 1))
+    (h : UniformBound.{u, v} J a (a + m) (M / (16 * Real.exp 1)) (m * B / (8 * M))) :
+    SignalBound.{u, v} J a (a + m) (m * B / (256 * Real.exp 1))
       (Real.exp (-(m * B) / (16 * M))) := by
-  apply UniformBound.signal (L := M / (32 * Real.exp 1)) (d := m * B / (8 * M))
+  apply UniformBound.signal (L := M / (16 * Real.exp 1)) (d := m * B / (8 * M))
   · exact @h
   · positivity
   exact le_of_eq (by congr 1; field_simp; ring)
@@ -386,7 +386,7 @@ theorem IndependentWeakBonds.ae_logarithmic (h : IndependentWeakBonds μ J c δ)
     (q : ℕ) {ε : ℝ} (he : 0 < ε) (he' : ε < 1) :
     ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
       UniformBound.{u, v} (fun i ↦ J i ω) a (a + m)
-        ((m : ℝ) ^ ε / (32 * δ * Real.exp 1))
+        ((m : ℝ) ^ ε / (16 * δ * Real.exp 1))
         (c * δ * ε / (32 * Real.log 2) * (m : ℝ) ^ (1 - ε) * Real.log m) := by
   have hd := h.scale
   have hc := h.slope
@@ -416,7 +416,7 @@ theorem IndependentWeakBonds.ae_logarithmic (h : IndependentWeakBonds μ J c δ)
   filter_upwards [ae_uniform_of_capped_mean h.indep h.measurable h.nonneg q hh] with ω hw
   filter_upwards [hw, eventually_gt_atTop 0] with m h' hp a ha
   have hp' : (0 : ℝ) < m := by exact_mod_cast hp
-  rw [show (m : ℝ) ^ ε / (32 * δ * Real.exp 1) = M m / (32 * Real.exp 1) by unfold M; ring,
+  rw [show (m : ℝ) ^ ε / (16 * δ * Real.exp 1) = M m / (16 * Real.exp 1) by unfold M; ring,
     ← hz m hp']
   exact @h' a ha
 
@@ -434,14 +434,14 @@ theorem IndependentWeakBonds.ae_stretched_signal (h : IndependentWeakBonds μ J 
     (q : ℕ) {ε : ℝ} (he : 0 < ε) (he' : ε < 1) :
     ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
       SignalBound.{u, v} (fun i ↦ J i ω) a (a + m)
-        (c * ε / (2048 * Real.exp 1 * Real.log 2) * m * Real.log m)
+        (c * ε / (1024 * Real.exp 1 * Real.log 2) * m * Real.log m)
         (Real.exp (-(c * δ * ε / (64 * Real.log 2) * (m : ℝ) ^ (1 - ε) * Real.log m))) := by
   have hd := h.scale
   have h2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
   filter_upwards [h.ae_logarithmic q he he'] with ω hω
   filter_upwards [hω, eventually_gt_atTop 0] with m hm hp a ha
   have hm' : (0 : ℝ) < m := by exact_mod_cast hp
-  apply UniformBound.signal (L := (m : ℝ) ^ ε / (32 * δ * Real.exp 1))
+  apply UniformBound.signal (L := (m : ℝ) ^ ε / (16 * δ * Real.exp 1))
     (d := c * δ * ε / (32 * Real.log 2) * (m : ℝ) ^ (1 - ε) * Real.log m)
   · exact @hm a ha
   · positivity
@@ -460,7 +460,7 @@ theorem IndependentWeakBonds.ae_signal (h : IndependentWeakBonds μ J c δ) (q :
   have he' : ε < 1 := by norm_num [ε]
   let A := c * δ * ε / (64 * Real.log 2)
   have hA : 0 < A := by unfold A; positivity
-  refine ⟨c * ε / (2048 * Real.exp 1 * Real.log 2), by positivity, ?_⟩
+  refine ⟨c * ε / (1024 * Real.exp 1 * Real.log 2), by positivity, ?_⟩
   filter_upwards [h.ae_stretched_signal q he he'] with ω hω r
   filter_upwards [hω, large_power he' (r / A), eventually_ge_atTop 1] with m hm hp hn a ha
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hn
@@ -470,7 +470,7 @@ theorem IndependentWeakBonds.ae_signal (h : IndependentWeakBonds μ J c δ) (q :
   have ht := Real.exp_le_exp.mpr (neg_le_neg hle)
   rw [Real.exp_neg (↑r * Real.log ↑m), Real.exp_natCast_mul, Real.exp_log hm''] at ht
   apply SignalBound.mono (ε := Real.exp (-(A * (m : ℝ) ^ (1 - ε) * Real.log m)))
-    (t := c * ε / (2048 * Real.exp 1 * Real.log 2) * m * Real.log m)
+    (t := c * ε / (1024 * Real.exp 1 * Real.log 2) * m * Real.log m)
   · exact @hm a ha
   · exact le_rfl
   exact ht
@@ -494,7 +494,7 @@ theorem ae_exponential_of_divergent_mean (hi : iIndepFun J μ) (hm : ∀ i, Meas
     (q : ℕ) {C : ℝ} (hC : 0 < C) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
       SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) (C * m) (Real.exp (-(ρ * m))) := by
-  let B := 512 * Real.exp 1 * C
+  let B := 256 * Real.exp 1 * C
   have hB : 0 < B := by unfold B; positivity
   obtain ⟨M, hM, hmean⟩ := hD B
   refine ⟨B / (16 * M), by positivity, ?_⟩
@@ -502,7 +502,7 @@ theorem ae_exponential_of_divergent_mean (hi : iIndepFun J μ) (hm : ∀ i, Meas
     ((eventually_linear_dominates_log hB hM q).mono fun _ h ↦ ⟨hM, hB.le, hmean, h⟩)
   filter_upwards [h] with ω hw
   filter_upwards [hw] with m hw' a ha
-  rw [show C * m = m * B / (512 * Real.exp 1) by unfold B; field_simp,
+  rw [show C * m = m * B / (256 * Real.exp 1) by unfold B; field_simp,
     show -(B / (16 * M) * m) = -(m * B) / (16 * M) by ring]
   apply UniformBound.signal_of_capped_mean hM
   exact @hw' a ha

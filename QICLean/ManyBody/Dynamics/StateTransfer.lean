@@ -324,7 +324,7 @@ theorem exists_maximal_signal (v : ℕ → V) (hab : a ≤ b)
     CStarRing.norm_of_mem_unitary (hp _ (mul_mem hA hB)), mul_one]
 
 /-- Any evolution with a normalized signal of size at least σ takes time at least
-σ times the sequential swap time divided by the universal factor 16πe.
+σ times the sequential swap time divided by the universal factor 8πe.
 No restriction on the dimension or the number of sites per column is needed. -/
 theorem IsEvolution.compare_swapTime {X : V → Type*}
     [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)]
@@ -335,7 +335,7 @@ theorem IsEvolution.compare_swapTime {X : V → Type*}
     (hA : A ∈ supportedOperators X (left p (a + 1)))
     (hB : B ∈ supportedOperators X (left p b)ᶜ) (hnA : A ≠ 0) (hnB : B ≠ 0)
     (hs : 2 * ‖A‖ * ‖B‖ * σ ≤ ‖evolve U A t * B - B * evolve U A t‖) :
-    σ * swapTime J a b ≤ 16 * Real.pi * Real.exp 1 * t := by
+    σ * swapTime J a b ≤ 8 * Real.pi * Real.exp 1 * t := by
   have he : Finset.Ioo a (b + 1) = Finset.Ioc a b := Finset.Ioo_succ_right_eq_Ioc _ _
   have hw (i : ℕ) (hi : i ∈ Finset.Ioo a (b + 1)) :
       0 ≤ (J i)⁻¹ ∧ J i * (J i)⁻¹ ≤ 1 := by
@@ -345,7 +345,7 @@ theorem IsEvolution.compare_swapTime {X : V → Type*}
   rw [he] at h
   let S := ∑ i ∈ Finset.Ioc a b, (J i)⁻¹
   have hS : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ inv_nonneg.mpr (hJ _)
-  have hσ : σ * S ≤ 32 * Real.exp 1 * t := by
+  have hσ : σ * S ≤ 16 * Real.exp 1 * t := by
     apply le_of_mul_le_mul_left _ (by positivity : 0 < 2 * ‖A‖ * ‖B‖)
     rw [← mul_assoc]
     exact (mul_le_mul_of_nonneg_right hs hS).trans h

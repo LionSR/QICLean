@@ -37,6 +37,7 @@ each side. Combining two different time scales makes the delays add.
 
 * `ManyBody.WeakLink.IsEvolution.comm_mul_sum_inv_le` gives the reciprocal-sum speed limit.
 * `ManyBody.WeakLink.bounds_of_costs` gives exponential bounds with arbitrary weights.
+* `ManyBody.WeakLink.IsEvolution.comm_mul_prod_le` gives a factor for each intervening bond.
 * `ManyBody.WeakLink.Bounds.splice` adds the two delays with a correction for the bond.
 * `ManyBody.WeakLink.IsEvolution.of_interaction` verifies the hypothesis for range-one terms.
 
@@ -397,39 +398,42 @@ private theorem abs_deriv_projectedComm {t : ℝ} {H : Op} (hh : H.IsHermitian)
   exact abs_norm_sub_norm_le _ _
 
 private theorem norm_defect_le {S : Finset V} {A W : Op} {η : ℝ}
-    (hS : Dᶜ ⊆ S) (hW : W ∈ supportedOperators X S) (hη : 0 ≤ η)
+    (hS : Dᶜ ⊆ S) (hW : W ∈ supportedOperators X S)
     (hA : ∀ Z ∈ supportedOperators X S, ‖Z * A - A * Z‖ ≤ η * ‖Z‖) :
-    ‖defect D W A‖ ≤ 4 * η * ‖W‖ := by
-  have hf : ‖A - regionExpectation D A‖ ≤ η := by
-    refine norm_sub_regionExpectation_le_of_compl _ _ fun Z hZ hu ↦ ?_
-    rw [norm_sub_rev]
-    exact (hA _ (supportedOperators_mono hS hZ)).trans
-      (mul_le_of_le_one_right hη (CStarRing.norm_le_one_of_mem_unitary hu))
-  have hw := hA _ hW
-  have he : W * regionExpectation D A - regionExpectation D A * W =
-      (W * A - A * W) - (W * (A - regionExpectation D A) - (A - regionExpectation D A) * W) := by
-    rw [mul_sub, sub_mul]
-    abel
+    ‖defect D W A‖ ≤ 2 * η * ‖W‖ := by
+  let L := LinearMap.mulLeft ℝ W - LinearMap.mulRight ℝ W
+  have hc := (convex_closedBall (0 : Op) (η * ‖W‖)).linear_preimage L
+  have he : ‖W * regionExpectation D A - regionExpectation D A * W‖ ≤ η * ‖W‖ := by
+    change ‖L (regionExpectation D A)‖ ≤ _
+    rw [← dist_zero_right, ← Metric.mem_closedBall, ← Set.mem_preimage]
+    refine regionExpectation_mem_of_convex D A hc fun U hU hu ↦ ?_
+    have hU' : U ∈ supportedOperators X S := supportedOperators_mono hS hU
+    have h := hA (star U * W * U) (mul_mem (mul_mem (star_mem hU') hW) hU')
+    rw [CStarRing.norm_mul_mem_unitary _ hu,
+      CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hu)] at h
+    rw [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right]
+    change ‖W * (U * A * star U) - (U * A * star U) * W‖ ≤ _
+    rw [← CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hu),
+      ← CStarRing.norm_mul_mem_unitary _ hu]
+    simp only [mul_sub, sub_mul, mul_assoc, ← mul_assoc (star U) U,
+      Unitary.star_mul_self_of_mem hu, one_mul, mul_one] at h ⊢
+    exact h
   unfold defect
-  refine (norm_sub_le _ _).trans ?_
-  rw [he]
-  have hdiff : ‖W * (A - regionExpectation D A) - (A - regionExpectation D A) * W‖ ≤
-      2 * η * ‖W‖ := (norm_commutator_le _ _).trans (by gcongr)
-  refine (add_le_add ((norm_regionExpectation_le _).trans hw)
-    ((norm_sub_le _ _).trans (add_le_add hw hdiff))).trans_eq (by ring)
+  exact (norm_sub_le _ _).trans ((add_le_add
+    ((norm_regionExpectation_le _).trans (hA _ hW)) he).trans_eq (by ring))
 
 private theorem Bounds.defect_le (h : Bounds p U T a c L d) (hu : IsEvolution p J T U)
     {s r : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (hr : r ≤ T) {A W : Op}
     (hA : evolve U A s ∈ supportedOperators X (left p (a + 1)))
     (hW : W ∈ supportedOperators X (left p (c - 1))ᶜ) :
     ‖defect (left p c) W (evolve U A r)‖ ≤
-      8 * ‖A‖ * ‖W‖ * min 1 (Real.exp ((r - s) / L - d)) := by
+      4 * ‖A‖ * ‖W‖ * min 1 (Real.exp ((r - s) / L - d)) := by
   let e := Real.exp ((r - s) / L - d)
-  change _ ≤ 8 * ‖A‖ * ‖W‖ * min 1 e
-  rw [show 8 * ‖A‖ * ‖W‖ * min 1 e = 4 * (2 * ‖A‖ * min 1 e) * ‖W‖ by ring]
+  change _ ≤ 4 * ‖A‖ * ‖W‖ * min 1 e
+  rw [show 4 * ‖A‖ * ‖W‖ * min 1 e = 2 * (2 * ‖A‖ * min 1 e) * ‖W‖ by ring]
   have he : 0 < e := Real.exp_pos _
   refine norm_defect_le (Finset.compl_subset_compl.mpr
-    (left_mono p (Nat.sub_le c 1))) hW (by positivity) fun Z hZ ↦ ?_
+    (left_mono p (Nat.sub_le c 1))) hW fun Z hZ ↦ ?_
   rw [mul_right_comm, mul_min_of_nonneg _ _ (by positivity), mul_one]
   refine le_min ((norm_commutator_le _ _).trans ?_) (h.apply_left hu hs hsr hr hA hZ)
   rw [norm_evolve (U := U) (t := r) (hu.unitary _ ⟨hs.trans hsr, hr⟩)]
@@ -447,7 +451,7 @@ private theorem deriv_bound (h₁ : Bounds p U T a c L₁ d₁)
     (hB : evolve U B t ∈ supportedOperators X (left p (b - 1))ᶜ) :
     ∀ᵐ r, r ∈ Icc s t →
       |deriv (fun y ↦ ‖projectedComm (left p c) U A B y‖) r| ≤
-        16 * ‖A‖ * ‖B‖ * J c * min 1 (Real.exp ((r - s) / L₁ - d₁)) *
+        8 * ‖A‖ * ‖B‖ * J c * min 1 (Real.exp ((r - s) / L₁ - d₁)) *
           Real.exp ((t - r) / L₂ - d₂) := by
   filter_upwards [hu.generator] with r hr hst
   obtain ⟨H, hh, hd, hg⟩ := hr (Icc_subset_Icc hs ht hst)
@@ -460,7 +464,7 @@ private theorem deriv_bound (h₁ : Bounds p U T a c L₁ d₁)
   have h := h₁.defect_le hu hs hst.1 (hst.2.trans ht) hA hW
   refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
   calc
-    _ ≤ 2 * (8 * ‖A‖ * J c * min 1 (Real.exp ((r - s) / L₁ - d₁))) * ‖B‖ := by
+    _ ≤ 2 * (4 * ‖A‖ * J c * min 1 (Real.exp ((r - s) / L₁ - d₁))) * ‖B‖ := by
       refine mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (h.trans ?_) (by norm_num : (0 : ℝ) ≤ 2)) (norm_nonneg _)
       gcongr
@@ -522,7 +526,7 @@ The two delays add in full, and the bond contributes another `L * g`. -/
 theorem Bounds.splice (h₁ : Bounds p U T a c (L / 2) d₁)
     (h₂ : Bounds p U T c b L d₂) (hu : IsEvolution p J T U)
     (hac : a < c) (hcb : c < b) (hL : 0 < L) (hd : 0 ≤ d₁)
-    (hj : 0 ≤ J c) {g : ℝ} (hg : 16 * J c * L ≤ Real.exp (-g)) :
+    (hj : 0 ≤ J c) {g : ℝ} (hg : 8 * J c * L ≤ Real.exp (-g)) :
     Bounds p U T a b L (d₁ / 2 + d₂ + g) := by
   intro s t hs hst ht A B hA hB
   have hB' := supportedOperators_mono
@@ -538,11 +542,11 @@ theorem Bounds.splice (h₁ : Bounds p U T a c (L / 2) d₁)
     exact norm_comm_evolve (U := U) (r := s) (hu.unitary _ ⟨hs, hst.trans ht⟩) A B
   let z := (t - s) / L - (d₁ / 2 + d₂)
   rw [← he]
-  refine (two_scale_displacement hst hL (by positivity : 0 ≤ 16 * ‖A‖ * ‖B‖ * J c) hd
+  refine (two_scale_displacement hst hL (by positivity : 0 ≤ 8 * ‖A‖ * ‖B‖ * J c) hd
     (ac_projectedComm hu hs hst ht _ _ _) hz
     (deriv_bound h₁ h₂ hu (by omega) hs ht hA hB)).trans ?_
   calc
-    _ = 2 * ‖A‖ * ‖B‖ * (16 * J c * L * Real.exp z) := by unfold z; ring
+    _ = 2 * ‖A‖ * ‖B‖ * (8 * J c * L * Real.exp z) := by unfold z; ring
     _ ≤ 2 * ‖A‖ * ‖B‖ * (Real.exp (-g) * Real.exp z) := by gcongr
     _ = _ := by rw [mul_comm (Real.exp (-g)), ← Real.exp_add, sub_add_eq_sub_sub]; rfl
 
@@ -570,22 +574,22 @@ private theorem sum_split_bond (w : ℕ → ℝ) (hac : a < c) (hcb : c < b) :
   rw [he, he, he, ← Finset.sum_Ico_succ_top hac, Finset.sum_Ico_consecutive _ (by omega) hcb]
 
 /-- **Additive propagation delays for an arbitrary chain.** Assign each intervening
-bond a weight at most `L` and with `32 * J i * w i ≤ exp (-g)`. Then the delay is
-at least `g` times the sum of the weights. In particular the weights may be
-proportional to the reciprocal strengths, with or without truncation. -/
+bond a weight and a gain with `w i ≤ L` and `16 * J i * w i ≤ exp (-(g i))`.
+The delay is at least the sum of the products of the weights and gains. -/
 theorem bounds_of_weights (hu : IsEvolution p J T U) (hJ : ∀ i, 0 ≤ J i)
-    {w : ℕ → ℝ} {g : ℝ} (hg : 0 ≤ g) (hL : 0 < L)
+    {w : ℕ → ℝ} {g : ℕ → ℝ} (hg : ∀ i, 0 ≤ g i) (hL : 0 < L)
     (hw : ∀ i ∈ Finset.Ioo a b, 0 ≤ w i ∧ w i ≤ L ∧
-      32 * J i * w i ≤ Real.exp (-g)) :
-    Bounds p U T a b L (g * (∑ i ∈ Finset.Ioo a b, w i) / L) := by
+      16 * J i * w i ≤ Real.exp (-(g i))) :
+    Bounds p U T a b L ((∑ i ∈ Finset.Ioo a b, g i * w i) / L) := by
   classical
   induction hn : b - a using Nat.strong_induction_on generalizing a b L with
   | ind n ih =>
-    by_cases hz : ∑ i ∈ Finset.Ioo a b, w i = 0
+    by_cases hz : ∑ i ∈ Finset.Ioo a b, g i * w i = 0
     · exact bounds_of_nonpos hL (by rw [hz]; simp)
     obtain ⟨i, hi, hi'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hz
     obtain ⟨j, hj, hmax⟩ := Finset.exists_max_image (Finset.Ioo a b) w ⟨i, hi⟩
-    have hpos : 0 < w j := (lt_of_le_of_ne (hw i hi).1 (Ne.symm hi')).trans_le (hmax i hi)
+    have hne : w i ≠ 0 := fun h ↦ hi' (by rw [h, mul_zero])
+    have hpos : 0 < w j := (lt_of_le_of_ne (hw i hi).1 (Ne.symm hne)).trans_le (hmax i hi)
     let P := (Finset.Ioo a b).filter fun k ↦ w j / 2 < w k
     have hP : P.Nonempty := ⟨j, Finset.mem_filter.mpr ⟨hj, by linarith⟩⟩
     let c := P.min' hP
@@ -595,63 +599,64 @@ theorem bounds_of_weights (hu : IsEvolution p J T U) (hJ : ∀ i, 0 ≤ J i)
     change c < b at hcb
     change w j / 2 < w c at hbig
     have hw₁ (k : ℕ) (hk : k ∈ Finset.Ioo a c) :
-        0 ≤ w k ∧ w k ≤ w j / 2 ∧ 32 * J k * w k ≤ Real.exp (-g) := by
+        0 ≤ w k ∧ w k ≤ w j / 2 ∧ 16 * J k * w k ≤ Real.exp (-(g k)) := by
       have hk' := Finset.Ioo_subset_Ioo le_rfl hcb.le hk
       refine ⟨(hw k hk').1, le_of_not_gt fun h ↦ ?_, (hw k hk').2.2⟩
       exact (Finset.mem_Ioo.mp hk).2.not_ge (P.min'_le k (Finset.mem_filter.mpr ⟨hk', h⟩))
     have hw₂ (k : ℕ) (hk : k ∈ Finset.Ioo c b) :
-        0 ≤ w k ∧ w k ≤ w j ∧ 32 * J k * w k ≤ Real.exp (-g) := by
+        0 ≤ w k ∧ w k ≤ w j ∧ 16 * J k * w k ≤ Real.exp (-(g k)) := by
       have hk' := Finset.Ioo_subset_Ioo hac.le le_rfl hk
       exact ⟨(hw k hk').1, hmax k hk', (hw k hk').2.2⟩
     have h₁ := ih (c - a) (by omega) (a := a) (b := c) (L := w j / 2)
       (by positivity) hw₁ rfl
     have h₂ := ih (b - c) (by omega) (a := c) (b := b) (L := w j) hpos hw₂ rfl
-    have hjc : 16 * J c * w j ≤ Real.exp (-g) := by
-      have hjc' : 32 * J c * w c ≤ Real.exp (-g) := (hw c hc).2.2
+    have hjc : 8 * J c * w j ≤ Real.exp (-(g c)) := by
+      have hjc' : 16 * J c * w c ≤ Real.exp (-(g c)) := (hw c hc).2.2
       linarith only [hjc', mul_le_mul_of_nonneg_left hbig.le (hJ c)]
-    have hs : 0 ≤ ∑ k ∈ Finset.Ioo a c, w k := Finset.sum_nonneg fun k hk ↦ (hw₁ k hk).1
+    have hs : 0 ≤ ∑ k ∈ Finset.Ioo a c, g k * w k :=
+      Finset.sum_nonneg fun k hk ↦ mul_nonneg (hg k) (hw₁ k hk).1
     refine Bounds.widen (L₁ := w j) ?_ hpos (hw j hj).2.1
     apply (h₁.splice h₂ hu hac hcb hpos (by positivity) (hJ c) hjc).mono
-    rw [sum_split_bond w hac hcb]
+    rw [sum_split_bond (fun k ↦ g k * w k) hac hcb]
     have hmax' : w c ≤ w j := hmax c hc
     field_simp
-    linarith only [mul_le_mul_of_nonneg_left hmax' hg]
+    linarith only [mul_le_mul_of_nonneg_left hmax' (hg c)]
 
 /-- A convenient rescaling. Every nonnegative cost bounded by the reciprocal
 bond strength can be used, and the exponent counts the total cost divided by the cap. -/
 theorem bounds_of_costs (hu : IsEvolution p J T U) (hJ : ∀ i, 0 ≤ J i)
     {w : ℕ → ℝ} {g M : ℝ} (hg : 0 ≤ g) (hM : 0 < M)
     (hw : ∀ i ∈ Finset.Ioo a b, 0 ≤ w i ∧ w i ≤ M ∧ J i * w i ≤ 1) :
-    Bounds p U T a b (M / (32 * Real.exp g)) (g * (∑ i ∈ Finset.Ioo a b, w i) / M) := by
-  let C := 32 * Real.exp g
+    Bounds p U T a b (M / (16 * Real.exp g)) (g * (∑ i ∈ Finset.Ioo a b, w i) / M) := by
+  let C := 16 * Real.exp g
   have hc : 0 < C := by unfold C; positivity
   have hw' (i : ℕ) (hi : i ∈ Finset.Ioo a b) :
-      0 ≤ w i / C ∧ w i / C ≤ M / C ∧ 32 * J i * (w i / C) ≤ Real.exp (-g) := by
+      0 ≤ w i / C ∧ w i / C ≤ M / C ∧ 16 * J i * (w i / C) ≤ Real.exp (-g) := by
     obtain ⟨h₁, h₂, h₃⟩ := hw i hi
     refine ⟨by positivity, by gcongr, ?_⟩
     rw [← mul_div_assoc, div_le_iff₀ hc, Real.exp_neg]
     unfold C
-    rw [mul_comm 32 (Real.exp g), ← mul_assoc, inv_mul_cancel₀ (Real.exp_pos _).ne', one_mul]
+    rw [mul_comm 16 (Real.exp g), ← mul_assoc, inv_mul_cancel₀ (Real.exp_pos _).ne', one_mul]
     linarith only [h₃]
-  have h := bounds_of_weights hu hJ hg (by positivity : 0 < M / C) hw'
-  rw [← Finset.sum_div, ← mul_div_assoc, div_div_div_cancel_right₀ hc.ne'] at h
+  have h := bounds_of_weights hu hJ (fun _ ↦ hg) (by positivity : 0 < M / C) hw'
+  rw [← Finset.mul_sum, ← Finset.sum_div, ← mul_div_assoc, div_div_div_cancel_right₀ hc.ne'] at h
   exact h
 
 /-- **A speed limit weighted by the reciprocal bond strengths.** Every
 nonnegative assignment with `J i * w i ≤ 1` yields a linear bound. A positive
 normalized signal requires time at least the total weight times the signal
-divided by `32e`. In particular a bond of strength zero blocks every signal. -/
+divided by `16e`. In particular a bond of strength zero blocks every signal. -/
 theorem IsEvolution.comm_mul_sum_le (hu : IsEvolution p J T U) (hJ : ∀ i, 0 ≤ J i)
     {w : ℕ → ℝ} (hw : ∀ i ∈ Finset.Ioo a b, 0 ≤ w i ∧ J i * w i ≤ 1)
     (h0 : U 0 = 1) {t : ℝ} (ht : t ∈ Icc 0 T) {A B : Op}
     (hA : A ∈ supportedOperators X (left p (a + 1)))
     (hB : B ∈ supportedOperators X (left p (b - 1))ᶜ) :
     ‖evolve U A t * B - B * evolve U A t‖ * (∑ i ∈ Finset.Ioo a b, w i) ≤
-      2 * ‖A‖ * ‖B‖ * (32 * Real.exp 1 * t) := by
+      2 * ‖A‖ * ‖B‖ * (16 * Real.exp 1 * t) := by
   let S := ∑ i ∈ Finset.Ioo a b, w i
   let C := 2 * ‖A‖ * ‖B‖
   let σ := ‖evolve U A t * B - B * evolve U A t‖
-  change σ * S ≤ C * (32 * Real.exp 1 * t)
+  change σ * S ≤ C * (16 * Real.exp 1 * t)
   have ht' := ht.1
   have hC : 0 ≤ C := by unfold C; positivity
   have hS : 0 ≤ S := Finset.sum_nonneg fun i hi ↦ (hw i hi).1
@@ -674,7 +679,7 @@ theorem IsEvolution.comm_mul_sum_le (hu : IsEvolution p J T U) (hJ : ∀ i, 0 �
   have hw' (i : ℕ) (hi : i ∈ Finset.Ioo a b) : 0 ≤ w i ∧ w i ≤ S ∧ J i * w i ≤ 1 :=
     ⟨(hw i hi).1, Finset.single_le_sum (fun j hj ↦ (hw j hj).1) hi, (hw i hi).2⟩
   have hb := (bounds_of_costs hu hJ hg hS hw').comm_le hu h0 ht hA hB
-  have hsig : q ≤ Real.exp (t / (S / (32 * Real.exp g)) - g * S / S) :=
+  have hsig : q ≤ Real.exp (t / (S / (16 * Real.exp g)) - g * S / S) :=
     (div_le_iff₀ hc).mpr (by rw [mul_comm]; exact hb)
   have hl := Real.log_le_log hq hsig
   rw [Real.log_exp, div_div_eq_mul_div, mul_div_cancel_right₀ _ hS.ne'] at hl
@@ -684,7 +689,7 @@ theorem IsEvolution.comm_mul_sum_le (hu : IsEvolution p J T U) (hJ : ∀ i, 0 �
       Real.exp_sub, Real.exp_log hq], ← mul_div_assoc, ← mul_div_assoc, le_div_iff₀ hq] at hd
   calc
     _ = C * (S * q) := by unfold q; field_simp
-    _ ≤ C * (t * (32 * Real.exp 1)) := mul_le_mul_of_nonneg_left hd hC
+    _ ≤ C * (t * (16 * Real.exp 1)) := mul_le_mul_of_nonneg_left hd hC
     _ = _ := by ring
 
 /-- The time required for a fixed signal is bounded below by a constant times
@@ -694,9 +699,69 @@ theorem IsEvolution.comm_mul_sum_inv_le (hu : IsEvolution p J T U) (hJ : ∀ i, 
     (hA : A ∈ supportedOperators X (left p (a + 1)))
     (hB : B ∈ supportedOperators X (left p (b - 1))ᶜ) :
     ‖evolve U A t * B - B * evolve U A t‖ * (∑ i ∈ Finset.Ioo a b, (J i)⁻¹) ≤
-      2 * ‖A‖ * ‖B‖ * (32 * Real.exp 1 * t) := by
+      2 * ‖A‖ * ‖B‖ * (16 * Real.exp 1 * t) := by
   exact hu.comm_mul_sum_le (fun i ↦ (hJ i).le) (w := fun i ↦ (J i)⁻¹)
     (fun i _ ↦ ⟨(inv_pos.mpr (hJ i)).le, (mul_inv_cancel₀ (hJ i).ne').le⟩) h0 ht hA hB
+
+private theorem log_factor (hL : 0 < L) {j z : ℝ} (hj : 0 ≤ j) (hz : 0 ≤ z)
+    (hb : 16 * j * L * z ≤ Real.exp (-1)) :
+    ∃ g w : ℝ, 0 ≤ g ∧ 0 ≤ w ∧ w ≤ L ∧ 16 * j * w ≤ Real.exp (-g) ∧
+      Real.log (1 + z) ≤ g * w / L := by
+  rcases le_total z 1 with h | h
+  · refine ⟨1, L * z, zero_le_one, by positivity, mul_le_of_le_one_right hL.le h, ?_, ?_⟩
+    · rwa [← mul_assoc]
+    rw [one_mul, mul_div_cancel_left₀ _ hL.ne']
+    simpa using Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + z)
+  refine ⟨Real.log (1 + z), L, Real.log_nonneg (by linarith), hL.le, le_rfl, ?_, ?_⟩
+  · rw [Real.exp_neg, Real.exp_log (by positivity), ← one_div, le_div_iff₀ (by positivity)]
+    have h1 : 16 * j * L * (1 + z) ≤ 2 * (16 * j * L * z) := by
+      linarith only [mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ 16 * j * L)]
+    rw [Real.exp_neg, ← one_div, le_div_iff₀ (Real.exp_pos _)] at hb
+    have he : 2 ≤ Real.exp 1 := by linarith [Real.add_one_le_exp 1]
+    refine h1.trans (le_trans ?_ hb)
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left he (by positivity)
+  rw [mul_div_cancel_right₀ _ hL.ne']
+
+/-- A product estimate, valid for every positive Laplace parameter. Each bond
+contributes its own factor, with no choice of a subset or a common truncation. -/
+theorem IsEvolution.comm_mul_prod_le (hu : IsEvolution p J T U) (hJ : ∀ i, 0 ≤ J i)
+    {w : ℕ → ℝ} (hw : ∀ i ∈ Finset.Ioo a b, 0 ≤ w i ∧ J i * w i ≤ 1)
+    {r : ℝ} (hr : 0 < r) (h0 : U 0 = 1) {t : ℝ} (ht : t ∈ Icc 0 T) {A B : Op}
+    (hA : A ∈ supportedOperators X (left p (a + 1)))
+    (hB : B ∈ supportedOperators X (left p (b - 1))ᶜ) :
+    ‖evolve U A t * B - B * evolve U A t‖ *
+        (∏ i ∈ Finset.Ioo a b, (1 + r * w i / (16 * Real.exp 1))) ≤
+      2 * ‖A‖ * ‖B‖ * Real.exp (r * t) := by
+  let z (i : ℕ) := r * w i / (16 * Real.exp 1)
+  have hz (i : ℕ) (hi : i ∈ Finset.Ioo a b) : 0 ≤ z i := by
+    have := (hw i hi).1
+    unfold z
+    positivity
+  have hp (i : ℕ) : ∃ g v : ℝ, 0 ≤ g ∧ (i ∈ Finset.Ioo a b →
+      0 ≤ v ∧ v ≤ r⁻¹ ∧ 16 * J i * v ≤ Real.exp (-g) ∧ Real.log (1 + z i) ≤ g * v / r⁻¹) := by
+    by_cases hi : i ∈ Finset.Ioo a b
+    · have h : 16 * J i * r⁻¹ * z i ≤ Real.exp (-1) := by
+        unfold z
+        rw [Real.exp_neg]
+        field_simp
+        exact (hw i hi).2
+      obtain ⟨g, v, hg, hv⟩ := log_factor (by positivity) (hJ i) (hz i hi) h
+      exact ⟨g, v, hg, fun _ ↦ hv⟩
+    exact ⟨0, 0, le_rfl, fun h ↦ (hi h).elim⟩
+  choose g v hg hv using hp
+  have hb : Bounds p U T a b r⁻¹ (∑ i ∈ Finset.Ioo a b, Real.log (1 + z i)) := by
+    refine (bounds_of_weights hu hJ hg (inv_pos.mpr hr) (a := a) (b := b) (w := v)
+      (fun i hi ↦ ⟨(hv i hi).1, (hv i hi).2.1, (hv i hi).2.2.1⟩)).mono ?_
+    rw [Finset.sum_div]
+    exact Finset.sum_le_sum fun i hi ↦ (hv i hi).2.2.2
+  have he (i : ℕ) (hi : i ∈ Finset.Ioo a b) : 0 < 1 + z i :=
+    add_pos_of_pos_of_nonneg zero_lt_one (hz i hi)
+  have h := hb.comm_le hu h0 ht hA hB
+  rw [div_inv_eq_mul, mul_comm t, Real.exp_sub, Real.exp_sum,
+    Finset.prod_congr rfl (fun i hi ↦ Real.exp_log (he i hi)), ← mul_div_assoc,
+    le_div_iff₀ (Finset.prod_pos he)] at h
+  exact h
 
 end Localization
 

@@ -107,7 +107,7 @@ logarithmic slowdown at every sufficiently large distance.
     \leanok
     \uses{def:weak_link_bound}
     Let $a<c<b$, $L>0$ and $d_1\geq0$. If $\mathcal B(a,c;L/2,d_1)$ and
-    $\mathcal B(c,b;L,d_2)$ hold and $16J_cL\leq e^{-g}$, then
+    $\mathcal B(c,b;L,d_2)$ hold and $8J_cL\leq e^{-g}$, then
     $\mathcal B(a,b;L,d_1/2+d_2+g)$ holds.
 \end{theorem}
 \begin{proof}\leanok
@@ -124,13 +124,15 @@ logarithmic slowdown at every sufficiently large distance.
     The last equality uses the bimodule property on the left and cyclicity
     of the partial trace on the right. Set $z=(r-s)/(L/2)-d_1$ and
     $\eta=2\lVert A\rVert\min\{1,e^z\}$. The left interval estimate gives
-    $\lVert[W,A_r]\rVert\leq\eta J_c$ and, by averaging over complementary
-    unitaries, $\lVert A_r-E(A_r)\rVert\leq\eta$. Thus
-    $\lVert R_H(A_r)\rVert\leq4\eta J_c$. This operator is supported in
+    $\lVert[Z,A_r]\rVert\leq\eta\lVert Z\rVert$ for $Z$ supported in
+    $D_{c-1}^c$. This holds for $Z=W$ and for its conjugates by every
+    unitary on $D_c^c$. Averaging the latter estimates gives
+    $\lVert[W,E(A_r)]\rVert\leq\eta J_c$. Contractivity of $E$ now gives
+    $\lVert R_H(A_r)\rVert\leq2\eta J_c$. This operator is supported in
     $D_{c+1}$, so the right interval estimate gives
     \begin{align*}
         |f'(r)|\leq
-        16\lVert A\rVert\lVert B\rVert J_c\min\{1,e^z\}e^{(t-r)/L-d_2}.
+        8\lVert A\rVert\lVert B\rVert J_c\min\{1,e^z\}e^{(t-r)/L-d_2}.
     \end{align*}
     The product of exponentials with the minimum equals
     $e^{(t-s)/L-d_1/2-d_2}e^{-|r-s-Ld_1/2|/L}$.
@@ -142,25 +144,26 @@ logarithmic slowdown at every sufficiently large distance.
     \lean{ManyBody.WeakLink.bounds_of_weights, ManyBody.WeakLink.bounds_of_costs}
     \leanok
     \uses{def:weak_link_bound}
-    Let $g\geq0$ and write $S=\sum_{a<i<b}w_i$.
-    For $0\leq w_i\leq L$ with $32J_iw_i\leq e^{-g}$ one has
-    $\mathcal B(a,b;L,gS/L)$. Equivalently, for $M>0$, $0\leq w_i\leq M$
-    and $J_iw_i\leq1$, one has
+    Assign $g_i\geq0$ and $0\leq w_i\leq L$ with
+    $16J_iw_i\leq e^{-g_i}$ to the intervening bonds. Then
+    $\mathcal B(a,b;L,\sum_{a<i<b}g_iw_i/L)$ holds.
+    In particular, let $M>0$, $g\geq0$, $0\leq w_i\leq M$ and $J_iw_i\leq1$.
+    Writing $S=\sum_{a<i<b}w_i$, one has
     \begin{align*}
         \lVert[A,B]\rVert\leq
         2\lVert A\rVert\lVert B\rVert
-          \exp\big((32e^g(t-s)-gS)/M\big).
+          \exp\big((16e^g(t-s)-gS)/M\big).
     \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:weak_link_boundary, lem:weak_link_widen, thm:weak_link_splice}
-    Induct on the length of the interval. If $S=0$ the claim is immediate.
+    Induct on the length of the interval. If all delays vanish the claim is immediate.
     Otherwise take $L_0=\max_{a<i<b}w_i$ and choose the first $c$ with
     $w_c>L_0/2$. Apply the induction hypothesis at time scale $L_0/2$
-    on the left and $L_0$ on the right. Since $16J_cL_0\leq32J_cw_c$,
+    on the left and $L_0$ on the right. Since $8J_cL_0\leq16J_cw_c$,
     Theorem~\ref{thm:weak_link_splice} adds the two delays and a further
-    $gL_0\geq gw_c$. Increase the time scale to $L$ without changing the
-    delay. For the second form divide the weights and the cap by $32e^g$.
+    $g_cL_0\geq g_cw_c$. Increase the time scale to $L$ without changing the
+    delay. For the second form set $g_i=g$ and divide the weights and the cap by $16e^g$.
 \end{proof}
 
 \begin{corollary}[The sum of reciprocal strengths]
@@ -174,7 +177,7 @@ logarithmic slowdown at every sufficiently large distance.
     $J_iw_i\leq1$,
     \begin{align*}
         \lVert[A_t,B]\rVert\sum_{a<i<b}w_i
-        \leq 2\lVert A\rVert\lVert B\rVert\,32e\,t .
+        \leq 2\lVert A\rVert\lVert B\rVert\,16e\,t .
     \end{align*}
     In particular, for strictly positive bond strengths one may take
     $w_i=1/J_i$.
@@ -184,7 +187,30 @@ logarithmic slowdown at every sufficiently large distance.
     Suppose the sum $S$ and the normalized commutator
     $\sigma=\lVert[A_t,B]\rVert/(2\lVert A\rVert\lVert B\rVert)$ are positive.
     Use $M=S$ and $g=1-\log\sigma\geq1$ in Theorem~\ref{thm:weak_link_weights}.
-    Taking logarithms yields $\sigma S\leq32e\,t$.
+    Taking logarithms yields $\sigma S\leq16e\,t$.
+\end{proof}
+
+\begin{corollary}[A product over the bonds]
+    \label{cor:weak_link_product}
+    \lean{ManyBody.WeakLink.IsEvolution.comm_mul_prod_le}
+    \leanok
+    \uses{def:weak_link_evolution}
+    Under the hypotheses of Corollary~\ref{cor:weak_link_sum_inv}, every
+    $\lambda>0$ gives the estimate
+    \begin{align*}
+        \lVert[A_t,B]\rVert\prod_{a<i<b}
+            \left(1+\frac{\lambda w_i}{16e}\right)
+        \leq 2\lVert A\rVert\lVert B\rVert e^{\lambda t}.
+    \end{align*}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_weights, lem:weak_link_boundary}
+    Set $L=1/\lambda$ and $z_i=\lambda w_i/(16e)$. If $z_i\leq1$, use
+    weight $Lz_i$ with gain one in Theorem~\ref{thm:weak_link_weights}.
+    If $z_i>1$, use weight $L$ with gain $\log(1+z_i)$. Both choices meet
+    the bond constraint, since $16J_iLz_i\leq e^{-1}$ and
+    $1+z_i\leq ez_i$ in the second case. Each term contributes at least
+    $L\log(1+z_i)$ to the delay. Exponentiate the sum of the logarithms.
 \end{proof}
 
 \section{A matching transfer protocol}
@@ -243,7 +269,7 @@ the comparison.
     $\lVert[A_t,B]\rVert\geq2\lVert A\rVert\lVert B\rVert\sigma$ for
     nonzero $A,B$, then
     \begin{align*}
-        \sigma T_{\mathrm{swap}}(a,b)\leq16\pi e\,t .
+        \sigma T_{\mathrm{swap}}(a,b)\leq8\pi e\,t .
     \end{align*}
 \end{corollary}
 \begin{proof}\leanok
@@ -284,9 +310,9 @@ on the indicated intervals, including controls chosen after observing the bonds.
     A uniform $\mathcal B(a,b;L,d)$ implies $\mathcal S(a,b;t,\varepsilon)$
     whenever $e^{t/L-d}\leq\varepsilon$. The latter estimate persists at
     smaller times and larger errors. In particular the uniform bound with
-    $L=M/(32e)$, $d=mB/(8M)$ and $M>0$ gives
+    $L=M/(16e)$, $d=mB/(8M)$ and $M>0$ gives
     \begin{align*}
-        \mathcal S\big(a,a+m;mB/(512e),e^{-mB/(16M)}\big)
+        \mathcal S\big(a,a+m;mB/(256e),e^{-mB/(16M)}\big)
     \end{align*}
     when $b=a+m$.
 \end{lemma}
@@ -335,7 +361,7 @@ on the indicated intervals, including controls chosen after observing the bonds.
     Almost surely, for all sufficiently large $m$ and all $a+m\leq m^q$,
     the following estimate holds uniformly
     \begin{align*}
-        \mathcal B\big(a,a+m;M_m/(32e),mB_m/(8M_m)\big).
+        \mathcal B\big(a,a+m;M_m/(16e),mB_m/(8M_m)\big).
     \end{align*}
 \end{theorem}
 \begin{proof}\leanok
@@ -368,7 +394,7 @@ on the indicated intervals, including controls chosen after observing the bonds.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:weak_link_mean, lem:weak_link_uniform_signal}
-    Take $B=512eC$ and choose a constant cap $M$ giving this lower bound
+    Take $B=256eC$ and choose a constant cap $M$ giving this lower bound
     on the means. The growth condition holds eventually, giving
     $\rho=B/(16M)$. Intersect the events for positive integer $C$.
     In the identically distributed case, $w_{n+1}(J_0)\to1/J_0$ almost
@@ -454,9 +480,9 @@ on the indicated intervals, including controls chosen after observing the bonds.
     Fix $0<\eta<1$. Almost surely, for all sufficiently large $m$ and all
     $a+m\leq m^q$, one has the uniform estimates
     \begin{align*}
-        \mathcal B\left(a,a+m;\frac{m^\eta}{32\delta e},
+        \mathcal B\left(a,a+m;\frac{m^\eta}{16\delta e},
             \frac{c\delta\eta}{32\log 2}m^{1-\eta}\log m\right),\\
-        \mathcal S\left(a,a+m;\frac{c\eta}{2048e\log 2}m\log m,
+        \mathcal S\left(a,a+m;\frac{c\eta}{1024e\log 2}m\log m,
             \exp\left(-\frac{c\delta\eta}{64\log 2}m^{1-\eta}\log m\right)\right).
     \end{align*}
 \end{theorem}
