@@ -116,6 +116,32 @@ private theorem vanish (f : I → ℂ) (h : ∑ i, f i * star (f i) = 0) : ∀ i
   exact fun i ↦ Complex.normSq_eq_zero.mp
     ((sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Complex.normSq_nonneg _)).mp hh _ (mem_univ i))
 
+/-- A rank-one correlation matrix fixes each vector in its
+decomposition up to a scalar, and fixes the total scalar weight. -/
+theorem scalar_of_correlations {Y : Type} (M : I → Y → ℂ) (y : Y → ℂ)
+    {d : ℝ} (hy : ∃ a, y a ≠ 0)
+    (h : ∀ a b, ∑ i, M i a * star (M i b) = (d : ℂ) * (y a * star (y b))) :
+    ∃ z : I → ℂ, (∀ i a, M i a = z i * y a) ∧ ∑ i, Complex.normSq (z i) = d := by
+  obtain ⟨b, hb⟩ := hy
+  refine ⟨fun i ↦ M i b / y b, ?_, ?_⟩
+  · intro i a
+    let w (j : I) := y b * M j a - y a * M j b
+    have hw (c : Y) : ∑ j, w j * star (M j c) = 0 := by
+      simp only [w, sub_mul, mul_assoc, sum_sub_distrib, ← Finset.mul_sum, h]
+      ring
+    have hv : ∑ j, w j * star (w j) = 0 := by
+      conv_lhs => arg 2; ext j; rhs; unfold w
+      simp only [star_sub, star_mul, mul_sub, ← mul_assoc, sum_sub_distrib, ← Finset.sum_mul, hw,
+        zero_mul, sub_zero]
+    have he : y b * M i a = y a * M i b := sub_eq_zero.mp (vanish _ hv i)
+    field_simp
+    simpa only [mul_comm] using he
+  simp only [map_div₀, ← Finset.sum_div]
+  apply (div_eq_iff ((Complex.normSq_pos.mpr hb).ne')).mpr
+  have he := congrArg Complex.re (h b b)
+  simpa only [Complex.re_sum, Complex.star_def, Complex.mul_conj, Complex.ofReal_re,
+    Complex.re_ofReal_mul] using he
+
 /-- Exact preparation of the target implies the following entrywise
 correlation identity for the unnormalized products. -/
 theorem correlations (hD : 0 < D)
@@ -143,22 +169,17 @@ theorem scalar_branches (hD : 0 < D)
       ∑ i, Complex.normSq (z i) = (D : ℝ) := by
   let o : Fin D := ⟨0, hD⟩
   let M := fun i ↦ A i * B i * C i
-  refine ⟨fun i ↦ M i o o, ?_, ?_⟩
-  · intro i
-    ext u v
-    by_cases huv : u = v
-    · subst v
-      have hz : ∑ j, (M j u u - M j o o) * star (M j u u - M j o o) = 0 := by
-        simp only [M, star_sub, mul_sub, sub_mul, sum_sub_distrib, correlations hD h,
-          and_self, ite_true, sub_self]
-      simpa only [M, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] using
-        sub_eq_zero.mp (vanish _ hz i)
-    have hz : ∑ j, M j u v * star (M j u v) = 0 := by
-      simp only [M, correlations hD h, huv, and_self, ite_false]
-    simpa [M, huv] using vanish _ hz i
-  have he := congrArg Complex.re (correlations hD h o o o o)
-  simpa only [M, Complex.re_sum, Complex.star_def, Complex.mul_conj, Complex.ofReal_re,
-    and_self, ite_true, Complex.natCast_re] using he
+  let W := fun i (x : Pair D) ↦ M i x.1 x.2
+  let y := fun x : Pair D ↦ if x.1 = x.2 then (1 : ℂ) else 0
+  have hw (a b : Pair D) :
+      ∑ i, W i a * star (W i b) = ((D : ℝ) : ℂ) * (y a * star (y b)) := by
+    simp only [W, M, correlations hD h, y, Complex.ofReal_natCast]
+    split_ifs <;> simp_all
+  obtain ⟨z, he, hz⟩ := scalar_of_correlations W y ⟨(o,o), by simp [y]⟩ hw
+  refine ⟨z, ?_, hz⟩
+  intro i
+  ext u v
+  simpa only [W, M, y, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] using he i (u,v)
 
 /-- A nonzero scaled unitary occurs among the interior measurement
 rows reshaped as maps from the source links to the receiver links. -/
@@ -167,6 +188,11 @@ theorem exists_isometry (hD : 0 < D)
     (h : Kraus.map (fun i ↦ branch (A i) (B i) (C i)) (input D) = omegaProj D) :
     ∃ i, ∃ c : ℂ, c ≠ 0 ∧ (B i)ᴴ * B i = c • 1 := by
   obtain ⟨z, he, hz⟩ := scalar_branches hD h
-  exact Relay.exists_rigid hD A B C z he hz (total_mass htp)
+  have hv (i : I) : (A i).det * (B i).det * (C i).det = z i ^ D := by
+    rw [← det_mul, ← det_mul, he, det_smul, det_one, Fintype.card_fin, mul_one]
+  have hne := hz.trans_ne (Nat.cast_ne_zero.mpr hD.ne')
+  obtain ⟨i, _, hi⟩ := Relay.exists_rigid hD A B C z hv hne (by
+    rw [hz, total_mass htp]; ring)
+  exact ⟨i, hi⟩
 
 end QuantumInfo.Repeater.Terminal

@@ -223,6 +223,78 @@ $b=1-\alpha\beta/(24r^2D)$. Since $HKg I=N^2$ this gives the claim.
 The inclusion of a smaller output alphabet costs only $d/D$, because
 all borrowed labels pass through unchanged.
 
+## Exact postselection with nonuniform loans
+
+Let $t$ be the probability of producing the entire pure target at
+dimension $D$ on any selected collection of records. Impose no condition
+on the rest of the protocol. With flat loans the previous joint
+overlap bound gives $t^3\le b$ since every successful record passes
+the test. The [determinant argument](../../QICLean/Channel/Entanglement/Repeater/WeightedReturn.lean)
+gives the stronger bound
+
+$$
+t\le b=1-\frac{\alpha\beta}{24r^2D}
+$$
+
+for **any independent pure pairs on all six links**, returned exactly
+on success. In particular $t\le575/576$ on the crossed $3k,2k$ arms.
+A product Kraus family of total effect at most the identity suffices.
+This includes limits of successful subnormalized outputs on fixed
+spaces. The failed records need not even have a product decomposition.
+
+The precise [Lean theorem](../../QICLean/Circuit/Model/CatalyticBridge.lean)
+is `QuantumCircuit.TwoRelay.Experiment.Filtered.success_le`.
+It bounds the scale $t$ in the equation $\Phi(\sigma)=t\tau$.
+On the $rf$ central input let the state be any unit vector. On the
+return use any full-rank coefficient matrix $L$ of size $f$ with
+$\sum_{ij}|L_{ij}|^2=1$. At the receiver and source apply the same
+invertible filters $P,Q$ to the initial and final pure states,
+identifying the two terminal spaces by local basis permutations.
+The theorem itself allows unnormalized $\sigma,\tau$. When they have
+the same nonzero trace, $t$ is the success probability on the
+normalized states.
+
+For the pair interpretation, use Schmidt bases and omit zero weights
+by choosing the loan sizes to be the Schmidt ranks. Use
+$\Omega_r$ in ket form tensored with the pair $L$ on the central
+input. Separate each terminal's new alphabet of dimension $D$ from
+the borrowed labels. Apply the filter $\sqrt{s}\,\mathrm{diag}(\lambda)$
+on one terminal half of each flat loan of size $s$ with desired
+Schmidt amplitudes $\lambda$. Do this on the direct loan at only
+one of its endpoints. These filters produce the same normalized
+loans on both sides of the transformation. Local choices of Schmidt
+basis can be absorbed into the product operations.
+
+**How the weights cancel.** In each accepted record $x$, incorporate
+$P,Q$ at input and their inverses at output into the terminal matrices.
+The modified matrices $A'_x,C'_x$ have exactly the determinants of
+$A_x,C_x$. Rank one of the accepted state forces
+
+$$
+A'_x W_{xij} C'_x=z_x L_{ij} I_N,\qquad
+\sum_x |z_x|^2=tI/N.
+$$
+
+Keep the budget on the original matrices
+$\sum_{xij}w(A_x)w(C_x)w(W_{xij})\le N^2 I$.
+If $t>0$, some nonzero $z_x L_{ij}$ satisfies
+$t w(A_x) w(C_x) w(W_{xij})\le N^3 |z_x L_{ij}|^2$.
+AM–GM at the two ends then gives
+$t w(W_{xij})\le N|\det W_{xij}|^{2/N}$.
+For this $x$ every other block is proportional to the selected
+one, with coefficients $L_{uv}/L_{ij}$. The full rank of $L$ cancels
+the factor $f$ in the realignment rank budget. Apply the distance
+estimate to $W=W_{xij}$ and conclude from
+$N^2|\det W|^{2/N}\le s(W)^2\le bN w(W)$.
+
+[Compactness](../../QICLean/Circuit/Model/ProductEvent.lean) follows
+by retaining each effect and its output together, normalizing the
+local Kraus factors, and taking a scaled convex hull. The scale is
+bounded by the input dimension plus one. Thus for any fixed choice
+of spectra, exact return at $t=1$ is excluded even from the closure
+when $\alpha\beta>0$. This gives no uniform lower bound on approximate
+return error as the loan spectra and dimensions vary.
+
 ## What the comparison establishes
 
 * [Cui, Ji, Yu and Zeng, Theorem 10, equation (13)](https://arxiv.org/pdf/1602.00401)
@@ -238,8 +310,14 @@ all borrowed labels pass through unchanged.
   itself can leave a macroscopic gap for deterministic distribution.
 * The overlap bound on the full target already holds for arbitrary
   trace-preserving product Kraus families across the four parties.
-  The new uniform comparison permits independent maximally entangled
-  loans. It makes no assertion about postselection or optimal constants.
+  The joint overlap estimate uses maximally entangled loans. Exact
+  success allows arbitrary pure pair spectra. We have no matching
+  construction for the constants in either upper bound.
+* [Gour, Phys. Rev. A 71, 012318](https://journals.aps.org/pra/abstract/10.1103/PhysRevA.71.012318)
+  bounds the G-concurrence obtainable by tripartite remote
+  entanglement distribution. The determinant and AM–GM technique is
+  related. Here the two internal sites are separate, and the
+  realigned rank obstruction persists under exact loan return.
 * [Neven et al.](https://arxiv.org/pdf/2007.06256) give catalytic
   transformations of multipartite states. Allowing arbitrary mixed or
   multipartite catalysts changes the resource model. Even one direct

@@ -547,3 +547,139 @@ measurement record.
     Lemma~\ref{lem:relay_return_score}. Pass to the closure by
     continuity. Use $3x-2\le x^3$ at $x=d/D$ for exact recovery.
 \end{proof}
+
+\begin{lemma}[Successful product records form a compact set of outputs]
+    \label{lem:relay_product_event}
+    \lean{QuantumCircuit.productEvents,
+        QuantumCircuit.Circuit.selected_mem_productEvents,
+        QuantumCircuit.IsFiniteRoundLOCC.mem_productEvents,
+        QuantumCircuit.isCompact_productEvents}
+    \leanok
+    Fix finite input and output spaces at a finite nonempty set of
+    parties and fix the input matrix $\sigma$. The outputs
+    $\sum_i K_i\sigma K_i^*$ for finite families of product matrices
+    satisfying $\sum_i K_i^*K_i\le I$ form a compact set. Selecting
+    any subset of the records of a finite-round LOCC circuit
+    yields an output in this set.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Keep the effect and output together. With $K$ a product of
+    local Hilbert--Schmidt contractions, the pairs
+    $(K^*K,K\sigma K^*)$ form a compact set containing zero.
+    Normalize each local factor in a record. The sum of the
+    resulting coefficients is the sum of squared Hilbert--Schmidt
+    norms, at most the input dimension $n$. The desired set is
+    the projection onto the second coordinate of $(n+1)$ times
+    the compact convex hull, intersected before projection with
+    the closed constraint on the effect. Conversely, every
+    coefficient can be absorbed in one local factor by a square
+    root. Restricting to successful records only decreases the
+    effect in the positive semidefinite order.
+\end{proof}
+
+\begin{lemma}[A determinant certificate for postselection]
+    \label{lem:relay_volume}
+    \lean{Matrix.Relay.acceptance, Matrix.Relay.exists_volume}
+    \lean{Matrix.Relay.volume_trace, Matrix.Relay.probability_le}
+    \uses{lem:relay_interior_isometry}
+    \leanok
+    Suppose $A_i,B_i,C_i$ are square of order $N>0$,
+    $\det A_i\det B_i\det C_i=z_i^N$, some $z_i\ne0$ and
+    $t\sum_i m(A_i)m(B_i)m(C_i)\le N^3\sum_i |z_i|^2$, with
+    $t\ge0$. There is an $i$ with $z_i\ne0$ and
+    \begin{align*}
+        0<m(B_i),\qquad
+        (t m(B_i))^N\le N^N|\det B_i|^2.
+    \end{align*}
+    If $\|B_i\|_1^2\le bN m(B_i)$ for this index and $b\ge0$,
+    then $t\le b$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:relay_interior_isometry}
+    \leanok
+    At some nonzero index the summed inequality holds termwise.
+    Bound $|\det A_i|^{2/N}$ and $|\det C_i|^{2/N}$ by the
+    corresponding mean squared singular values and cancel the
+    positive factors. Finally $N|\det B_i|^{1/N}\le\|B_i\|_1$.
+\end{proof}
+
+\begin{definition}[Filtered pair return]
+    \label{def:relay_filtered}
+    \lean{QuantumInfo.Repeater.Bridge.attach,
+        QuantumInfo.Repeater.Bridge.attach_apply,
+        QuantumInfo.Repeater.Bridge.attach_isometry,
+        QuantumInfo.Repeater.Bridge.attach_mul,
+        QuantumInfo.Repeater.Bridge.attach_tp}
+    \lean{QuantumInfo.Repeater.Borrowed.wave,
+        QuantumInfo.Repeater.Borrowed.projector}
+    \lean{QuantumInfo.Repeater.Borrowed.filtered}
+    \lean{QuantumCircuit.TwoRelay.Experiment.Filtered,
+        QuantumCircuit.TwoRelay.Experiment.Filtered.input,
+        QuantumCircuit.TwoRelay.Experiment.Filtered.target}
+    \uses{def:relay_all_loans}
+    \leanok
+    Use the full alphabet $D$ in Definition~\ref{def:relay_all_loans}.
+    Replace the central input by any pure state of local size $rF$
+    and its return by any pure state with normalized coefficient
+    matrix $L$ of rank $F$. Choose identifications of the two
+    terminal input spaces with their output spaces. Apply invertible
+    filters $P,Q$ at the terminals to both the input and the desired
+    output, using these identifications. Denote the resulting
+    positive matrices by $\sigma,\tau$. They may be unnormalized.
+\end{definition}
+
+\begin{theorem}[Uniform bound on exact success with nonuniform loans]
+    \label{thm:relay_filtered}
+    \lean{QuantumInfo.Repeater.Terminal.scalar_of_correlations}
+    \lean{QuantumInfo.Repeater.Bridge.length_of_return,
+        QuantumInfo.Repeater.Borrowed.product,
+        QuantumInfo.Repeater.Borrowed.accounting,
+        QuantumInfo.Repeater.Borrowed.sum_frob,
+        QuantumInfo.Repeater.Borrowed.balance}
+    \lean{QuantumInfo.Repeater.Borrowed.witness}
+    \lean{QuantumInfo.Repeater.Borrowed.filtered_witness}
+    \lean{QuantumCircuit.TwoRelay.Experiment.Filtered.success_le,
+        QuantumCircuit.TwoRelay.Experiment.Filtered.excluded,
+        QuantumCircuit.TwoRelay.Experiment.Filtered.qubit_success}
+    \uses{def:relay_filtered, lem:relay_product_event, cor:relay_scaled}
+    \leanok
+    In the dimensions of Corollary~\ref{cor:relay_scaled}, if
+    $t\tau$ is a limit of outputs of trace-nonincreasing product
+    Kraus families on $\sigma$, then
+    \begin{align*}
+        t\le 1-\frac{\alpha\beta}{24r^2D}.
+    \end{align*}
+    Thus $\tau$ lies outside the closure of deterministic LOCC
+    outputs for $\alpha,\beta>0$. For normalized states $t$ is
+    the probability of an exact success and can be at most
+    $575/576$ on the crossed $3k,2k$ arms with $r=2$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:relay_product_event, lem:relay_volume, lem:relay_return_score,
+        thm:relay_distance, thm:relay_all_loans}
+    \leanok
+    Use compactness and assume $t>0$. Write $I=D^2HKG$, $N=DHKG$.
+    Absorb the central input by an isometry. The trace bound on
+    the effect gives $\sum_x m(A_x)m(C_x)\sum_{ij}m(B_{xij})
+    \le HKG I^2=N^2I$ for the reshaped matrices of
+    Lemma~\ref{lem:relay_return_score}. Move the terminal filters
+    into their matrices, using the inverses at the outputs.
+    The resulting $A'_x,C'_x$ have the same determinants as
+    $A_x,C_x$, since each filter and its inverse occur with equal
+    multiplicity. Rank one of the accepted output implies
+    \begin{align*}
+        A'_x B_{xij} C'_x=z_x L_{ij} I_N,\qquad
+        \sum_x |z_x|^2=tI/N.
+    \end{align*}
+    Apply Lemma~\ref{lem:relay_volume} over $(x,i,j)$, using
+    $\sum_{ij}|L_{ij}|^2=1$. At the selected nonzero entry the two
+    outside matrices are invertible. Thus all the blocks for
+    this record are proportional to the selected one, with
+    coefficients $L_{uv}/L_{ij}$. The realigned matrix has rank
+    equal to $F$ times the realigned rank of the selected block.
+    Since the former is at most $rF$, the block has at most $r$
+    product terms. Apply Theorem~\ref{thm:relay_distance} with the
+    same rescaling as in Theorem~\ref{thm:relay_all_loans}, then the
+    last assertion of Lemma~\ref{lem:relay_volume}.
+\end{proof}

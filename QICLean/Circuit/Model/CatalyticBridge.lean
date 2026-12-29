@@ -5,18 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Entanglement.Repeater.ReturnedArms
+public import QICLean.Channel.Entanglement.Repeater.WeightedReturn
 public import QICLean.Circuit.Model.Bridge
+public import QICLean.Circuit.Model.ProductEvent
 import QICLean.Circuit.Core.Coarsen
 import QICLean.Channel.KrausMap.KrausFamilyComp
 
 /-!
-# A two-relay obstruction stable under borrowed EPR pairs
+# Two-relay obstructions under borrowed entanglement
 
 A protocol receives an arbitrary extra maximally entangled pair on
 each of the six unordered pairs of parties. It is tested against a
 terminal pair together with the return of all six pairs. The bound
 on the joint overlap is independent of the borrowed dimensions.
+For exact postselection, allow arbitrary invertible changes of
+the two terminal spectra and a nonuniform central pair.
 -/
 
 @[expose] public section
@@ -28,7 +31,7 @@ namespace QuantumCircuit.TwoRelay
 open Matrix ManyBody QuantumInfo QuantumInfo.Repeater Borrowed Finset
 open scoped Matrix Kronecker ComplexOrder
 
-/-- Dimensions of borrowed maximally entangled pairs. A pair of
+/-- Dimensions of borrowed entangled pairs. A pair of
 dimension one represents an unused link. -/
 structure Loan where
   a : ℕ+
@@ -191,38 +194,38 @@ private def apart {X Y G A B : Type} :
 
 private abbrev locals (d : ℕ) := (u : Party) → Matrix (p.after d u) (p.before u) ℂ
 
-private def relay (M : p.locals d) (i j : p.F) : Matrix (p.V × p.H) (p.U × p.K) ℂ :=
+private def relay (w : Terminal.Pair p.center → ℂ) (M : p.locals d) (i j : p.F) :
+    Matrix (p.V × p.H) (p.U × p.K) ℂ :=
   of fun a b ↦ ∑ k : Fin p.center,
     M (true, false) ((a.2.1, b.2.1), i) ((a.1.1, b.1.1), k) *
-    M (true, true) ((a.2.2, b.2.2), j) ((a.1.2, b.1.2), k) *
-    (1 / ((p.center : ℝ).sqrt : ℂ))
+      ∑ l, M (true, true) ((a.2.2, b.2.2), j) ((a.1.2, b.1.2), l) * w (k, l)
 
-private theorem branch_eq (M : p.locals d) :
-    (piKronecker M).submatrix (p.collect d) (Equiv.refl _) * Bridge.insert p.arrange =
-      Borrowed.branch (M (false, false)) (M (false, true)) (p.relay M) := by
+private theorem branch_eq (w : Terminal.Pair p.center → ℂ) (M : p.locals d) :
+    (piKronecker M).submatrix (p.collect d) (Equiv.refl _) * Bridge.attach p.arrange w =
+      Borrowed.branch (M (false, false)) (M (false, true)) (p.relay w M) := by
   ext y x
-  rw [Bridge.effective_apply]
+  rw [Bridge.attach_mul, Fintype.sum_prod_type]
   simp only [submatrix_apply, Equiv.refl_apply, piKronecker_apply,
     Fintype.prod_prod_type, Fintype.prod_bool, collect, arrange, Equiv.coe_fn_mk,
     Borrowed.branch, kroneckerMap_apply, middle, relay, of_apply, Finset.mul_sum]
-  refine sum_congr rfl fun k _ ↦ ?_
+  refine sum_congr rfl fun k _ ↦ sum_congr rfl fun l _ ↦ ?_
   conv_rhs =>
     lhs
     change M (false, false) y.1.1 x.1.1 * M (false, true) y.1.2 x.1.2
   ac_rfl
 
-private theorem effective_rank (M : p.locals d) :
+private theorem effective_rank (w : Terminal.Pair p.center → ℂ) (M : p.locals d) :
     (Bridge.acrossBond (p.incoming.trans apart) (p.outgoing.trans apart)
-      (interior p.outgoing p.incoming (p.relay M))).rank ≤ p.r.val * Fintype.card p.F := by
+      (interior p.outgoing p.incoming (p.relay w M))).rank ≤ p.r.val * Fintype.card p.F := by
   let P : Matrix ((((p.L × p.G) × p.A) × ((p.X × p.G) × p.C)) × p.F) (Fin p.center) ℂ :=
     of fun x k ↦ M (true, false) ((x.1.1.2, x.1.2.2), x.2)
       ((x.1.1.1.1, x.1.2.1.1), k) *
       (1 : Matrix p.G p.G ℂ) x.1.1.1.2 x.1.2.1.2
   let Q : Matrix (Fin p.center) (((p.R × p.B) × (p.Y × p.E)) × p.F) ℂ :=
-    of fun k y ↦ M (true, true) ((y.1.1.2, y.1.2.2), y.2)
-      ((y.1.1.1, y.1.2.1), k) * (1 / ((p.center : ℝ).sqrt : ℂ))
+    of fun k y ↦ ∑ l, M (true, true) ((y.1.1.2, y.1.2.2), y.2)
+      ((y.1.1.1, y.1.2.1), l) * w (k, l)
   have he : Bridge.acrossBond (p.incoming.trans apart) (p.outgoing.trans apart)
-      (interior p.outgoing p.incoming (p.relay M)) = P * Q := by
+      (interior p.outgoing p.incoming (p.relay w M)) = P * Q := by
     ext x y
     simp only [Bridge.acrossBond, Bridge.across, of_apply, Equiv.symm_trans_apply,
       Borrowed.interior, submatrix_apply, Equiv.apply_symm_apply]
@@ -238,36 +241,86 @@ private theorem size_pos : 0 < p.size := by
       (Nat.mul_pos (Nat.mul_pos p.extra.a.pos p.extra.c.pos) p.extra.direct.pos))
     (Nat.mul_pos p.extra.b.pos p.extra.d.pos)
 
-private theorem effective {ρ : Matrix (Config (p.after d)) (Config (p.after d)) ℂ}
-    (h : ρ ∈ p.released d) :
+private theorem product_map {J : Type} [Fintype J] (M : J → p.locals d)
+    (w : Terminal.Pair p.center → ℂ) (σ : Matrix (Input p.V p.U p.G) (Input p.V p.U p.G) ℂ) :
+    Kraus.map (fun i ↦ Borrowed.branch (M i (false, false)) (M i (false, true))
+      (p.relay w (M i))) σ =
+      (Kraus.map (fun i ↦ piKronecker (M i))
+        (Bridge.attach p.arrange w * σ * (Bridge.attach p.arrange w)ᴴ)).submatrix
+        (p.collect d) (p.collect d) := by
+  let K := KrausFamily.mk J fun i ↦ piKronecker (M i)
+  let K' := K.reindex (Equiv.refl _) (p.collect d)
+  let X := Bridge.attach p.arrange w * σ * (Bridge.attach p.arrange w)ᴴ
+  have hm : K'.map X = (K.map X).submatrix (p.collect d) (p.collect d) :=
+    Layer.map_submatrix_of_op (K := K)
+      (K' := K') (Equiv.refl _) (Equiv.refl _) (p.collect d) (fun _ ↦ rfl) X
+  change _ = (K.map X).submatrix (p.collect d) (p.collect d)
+  rw [← hm]
+  simp_rw [← p.branch_eq w]
+  simp only [KrausFamily.map, Kraus.mapLM_apply, Kraus.map, X, conjTranspose_mul,
+    Matrix.mul_assoc]
+  rfl
+
+private theorem product_budget {J : Type} [Fintype J] (M : J → p.locals d)
+    {w : Terminal.Pair p.center → ℂ} (hw : star w ⬝ᵥ w = 1)
+    (ht : (KrausFamily.mk J (fun i ↦ piKronecker (M i))).IsTraceNonincreasing) :
+    ∑ i, frobeniusNormSq (Borrowed.branch (M i (false, false)) (M i (false, true))
+      (p.relay w (M i))) ≤ Fintype.card (Input p.V p.U p.G) := by
+  let B := fun i ↦ Borrowed.branch (M i (false, false)) (M i (false, true))
+    (p.relay w (M i))
+  let A := Bridge.attach p.arrange w
+  have hb := (Complex.le_def.mp (KrausFamily.trace_map_le ht
+    (Matrix.PosSemidef.one.mul_mul_conjTranspose_same A))).1
+  rw [Matrix.mul_one, trace_mul_comm A, Bridge.attach_isometry p.arrange hw,
+    trace_one, Complex.natCast_re] at hb
+  have he : ∑ i, frobeniusNormSq (B i) = (Kraus.map B 1).trace.re := by
+    simp only [frobeniusNormSq_eq_re_trace_mul_conjTranspose, Kraus.map,
+      Matrix.mul_one, Matrix.trace_sum, Complex.re_sum]
+  rw [he, p.product_map, trace_submatrix_equiv, Matrix.mul_one]
+  exact hb
+
+private theorem effective_pair {w : Terminal.Pair p.center → ℂ}
+    (hw : star w ⬝ᵥ w = 1) {σ : Matrix (Input p.V p.U p.G) (Input p.V p.U p.G) ℂ}
+    {ρ : Matrix (Config (p.after d)) (Config (p.after d)) ℂ}
+    (h : ∃ Φ, IsFiniteRoundLOCC Party (X := p.before) (Z := p.after d) Φ ∧
+      Φ (Bridge.attach p.arrange w * σ * (Bridge.attach p.arrange w)ᴴ) = ρ) :
     ∃ (J : Type) (_ : Fintype J) (M : J → p.locals d),
       Kraus.IsTP (fun i ↦ Borrowed.branch (M i (false, false)) (M i (false, true))
-        (p.relay (M i))) ∧
+        (p.relay w (M i))) ∧
       Kraus.map (fun i ↦ Borrowed.branch (M i (false, false)) (M i (false, true))
-        (p.relay (M i))) (density start) = ρ.submatrix (p.collect d) (p.collect d) := by
+        (p.relay w (M i))) σ = ρ.submatrix (p.collect d) (p.collect d) := by
   obtain ⟨Φ, hΦ, rfl⟩ := h
   obtain ⟨c, hc, rfl⟩ := isFiniteRoundLOCC_iff.mp hΦ
   let M : c.Index → p.locals d := fun i ↦ c.partyKraus KrausGate.ev i
   let K := (c.krausFamily KrausGate.ev).reindex (Equiv.refl _) (p.collect d)
   have hk : K.IsTP := (c.isTP_krausFamily KrausGate.ev hc).reindex _ _
-  have ht := Bridge.effective_tp p.arrange (Nat.mul_pos p.r.pos p.extra.bridge.pos) hk
-  have he : (fun i ↦ K.op i * Bridge.insert p.arrange) =
-      fun i ↦ Borrowed.branch (M i (false, false)) (M i (false, true)) (p.relay (M i)) := by
+  have ht := Bridge.attach_tp p.arrange hw hk
+  have he : (fun i ↦ K.op i * Bridge.attach p.arrange w) =
+      fun i ↦ Borrowed.branch (M i (false, false)) (M i (false, true)) (p.relay w (M i)) := by
     funext i
     change (c.kraus KrausGate.ev i).submatrix (p.collect d) (Equiv.refl _) *
-      Bridge.insert p.arrange = _
+      Bridge.attach p.arrange w = _
     rw [c.kraus_eq_piKronecker_partyKraus KrausGate.ev i]
-    exact p.branch_eq _
+    exact p.branch_eq w _
   refine ⟨c.Index, inferInstance, M, he ▸ ht, ?_⟩
-  rw [← he]
-  have hm : K.map p.initial =
-      ((c.map KrausGate.ev) p.initial).submatrix (p.collect d) (p.collect d) :=
-    Layer.map_submatrix_of_op (K := c.krausFamily KrausGate.ev)
-      (K' := K) (Equiv.refl _) (Equiv.refl _) (p.collect d) (fun _ ↦ rfl) p.initial
-  rw [← hm]
-  simp only [KrausFamily.map, Kraus.mapLM_apply, Kraus.map, initial, conjTranspose_mul,
-    Matrix.mul_assoc]
+  rw [p.product_map]
+  have hM : (fun i ↦ piKronecker (M i)) = c.kraus KrausGate.ev := by
+    funext i
+    exact (c.kraus_eq_piKronecker_partyKraus KrausGate.ev i).symm
+  rw [hM]
   rfl
+
+private theorem effective {ρ : Matrix (Config (p.after d)) (Config (p.after d)) ℂ}
+    (h : ρ ∈ p.released d) :
+    ∃ (J : Type) (_ : Fintype J) (M : J → p.locals d),
+      Kraus.IsTP (fun i ↦ Borrowed.branch (M i (false, false)) (M i (false, true))
+        (p.relay (omegaVec p.center) (M i))) ∧
+      Kraus.map (fun i ↦ Borrowed.branch (M i (false, false)) (M i (false, true))
+        (p.relay (omegaVec p.center) (M i))) (density start) =
+        ρ.submatrix (p.collect d) (p.collect d) :=
+  p.effective_pair (w := omegaVec p.center)
+    (by rw [star_omegaVec, omegaVec_dotProduct_self (Nat.mul_pos p.r.pos p.extra.bridge.pos)])
+    (σ := density start) h
 
 private theorem score (hd : 0 < d) (hle : d ≤ p.D) {b : ℝ} (hb : 0 ≤ b)
     (hs : ∀ B, Bridge.Length (p.incoming.trans apart) (p.outgoing.trans apart) p.r B →
@@ -286,8 +339,8 @@ private theorem score (hd : 0 < d) (hle : d ≤ p.D) {b : ℝ} (hb : 0 ≤ b)
   let a : Fin d ↪ p.Z := ⟨Fin.castLE hle, Fin.castLE_injective hle⟩
   have hx := smaller p.rows p.outgoing p.incoming (p.incoming.trans apart)
     (p.outgoing.trans apart) p.size_pos hb hs a (fun i ↦ M i (false, false))
-    (fun i ↦ M i (false, true)) (fun i ↦ p.relay (M i))
-    (fun i ↦ p.effective_rank (M i)) ht
+    (fun i ↦ M i (false, true)) (fun i ↦ p.relay (omegaVec p.center) (M i))
+    (fun i ↦ p.effective_rank (omegaVec p.center) (M i)) ht
   rw [he, Fintype.card_fin, Fintype.card_fin] at hx
   change ((d : ℝ) / p.D * (p.target d * ρ).trace.re) ^ 3 ≤ b
   rw [← trace_submatrix_equiv (p.collect d) (p.target d * ρ),
@@ -310,19 +363,19 @@ private theorem cancel (α β : ℕ) :
   push_cast
   field_simp
 
-/-- A uniform upper bound on the probability of passing the joint
-test for a terminal pair and all six returns. It holds in the
-closure of finite-round LOCC, independently of the loan dimensions. -/
-theorem dimension_overlap (hd : 0 < d) (hle : d ≤ p.D) {α β : ℕ} (ha : 0 < α)
+private theorem coeff_nonneg {α β : ℕ}
     (hl : (p.r.val - 1) * p.l.val + α ≤ p.m.val)
-    (hh : p.h.val + β ≤ p.r.val * p.n.val)
-    {ρ : Matrix (Config (p.after d)) (Config (p.after d)) ℂ} (h : ρ ∈ closure (p.released d)) :
-    ((d : ℝ) / p.D * (p.target d * ρ).trace.re) ^ 3 ≤ Bridge.coefficient p.D p.r α β := by
-  have hb : 0 ≤ Bridge.coefficient p.D p.r α β :=
+    (hh : p.h.val + β ≤ p.r.val * p.n.val) :
+    0 ≤ Bridge.coefficient p.D p.r α β :=
     Bridge.coefficient_nonneg (finProdFinEquiv (m := p.m.val) (n := p.n.val)).symm
       p.r.pos (by rw [Fintype.card_fin]; omega) (by rw [Fintype.card_fin]; omega)
-  apply p.score hd hle hb _ h
-  intro M hB
+
+private theorem bound {α β : ℕ} (ha : 0 < α)
+    (hl : (p.r.val - 1) * p.l.val + α ≤ p.m.val)
+    (hh : p.h.val + β ≤ p.r.val * p.n.val)
+    (M : Matrix (Fin p.size) (Fin p.size) ℂ)
+    (hB : Bridge.Length (p.incoming.trans apart) (p.outgoing.trans apart) p.r M) :
+    traceNorm M ^ 2 ≤ Bridge.coefficient p.D p.r α β * p.size * Relay.mass M := by
   rw [← p.cancel α β]
   apply hB.trace_coefficient p.size_pos p.r.pos (Nat.mul_pos ha p.left_pos)
   · have he : Fintype.card ((p.L × p.G) × p.A) = p.l.val * p.left := by
@@ -341,6 +394,16 @@ theorem dimension_overlap (hd : 0 < d) (hle : d ≤ p.D) {α β : ℕ} (ha : 0 <
       ac_rfl
     rw [he, hi, ← Nat.mul_assoc p.r.val p.n.val p.right, ← Nat.add_mul]
     exact Nat.mul_le_mul_right _ hh
+
+/-- A uniform upper bound on the probability of passing the joint
+test for a terminal pair and all six returns. It holds in the
+closure of finite-round LOCC, independently of the loan dimensions. -/
+theorem dimension_overlap (hd : 0 < d) (hle : d ≤ p.D) {α β : ℕ} (ha : 0 < α)
+    (hl : (p.r.val - 1) * p.l.val + α ≤ p.m.val)
+    (hh : p.h.val + β ≤ p.r.val * p.n.val)
+    {ρ : Matrix (Config (p.after d)) (Config (p.after d)) ℂ} (h : ρ ∈ closure (p.released d)) :
+    ((d : ℝ) / p.D * (p.target d * ρ).trace.re) ^ 3 ≤ Bridge.coefficient p.D p.r α β :=
+  p.score hd hle (p.coeff_nonneg hl hh) (p.bound ha hl hh) h
 
 /-- At the full cut the loan dimensions and the terminal scaling factor
 both disappear. -/
@@ -382,7 +445,7 @@ theorem receiver_cut (hd : 0 < d) {ρ : Matrix (Config (p.after d)) (Config (p.a
   obtain ⟨J, hJ, M, ht, he⟩ := p.effective hρ
   let _ : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
   have hx := terminal_cut (fun i ↦ M i (false, false))
-    (fun i ↦ M i (false, true)) (fun i ↦ p.relay (M i)) ht
+    (fun i ↦ M i (false, true)) (fun i ↦ p.relay (omegaVec p.center) (M i)) ht
   have hv : Fintype.card p.V = p.D * Fintype.card p.K := by
     simp only [V, L, R, K, Fintype.card_prod, Fintype.card_fin, D, p.balanced]
     ac_rfl
@@ -419,6 +482,101 @@ theorem qubit_loss {k : ℕ} (hk : 0 < k) (hm : p.m.val = 3 * k) (hn : p.n.val =
   push_cast at he
   have hv : (288 : ℝ) * d ≤ 1727 * (k : ℝ) ^ 2 := by nlinarith only [he]
   exact_mod_cast hv
+
+/-- Extra data for an exact return. Identify the two incoming
+terminal spaces with their equal-sized output spaces. Apply the same
+invertible filter on the corresponding input and output terminal.
+The absorbed central input is any unit vector. The central output
+can have any full-rank normalized coefficient matrix. The filtered
+boundary states need not have trace one. -/
+structure Filtered where
+  a : p.V × p.G ≃ (p.Z × p.K) × p.G
+  b : p.U × p.G ≃ (p.Z × p.H) × p.G
+  P : Matrix ((p.Z × p.K) × p.G) ((p.Z × p.K) × p.G) ℂ
+  Q : Matrix ((p.Z × p.H) × p.G) ((p.Z × p.H) × p.G) ℂ
+  hP : ∃ P', P' * P = 1
+  hQ : ∃ Q', Q' * Q = 1
+  w : Terminal.Pair p.center → ℂ
+  hw : star w ⬝ᵥ w = 1
+  C : Matrix p.F p.F ℂ
+  hc : ∑ i, ∑ j, Complex.normSq (C i j) = 1
+  hC : C.rank = Fintype.card p.F
+
+namespace Filtered
+
+variable {p} (u : p.Filtered)
+
+/-- Filtered source, with the central input attached. -/
+def input : Matrix (Config p.before) (Config p.before) ℂ :=
+  let J := Bridge.attach p.arrange u.w
+  J * filtered (u.P.submatrix u.a u.a) (u.Q.submatrix u.b u.b) (density start) * Jᴴ
+
+/-- Filtered return with the specified central pair. -/
+def target : Matrix (Config (p.after p.D)) (Config (p.after p.D)) ℂ :=
+  (filtered u.P u.Q (projector u.C)).submatrix (p.collect p.D).symm (p.collect p.D).symm
+
+private theorem exact_witness {t : ℝ} (ht : 0 < t)
+    (h : (t : ℂ) • u.target ∈ closure (productEvents Party (Y := p.after p.D) u.input)) :
+    ∃ M, Bridge.Length (p.incoming.trans apart) (p.outgoing.trans apart) p.r M ∧
+      0 < Relay.mass M ∧ (t * Relay.mass M) ^ p.size ≤ Relay.volume M := by
+  rw [(isCompact_productEvents (Y := p.after p.D) u.input).isClosed.closure_eq] at h
+  obtain ⟨J, _, M, hm, he⟩ := h
+  obtain ⟨P', hP⟩ := u.hP
+  obtain ⟨Q', hQ⟩ := u.hQ
+  refine filtered_witness u.a u.b hP hQ (fun i ↦ M i (false, false))
+    (fun i ↦ M i (false, true)) (fun i ↦ p.relay u.w (M i))
+    p.rows p.outgoing p.incoming _ _ p.size_pos u.hc u.hC
+    (fun i ↦ p.effective_rank u.w (M i)) (p.product_budget M u.hw hm) ht ?_
+  rw [p.product_map]
+  unfold input at he
+  rw [he]
+  ext x y
+  simp only [target, submatrix_apply, Matrix.smul_apply, Equiv.symm_apply_apply]
+
+/-- Upper bound on the scale of an exact return. For normalized
+states this is the total probability of success. No conditions
+are placed on the failed records. The same bound holds for limits
+of subnormalized successful outputs at fixed local dimensions. -/
+theorem success_le {α β : ℕ} (ha : 0 < α)
+    (hl : (p.r.val - 1) * p.l.val + α ≤ p.m.val)
+    (hh : p.h.val + β ≤ p.r.val * p.n.val) {t : ℝ}
+    (h : (t : ℂ) • u.target ∈ closure (productEvents Party (Y := p.after p.D) u.input)) :
+    t ≤ Bridge.coefficient p.D p.r α β := by
+  have hb := p.coeff_nonneg hl hh
+  by_cases ht : 0 < t
+  · obtain ⟨M, hM, hm, hv⟩ := u.exact_witness ht h
+    exact Relay.probability_le p.size_pos hb hm hv (p.bound ha hl hh M hM)
+  exact (le_of_not_gt ht).trans hb
+
+/-- In particular, the exact terminal pair with all returns is
+outside the closure of the deterministic outputs. -/
+theorem excluded {α β : ℕ} (ha : 0 < α) (hb : 0 < β)
+    (hl : (p.r.val - 1) * p.l.val + α ≤ p.m.val)
+    (hh : p.h.val + β ≤ p.r.val * p.n.val) :
+    u.target ∉ closure {ρ | ∃ Φ, IsFiniteRoundLOCC Party (X := p.before)
+      (Z := p.after p.D) Φ ∧ Φ u.input = ρ} := by
+  intro h
+  refine (Bridge.coefficient_lt_one (Nat.mul_pos p.m.pos p.n.pos)
+    p.r.pos ha hb).not_ge (u.success_le ha hl hh ?_)
+  rw [Complex.ofReal_one, one_smul]
+  refine closure_mono ?_ h
+  rintro ρ ⟨Φ, hΦ, rfl⟩
+  exact hΦ.mem_productEvents _
+
+/-- For the crossed `3k,2k` arms this controls the probability
+itself, without taking a cube root. -/
+theorem qubit_success {k : ℕ} (hk : 0 < k) (hm : p.m.val = 3 * k) (hn : p.n.val = 2 * k)
+    (hl : p.l.val = 2 * k) (hh : p.h.val = 3 * k) (hr : p.r.val = 2) {t : ℝ}
+    (h : (t : ℂ) • u.target ∈ closure (productEvents Party (Y := p.after p.D) u.input)) :
+    t ≤ 575 / 576 := by
+  refine (u.success_le (β := k) hk (by rw [hr, hl, hm]; omega)
+    (by rw [hr, hh, hn]; omega) h).trans_eq ?_
+  rw [Bridge.coefficient, D, hm, hn, hr]
+  push_cast
+  field_simp
+  ring
+
+end Filtered
 
 end Experiment
 

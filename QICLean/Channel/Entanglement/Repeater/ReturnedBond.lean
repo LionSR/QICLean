@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-
 public import QICLean.Channel.Entanglement.Repeater.Fidelity
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Analysis.TraceInequality.ProductApproximation
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Channel.Schmidt.Rank
 import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.TraceNorm.WeightedRectangular
@@ -287,6 +287,46 @@ private theorem across_bond_pair [DecidableEq F] (W : F → F → Matrix (Fin D)
 end Reshape
 
 variable [Finite X] [Finite Y] [Finite L] [Finite R]
+
+/-- If a branch returns a full-Schmidt-rank pure bond exactly,
+the rank budget for that bond cancels. Its spectrum is immaterial. -/
+theorem length_of_return {A C : Matrix (Fin D) (Fin D) ℂ}
+    {P : Matrix F F ℂ} (hp : P.rank = Fintype.card F)
+    {W : F → F → Matrix (Fin D) (Fin D) ℂ}
+    (h : (acrossBond e f W).rank ≤ r * Fintype.card F)
+    {z : ℂ} (he : ∀ i j, A * W i j * C = (z * P i j) • 1)
+    {i j : F} (hz : z * P i j ≠ 0) : Length e f r (W i j) := by
+  have hd : A.det * (W i j).det * C.det ≠ 0 := by
+    rw [← det_mul, ← det_mul, he, det_smul, det_one, mul_one]
+    exact pow_ne_zero _ hz
+  have ha : IsUnit A := (isUnit_iff_isUnit_det _).mpr <| isUnit_iff_ne_zero.mpr fun h₀ ↦
+    hd (by rw [h₀, zero_mul, zero_mul])
+  have hc : IsUnit C := (isUnit_iff_isUnit_det _).mpr <| isUnit_iff_ne_zero.mpr fun h₀ ↦
+    hd (by rw [h₀, mul_zero])
+  have hs (u v : F) : P i j • W u v = P u v • W i j := by
+    apply ha.mul_left_cancel
+    apply hc.mul_right_cancel
+    rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mul, he, he,
+      smul_smul, smul_smul]
+    congr 1
+    ring
+  have hr : P i j • acrossBond e f W = across e f (W i j) ⊗ₖ P := by
+    ext x y
+    have hm := congrArg (fun M : Matrix (Fin D) (Fin D) ℂ ↦
+      M (f.symm (x.1.1, y.1.1)) (e.symm (x.1.2, y.1.2))) (hs x.2 y.2)
+    simpa only [acrossBond, across, of_apply, kroneckerMap_apply, Matrix.smul_apply,
+      smul_eq_mul, mul_comm] using hm
+  have hn : P i j ≠ 0 := fun h₀ ↦ hz (by rw [h₀, mul_zero])
+  rw [← rank_smul_of_mem_nonZeroDivisors _ (mem_nonZeroDivisors_of_ne_zero hn),
+    hr, rank_kronecker, hp] at h
+  let _ : Nonempty F := ⟨i⟩
+  have hx := Nat.le_of_mul_le_mul_right h Fintype.card_pos
+  obtain ⟨M, hm, heq⟩ := of_rank e f hx
+  have hw : M = W i j := by
+    ext a b
+    have he' := congrArg (fun B ↦ B ((f a).1, (e b).1) ((f a).2, (e b).2)) heq
+    simpa only [across, of_apply, Prod.mk.eta, Equiv.symm_apply_apply] using he'
+  rwa [← hw]
 
 /-- Any trace norm estimate at length `r` holds at length `r |F|`
 before contracting a borrowed pair of dimension `|F|`. The right

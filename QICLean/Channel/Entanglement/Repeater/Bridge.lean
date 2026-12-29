@@ -34,31 +34,47 @@ section Insert
 
 variable {I : Type} [DecidableEq I]
 
-/-- Append a normalized maximally entangled pair on the bridge.
-`σ` arranges the coordinates by party. -/
-def insert (σ : I × Pair r ≃ H) : Matrix H I ℂ :=
-  Matrix.of fun h u ↦ if (σ.symm h).1 = u then omegaVec r (σ.symm h).2 else 0
+/-- Append an arbitrary pure vector on the bridge and arrange the
+coordinates by party. -/
+def attach (σ : I × Pair r ≃ H) (w : Pair r → ℂ) : Matrix H I ℂ :=
+  Matrix.of fun h u ↦ if (σ.symm h).1 = u then w (σ.symm h).2 else 0
+
+theorem attach_apply (σ : I × Pair r ≃ H) (w : Pair r → ℂ) (x : I) (j : Pair r) (u : I) :
+    attach σ w (σ (x, j)) u = if x = u then w j else 0 := by
+  simp [attach]
+
+/-- Append a normalized maximally entangled pair on the bridge. -/
+def insert (σ : I × Pair r ≃ H) : Matrix H I ℂ := attach σ (omegaVec r)
 
 theorem insert_apply (σ : I × Pair r ≃ H) (x : I) (j : Pair r) (u : I) :
-    insert σ (σ (x, j)) u = if x = u then omegaVec r j else 0 := by
-  simp [insert]
+    insert σ (σ (x, j)) u = if x = u then omegaVec r j else 0 :=
+  attach_apply _ _ _ _ _
 
 variable [Fintype H]
 
-theorem insert_isometry [Finite I] (hr : 0 < r) (σ : I × Pair r ≃ H) :
-    (insert σ)ᴴ * insert σ = 1 := by
+theorem attach_isometry [Finite I] (σ : I × Pair r ≃ H) {w : Pair r → ℂ}
+    (hw : star w ⬝ᵥ w = 1) : (attach σ w)ᴴ * attach σ w = 1 := by
   let _ := Fintype.ofFinite I
-  have ht : ∑ j : Pair r, star (omegaVec r j) * omegaVec r j = 1 := by
-    change star (omegaVec r) ⬝ᵥ omegaVec r = 1
-    rw [star_omegaVec, omegaVec_dotProduct_self hr]
+  have ht : ∑ j : Pair r, star (w j) * w j = 1 := hw
   ext u v
   rw [Matrix.mul_apply, ← σ.sum_comp, Fintype.sum_prod_type]
   by_cases h : u = v
   · subst v
-    simp only [conjTranspose_apply, insert_apply, apply_ite star, star_zero,
+    simp only [conjTranspose_apply, attach_apply, apply_ite star, star_zero,
       ite_mul, mul_ite, zero_mul, mul_zero]
     simpa [Matrix.one_apply] using ht
-  simp [insert_apply, h, Ne.symm h, ite_mul, mul_ite]
+  simp [attach_apply, h, Ne.symm h, ite_mul, mul_ite]
+
+theorem insert_isometry [Finite I] (hr : 0 < r) (σ : I × Pair r ≃ H) :
+    (insert σ)ᴴ * insert σ = 1 :=
+  attach_isometry σ (w := omegaVec r) (by rw [star_omegaVec, omegaVec_dotProduct_self hr])
+
+theorem attach_mul {O : Type} [Finite I]
+    (σ : I × Pair r ≃ H) (w : Pair r → ℂ) (K : Matrix O H ℂ) (y : O) (x : I) :
+    (K * attach σ w) y x = ∑ j, K y (σ (x, j)) * w j := by
+  let _ := Fintype.ofFinite I
+  rw [Matrix.mul_apply, ← σ.sum_comp, Fintype.sum_prod_type, sum_comm]
+  simp only [attach_apply, mul_ite, mul_zero, Fintype.sum_ite_eq']
 
 end Insert
 
@@ -88,11 +104,7 @@ def Length (e : Fin D ≃ X × Y) (f : Fin D ≃ L × R) (r : ℕ)
 theorem effective_apply {I O : Type} [Finite I] [DecidableEq I]
     (σ : I × Pair r ≃ H) (K : Matrix O H ℂ) (y : O) (x : I) :
     (K * insert σ) y x = ∑ j : Fin r, K y (σ (x, j, j)) * (1 / ((r : ℝ).sqrt : ℂ)) := by
-  let _ := Fintype.ofFinite I
-  rw [Matrix.mul_apply, ← σ.sum_comp, Fintype.sum_prod_type]
-  rw [sum_comm]
-  simp only [insert_apply, mul_ite, mul_zero, Fintype.sum_ite_eq']
-  rw [Fintype.sum_prod_type]
+  rw [insert, attach_mul, Fintype.sum_prod_type]
   simp only [omegaVec_apply, mul_ite, mul_zero, Fintype.sum_ite_eq]
 
 theorem ProductBranch.effective {K : Matrix (Pair D) H ℂ}
@@ -109,13 +121,19 @@ theorem ProductBranch.effective {K : Matrix (Pair D) H ℂ}
 
 variable [Fintype J] [DecidableEq H] {K : J → Matrix (Pair D) H ℂ}
 
-theorem effective_tp {I O : Type} [Finite I] [DecidableEq I] [Fintype O]
-    {K : J → Matrix O H ℂ} (σ : I × Pair r ≃ H) (hr : 0 < r) (htp : Kraus.IsTP K) :
-    Kraus.IsTP (fun j ↦ K j * insert σ) := by
+theorem attach_tp {I O : Type} [Finite I] [DecidableEq I] [Fintype O]
+    {K : J → Matrix O H ℂ} (σ : I × Pair r ≃ H) {w : Pair r → ℂ}
+    (hw : star w ⬝ᵥ w = 1) (htp : Kraus.IsTP K) :
+    Kraus.IsTP (fun j ↦ K j * attach σ w) := by
   unfold Kraus.IsTP at *
   simp only [conjTranspose_mul, Matrix.mul_assoc]
   simp_rw [← Matrix.mul_assoc (K _)ᴴ]
-  rw [← Matrix.mul_sum, ← Matrix.sum_mul, htp, Matrix.one_mul, insert_isometry hr]
+  rw [← Matrix.mul_sum, ← Matrix.sum_mul, htp, Matrix.one_mul, attach_isometry σ hw]
+
+theorem effective_tp {I O : Type} [Finite I] [DecidableEq I] [Fintype O]
+    {K : J → Matrix O H ℂ} (σ : I × Pair r ≃ H) (hr : 0 < r) (htp : Kraus.IsTP K) :
+    Kraus.IsTP (fun j ↦ K j * insert σ) :=
+  attach_tp σ (w := omegaVec r) (by rw [star_omegaVec, omegaVec_dotProduct_self hr]) htp
 
 omit [DecidableEq H] in
 theorem effective_map (σ : Links D × Pair r ≃ H) (K : J → Matrix (Pair D) H ℂ) :

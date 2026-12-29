@@ -248,13 +248,13 @@ def interior (i j : F) : Matrix (Fin N) (Fin N) ℂ :=
   (lift (W i j) G).submatrix q s
 
 omit [Fintype F] [Fintype Z] in
-private theorem product (i j : F) :
+theorem product (i j : F) :
     receiver p q T * interior q s W i j * sender p s S =
       (matrix T S (W i j)).submatrix p p := by
   unfold receiver interior sender matrix
   rw [submatrix_mul_equiv, submatrix_mul_equiv]
 
-private theorem accounting :
+theorem accounting :
     mass (receiver p q T) * (∑ i, ∑ j, mass (interior q s W i j)) * mass (sender p s S) =
       (Fintype.card H * Fintype.card K * Fintype.card G : ℝ) *
       frobeniusNormSq (branch T S W) := by
@@ -349,7 +349,7 @@ private theorem weighted_score [Nonempty P] [Nonempty Q] (x : P ↪ A) (y : Q �
     ← Complex.ofReal_inv, ← Complex.ofReal_inv, Complex.re_ofReal_mul, Complex.re_ofReal_mul]
   field_simp
 
-private theorem sum_frob [DecidableEq A] (ht : Kraus.IsTP M) :
+theorem sum_frob [DecidableEq A] (ht : Kraus.IsTP M) :
     ∑ j, frobeniusNormSq (M j) = (Fintype.card A : ℝ) := by
   unfold Kraus.IsTP at ht
   simp_rw [frobenius_gram]
@@ -384,6 +384,28 @@ variable [Fintype J] [DecidableEq U] [DecidableEq V]
   {N r : ℕ} {X Y L R : Type}
   [Finite X] [Finite Y] [Finite L] [Finite R]
 
+omit [DecidableEq U] [DecidableEq V] [DecidableEq G] [DecidableEq K] [DecidableEq H]
+    [Nonempty V] [Nonempty U] [Nonempty G] in
+theorem balance (q : Fin N ≃ (V × G) × H) (s : Fin N ≃ (U × G) × K) :
+    (Fintype.card H * Fintype.card K * Fintype.card G : ℝ) *
+      Fintype.card (V × U × G) = (N : ℝ) ^ 2 ∧
+    (Fintype.card (Input V U G) : ℝ) = (Fintype.card (V × U × G) : ℝ) ^ 2 := by
+  let I := (Fintype.card (V × U × G) : ℝ)
+  let H' := (Fintype.card H * Fintype.card K * Fintype.card G : ℝ)
+  have he : H' * I = (N : ℝ) ^ 2 := by
+    have hq : (Fintype.card ((V × G) × H) : ℝ) = N :=
+      by exact_mod_cast (Fintype.card_congr q).symm.trans (Fintype.card_fin N)
+    have hs : (Fintype.card ((U × G) × K) : ℝ) = N :=
+      by exact_mod_cast (Fintype.card_congr s).symm.trans (Fintype.card_fin N)
+    conv_rhs => rw [sq]; lhs; rw [← hq]
+    conv_rhs => rhs; rw [← hs]
+    simp only [I, H', Fintype.card_prod, Nat.cast_mul]
+    ring
+  have hi : (Fintype.card (Input V U G) : ℝ) = I ^ 2 := by
+    simp only [I, Input, Fintype.card_prod, Nat.cast_mul]
+    ring
+  exact ⟨he, hi⟩
+
 omit [DecidableEq K] [DecidableEq H] in
 /-- With all returned arms and the direct pair accounted for, a
 trace norm bound on the enlarged interior matrices bounds the
@@ -403,20 +425,7 @@ theorem principle (p : Fin N ≃ Row Z H K G) (q : Fin N ≃ (V × G) × H)
   have hj : Fintype.card (Row Z H K G) = N :=
     (Fintype.card_congr p).symm.trans (Fintype.card_fin N)
   let _ : Nonempty (Row Z H K G) := ⟨p ⟨0, hN⟩⟩
-  let I := (Fintype.card (V × U × G) : ℝ)
-  let H' := (Fintype.card H * Fintype.card K * Fintype.card G : ℝ)
-  have he : H' * I = (N : ℝ) ^ 2 := by
-    have hq : (Fintype.card ((V × G) × H) : ℝ) = N :=
-      by exact_mod_cast (Fintype.card_congr q).symm.trans (Fintype.card_fin N)
-    have hs : (Fintype.card ((U × G) × K) : ℝ) = N :=
-      by exact_mod_cast (Fintype.card_congr s).symm.trans (Fintype.card_fin N)
-    conv_rhs => rw [sq]; lhs; rw [← hq]
-    conv_rhs => rhs; rw [← hs]
-    simp only [I, H', Fintype.card_prod, Nat.cast_mul]
-    ring
-  have hi : (Fintype.card (Input V U G) : ℝ) = I ^ 2 := by
-    simp only [I, Input, Fintype.card_prod, Nat.cast_mul]
-    ring
+  obtain ⟨he, hi⟩ := balance q s
   have hx := returned_overlap e f (mul_nonneg hb (Nat.cast_nonneg N)) bound
     (fun j ↦ receiver p q (T j)) (fun j ↦ sender p s (S j))
     (fun j ↦ interior q s (W j)) h

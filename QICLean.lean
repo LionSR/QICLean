@@ -821,6 +821,7 @@ public import QICLean.Channel.Entanglement.Repeater.Relays
 public import QICLean.Channel.Entanglement.Repeater.ReturnedArms
 public import QICLean.Channel.Entanglement.Repeater.ReturnedBond
 public import QICLean.Channel.Entanglement.Repeater.TerminalRigidity
+public import QICLean.Channel.Entanglement.Repeater.WeightedReturn
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 public import QICLean.Channel.Entanglement.SchmidtNumber
 public import QICLean.Channel.Entanglement.SchmidtNumberCompact
@@ -1262,6 +1263,7 @@ public import QICLean.Circuit.Model.NetworkOutputs
 public import QICLean.Circuit.Model.NetworkResources
 public import QICLean.Circuit.Model.NetworkSetup
 public import QICLean.Circuit.Model.OperationalDistillability
+public import QICLean.Circuit.Model.ProductEvent
 public import QICLean.Circuit.Model.ProductPreparation
 public import QICLean.Circuit.Model.ProgramLOCC
 public import QICLean.Circuit.Model.Protocol
