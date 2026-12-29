@@ -1,0 +1,120 @@
+\section{Full Schmidt number from independent singlet fractions}
+\label{sec:full_schmidt_products}
+
+A state of Schmidt number below the local dimension admits
+an ensemble of singular coefficient matrices. Their null vectors
+can vary with the ensemble member. We use each of them to project
+out part of the trace functional before summing.
+
+\begin{lemma}[A weighted projection]
+    \label{lem:full_weight}
+    \uses{def:has_schmidt_number_le}
+    \lean{Matrix.FullDimension.eye, Matrix.FullDimension.projector,
+        Matrix.FullDimension.eye_norm, Matrix.FullDimension.projector_trace,
+        Matrix.FullDimension.projector_kernel, Matrix.FullDimension.singular,
+        Matrix.FullDimension.projector_bound, Matrix.FullDimension.ensemble_iff,
+        Matrix.FullDimension.test, Matrix.FullDimension.deficient}
+    \leanok
+    In local dimension $D$ write $E=\operatorname{vec}(I_D)$
+    and $W_u=\operatorname{vec}(uu^*)$. Suppose $C\ge0$,
+    $B=B^*$, $BE=E$ and $CB=vI$ with $v>0$.
+    Let $s>0$ bound $D\langle W_u,BW_u\rangle$ for unit $u$.
+    For any vector $x$ of Schmidt rank below $D$,
+    \begin{align*}
+      sv|\langle E,x\rangle|^2
+      &\le D(s-1)\langle x,Cx\rangle .
+    \end{align*}
+    A sufficient condition on $s$ is
+    $D\sum_{j,k}|B_{ij,kl}|\le s$ for every $i,l$.
+    Under this condition every $\rho$ of Schmidt number below
+    $D$ satisfies
+    $sv\langle E,\rho E\rangle\le D(s-1)\operatorname{Tr}(C\rho)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Choose a unit right null vector $u$ of the coefficient matrix
+    of $x$. Thus $\langle W_u,x\rangle=0$. Put
+    $z=sE-DBW_u$. Then $Cz=v(sE-DW_u)$ and
+    \begin{align*}
+      \langle z,Cz\rangle
+      &=v(s^2D-2sD+D^2\langle W_u,BW_u\rangle)
+        \le svD(s-1).
+    \end{align*}
+    Apply Cauchy--Schwarz in the form defined by $C$ to $z,x$
+    and divide by $sv$. For the sufficient condition, use
+    $2|u_i u_j u_k u_l|\le |u_i u_l|^2+|u_j u_k|^2$.
+    The two sums agree by Hermiticity and are bounded by
+    the assumed row sums. Sum the vector inequality over
+    any ensemble witnessing the Schmidt number.
+\end{proof}
+
+\begin{theorem}[Product witness]
+    \label{thm:full_product}
+    \lean{Matrix.FullDimension.Pair, Matrix.FullDimension.inverseTest,
+        Matrix.FullDimension.directTest, Matrix.FullDimension.test_letter,
+        Matrix.FullDimension.Word, Matrix.FullDimension.gather,
+        Matrix.FullDimension.gather_apply, Matrix.FullDimension.gather_mul,
+        Matrix.FullDimension.gather_trace, Matrix.FullDimension.gather_test,
+        Matrix.FullDimension.gather_posSemidef, Matrix.FullDimension.score,
+        Matrix.FullDimension.product_witness,
+        Matrix.FullDimension.two_le_of_deficient, Matrix.FullDimension.obstruction,
+        Matrix.FullDimension.ratio, Matrix.FullDimension.ratio_spec,
+        Matrix.FullDimension.full, Matrix.FullDimension.upper}
+    \leanok
+    Suppose $\rho=\bigotimes_i \rho_i$ with the local registers
+    of each party collected into words. Let $d_i\ge2$ be the
+    local dimensions, $D=\prod_i d_i$ and $P_i$ the normalized
+    maximally entangled projectors. Write
+    $F_i=\operatorname{Tr}(P_i\rho_i)$ and take each $\rho_i$
+    of unit trace. If the Schmidt number of $\rho$ is below $D$,
+    then for every $0<t_i\le1$, with $s=\prod_i(1+(d_i-1)t_i)$,
+    \begin{align*}
+       s\prod_i t_i F_i \le (s-1)\prod_i(1-F_i+t_iF_i).
+    \end{align*}
+    In particular when $1/d_i\le F_i\le1$ a necessary condition is
+    \begin{align*}
+      2\le S := \prod_i \left(1+\sqrt{(d_i-1)(1-F_i)/F_i}\right).
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \uses{lem:full_weight}
+    \leanok
+    Use the products of $B_i=t_i I+(1-t_i)P_i$ and
+    $C_i=(I-P_i)+t_iP_i$. Then $v=\prod_i t_i$ and the
+    relevant absolute row sums of $B_i$ are all
+    $(1+(d_i-1)t_i)/d_i$. The products factor, and
+    $\langle E,\rho E\rangle=D\prod_i F_i$.
+    If $1-F_i\le(d_i-1)F_i t_i^2$, the right side of the
+    product inequality is at most $(s-1)s\prod_i t_i F_i$.
+    Cancellation gives $s\ge2$. Take
+    $t_i=\sqrt{(1-F_i)/((d_i-1)F_i)}$, replacing each parameter
+    by its maximum with $\epsilon>0$ and taking
+    $\epsilon\downarrow0$ when needed.
+\end{proof}
+
+\begin{corollary}[Isotropic tensor powers]
+    \label{cor:full_isotropic}
+    \lean{Matrix.FullDimension.isotropic, Matrix.FullDimension.isotropic_two,
+        Matrix.FullDimension.isotropic_posSemidef,
+        Matrix.FullDimension.trace_isotropic,
+        Matrix.FullDimension.fraction_isotropic,
+        Matrix.FullDimension.isotropic_full, Matrix.FullDimension.isotropic_copies,
+        Matrix.FullDimension.two_qubit_copies}
+    \leanok
+    For independent isotropic states
+    $\rho_F=FP+(1-F)(I-P)/(d^2-1)$ with $F\ge1/d$, the
+    product has full Schmidt number if $S<2$.
+    In particular two copies with $d=2$ and $F=\sqrt{3}/2$
+    have Schmidt number four.
+\end{corollary}
+\begin{proof}
+    \uses{thm:full_product}
+    \leanok
+    Positivity gives the upper bound $D$. Each state has unit
+    trace and the indicated singlet fraction. At the indicated
+    two-copy point $F\ge25/29$, so
+    $\sqrt{(1-F)/F}\le2/5$ and $S\le49/25<2$.
+    This excludes the rank-three ensemble suggested on numerical
+    grounds in \cite[arXiv version, following Eq.~(16) and
+    Fig.~1]{Terhal2000Schmidt}.
+\end{proof}

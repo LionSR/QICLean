@@ -805,7 +805,9 @@ public import QICLean.Channel.Entanglement.DistillationWitness
 public import QICLean.Channel.Entanglement.EntanglementBreaking
 public import QICLean.Channel.Entanglement.EntanglementWitness
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.FullDimension
 public import QICLean.Channel.Entanglement.GeneralCoherence
+public import QICLean.Channel.Entanglement.IsotropicProduct
 public import QICLean.Channel.Entanglement.LocalTensorCopies
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 public import QICLean.Channel.Entanglement.OperatorSchmidtRankTwo
@@ -836,6 +838,7 @@ public import QICLean.Channel.Entanglement.SeparableOperation
 public import QICLean.Channel.Entanglement.SeparableOperationPreservation
 public import QICLean.Channel.Entanglement.SeparableOperationTensor
 public import QICLean.Channel.Entanglement.SeparableOverlap
+public import QICLean.Channel.Entanglement.SingletProduct
 public import QICLean.Channel.Entanglement.Superactivation
 public import QICLean.Channel.Entanglement.TraceNormCoherence
 public import QICLean.Channel.Entanglement.TransposeDepolarizingSeparable

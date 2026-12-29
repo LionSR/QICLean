@@ -1,0 +1,94 @@
+# Full Schmidt number from the singlet fractions of independent pairs
+
+Each letter is a bipartite state $\rho_i$ of local dimension
+$d_i\ge2$, singlet projector $P_i$ onto the normalized maximally
+entangled vector, and singlet fraction $F_i=\operatorname{Tr}(P_i\rho_i)$.
+Let $D=\prod_i d_i$. The bipartition collects all of the first party's
+systems against all of the second party's systems.
+
+## A finite-copy test
+
+If $1/d_i\le F_i\le1$, then
+
+$$
+S=\prod_i\left(1+\sqrt{\frac{(d_i-1)(1-F_i)}{F_i}}\right)<2
+\quad\Longrightarrow\quad
+\operatorname{SN}\left(\bigotimes_i\rho_i\right)=D.
+$$
+
+The [theorem](../../QICLean/Channel/Entanglement/SingletProduct.lean)
+allows perfect letters, different local dimensions and arbitrary
+independent input states. For identical pairs this condition reads
+
+$$
+F>\frac{1}{1+(2^{1/n}-1)^2/(d-1)}.
+$$
+
+Compare the ordinary singlet test $d^nF^n>d^n-1$. For fixed $d$
+its allowed noise $1-F$ is asymptotic to $d^{-n}/n$. The new
+sufficient condition allows noise asymptotic to
+$(\ln 2)^2/((d-1)n^2)$. These asymptotic comparisons follow by
+expansion of the displayed finite formulas.
+
+## A two-copy discrepancy
+
+[Terhal and Horodecki, arXiv version, p. 3 after Eq. (16) and Fig. 1](https://arxiv.org/pdf/quant-ph/9911117#page=3)
+report numerical evidence for Schmidt number three for two copies of
+the two-qubit isotropic state at $F=\sqrt{3}/2$. In their convention
+
+$$
+\rho_F=FP+(1-F)(I-P)/3.
+$$
+
+At this point $4F^2=3$, so the ordinary lower bound gives three.
+But $F\ge25/29$ implies $S\le(1+2/5)^2=49/25<2$. Therefore
+**the Schmidt number is four**. This addresses the numerical
+suggestion. It leaves intact the proven example of Schmidt number
+two at $F=1/\sqrt{2}$. The
+[Lean result](../../QICLean/Channel/Entanglement/IsotropicProduct.lean)
+uses the library's two-qubit state and party-major tensor power
+directly, with an arbitrary numbering of each party's two-qubit basis.
+No priority claim is intended.
+
+## Why the test works
+
+Take $0<t_i\le1$ and set
+
+$$
+B=\bigotimes_i[t_iI+(1-t_i)P_i],\qquad
+C=\bigotimes_i[I-P_i+t_iP_i],\qquad
+v=\prod_i t_i,\qquad s=\prod_i[1+(d_i-1)t_i].
+$$
+
+Thus $CB=vI$ and $BE=E$ for $E=\operatorname{vec}(I_D)$.
+A vector $x$ of Schmidt rank less than $D$ has a unit right null
+vector $u$ for its coefficient matrix. Write $W=\operatorname{vec}(uu^*)$.
+Then $\langle W,x\rangle=0$. Every absolute row sum of the partial
+transpose of $B$ is $s/D$, by multiplication of the local sums.
+Consequently $\langle W,BW\rangle\le s/D$, also obtained directly
+by $2|u_i u_j u_k u_l|\le|u_i u_l|^2+|u_j u_k|^2$.
+
+Set $z=sE-DBW$. Since $Cz=v(sE-DW)$, Cauchy–Schwarz gives
+
+$$
+s^2v^2|\langle E,x\rangle|^2
+\le\langle z,Cz\rangle\langle x,Cx\rangle
+\le svD(s-1)\langle x,Cx\rangle.
+$$
+
+This [linear bound](../../QICLean/Channel/Entanglement/FullDimension.lean)
+sums over any deficient-rank ensemble, even for correlated inputs.
+For the product state it yields
+
+$$
+s\prod_i t_i F_i \le (s-1)\prod_i(1-F_i+t_i F_i).
+$$
+
+Take $t_i=\sqrt{(1-F_i)/((d_i-1)F_i)}$ or any larger value
+up to one. The right side is at most $(s-1)s\prod_i t_i F_i$,
+forcing $s\ge2$. If a fraction is one, take the positive parameters
+down to their specified values by continuity.
+
+The test addresses exact Schmidt number. Only independence permits
+factoring the expectations into single-pair statistics. It does
+not determine every intermediate Schmidt number.
