@@ -20,7 +20,8 @@ local rotations, prior shared correlations or measurements are assumed.
 ## Main results
 
 * `isEvolution` proves the universal bound using the total strength at each cut.
-* `Covers.simulate` implements a pulse on the initialized subspace.
+* `Covers.simulate_product` implements any product of Hermitian unitary axes as a pulse on
+  the initialized subspace. The two root axes are independent of the auxiliary frame.
 * `simulate_sweep` composes these physical schedules without accumulating error.
 * `exists_dominating_broadcast` gives a comparison for every signal threshold.
 * `broadcast_one` achieves simultaneous perfect readout in the stated time.
@@ -143,6 +144,17 @@ theorem isEvolution {T : ℝ} {U : ℝ → Matrix (Config Y) (Config Y) ℂ}
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> omega
   · exact (norm_sum_le (G.cut i) A).trans (Finset.sum_le_sum fun e _ ↦ (hA e).2.2)
 
+/-- Increasing any edge budgets preserves every admissible evolution. -/
+theorem control_mono {G' : LayeredGraph V E} {T : ℝ}
+    {U : ℝ → Matrix (Config Y) (Config Y) ℂ} (hu : PulseControl G.Allowed T U)
+    (hp : ∀ e, G.pair e = G'.pair e) (hw : ∀ e, G.weight e ≤ G'.weight e) :
+    PulseControl G'.Allowed T U := by
+  refine ⟨hu.start, hu.lip, hu.unitary, ?_⟩
+  filter_upwards [hu.generator] with s hs hst
+  obtain ⟨H, ⟨A, rfl, ha⟩, hd⟩ := hs hst
+  refine ⟨_, ⟨A, rfl, fun e ↦ ?_⟩, hd⟩
+  exact ⟨(ha e).1, hp e ▸ (ha e).2.1, (ha e).2.2.trans (hw e)⟩
+
 end Controls
 
 /-- One distinguished site per occupied layer. Values of v on unused
@@ -164,7 +176,7 @@ def Covers (v : ℕ → V) (i : ℕ) (C : ℝ) : Prop :=
   ∃ S : Finset V, G.Grow v S C ∧
     ∀ e ∈ G.cut i, 0 < G.weight e → G.src e ∈ S ∧ G.dst e ∈ S
 
-variable {G} {v : ℕ → V} {S : Finset V} {t : ℝ} {x y w : V}
+variable {G} {v : ℕ → V} {S : Finset V} {t : ℝ} {x y : V}
 
 omit [Fintype E] in
 /-- All roots remain covered. -/
@@ -199,19 +211,24 @@ structure Frame (X Z : QubitOp) : Prop where
 
 variable {X Z : QubitOp}
 
-private noncomputable def axis (X Z : QubitOp) (w x : V) : Op :=
-  placeAt x (if x = w then X else Z)
+private structure Axes (G : LayeredGraph V E) (v : ℕ → V) (Z : QubitOp)
+    (D : V → QubitOp) : Prop where
+  gate : ∀ x, (D x).IsHermitian ∧ D x ∈ unitaryGroup (Fin 2) ℂ
+  aux : ∀ x ∉ G.roots v, D x = Z
 
-private theorem axis_mem (X Z : QubitOp) (w x : V) :
-    axis X Z w x ∈ supportedOperators Q {x} :=
+variable {D : V → QubitOp}
+
+private noncomputable def axis (D : V → QubitOp) (x : V) : Op :=
+  placeAt x (D x)
+
+private theorem axis_mem (D : V → QubitOp) (x : V) :
+    axis D x ∈ supportedOperators Q {x} :=
   placeAt_mem_supportedOperators _ _
 
-private theorem axis_gate (f : Frame X Z) (w x : V) :
-    (axis X Z w x).IsHermitian ∧ axis X Z w x ∈ unitary Op := by
-  unfold axis
-  split
-  · exact ⟨isHermitian_placeAt f.hx, placeAt_mem_unitaryGroup f.ux⟩
-  · exact ⟨isHermitian_placeAt f.hz, placeAt_mem_unitaryGroup f.uz⟩
+omit [Fintype E] in
+private theorem Axes.unitary (h : G.Axes v Z D) (x : V) :
+    (axis D x).IsHermitian ∧ axis D x ∈ unitary Op :=
+  ⟨isHermitian_placeAt (h.gate x).1, placeAt_mem_unitaryGroup (h.gate x).2⟩
 
 private theorem term {A B : Op}
     (ha : A.IsHermitian ∧ A ∈ unitary Op) (hb : B.IsHermitian ∧ B ∈ unitary Op)
@@ -227,12 +244,17 @@ private theorem term {A B : Op}
     (supportedOperators_mono (by simp) hB), CStarRing.norm_le_one_of_mem_unitary hu⟩
   simpa only [star_eq_conjTranspose, hh.eq] using Unitary.mul_star_self_of_mem hu
 
-private theorem copy_term (f : Frame X Z) (w : V) (hxy : x ≠ y) :
-    let A := axis X Z w x * placeAt y X
+private theorem Frame.gate (f : Frame X Z) (y : V) :
+    (placeAt (X := Q) y X).IsHermitian ∧ placeAt y X ∈ unitary Op :=
+  ⟨isHermitian_placeAt f.hx, placeAt_mem_unitaryGroup f.ux⟩
+
+omit [Fintype E] in
+private theorem copy_term (f : Frame X Z) (d : G.Axes v Z D) (hxy : x ≠ y) :
+    let A := axis D x * placeAt y X
     A.IsHermitian ∧ A * A = 1 ∧ A ∈ supportedOperators Q {x, y} ∧ ‖A‖ ≤ 1 := by
-  have h := term (axis_gate f w x) (axis_gate f y y)
-    (axis_mem X Z w x) (axis_mem X Z y y) hxy
-  rwa [show axis X Z y y = placeAt y X by simp [axis]] at h
+  have h := term (d.unitary x) (f.gate y) (axis_mem D x)
+    (placeAt_mem_supportedOperators (X := Q) y X) hxy
+  exact h
 
 omit [Fintype E] in
 private theorem weighted {e : E} {A : Op} (ha : A.IsHermitian)
@@ -262,15 +284,15 @@ theorem Ready.apply {φ : Config Q → ℂ} (h : G.Ready v X Z φ) {A : Op}
   rw [mulVec_mulVec, ← hc.eq, ← mulVec_mulVec, h z hz]
 
 private def Encodes (G : LayeredGraph V E) (v : ℕ → V) (X Z : QubitOp)
-    (w : V) (S : Finset V) (F : Op) : Prop :=
+    (D : V → QubitOp) (S : Finset V) (F : Op) : Prop :=
   ∀ φ, G.Ready v X Z φ → ∀ z ∈ S,
-    axis X Z w z *ᵥ (F *ᵥ φ) = F *ᵥ (axis X Z w (v (G.col z)) *ᵥ φ)
+    axis D z *ᵥ (F *ᵥ φ) = F *ᵥ (axis D (v (G.col z)) *ᵥ φ)
 
-private theorem axis_comm (w z x : V) :
-    Commute (axis X Z w z) (axis X Z w x) := by
+private theorem axis_comm (D : V → QubitOp) (z x : V) :
+    Commute (axis D z) (axis D x) := by
   by_cases h : z = x
   · rw [h]
-  exact commute_of_mem_supportedOperators_of_disjoint (axis_mem _ _ _ _) (axis_mem _ _ _ _)
+  exact commute_of_mem_supportedOperators_of_disjoint (axis_mem _ _) (axis_mem _ _)
     (Finset.disjoint_singleton.mpr h)
 
 private theorem copy_generator_anti (f : Frame X Z) {A : Op}
@@ -298,45 +320,44 @@ private theorem copy_pulse (f : Frame X Z) {A : Op} {j : ℝ} (hj : 0 < j)
   rw [mul_assoc P A, ← he, ← mul_assoc, ← mul_assoc, hp, one_mul]
 
 omit [Fintype E] in
-private theorem encodes_step (f : Frame X Z) (hw : w ∈ G.roots v)
-    {F : Op} (hF : F ∈ supportedOperators Q S) (hf : G.Encodes v X Z w S F)
+private theorem encodes_step (f : Frame X Z) (d : G.Axes v Z D)
+    {F : Op} (hF : F ∈ supportedOperators Q S) (hf : G.Encodes v X Z D S F)
     (hS : G.roots v ⊆ S) (hx : x ∈ S) (hy : y ∉ S) (hc : G.col x = G.col y)
     {j : ℝ} (hj : 0 < j) :
-    let A := axis X Z w x
+    let A := axis D x
     let P := involutionPulse (A * placeAt y X) j (Real.pi / 4 * j⁻¹)
-    G.Encodes v X Z w (insert y S) (P * F) := by
-  let A := axis X Z w x
+    G.Encodes v X Z D (insert y S) (P * F) := by
+  let A := axis D x
   let P := involutionPulse (A * placeAt y X) j (Real.pi / 4 * j⁻¹)
   have hxy : x ≠ y := by rintro rfl; exact hy hx
-  have hyw : y ≠ w := by rintro rfl; exact hy (hS hw)
   dsimp only
   intro φ hφ z hz
-  change axis X Z w z *ᵥ ((P * F) *ᵥ φ) = (P * F) *ᵥ _
+  change axis D z *ᵥ ((P * F) *ᵥ φ) = (P * F) *ᵥ _
   rw [← mulVec_mulVec, ← mulVec_mulVec]
   rcases Finset.mem_insert.mp hz with hyz | hzS
   · subst z
-    obtain ⟨hh, hs, _, _⟩ := copy_term f w hxy
-    have h₁ := commute_of_mem_supportedOperators_of_disjoint (axis_mem X Z w x)
+    obtain ⟨hh, hs, _, _⟩ := copy_term f d hxy
+    have h₁ := commute_of_mem_supportedOperators_of_disjoint (axis_mem D x)
       (placeAt_mem_supportedOperators (X := Q) y Z) (Finset.disjoint_singleton.mpr hxy)
     have h₂ := commute_of_mem_supportedOperators_of_disjoint hF
       (placeAt_mem_supportedOperators (X := Q) y (Complex.I • (Z * X)))
       (Finset.disjoint_singleton_right.mpr hy)
-    have hZ : axis X Z w y = placeAt y Z := by simp [axis, hyw]
+    have hZ : axis D y = placeAt y Z := by simp [axis, d.aux y (fun h ↦ hy (hS h))]
     rw [hZ, mulVec_mulVec, copy_pulse f hj h₁ hh hs, ← mulVec_mulVec,
       mulVec_mulVec φ, ← h₂.eq, ← mulVec_mulVec, ← mulVec_mulVec, hφ y (fun h ↦ hy (hS h)),
       hf φ hφ x hx, hc]
   · have hzy : z ≠ y := fun h ↦ hy (h ▸ hzS)
-    have h := (axis_comm (X := X) (Z := Z) w z x).mul_right
-      (commute_of_mem_supportedOperators_of_disjoint (axis_mem _ _ _ _)
+    have h := (axis_comm D z x).mul_right
+      (commute_of_mem_supportedOperators_of_disjoint (axis_mem _ _)
         (placeAt_mem_supportedOperators (X := Q) y X) (Finset.disjoint_singleton.mpr hzy))
-    have hp : Commute (axis X Z w z) P := by
+    have hp : Commute (axis D z) P := by
       unfold P A Commute SemiconjBy involutionPulse
       simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc, mul_one, one_mul, h.eq]
     rw [mulVec_mulVec, hp.eq, ← mulVec_mulVec, hf φ hφ z hzS]
 
-private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (hw : w ∈ G.roots v) :
+private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (d : G.Axes v Z D) :
     ∃ F : Op, Schedule G.Allowed t F ∧ F ∈ supportedOperators Q S ∧
-      G.Encodes v X Z w S F := by
+      G.Encodes v X Z D S F := by
   classical
   induction h with
   | roots =>
@@ -345,9 +366,9 @@ private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (hw : w ∈ G.ro
     rw [one_mulVec, one_mulVec, ← h]
   | @step S t x y e h hx hy hxy hc hj ih =>
     obtain ⟨F, hF, hf, he⟩ := ih
-    let A := axis X Z w x * placeAt y X
+    let A := axis D x * placeAt y X
     have hn : x ≠ y := by rintro rfl; exact hy hx
-    obtain ⟨hh, hs, hD, hnorm⟩ := copy_term f w hn
+    obtain ⟨hh, hs, hD, hnorm⟩ := copy_term f d hn
     have hA : G.Allowed (G.weight e • A) := by
       have hm : A ∈ supportedOperators Q (G.pair e) := hxy.symm ▸ hD
       have h' := allowed_sum (G := G) {e} (fun _ ↦ G.weight e • A)
@@ -357,7 +378,7 @@ private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (hw : w ∈ G.ro
       simpa only [Finset.sum_singleton] using h'
     let τ := Real.pi / 4 * (G.weight e)⁻¹
     let P := involutionPulse A (G.weight e) τ
-    refine ⟨P * F, ?_, ?_, encodes_step f hw hf he h.subset hx hy hc hj⟩
+    refine ⟨P * F, ?_, ?_, encodes_step f d hf he h.subset hx hy hc hj⟩
     · have ht : 0 ≤ τ := by unfold τ; positivity
       unfold P
       rw [← path_involution hs]
@@ -366,13 +387,10 @@ private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (hw : w ∈ G.ro
         (supportedOperators_mono (Finset.subset_insert _ _) hf)
       simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, hx]
 
+private noncomputable def cross (G : LayeredGraph V E) (D : V → QubitOp) (i : ℕ) : Op :=
+  ∑ e ∈ G.cut i, G.weight e • (axis D (G.src e) * axis D (G.dst e))
 
-private noncomputable def cross (G : LayeredGraph V E) (v : ℕ → V)
-    (X Z : QubitOp) (i : ℕ) : Op :=
-  ∑ e ∈ G.cut i, G.weight e •
-    (axis X Z (v i) (G.src e) * axis X Z (v i) (G.dst e))
-
-private theorem cross_allowed (f : Frame X Z) : G.Allowed (G.cross v X Z i) := by
+private theorem cross_allowed (d : G.Axes v Z D) : G.Allowed (G.cross D i) := by
   refine allowed_sum _ _ ?_
   intro e he
   obtain ⟨hx, hy⟩ := (G.mem_cut).mp he
@@ -380,78 +398,103 @@ private theorem cross_allowed (f : Frame X Z) : G.Allowed (G.cross v X Z i) := b
     intro h
     rw [h] at hx
     omega
-  obtain ⟨hh, _, hD, hn⟩ := term (axis_gate f (v i) (G.src e)) (axis_gate f (v i) (G.dst e))
-    (axis_mem _ _ _ _) (axis_mem _ _ _ _) hxy
+  obtain ⟨hh, _, hD, hn⟩ := term (d.unitary (G.src e)) (d.unitary (G.dst e))
+    (axis_mem _ _) (axis_mem _ _) hxy
   exact weighted hh hD hn
 
 omit [Fintype E] in
 private theorem root_mem (hi : G.col (v i) = i) : v i ∈ G.roots v := by simp [roots, hi]
 
-private theorem Encodes.exchange {F : Op} (hf : G.Encodes v X Z (v (i + 1)) S F)
+private theorem Encodes.exchange {F : Op} (hf : G.Encodes v X Z D S F)
     (hs : ∀ e ∈ G.cut (i + 1), 0 < G.weight e → G.src e ∈ S ∧ G.dst e ∈ S)
-    (hx : G.col (v i) = i) (hy : G.col (v (i + 1)) = i + 1)
-    {φ : Config Q → ℂ} (hφ : G.Ready v X Z φ) :
-    G.cross v X Z (i + 1) *ᵥ (F *ᵥ φ) =
-      G.capacity (i + 1) • (F *ᵥ (directedCoupling X Z (v i) (v (i + 1)) *ᵥ φ)) := by
+    (hy : G.col (v (i + 1)) = i + 1) {φ : Config Q → ℂ} (hφ : G.Ready v X Z φ) :
+    G.cross D (i + 1) *ᵥ (F *ᵥ φ) =
+      G.capacity (i + 1) • (F *ᵥ ((axis D (v i) * axis D (v (i + 1))) *ᵥ φ)) := by
   rw [cross, sum_mulVec, capacity, Finset.sum_smul]
   refine Finset.sum_congr rfl fun e he ↦ ?_
   rcases (G.nonneg e).eq_or_lt with h | h
   · rw [← h, zero_smul, zero_mulVec, zero_smul]
   obtain ⟨hx', hy'⟩ := (G.mem_cut).mp he
-  have hn : v i ≠ v (i + 1) := by
-    intro h
-    rw [h] at hx
-    omega
   have hr := hφ.apply (supportedOperators_mono
-    (Finset.singleton_subset_iff.mpr (root_mem hy)) (axis_mem X Z (v (i + 1)) (v (i + 1))))
+    (Finset.singleton_subset_iff.mpr (root_mem hy)) (axis_mem D (v (i + 1))))
   rw [smul_mulVec, ← mulVec_mulVec, hf _ hφ _ (hs e he h).2, hy',
-    hf _ hr _ (hs e he h).1, Nat.succ.inj hx', directedCoupling, ← mulVec_mulVec]
-  simp only [axis, hn, ↓reduceIte]
-
+    hf _ hr _ (hs e he h).1, Nat.succ.inj hx', ← mulVec_mulVec]
 
 omit [Fintype E] in
-private theorem coupling_root (f : Frame X Z) (hx : G.col (v i) = i)
+private theorem coupling_root (d : G.Axes v Z D) (hx : G.col (v i) = i)
     (hy : G.col (v (i + 1)) = i + 1) :
-    let K := directedCoupling X Z (v i) (v (i + 1))
+    let K := axis D (v i) * axis D (v (i + 1))
     K * K = 1 ∧ K ∈ supportedOperators Q (G.roots v) := by
   have hn : v i ≠ v (i + 1) := by
     intro h
     rw [h] at hx
     omega
-  have h := term (axis_gate f (v (i + 1)) (v i)) (axis_gate f (v (i + 1)) (v (i + 1)))
-    (axis_mem _ _ _ _) (axis_mem _ _ _ _) hn
-  simp only [axis, hn, ↓reduceIte] at h
+  have h := term (d.unitary (v i)) (d.unitary (v (i + 1))) (axis_mem _ _) (axis_mem _ _) hn
   refine ⟨h.2.1, supportedOperators_mono ?_ h.2.2.1⟩
   simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]
   exact ⟨root_mem hx, root_mem hy⟩
 
+/-- A pulse on arbitrary Hermitian unitary axes at the two distinguished sites.
+Only the auxiliary qubits use the common anticommuting frame. Thus changing the
+logical axes between pulses requires no local gates or reinitialization. -/
+theorem Covers.simulate_product {C : ℝ} (h : G.Covers v (i + 1) C)
+    (f : Frame X Z) {L R : QubitOp}
+    (hl : L.IsHermitian ∧ L ∈ unitaryGroup (Fin 2) ℂ)
+    (hr : R.IsHermitian ∧ R ∈ unitaryGroup (Fin 2) ℂ)
+    (hx : G.col (v i) = i) (hy : G.col (v (i + 1)) = i + 1) (ht : 0 ≤ t) :
+    let P := involutionPulse (directedCoupling R L (v i) (v (i + 1))) (G.capacity (i + 1)) t
+    ∃ W : Op, Schedule G.Allowed (t + 2 * C) W ∧
+      ∀ φ, G.Ready v X Z φ → W *ᵥ φ = P *ᵥ φ ∧ G.Ready v X Z (P *ᵥ φ) := by
+  let D := fun z ↦ if z = v i then L else if z = v (i + 1) then R else Z
+  have d : G.Axes v Z D := by
+    constructor
+    · intro z
+      unfold D
+      split
+      · exact hl
+      split
+      · exact hr
+      exact ⟨f.hz, f.uz⟩
+    · intro z hz
+      have hn (k : ℕ) (hk : G.col (v k) = k) : z ≠ v k := by
+        rintro rfl
+        exact hz (root_mem hk)
+      simp [D, hn _ hx, hn _ hy]
+  obtain ⟨S, hg, hs⟩ := h
+  obtain ⟨F, hF, _, hf⟩ := hg.encoder f d
+  let K := axis D (v i) * axis D (v (i + 1))
+  have hn : v (i + 1) ≠ v i := by
+    intro h
+    rw [h] at hy
+    omega
+  have hK : directedCoupling R L (v i) (v (i + 1)) = K := by
+    simp [directedCoupling, K, axis, D, hn]
+  let H := G.cross D (i + 1)
+  have hH : G.Allowed H := cross_allowed d
+  have h' := (hF.step hH hH.hermitian ht).trans (hF.adjoint (fun _ ha ↦ ha.neg))
+  rw [show C + t + C = t + 2 * C by ring] at h'
+  rw [hK]
+  refine ⟨_, h', fun φ hφ ↦ ?_⟩
+  obtain ⟨hk, hm⟩ := coupling_root d hx hy
+  refine ⟨?_, hφ.apply (pulse_supported hm _ _)⟩
+  have h₁ := hf.exchange hs hy hφ
+  have h₂ := hf.exchange hs hy (hφ.apply hm)
+  rw [mulVec_mulVec φ K K, hk, one_mulVec] at h₂
+  have hF' : Fᴴ * F = 1 := Unitary.star_mul_self_of_mem hF.unitary
+  rw [← mulVec_mulVec, ← mulVec_mulVec, pulse_on_pair h₁ h₂, mulVec_add]
+  simp only [mulVec_smul, mulVec_mulVec _ Fᴴ F, hF', one_mulVec, involutionPulse, K,
+    add_mulVec, smul_mulVec]
+
 /-- Simulate a directed pulse at the full sum of the available strengths.
-The same physical schedule acts correctly on *every* input to the distinguished
+The same physical schedule acts correctly on every input to the distinguished
 sites and restores all initialized auxiliaries. -/
 theorem Covers.simulate {C : ℝ} (h : G.Covers v (i + 1) C)
     (f : Frame X Z) (hx : G.col (v i) = i)
     (hy : G.col (v (i + 1)) = i + 1) (ht : 0 ≤ t) :
     let P := involutionPulse (directedCoupling X Z (v i) (v (i + 1))) (G.capacity (i + 1)) t
     ∃ R : Op, Schedule G.Allowed (t + 2 * C) R ∧
-      ∀ φ, G.Ready v X Z φ → R *ᵥ φ = P *ᵥ φ ∧ G.Ready v X Z (P *ᵥ φ) := by
-  obtain ⟨S, hg, hs⟩ := h
-  obtain ⟨F, hF, _, hf⟩ := hg.encoder f (root_mem hy)
-  let K := directedCoupling X Z (v i) (v (i + 1))
-  let H := G.cross v X Z (i + 1)
-  have hH : G.Allowed H := cross_allowed f
-  have h' := (hF.step hH hH.hermitian ht).trans (hF.adjoint (fun _ ha ↦ ha.neg))
-  rw [show C + t + C = t + 2 * C by ring] at h'
-  refine ⟨_, h', fun φ hφ ↦ ?_⟩
-  obtain ⟨hk, hm⟩ := coupling_root f hx hy
-  refine ⟨?_, hφ.apply (pulse_supported hm _ _)⟩
-  have h₁ := hf.exchange hs hx hy hφ
-  have h₂ := hf.exchange hs hx hy (hφ.apply hm)
-  rw [mulVec_mulVec φ K K, hk, one_mulVec] at h₂
-  have hF' : Fᴴ * F = 1 := Unitary.star_mul_self_of_mem hF.unitary
-  rw [← mulVec_mulVec, ← mulVec_mulVec, pulse_on_pair h₁ h₂, mulVec_add]
-  simp only [mulVec_smul, mulVec_mulVec _ Fᴴ F, hF', one_mulVec, involutionPulse,
-    add_mulVec, smul_mulVec]
-
+      ∀ φ, G.Ready v X Z φ → R *ᵥ φ = P *ᵥ φ ∧ G.Ready v X Z (P *ᵥ φ) :=
+  h.simulate_product f ⟨f.hz, f.uz⟩ ⟨f.hx, f.ux⟩ hx hy ht
 
 private theorem le_of_sweep {J τ : ℕ → ℝ} {W : Op} (h : Sweep X Z v J τ a b W) : a ≤ b := by
   induction h with
@@ -505,11 +548,7 @@ theorem Broadcast.mono {G' : LayeredGraph V E} {r : ℕ → ℝ}
     (h : G.Broadcast v a b t r) (hp : ∀ e, G.pair e = G'.pair e)
     (hw : ∀ e, G.weight e ≤ G'.weight e) : G'.Broadcast v a b t r := by
   obtain ⟨ht, U, X, Z, f, hu, hF, hf, he⟩ := h
-  refine ⟨ht, U, X, Z, f, ⟨hu.start, hu.lip, hu.unitary, ?_⟩, hF, hf, he⟩
-  filter_upwards [hu.generator] with s hs hst
-  obtain ⟨H, ⟨A, rfl, ha⟩, hd⟩ := hs hst
-  refine ⟨_, ⟨A, rfl, fun e ↦ ?_⟩, hd⟩
-  exact ⟨(ha e).1, hp e ▸ (ha e).2.1, (ha e).2.2.trans (hw e)⟩
+  exact ⟨ht, U, X, Z, f, control_mono hu hp hw, hF, hf, he⟩
 
 variable {C : ℕ → ℝ} {M : ℝ}
 

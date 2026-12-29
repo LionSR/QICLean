@@ -30,11 +30,13 @@ is included. The resulting comparison holds even for very small signals.
     \label{lem:cooperative_budget}
     \lean{ManyBody.WeakLink.LayeredGraph.mem_cut, ManyBody.WeakLink.LayeredGraph.capacity_nonneg,
         ManyBody.WeakLink.LayeredGraph.allowed_sum, ManyBody.WeakLink.LayeredGraph.Allowed.hermitian,
-        ManyBody.WeakLink.LayeredGraph.Allowed.neg, ManyBody.WeakLink.LayeredGraph.isEvolution}
+        ManyBody.WeakLink.LayeredGraph.Allowed.neg, ManyBody.WeakLink.LayeredGraph.isEvolution,
+        ManyBody.WeakLink.LayeredGraph.control_mono}
     \leanok
     \uses{def:cooperative_graph, def:weak_link_schedule}
     Allowed generators are Hermitian and closed under sign reversal and
-    turning off terms. Every control satisfies the cut budgets $J_i\geq0$
+    turning off terms. Increasing edge budgets preserves admissibility.
+    Every control satisfies the cut budgets $J_i\geq0$
     in Definition~\ref{def:weak_link_evolution}, in arbitrary site dimensions.
 \end{lemma}
 \begin{proof}\leanok
@@ -77,23 +79,27 @@ is included. The resulting comparison holds even for very small signals.
 
 \begin{theorem}[Simulation at the sum of strengths]
     \label{thm:cooperative_simulate}
-    \lean{ManyBody.WeakLink.LayeredGraph.Covers.simulate, ManyBody.WeakLink.LayeredGraph.simulate_sweep}
+    \lean{ManyBody.WeakLink.LayeredGraph.Covers.simulate_product,
+        ManyBody.WeakLink.LayeredGraph.Covers.simulate, ManyBody.WeakLink.LayeredGraph.simulate_sweep}
     \leanok
     \uses{def:cooperative_cover, def:weak_link_schedule, thm:weak_link_product_signal}
     Suppose $p(v_k)=k$ for $a\leq k\leq b$ and cut $i$ has a cover
-    of cost $C_i$ for $a<i\leq b$. Each directed pulse
+    of cost $C_i$ for $a<i\leq b$. For arbitrary one-qubit Hermitian
+    unitaries $L,R$, the pulse
     \begin{align*}
-        \exp(\mathrm i\tau_i J_i K_i),\qquad K_i=Z_{v_{i-1}}X_{v_i},
+        \exp(\mathrm i\tau_i J_i K_i),\qquad K_i=L_{v_{i-1}}R_{v_i},
         \qquad \tau_i\geq0
     \end{align*}
     is realized on all ready vectors by an allowed schedule of duration
-    $\tau_i+2C_i$. The output is ready. Thus a whole sweep in increasing
+    $\tau_i+2C_i$. The output is ready. In particular the directed pulses
+    $L=Z,R=X$ of a whole sweep in increasing
     order of $i$ can be realized in time $\sum_i(\tau_i+2C_i)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:cooperative_ready, lem:cooperative_budget, lem:weak_link_pulse_signal,
         lem:weak_link_pair, thm:weak_link_schedule}
-    For this cut put $A_{v_i}=X_{v_i}$ and $A_x=Z_x$ everywhere else.
+    For this cut put $A_{v_{i-1}}=L_{v_{i-1}}$, $A_{v_i}=R_{v_i}$ and
+    $A_x=Z_x$ everywhere else.
     Along an internal step use the pulse $P=\exp(\mathrm i\pi A_xX_y/4)$.
     Then $P^\dagger Z_yP=A_x(\mathrm i Z_yX_y)$. Previous pulses have
     left $y$ untouched, and $P$ commutes with all previously copied axes.
