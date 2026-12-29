@@ -1,0 +1,158 @@
+# Deterministic transmission at every large common multiplier
+
+Fix a finite undirected multigraph with distinct terminals $s,t$ and
+positive integer edge dimensions $d_e$. Replace **every** $d_e$ by
+$kd_e$, and write $M(k)$ for the smallest product of crossing dimensions
+over $s$–$t$ cuts. Use one sender, one joint receiver and free classical
+reports.
+
+The [rank result](uniform-network-multipliers.md) gives at least one
+full-rank branch for each sufficiently large $k$. The stronger target
+is a procedure in which **all** branches transmit the entire quantum
+register and preserve all relative phases. The construction below gives
+
+$$
+\exists k_0\quad\forall k\ge k_0,\qquad
+\sum_j (U_j^*K_j\otimes I)\rho(U_j^*K_j\otimes I)^*=\rho
+\quad\text{on }\mathbb C^{M(k)}\otimes\mathcal H_{\rm ref}.
+$$
+
+Here $K_j$ is a branch before the final correction, $U_j$ is a
+receiver unitary and the reference is any finite system.
+[QuantumCircuit.Coherent.eventually_delivers](../../QICLean/Circuit/Model/UniformDelivery.lean)
+verifies this in the [conditional register model](../../QICLean/Circuit/Model/CoherentRoute.lean).
+The reduction to ordinary shared pairs and local operations is explained
+below. The Lean statement at this stage uses the conditional registers
+as primitives.
+
+## The obstacle
+
+[Yu, Theorem 5 and Corollary 1](https://arxiv.org/pdf/2110.00905v1)
+give maximal **rank** on an infinite subsequence and convergence
+of the rank ratio. [Cui, Ji, Yu and Zeng, Conjecture 11](https://arxiv.org/pdf/1602.00401)
+ask for rank equality on every sufficiently large integer. Their
+Definition 1 instead concerns the dimension $Q_1$ of a maximally
+entangled pair created deterministically by LOCC. A full-rank
+postselection need not give $Q_1=M$.
+[Crossed arms with a fixed bridge](relay-dimension-gap.md) show
+a strict loss even when the maximal rank is the cut.
+
+In the common-multiplier problem a large letter can be split into
+two summands to account for integer remainders. The wires needed in
+one summand may be missing in the other. A measurement whose report
+probabilities depend on this choice can decohere the data.
+The key is to close *the same walks* in both cases using Bell rows
+of equal trace modulus.
+
+## Construction
+
+**Partition the dimension.** Eventually $M(k)=mk^c$. The
+[flow decomposition](../../QICLean/Algebra/DimensionFlow/Scaling.lean)
+and [trail extraction](../../QICLean/Algebra/DimensionFlow/Strands.lean)
+give $c$ edge-disjoint trails from $s$ to $t$ and constant register
+sizes $p_e,q_e$ in the forward and reverse directions balancing a
+transfer of size $m$. Each active edge satisfies $p_e<d_eq_e$ or
+$p_e=d_e,\ q_e=1$. Set $P=\prod_e q_e$. For $k>P$ take
+$k=K+R$ with $P\mid K$ and $1\le R\le P$. The
+[partition bound](../../QICLean/Algebra/DimensionFlow/Multipliers.lean)
+holds, for example, if $k\ge p_ePq_e^2$ on every edge. Its two costs are
+
+$$
+p_e(K/q_e+Rq_e)\le kd_e\quad\text{on a trail},\qquad
+p_eq_e\le kd_e\quad\text{elsewhere}.
+$$
+
+**Use the remainders coherently.** The source has $m$ levels and
+$c$ letters $\mathbb C^K\oplus\mathbb C^R$. One bit per trail
+labels the choice of summand. It is a quantum control. In the
+$R$ summand simply pass the letter and retain both constant registers.
+In the $K$ summand reserve a distinct factor $q_e$ of the letter
+for each edge $e$ of that trail. Send that factor to the tail of $e$
+and collect its replacement at the head. Thus each factor traverses
+every edge except its own. The letter costs only $K/q_e$ on $e$.
+The reverse register on $e$ is now replaced by a local input at its
+tail and a local output at its head. The [schedule](../../QICLean/Circuit/Model/Carrier.lean)
+makes these choices using only the flags at each vertex.
+
+**Handle all cycles.** Treat the transfer of size $m$ as an additional
+reverse edge always replaced by the input at $s$ and output at $t$.
+Multiplicative balance lets us [decompose into closed walks](../../QICLean/Algebra/DimensionFlow/Circulation.lean)
+of prime dimensions. Prepare a local maximally entangled pair of
+dimension $p$ at the base. Take one half around the walk. At a
+replaced step the current register becomes the output at one end
+and a fresh local input at the other end takes over. Measure the
+returning register against the stored half with a
+[Bell basis](../../QICLean/Channel/Entanglement/Repeater/FlatBell.lean)
+whose matrices satisfy $|\operatorname{Tr}V_j|=1$. In odd prime
+dimension use affine reflections with one fixed point and Weyl phases.
+There is also an explicit qubit basis.
+
+Without exchanges the branch is $\operatorname{Tr}(V_j)/p$.
+With exchanges it is a permutation of the data slots with one
+unitary inserted, times $1/p$. In both cases it is
+[unitary after the same rescaling](../../QICLean/Channel/Entanglement/Repeater/ClosedWire.lean).
+This permits superpositions even when a cycle survives in some
+sectors and disappears in others.
+
+**Correct jointly.** Every [program](../../QICLean/Circuit/Model/SectorProgram.lean)
+has a finite record set $J$ and matrices $\gamma\bigoplus_z U_{j,z}$
+with $|J||\gamma|^2=1$. Keep a complete sector label at $t$. Erase
+the other copies by local sign-basis measurements. Each erased bit
+contributes $(-1)^{rx}/\sqrt 2$, with $r$ the report and $x$ the bit.
+Include these phases in $U_j$ and apply its adjoint at $t$.
+No report leaks the sector, even on a reference-entangled input.
+
+## From shared pairs to conditional registers
+
+Here is the separate mathematical reduction for the shared-pair
+interpretation of the model.
+
+1. A maximally entangled pair of dimension $kd_e$ simulates a single
+   transmission up to that dimension by ordinary teleportation with
+   local padding. Proceed in order along each trail. At its tail,
+   conditioned on the bit known there, prepare a normalized maximally
+   entangled pair of the required conditional size $h_b$. Transmit
+   the remote half in summand $b$ of dimension $h_0+h_1$, keeping
+   the control at the tail. The receiving endpoint now also knows
+   the bit coherently. The sum of the sizes is exactly the active
+   cost above. Unused edges require a single summand. The receiver
+   can keep a copy of each trail bit from its last edge.
+2. Split each such pair locally into the factors required by the
+   program. Each factor can teleport data in either direction. To
+   teleport sizes $a_0,a_1$ use the common report set of size
+   $a_0^2a_1^2$. In sector $b$ use the $a_b^2$ ordinary Bell rows
+   and replicate each with factor $1/a_{1-b}$ over the unused
+   label. Both endpoints have the control. After immediate correction
+   every report gives amplitude $1/(a_0a_1)$ in both sectors, including
+   the case of a trivial size. These are block-diagonal instruments
+   retaining the control throughout. Their completeness follows
+   separately in each local block.
+3. Perform the walk measurements and erasures above. Applying the
+   corrected transmission to half a local maximally entangled pair
+   gives a pair of dimension $M(k)$ between $s$ and $t$. For the
+   converse, group vertices on each side of a minimizing cut.
+   The initial Schmidt rank there is $M(k)$ and each LOCC branch
+   is a product across the cut. A deterministic pure output of
+   larger Schmidt rank is impossible.
+
+This yields the operational prediction $Q_1(kd)=M(k)$ for every large
+$k$. The theorem on conditional registers by itself does not assert
+the existence of a QICLean `IsFiniteRoundLOCC` circuit on a tensor
+product of the original edge pairs.
+
+## Scope and related work
+
+The threshold depends on the network. There is no claim of an
+efficient implementation, an optimal threshold or a simultaneous
+decoder at separated output sites. Scaling only selected edges
+can fail as in the crossed-arm example. The [power result](exact-network-powers.md)
+uses $d_e^j$ instead of $kd_e$.
+
+Coherent control of network tasks, including measurements, is studied
+by [Miguel-Ramiro, Pirker and Dür](https://www.nature.com/articles/s41534-021-00472-5).
+The Bell ingredient is related to [mutually unbiased unitary bases](https://journals.aps.org/pra/abstract/10.1103/PhysRevA.94.052328)
+and [mutually unbiased maximally entangled bases](https://arxiv.org/abs/1609.02674).
+Here only unbiasedness against the one unmodified maximally entangled
+state is needed. The argument uses this to remove dependence on the
+surviving cycles. The comparisons are relative to these sources and
+do not establish publication priority.

@@ -1257,6 +1257,8 @@ public import QICLean.Circuit.Model.Protocol
 public import QICLean.Circuit.Model.QCcc
 public import QICLean.Circuit.Model.QCccOneRound
 public import QICLean.Circuit.Model.RepeaterCut
+public import QICLean.Circuit.Model.SectorProgram
+public import QICLean.Circuit.Model.UniformDelivery
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.Circuit.Model.UnitaryRegion

@@ -55,6 +55,8 @@ original open legs. No encoder or decoder is counted in its rank.
   dimensions $d_e^j$ and gives a deterministic circuit. The rank
   proof below concerns $kd_e$. Matrix rank alone does not imply that
   a particular branch can be implemented deterministically by LOCC.
+  A [separate deterministic construction](deterministic-network-multipliers.md)
+  uses coherently controlled registers and unbiased Bell measurements.
 
 These comparisons identify which statements are strengthened. They
 are not a claim of priority over work outside the sources checked.

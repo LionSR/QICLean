@@ -246,3 +246,81 @@ outcome probabilities for all these choices.
     Each active edge costs $p_e(K/q_e+Rq_e)\le kd_e$ and each
     inactive edge costs $p_eq_e\le kd_e$.
 \end{proof}
+
+\begin{lemma}[Common branch amplitudes]
+    \label{lem:coherent_branches}
+    \lean{QuantumCircuit.Coherent.Board, QuantumCircuit.Coherent.Board.single,
+        QuantumCircuit.Coherent.Board.split, QuantumCircuit.Coherent.Motion,
+        QuantumCircuit.Coherent.Motion.pass, QuantumCircuit.Coherent.Motion.change,
+        QuantumCircuit.Coherent.Motion.join, QuantumCircuit.Coherent.Walk.motion,
+        QuantumCircuit.Coherent.Instrument, QuantumCircuit.Coherent.Instrument.idle,
+        QuantumCircuit.Coherent.Instrument.send,
+        QuantumCircuit.Coherent.Instrument.loop,
+        QuantumCircuit.Coherent.Instrument.loop_branch,
+        QuantumCircuit.Coherent.Instrument.normalized_mul,
+        QuantumCircuit.Coherent.Instrument.parallel,
+        QuantumCircuit.Coherent.Instrument.seq,
+        QuantumCircuit.Coherent.Program.eval,
+        QuantumCircuit.Coherent.Instrument.joint,
+        QuantumCircuit.Coherent.Instrument.joint_isometry,
+        QuantumCircuit.Coherent.Instrument.joint_tp}
+    \uses{def:coherent_schedule, thm:coherent_wire}
+    \leanok
+    Every scheduled operation has a finite report set $J$ and a
+    scalar $\gamma$ with $|J||\gamma|^2=1$. For each report $j$
+    the branch on the direct sum of the data registers is
+    $\gamma\bigoplus_z U_{j,z}$ for isometries $U_{j,z}$.
+    In particular the complete instrument is trace preserving.
+\end{lemma}
+\begin{proof}
+    \uses{thm:coherent_wire}
+    \leanok
+    Follow the circulating register by concatenating permutations
+    of it and the external slots in each sector. Closing a walk of
+    dimension $p$ gives $p^2$ reports with amplitude $1/p$ by
+    Theorem~\ref{thm:coherent_wire}, even without exchanges.
+    An ideal transfer only reindexes a basis.
+    Both parallel and sequential composition multiply the scalar
+    and take the Cartesian product of the report sets. The Gram
+    matrix of the direct sum is block diagonal with identity blocks.
+\end{proof}
+
+\begin{theorem}[Exact delivery at the common multiplier]
+    \label{thm:coherent_delivery}
+    \lean{QuantumCircuit.Coherent.Erase.sign, QuantumCircuit.Coherent.Erase.row,
+        QuantumCircuit.Coherent.Erase.row_tp, QuantumCircuit.Coherent.Erase.phase,
+        QuantumCircuit.Coherent.Erase.phase_norm,
+        QuantumCircuit.Coherent.Erase.entry,
+        QuantumCircuit.Coherent.Instrument.erase,
+        QuantumCircuit.Coherent.Routing.sink_flag,
+        QuantumCircuit.Coherent.Routing.copies,
+        QuantumCircuit.Coherent.Routing.record,
+        QuantumCircuit.Coherent.Routing.alphabet,
+        QuantumCircuit.Coherent.Routing.transform,
+        QuantumCircuit.Coherent.Routing.transform_unitary,
+        QuantumCircuit.Coherent.Routing.kraus,
+        QuantumCircuit.Coherent.Routing.kraus_tp,
+        QuantumCircuit.Coherent.Routing.recover, QuantumCircuit.Coherent.Delivers,
+        QuantumCircuit.Coherent.eventually_delivers}
+    \uses{thm:coherent_schedule, lem:coherent_branches}
+    \leanok
+    In the conditional register model, for all sufficiently large
+    $k$, the whole minimum-cut alphabet is transmitted exactly.
+    There is one unitary correction at the receiver per report.
+    For every finite reference and every input operator $\rho$,
+    the corrected channel tensored with the reference identity
+    sends $\rho$ to $\rho$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:coherent_schedule, lem:coherent_branches}
+    \leanok
+    Every trail reaches the sink, so the receiver has the full
+    sector label. Keep one such label and erase all other copies
+    of the flags in the sign basis. Each copied bit contributes
+    $(-1)^{rx}/\sqrt{2}$ for report $r$ and bit $x$. Absorb these
+    phases into the sector isometries and the common factors into
+    $\gamma$. The input and output alphabets have equal cardinality,
+    so each assembled isometry is unitary. After applying its
+    adjoint and leaving the reference untouched, each branch
+    contributes $|\gamma|^2\rho$. Sum over the reports.
+\end{proof}

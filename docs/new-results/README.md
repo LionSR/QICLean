@@ -5,6 +5,7 @@ and explicit counterexamples formalized in QICLean beyond the cited sources.
 Each note records the exact hypotheses, scope, and relation to earlier work,
 with direct links to the verified Lean declarations.
 
+- [Deterministic transmission at every large common multiplier](deterministic-network-multipliers.md) — a coherent schedule transmits the exact minimum-cut dimension in every branch and preserves arbitrary references.
 - [A dimension and fidelity gap for two quantum relays](relay-dimension-gap.md) — adaptive four-party LOCC loses a uniform fraction of the minimum cut for crossed arms and a fixed bridge, even when stochastic rank reaches the cut.
 - [Exact quantum max-flow at every sufficiently large common multiplier](uniform-network-multipliers.md) — independent zero-one tensors attain the full minimum cut for all sufficiently large integer multipliers. The proof also gives the cut criterion for monomial input and output dimensions.
 - [Exact transmission on sufficiently large powers of a network](exact-network-powers.md) — every sufficiently large block attains the entire minimum-cut dimension, with a single receiver correction in the ideal-message model.
