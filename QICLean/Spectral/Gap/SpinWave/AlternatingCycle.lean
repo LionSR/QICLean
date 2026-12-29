@@ -122,7 +122,7 @@ theorem edge_norm_sq (hN : Even N) (ha : 0 ≤ a) (ha' : a < 1) (i : ZMod N) :
   rw [← inner_self_eq_norm_sq (𝕜 := ℂ), he]
   norm_num
 
-private theorem edge_overlap (hN : 3 ≤ N) (ha : 0 ≤ a) (ha' : a < 1) (i : ZMod N) :
+theorem edge_overlap (hN : 3 ≤ N) (ha : 0 ≤ a) (ha' : a < 1) (i : ZMod N) :
     ‖⟪edge a i, edge a (i + 1)⟫_ℂ‖ = 1 + a * parity (i + 1) := by
   have hn : i ≠ i + 1 + 1 := by
     simpa only [Nat.cast_zero, Nat.cast_add, Nat.cast_one, add_zero, ← add_assoc] using
@@ -149,11 +149,17 @@ theorem sum_eq (hN : Even N) (ha : 0 ≤ a) (ha' : a < 1) :
     ∑ i : ZMod N, bond a i = scale a * (∑ i, MagneticCycle.bond 1 i) * scale a := by
   simp only [bond_eq hN ha ha', Finset.mul_sum, Finset.sum_mul]
 
-/-- All odd windows obey the same relative estimate, in both orientations. -/
-theorem window_gap (hk : 2 ≤ k) (ho : Odd k) (hn : k + 1 ≤ N)
-    (hN : Even N) (ha : 0 ≤ a) (ha' : a < 1) (s : ZMod N) (x : Space N) :
-    (1 - 2 * a ^ 2) * threshold k * (⟪cyclicWindowSum (bond a) k s x, x⟫_ℂ).re ≤
-      (⟪cyclicWindowSum (bond a) k s x, cyclicWindowSum (bond a) k s x⟫_ℂ).re := by
+/-- A uniform overlap factor and a relative alternation can be varied
+independently on an odd window. -/
+theorem gap_of_alternating_overlaps {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    (e : ZMod N → E) (p : Chain (fun i ↦ FrameLift.line (e i)))
+    (hnorm : ∀ i, ‖e i‖ ^ 2 = 2)
+    {b : ℝ} (hb₀ : 0 ≤ b)
+    (hadj : ∀ i, ‖⟪e i, e (i + 1)⟫_ℂ‖ = b * (1 + a * parity (i + 1)))
+    (hk : 2 ≤ k) (ho : Odd k) (hn : k + 1 ≤ N)
+    (hN : Even N) (ha : 0 ≤ a) (ha' : a < 1) (s : ZMod N) (x : E) :
+    let A := cyclicWindowSum (fun i ↦ FrameLift.line (e i)) k s
+    (1 - b * (1 - (1 - 2 * a ^ 2) * threshold k)) * (⟪A x, x⟫_ℂ).re ≤ (⟪A x, A x⟫_ℂ).re := by
   let t := a * parity (s + 1)
   let c (i : ℕ) := 1 + a * parity (s + (i : ZMod N) + 1)
   have hpar (j : ℕ) : parity (s + ((2 * j : ℕ) : ZMod N) + 1) = parity (s + 1) := by
@@ -171,15 +177,26 @@ theorem window_gap (hk : 2 ≤ k) (ho : Odd k) (hn : k + 1 ≤ N)
     rw [Nat.cast_add, Nat.cast_one, ← add_assoc, parity_next hN, hpar, mul_neg, sub_eq_add_neg]
   have hb := alternating_path_le hk ho h1 he hf
   rw [ht] at hb
-  have hc := quadraticForm_cyclicWindowSum_of_weighted_overlap (bond a)
-    (bond_projection a) (fun d hd hdN i y ↦ DFunLike.congr_fun
-      ((chain a).far d hd hdN i).eq y) hk hn s hb (by
-        intro i y
-        have h := MagneticCycle.line_overlap (edge_norm_sq hN ha ha' (s + i))
-          (edge_norm_sq hN ha ha' (s + i + 1)) y
-        rw [edge_overlap (by omega) ha ha'] at h
-        exact h) x
-  rw [sub_sub_cancel] at hc
-  exact hc
+  refine quadraticForm_cyclicWindowSum_of_weighted_overlap (fun i ↦ FrameLift.line (e i))
+    (fun _ ↦ FrameLift.line_projection _) (fun d hd hdN i y ↦ DFunLike.congr_fun
+      (p.far d hd hdN i).eq y) hk hn s (c := fun i ↦ b * c i) ?_ ?_ x
+  · intro v
+    simp only [mul_assoc, ← mul_sum]
+    exact mul_le_mul_of_nonneg_left (hb v) hb₀
+  intro i y
+  have h := MagneticCycle.line_overlap (hnorm (s + i)) (hnorm (s + i + 1)) y
+  rw [hadj] at h
+  exact h
+
+/-- All odd windows obey the same relative estimate, in both orientations. -/
+theorem window_gap (hk : 2 ≤ k) (ho : Odd k) (hn : k + 1 ≤ N)
+    (hN : Even N) (ha : 0 ≤ a) (ha' : a < 1) (s : ZMod N) (x : Space N) :
+    (1 - 2 * a ^ 2) * threshold k * (⟪cyclicWindowSum (bond a) k s x, x⟫_ℂ).re ≤
+      (⟪cyclicWindowSum (bond a) k s x, cyclicWindowSum (bond a) k s x⟫_ℂ).re := by
+  have h := gap_of_alternating_overlaps (edge a) (chain a) (edge_norm_sq hN ha ha') zero_le_one
+    (fun i ↦ (edge_overlap (by omega) ha ha' i).trans (one_mul _).symm) hk ho hn hN ha ha' s x
+  dsimp only at h
+  rw [one_mul, sub_sub_cancel] at h
+  exact h
 
 end ProjectionGeometry.SpinWave.AlternatingCycle

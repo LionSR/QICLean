@@ -487,6 +487,7 @@ public import QICLean.Analysis.Projection.BraidOverlap
 public import QICLean.Analysis.Projection.CommutingProjectionProduct
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.Analysis.Projection.DetectabilityLemma
+public import QICLean.Analysis.Projection.FrameLift
 public import QICLean.Analysis.Projection.Geometry
 public import QICLean.Analysis.Projection.HermitianFactorRepair
 public import QICLean.Analysis.Projection.InjectiveRangeProjector
@@ -2420,6 +2421,7 @@ public import QICLean.Spectral.Gap.SpinWave.Distant
 public import QICLean.Spectral.Gap.SpinWave.Dynamics
 public import QICLean.Spectral.Gap.SpinWave.Endpoint
 public import QICLean.Spectral.Gap.SpinWave.Gram
+public import QICLean.Spectral.Gap.SpinWave.LiftedCycle
 public import QICLean.Spectral.Gap.SpinWave.MagneticCycle
 public import QICLean.Spectral.Gap.SpinWave.MagneticTwist
 public import QICLean.Spectral.Gap.SpinWave.ModeResidual

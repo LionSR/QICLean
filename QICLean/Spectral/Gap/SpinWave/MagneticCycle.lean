@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.Projection.FrameLift
 public import QICLean.Spectral.Gap.SpinWave.CyclicCriterion
 public import QICLean.Spectral.Gap.SpinWave.PathOverlap
 public import QICLean.Spectral.Gap.SpinWave.Stability
@@ -75,12 +76,11 @@ theorem bond_apply (hN : 2 ≤ N) (hz : ‖z‖ = 1) (i : ZMod N) (x : Space N) 
   rw [Submodule.starProjection_singleton, edge_norm_sq hN hz]
   norm_num
 
-/-- Projections onto vectors supported on the ends of disjoint edges commute. -/
-theorem commute_of_edge_support (e : ZMod N → Space N)
+/-- Vectors on disjoint edges are orthogonal. -/
+theorem inner_zero_of_edge_support (e : ZMod N → Space N)
     (hs : ∀ i j, j ≠ i → j ≠ i + 1 → e i j = 0)
-    (d : ℕ) (hd : 2 ≤ d) (hdN : d + 2 ≤ N) (i : ZMod N) (x : Space N) :
-    (ℂ ∙ e i).starProjection ((ℂ ∙ e (i + d)).starProjection x) =
-      (ℂ ∙ e (i + d)).starProjection ((ℂ ∙ e i).starProjection x) := by
+    (d : ℕ) (hd : 2 ≤ d) (hdN : d + 2 ≤ N) (i : ZMod N) :
+    ⟪e i, e (i + d)⟫_ℂ = 0 := by
   have h0 : i ≠ i + d := by
     simpa using cyclic_add_cast_ne i (by omega : 0 < N) (by omega : d < N) (by omega)
   have h1 : i + 1 ≠ i + d := by
@@ -89,17 +89,21 @@ theorem commute_of_edge_support (e : ZMod N → Space N)
     simpa [add_assoc] using cyclic_add_cast_ne i (by omega : 0 < N)
       (by omega : d + 1 < N) (by omega)
   have h3 : i + 1 ≠ i + d + 1 := fun he ↦ h0 (add_right_cancel he)
-  have he : ⟪e i, e (i + d)⟫_ℂ = 0 := by
-    rw [PiLp.inner_apply]
-    refine sum_eq_zero fun j _ ↦ ?_
-    by_cases hji : j = i
-    · rw [hji, hs _ _ h0 h2, inner_zero_right]
-    by_cases hji' : j = i + 1
-    · rw [hji', hs _ _ h1 h3, inner_zero_right]
-    rw [hs _ _ hji hji', inner_zero_left]
-  have he' : ⟪e (i + d), e i⟫_ℂ = 0 := by rw [← inner_conj_symm, he, map_zero]
-  simp only [Submodule.starProjection_singleton, inner_smul_right, he, he', mul_zero,
-    zero_div, zero_smul]
+  rw [PiLp.inner_apply]
+  refine sum_eq_zero fun j _ ↦ ?_
+  by_cases hji : j = i
+  · rw [hji, hs _ _ h0 h2, inner_zero_right]
+  by_cases hji' : j = i + 1
+  · rw [hji', hs _ _ h1 h3, inner_zero_right]
+  rw [hs _ _ hji hji', inner_zero_left]
+
+/-- Projections onto vectors supported on the ends of disjoint edges commute. -/
+theorem commute_of_edge_support (e : ZMod N → Space N)
+    (hs : ∀ i j, j ≠ i → j ≠ i + 1 → e i j = 0)
+    (d : ℕ) (hd : 2 ≤ d) (hdN : d + 2 ≤ N) (i : ZMod N) (x : Space N) :
+    (ℂ ∙ e i).starProjection ((ℂ ∙ e (i + d)).starProjection x) =
+      (ℂ ∙ e (i + d)).starProjection ((ℂ ∙ e i).starProjection x) :=
+  FrameLift.line_commute (inner_zero_of_edge_support e hs d hd hdN i) x
 
 theorem bond_commute (z : ℂ) (d : ℕ) (hd : 2 ≤ d) (hdN : d + 2 ≤ N)
     (i : ZMod N) (x : Space N) :
