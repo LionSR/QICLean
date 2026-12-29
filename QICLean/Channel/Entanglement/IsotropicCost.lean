@@ -52,6 +52,25 @@ private theorem reset_map {p : Fin d × Fin d → ℝ} (hp : ∀ i, 0 ≤ p i) (
   simp only [he, ← Finset.sum_smul, ← Finset.smul_sum, sum_single_eq_diagonal]
   rfl
 
+open scoped MatrixOrder in
+/-- A separable operation can discard an input and produce any separable
+positive operator. The output trace need not be one. -/
+theorem prepare_separable {σ : Pair d} (h : IsSeparable σ) :
+    ∃ T : SeparableOperation (Fin d) (Fin d) (Fin d) (Fin d),
+      ∀ A, T.map A = trace A • σ := by
+  obtain ⟨ι, _, L, R, hp, rfl⟩ := h
+  let S : SeparableOperation (Fin d) (Fin d) (Fin d) (Fin d) :=
+    ⟨ι, fun i ↦ CFC.sqrt (L i), fun i ↦ CFC.sqrt (R i)⟩
+  have hh (M : Matrix (Fin d) (Fin d) ℂ) (hM : M.PosSemidef) :
+      CFC.sqrt M * 1 * (CFC.sqrt M)ᴴ = M := by
+    rw [Matrix.mul_one, (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg M)).isHermitian.eq,
+      CFC.sqrt_mul_sqrt_self M hM.nonneg]
+  refine ⟨S.comp (reset fun _ ↦ 1), fun A ↦ ?_⟩
+  rw [SeparableOperation.map_comp, reset_map (fun _ ↦ zero_le_one), map_smul,
+    Complex.ofReal_one, diagonal_one, ← one_kronecker_one, SeparableOperation.map_kronecker]
+  congr 1
+  exact sum_congr rfl fun i _ ↦ congrArg₂ (· ⊗ₖ ·) (hh _ (hp i).1) (hh _ (hp i).2)
+
 private theorem aligned_diagonal (d : ℕ) : aligned d =
     diagonal (fun i : Fin d × Fin d ↦ if i.1 = i.2 then (1 : ℂ) else 0) := by
   ext ⟨i, j⟩ ⟨k, l⟩

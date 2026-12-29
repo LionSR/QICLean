@@ -820,6 +820,10 @@ public import QICLean.Channel.Entanglement.OperatorSchmidtRankTwo
 public import QICLean.Channel.Entanglement.PPTIndecomposable
 public import QICLean.Channel.Entanglement.PositiveMapDetection
 public import QICLean.Channel.Entanglement.ProductFidelity
+public import QICLean.Channel.Entanglement.QubitBellPreparation
+public import QICLean.Channel.Entanglement.QubitCanonicalCost
+public import QICLean.Channel.Entanglement.QubitCost
+public import QICLean.Channel.Entanglement.QubitFilters
 public import QICLean.Channel.Entanglement.QubitRecurrence
 public import QICLean.Channel.Entanglement.RankOneCoherence
 public import QICLean.Channel.Entanglement.Repeater.Bridge
