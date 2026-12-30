@@ -1847,6 +1847,9 @@ public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Average.Current
 public import QICLean.ManyBody.ChargeTransport.Average.CurrentIncidence
 public import QICLean.ManyBody.ChargeTransport.Average.Perturbation
+public import QICLean.ManyBody.ChargeTransport.Average.PowerCut
+public import QICLean.ManyBody.ChargeTransport.Average.Profiles
+public import QICLean.ManyBody.ChargeTransport.Average.Rates
 public import QICLean.ManyBody.ChargeTransport.Average.ShortRange
 public import QICLean.ManyBody.ChargeTransport.Average.Tail
 public import QICLean.ManyBody.ChargeTransport.Average.Torus
@@ -2015,8 +2018,11 @@ public import QICLean.ManyBody.Dynamics.PowerBoxes
 public import QICLean.ManyBody.Dynamics.PowerDecay
 public import QICLean.ManyBody.Dynamics.PowerLocalization
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+public import QICLean.ManyBody.Dynamics.Propagation.AveragedEnvelope
 public import QICLean.ManyBody.Dynamics.Propagation.Commutator
 public import QICLean.ManyBody.Dynamics.Propagation.Cut
+public import QICLean.ManyBody.Dynamics.Propagation.CutoffPower
+public import QICLean.ManyBody.Dynamics.Propagation.CutoffRates
 public import QICLean.ManyBody.Dynamics.Propagation.DiameterCut
 public import QICLean.ManyBody.Dynamics.Propagation.DiameterLocality
 public import QICLean.ManyBody.Dynamics.Propagation.DiameterSummation
@@ -2036,6 +2042,7 @@ public import QICLean.ManyBody.Dynamics.Propagation.Sphere
 public import QICLean.ManyBody.Dynamics.Propagation.TorusKernel
 public import QICLean.ManyBody.Dynamics.Propagation.TorusMass
 public import QICLean.ManyBody.Dynamics.Propagation.TorusTail
+public import QICLean.ManyBody.Dynamics.Propagation.TruncatedGrowth
 public import QICLean.ManyBody.Dynamics.Propagation.Weight
 public import QICLean.ManyBody.Dynamics.Propagation.Weighted
 public import QICLean.ManyBody.Dynamics.PropagatorDifference
@@ -2043,6 +2050,7 @@ public import QICLean.ManyBody.Dynamics.Pulse
 public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RandomLadder
 public import QICLean.ManyBody.Dynamics.RapidDecay
+public import QICLean.ManyBody.Dynamics.RateRescaling
 public import QICLean.ManyBody.Dynamics.RegionShell
 public import QICLean.ManyBody.Dynamics.RelativePropagation
 public import QICLean.ManyBody.Dynamics.RemovedTerms
