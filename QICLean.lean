@@ -251,6 +251,9 @@ public import QICLean.Algebra.Word.TwoMarkerMiddleWords
 public import QICLean.Algebra.Word.TwoMarkerWordCoefficients
 public import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 public import QICLean.Algebra.Word.WordMultiplicity
+public import QICLean.Analysis.Calculus.AnalyticClustering
+public import QICLean.Analysis.Calculus.AngularEstimate
+public import QICLean.Analysis.Calculus.AngularIntegral
 public import QICLean.Analysis.Calculus.BalancedAverage
 public import QICLean.Analysis.Calculus.CauchyProfile
 public import QICLean.Analysis.Calculus.CauchyTilt
@@ -266,12 +269,15 @@ public import QICLean.Analysis.Calculus.MatrixLinearODE
 public import QICLean.Analysis.Calculus.NeumannInverse
 public import QICLean.Analysis.Calculus.PowerRemainder
 public import QICLean.Analysis.Calculus.PowerSeriesPropagator
+public import QICLean.Analysis.Calculus.RectangleJump
 public import QICLean.Analysis.Calculus.RectangleSimplePoles
+public import QICLean.Analysis.Calculus.SineStrip
 public import QICLean.Analysis.Calculus.SinhRatioDensity
 public import QICLean.Analysis.Calculus.SinhRatioFourier
 public import QICLean.Analysis.Calculus.SinhRatioShift
 public import QICLean.Analysis.Calculus.SpectralCornerRamp
 public import QICLean.Analysis.Calculus.UnitPulse
+public import QICLean.Analysis.Calculus.UpperRectangle
 public import QICLean.Analysis.Calculus.Volterra
 public import QICLean.Analysis.Calculus.VolterraComparison
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
@@ -315,6 +321,7 @@ public import QICLean.Analysis.Exponential.CenteredTransfer
 public import QICLean.Analysis.Exponential.CommutatorSharp
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
+public import QICLean.Analysis.Exponential.ComplexTime
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
 public import QICLean.Analysis.Exponential.CorrectedTransport
 public import QICLean.Analysis.Exponential.CubicRemainder
@@ -635,6 +642,7 @@ public import QICLean.Analysis.Real.ExplicitThresholds
 public import QICLean.Analysis.Real.FactorialCutoff
 public import QICLean.Analysis.Real.FalkBruchFunction
 public import QICLean.Analysis.Real.GammaRatio
+public import QICLean.Analysis.Real.GapRate
 public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 public import QICLean.Analysis.Real.HarmonicWeights
 public import QICLean.Analysis.Real.HilbertMetricCounterexamples
@@ -657,6 +665,7 @@ public import QICLean.Analysis.Real.LinearCone.Schedule
 public import QICLean.Analysis.Real.LocalityIntegral
 public import QICLean.Analysis.Real.LocalizationModulus
 public import QICLean.Analysis.Real.LogClipping
+public import QICLean.Analysis.Real.LogGapRate
 public import QICLean.Analysis.Real.LogMoments
 public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
@@ -2050,6 +2059,9 @@ public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.Propagation.AveragedEnvelope
 public import QICLean.ManyBody.Dynamics.Propagation.BoundaryWeight
 public import QICLean.ManyBody.Dynamics.Propagation.Commutator
+public import QICLean.ManyBody.Dynamics.Propagation.CrossingRate
+public import QICLean.ManyBody.Dynamics.Propagation.CrossingStep
+public import QICLean.ManyBody.Dynamics.Propagation.CrossingWeight
 public import QICLean.ManyBody.Dynamics.Propagation.Cut
 public import QICLean.ManyBody.Dynamics.Propagation.CutoffPower
 public import QICLean.ManyBody.Dynamics.Propagation.CutoffRates
@@ -2211,6 +2223,7 @@ public import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
 public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 public import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
 public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+public import QICLean.ManyBody.Hamiltonian.AnalyticCorrelation
 public import QICLean.ManyBody.Hamiltonian.Chain.BootstrapSubsetCounterexample
 public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 public import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
@@ -2226,6 +2239,7 @@ public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
 public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.ProductForm
 public import QICLean.ManyBody.Hamiltonian.ClusteringRate
 public import QICLean.ManyBody.Hamiltonian.CommutingParentHamiltonian
+public import QICLean.ManyBody.Hamiltonian.ComplexBlocks
 public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
 public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
 public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
@@ -2302,6 +2316,7 @@ public import QICLean.ManyBody.Hamiltonian.Motzkin.Words
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ZeroModes
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 public import QICLean.ManyBody.Hamiltonian.OptimalGapThreshold
+public import QICLean.ManyBody.Hamiltonian.OptimalRate
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Hamiltonian.PatchThreshold
 public import QICLean.ManyBody.Hamiltonian.PlaneLocality
@@ -2346,6 +2361,7 @@ public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
 public import QICLean.ManyBody.Hamiltonian.Stability.SymmetricIsing
 public import QICLean.ManyBody.Hamiltonian.Stability.Transformation
 public import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
+public import QICLean.ManyBody.Hamiltonian.StripClustering
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
 public import QICLean.ManyBody.Hamiltonian.ToricCode.Basic

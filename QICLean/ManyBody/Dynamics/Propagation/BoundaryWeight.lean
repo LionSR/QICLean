@@ -66,7 +66,8 @@ theorem IsGraphSeparated.disjoint_of_separation (h : IsGraphSeparated G S Y l) :
   refine Finset.disjoint_left.mpr fun x hx hy ↦ ?_
   simpa using h x hx x hy
 
-private theorem boundary_ratio (hW : IsRadialWeight W) (G : SimpleGraph V) (Y : Finset V)
+/-- The inverse distance weight grows by at most the radial cost of one step. -/
+theorem IsRadialWeight.boundary_ratio (hW : IsRadialWeight W) (G : SimpleGraph V) (Y : Finset V)
     (R : ℕ) (x y : V) :
     1 / W (capDistance R (setEdist G Y y)) ≤
       W (capDistance R (G.edist x y)) * (1 / W (capDistance R (setEdist G Y x))) := by
@@ -105,7 +106,7 @@ theorem norm_heisenberg_sub_restrict_le_boundaryWeight
     (fun _ _ k ↦ LocalInteraction.isHermitian_smul_term (-t) (hH k))
     (fun _ ↦ continuousOn_const) (mul_nonneg hM (abs_nonneg t)) hw hd
     (fun _ _ x _ ↦ hm.test_le (Interaction.multiWeight_nonneg _) hw R
-      (boundary_ratio hW G Dᶜ R) x)
+      (hW.boundary_ratio G Dᶜ R) x)
     (hermitianUnitaryPath_zero _) hu hr.zero hr.deriv hD hA ⟨zero_le_one, le_rfl⟩
   have hK : (Φ.restrict fun k ↦ T k ⊆ D).hamiltonian.IsHermitian :=
     Interaction.isHermitian_hamiltonian fun k ↦

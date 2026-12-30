@@ -1,0 +1,335 @@
+\subsection{Clustering by analytic continuation in a strip}
+\label{sec:strip_clustering}
+
+A rectangular contour gives a larger spatial exponent than the Gaussian
+selector. The change of variables $z\mapsto T\sin z$ only needs real-time
+information on $[-T,T]$. We first prove the estimate in a complex Banach
+space, then apply it to the operator on a spectral band.
+
+\begin{lemma}[A pole at the midpoint of the bottom edge]
+    \label{lem:upper_rectangle_jump}
+    \lean{Complex.upperEdges, Complex.upperEdges_inv, Complex.cauchy_upperEdges,
+        Complex.norm_dslope_segment_le, Complex.norm_cauchy_upperEdges_le}
+    \leanok
+    Fix $a,b>0$ and denote the integral along the right, top and left
+    edges of the rectangle $[-a,a]+i[0,b]$, counterclockwise, by $U$.
+    For $f$ complex differentiable on $|\operatorname{Re}z|\le a$,
+    \[
+       \pi i f(0)=\int_{-a}^a \frac{f(x)-f(0)}{x}\,dx + U(f(z)/z)
+    \]
+    with the continuous extension at zero. Suppose $g,k$ are integrable
+    bounds for $\lVert f(x)-f(-x)\rVert/x$ on $(0,a]$ and
+    $\lVert f(\pm a+iy)\rVert/a$ on $(0,b]$, respectively. If
+    $\lVert f(x+ib)\rVert\le bH$ for $|x|\le a$, then
+    \[
+       \pi\lVert f(0)\rVert\le\int_0^a g(x)\,dx+2aH+2\int_0^b k(y)\,dy .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:rectangle_simple_poles}
+    Rotation through $\pi$ gives the same integral of $1/z$ on the lower
+    three edges as on the upper three. Hence $U(1/z)=\pi i$.
+    Apply Cauchy's theorem to the divided difference. Fold the bottom edge
+    at zero and bound the other denominators by the distance to their lines.
+\end{proof}
+
+\begin{lemma}[The sine substitution]
+    \label{lem:sine_substitution}
+    \lean{SineStrip.norm_le_of_jump}
+    \leanok
+    For $p,D\ge0$ suppose $F$ is entire and
+    $\lVert F(z)\rVert\le D e^{-p\operatorname{Im}z}$ in the closed upper half-plane.
+    For every integrable $g$ on $[0,\pi/2]$ satisfying
+    \[
+      g(x)\ge e^{p\cos x}\frac{\lVert F(\sin x)-F(-\sin x)\rVert}{x},
+        \qquad 0<x\le\pi/2,
+    \]
+    one has $\frac\pi2 e^p\lVert F(0)\rVert\le3D+\int_0^{\pi/2} g$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:upper_rectangle_jump}
+    Take $a=\pi/2$, $b=40+p$, and
+    \[
+        f(z)=\frac{e^{p\cos z}}{1+\cos z}F(\sin z).
+    \]
+    For $z=x+iy$, $|x|\le a$, $y\ge0$, the denominator has modulus
+    $\cos x+\cosh y$ and $\operatorname{Im}\sin z=\cos x\sinh y$.
+    Thus $\lVert f(z)\rVert\le D\exp(p\cos x\,e^{-y})/(\cos x+\cosh y)$.
+    On each vertical side use $2De^{-y}$ and on the top use $3D$.
+    The sum of the edge costs is at most $(8/\pi+3\pi/40)D\le3D$.
+\end{proof}
+
+\begin{lemma}[Angular integral with uniform constant]
+    \label{lem:angular_gaussian}
+    \lean{SineStrip.exists_angle, SineStrip.angular_le, SineStrip.exists_angular_majorant}
+    \leanok
+    Write $(p,q)=r(\cos u,\sin u)$ with $p,q\ge0$, $r>0$ and
+    $u\in[0,\pi/2]$. For $0<x\le\pi/2$,
+    \[
+      e^{p\cos x}\frac{e^{q\sin x}-1}{x}
+          \le 2\sqrt r\,e^r e^{-r(x-u)^2/4}.
+    \]
+    The integral of this majorant on $[0,\pi/2]$ is at most $7.1e^r$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:gaussian_density_integrals}
+    The left side is at most $\min(q,1/x)\exp(r\cos(x-u))$.
+    Put $d=x-u$. The fourth-order bound for cosine gives
+    $\cos d\le1-3d^2/8$. If $\sqrt r\,x\le1$, use $q\le ru$.
+    Otherwise use $1/x\le\sqrt r$. In both cases
+    $\min(q,1/x)\le\sqrt r+r|d|\le2\sqrt r\,e^{rd^2/8}$.
+    Integrating the Gaussian over the real line costs $4\sqrt\pi\,e^r$.
+\end{proof}
+
+\begin{theorem}[From a real-time difference to decay at zero]
+    \label{thm:strip_power}
+    \lean{SineStrip.stripPower, SineStrip.stripPower_pos, SineStrip.stripPower_le_one,
+        SineStrip.HasSpectralDecay, SineStrip.HasSpectralDecay.norm_zero_le,
+        SineStrip.HasSpectralDecay.nonneg, SineStrip.HasSpectralDecay.rescale,
+        SineStrip.HasSpectralDecay.norm_le_of_window, SineStrip.HasSpectralDecay.norm_le_rpow,
+        SineStrip.clusteringPower_lt_stripPower}
+    \leanok
+    \uses{thm:cauchy_power}
+    Suppose $F$ is entire with $\lVert F(z)\rVert\le D e^{-\eta\operatorname{Im}z}$
+    for $\operatorname{Im}z\ge0$, where $\eta>0$. Let $v,B,C\ge0$, $T>0$,
+    $\rho=\sqrt{\eta^2+v^2}$ and $\theta(\eta,v)=\eta/\rho\in(0,1]$.
+    If $\lVert F(t)-F(-t)\rVert\le BC(e^{vt}-1)$ for $0\le t\le T$, then
+    \[
+      \lVert F(0)\rVert\le \frac2\pi(3D+7.1BCe^{\rho T})e^{-\eta T}.
+    \]
+    If the hypothesis holds for all $t\ge0$, the bound becomes
+    $\frac2\pi(3D+7.1B)C^{\theta(\eta,v)}$. For $v>0$ the exponent
+    strictly exceeds the Gaussian exponent of Theorem~\ref{thm:cauchy_power}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sine_substitution,lem:angular_gaussian}
+    Apply the two lemmas to $F(Tz)$ with $p=\eta T$, $q=vT$.
+    For $0<C<1$ choose $T=-\log C/\rho$. For $C=0$ send $T$ to infinity.
+    For $C\ge1$ use $\lVert F(0)\rVert\le D$. Compare the two powers by
+    squaring separately for $\eta\le v$ and $\eta\ge v$.
+\end{proof}
+
+\begin{lemma}[Complex time on the band and its complement]
+    \label{lem:complex_time_blocks}
+    \lean{Matrix.complexTime, Matrix.differentiable_complexTime, Matrix.complexTime_zero,
+        Matrix.complexTime_real, Matrix.l2_opNorm_unitaryCompression_eq, Matrix.complexTime_apply,
+        Matrix.norm_complex_phase, Matrix.norm_phase_block_le,
+        ManyBody.IsLowEnergyPatch.exists_diagonalization,
+        ManyBody.IsLowEnergyPatch.norm_complexTime_out_le,
+        ManyBody.IsLowEnergyPatch.norm_complexTime_in_le,
+        ManyBody.IsLowEnergyPatch.norm_complexTime_mul_le,
+        ManyBody.IsLowEnergyPatch.complexTime_compression}
+    \leanok
+    \uses{def:low_energy_patch}
+    Put $A(z)=e^{izH}Ae^{-izH}$, $Q=1-P$, where $P$ is a low-energy
+    band of width $w$ separated by $\gamma$ from the rest of the spectrum.
+    For $y=\operatorname{Im}z\ge0$,
+    \[
+       \max(\lVert QA(z)P\rVert,\lVert PA(-z)Q\rVert)\le
+          e^{-\gamma y}\lVert A\rVert .
+    \]
+    If $w\le\gamma$, then $\lVert A(z)P\rVert\le e^{wy}\lVert A\rVert$.
+    For $w=0$ one has $PA(z)P=PAP$ for all complex $z$.
+\end{lemma}
+\begin{proof}\leanok
+    Diagonalize $H$ and $P$ in one orthonormal basis. Evolution multiplies
+    entry $ij$ by $e^{iz(E_i-E_j)}$. Factor the phase across the largest
+    energy on the selected columns. Both diagonal factors are bounded by
+    the appropriate scalar exponentials. Empty blocks vanish.
+\end{proof}
+
+\begin{theorem}[Analytic clustering for a spectral band]
+    \label{thm:analytic_clustering}
+    \lean{ManyBody.correlationSignal, ManyBody.correlationSignal_zero,
+        ManyBody.differentiable_correlationSignal, ManyBody.correlationSignal_sub,
+        ManyBody.norm_correlationSignal_sub_le,
+        ManyBody.IsLowEnergyPatch.hasSpectralDecay_correlationSignal,
+        ManyBody.IsLowEnergyPatch.norm_bandCorrelation_le_window,
+        ManyBody.IsLowEnergyPatch.norm_bandCorrelation_le_stripPower,
+        ManyBody.IsLowEnergyPatch.norm_connected_le_stripPower,
+        ManyBody.IsLowEnergyPatch.norm_symmetrized_le_stripPower,
+        ManyBody.IsGapped.norm_ground_correlation_le_stripPower}
+    \leanok
+    \uses{def:band_deviation,def:low_energy_patch}
+    For $D=\lVert A\rVert\lVert B\rVert$ suppose that
+    $\lVert[A(t),B]\rVert\le2DC(e^{v|t|}-1)$ for $|t|\le T$,
+    with $C,v\ge0$. Take $\eta>0$ with $\mu+\eta\le\gamma$ and either
+    $c=0$, $\eta+w\le\mu$, or $c=1/2$, $w=\mu=0$. Then
+    \[
+        \lVert D_c(A,B)\rVert\le
+        (3+9.1Ce^{\sqrt{\eta^2+v^2}\,T})e^{-\eta T}D .
+    \]
+    Under the same commutator bound for every real $t$,
+    $\lVert D_c(A,B)\rVert\le12 C^{\theta(\eta,v)}D$.
+    In particular take $\eta=(\gamma-w)/2$ for the ordinary excursion
+    when $w<\gamma$, and $\eta=\gamma$ for the symmetrized ground
+    correlation, which is the connected correlation for rank one.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:complex_time_blocks,thm:strip_power,thm:band_selection}
+    With $K=[PAP,PBP]$, consider the entire function
+    \begin{align*}
+      F(z)={}& e^{-i\mu z} PA(-z)QBP\\
+          &+e^{i\mu z}\big(PBA(z)P-PA(z)PBP\big)+2cK .
+    \end{align*}
+    For $c=0$ the block bounds give $3De^{-\eta y}$ in the upper half-plane.
+    For $c=1/2$ the constant term cancels the internal commutator
+    and the two remaining terms cross the full gap.
+    Since $[A,B]=0$ at time zero, $F(0)=2D_c(A,B)$.
+    The difference $F(t)-F(-t)$ equals
+    $e^{-i\mu t}P[A(-t),B]P-e^{i\mu t}P[A(t),B]P$.
+    Apply Theorem~\ref{thm:strip_power} with amplitude $4D$.
+\end{proof}
+
+
+\subsection{Propagation across successive boundaries}
+\label{sec:successive_boundaries}
+
+\begin{lemma}[The first crossing and the growth rate]
+    \label{lem:crossing_load}
+    \lean{ManyBody.crossingLoad, ManyBody.norm_commutator_propagator_le_crossingLoad,
+        ManyBody.norm_commutator_propagator_le_of_crossing,
+        ManyBody.norm_heisenberg_commutator_le_of_crossing}
+    \leanok
+    \uses{def:sites_observable_net,def:interaction_boundary}
+    For continuous nonnegative envelopes $\beta_i(s)$ on $[0,1]$ bounding
+    the norms of all multi-site terms, and $p_i\ge0$, put
+    \[
+       L_s(Z)=\sum_{i:\,T_i\cap Z\ne\emptyset,\,T_i\not\subseteq Z}
+                   \beta_i(s)p_i .
+    \]
+    Suppose $p_i\ge1$ when $T_i$ meets $Y$, and $L_s(T_i)\le M p_i$
+    for every multi-site $T_i$ disjoint from $Y$, with $M\ge0$.
+    For $A,B$ in the observable and field algebras of disjoint $S,Y$
+    and $0\le t\le1$, the propagator satisfies
+    \[
+       \lVert[U(t)^*AU(t),B]\rVert\le
+       2\lVert A\rVert\lVert B\rVert\cdot 2\int_0^t e^{2Ms}L_s(S)\,ds .
+    \]
+    If $L_s(S)\le CM$ the last factor is at most $C(e^{2Mt}-1)$.
+    For a static Hamiltonian use $|t|$ for any real time.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation_boundaries,lem:dynamics_volterra}
+    In the commutator recursion set the comparison function to one on terms
+    meeting $Y$ and to $2\int_0^s e^{2Mu}L_u(T_i)\,du$ elsewhere.
+    Every term that crosses a cut has at least two sites. Hence these
+    functions are at most $e^{2Ms}p_i$ whenever needed on the right
+    of the recursion. Integrate the exponential without dividing by $M$.
+    Rescale a constant Hamiltonian to the unit interval for signed times.
+\end{proof}
+
+\begin{theorem}[Two interaction boundaries and separate exit budgets]
+    \label{thm:two_boundaries}
+    \lean{ManyBody.IsRadialWeight.boundary_ratio, ManyBody.exitStrength, ManyBody.HasExitBound,
+        ManyBody.HasExitBound.of_site, ManyBody.crossingLoad_le_exitStrength,
+        ManyBody.HasExitBound.crossingLoad_le, ManyBody.crossingPotential,
+        ManyBody.crossingPotential_nonneg, ManyBody.crossingLoad_potential_le,
+        ManyBody.norm_heisenberg_commutator_le_exit, ManyBody.IsRadialWeight.step_le_of_boundary,
+        ManyBody.IsRadialWeight.step_le_of_card, ManyBody.step_le_of_card_exponential,
+        ManyBody.IsRadialWeight.crossingPotential_le,
+        ManyBody.norm_heisenberg_commutator_le_crossingWeight,
+        ManyBody.norm_heisenberg_commutator_le_boundaryDistance,
+        ManyBody.norm_commutator_propagator_le_crossingWeight}
+    \leanok
+    \uses{def:interaction_boundary,def:boundary_weight}
+    Write $\partial Z$ for the interaction boundary and
+    $b_Z(x)=\sum_{i:\,x\in T_i,\,T_i\not\subseteq Z}\beta_i$.
+    Uniformly in time let $b_S\le cb$ on $\partial S$ and
+    $b_{T_i}\le b$ on $\partial T_i$ for multi-site $T_i$ disjoint from $Y$.
+    Here $b\ge0$, $k>0$. Suppose the interaction range is $R$ and a radial
+    weight $W$ with distance cap $N$ satisfies
+    \[
+        \sum_{y\in\partial T_i} W(d_N(x,y))\le k W(R)
+              \quad(x\in T_i),\qquad d_N=\min(d,N).
+    \]
+    For disjoint $S,Y$ the static commutator obeys
+    \[
+       \frac{\lVert[A(t),B]\rVert}{2\lVert A\rVert\lVert B\rVert}
+          \le \frac c k\left(\sum_{x\in\partial S}
+             \frac1{W(d_N(x,\partial Y))}\right)
+              \left(e^{2kW(R)b|t|}-1\right)
+    \]
+    for nonzero observables. The same estimate holds on $[0,1]$ for the
+    driven system of Lemma~\ref{lem:crossing_load}.
+    One can use a bound on $|\partial T_i|$ for $k$, or
+    $k=K-1+1/W(R)$ if $|T_i|\le K$. In particular $K-1+1/e$
+    works for $W(d)=e^{ad}$ and $aR\ge1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:crossing_load,thm:boundary_weight}
+    For a general nonnegative weight $u(x)$, take $p_i=1$ on terms
+    meeting $Y$ and $p_i=k^{-1}\sum_{y\in\partial T_i}u(y)$ otherwise.
+    If $p_i\le L u(x)$ for $x\in T_i\setminus Y$ and $L\ge0$,
+    charging a crossed term to a departure site gives
+    $L_s(Z)\le L\sum_{x\in\partial Z} u(x)b_Z(x)$ for $Z$ disjoint from $Y$.
+    The growth test thus holds with $M=kLb$.
+    Now take $u(x)=1/W(d_N(x,\partial Y))$. The triangle inequality gives
+    $u(y)\le W(d_N(x,y))u(x)$. A term containing $x\notin Y$ and meeting
+    $Y$ meets $\partial Y$, where $u=1$. Therefore $L=W(R)$ suffices
+    in both cases. Counting all sites charges only $W(0)=1$ at $x$.
+\end{proof}
+
+\begin{lemma}[The optimal exponent for the family of spatial weights]
+    \label{lem:optimal_strip_rate}
+    \lean{SineStrip.spatialRate, SineStrip.stripPower_scale, SineStrip.exists_parameter,
+        SineStrip.gapParameter, SineStrip.gapParameter_nonneg, SineStrip.gapParameter_eq,
+        SineStrip.gapParameter_pos, SineStrip.optimalRate, SineStrip.optimalRate_pos,
+        SineStrip.spatialRate_optimal, SineStrip.spatialRate_max, SineStrip.optimalRate_le,
+        SineStrip.log_le_optimalRate, SineStrip.tendsto_optimalRate_div,
+        SineStrip.log_gapParameter, SineStrip.optimalRate_large, SineStrip.optimalPower,
+        SineStrip.le_optimalRate}
+    \leanok
+    \uses{thm:strip_power}
+    For $x>0$ let $t>0$ solve $t e^{2(1+t)}=x^2$. Then
+    \[
+       \lambda(x)=\max_{s\ge0}\frac{sx}{\sqrt{x^2+e^{2s}}}
+          =\sqrt{t(1+t)},\qquad s_*=1+t,\qquad
+       \theta_*=\theta(x,e^{s_*}).
+    \]
+    The maximizer is unique. One has
+    $\log(1+x)/e\le\lambda(x)\le x/e$ and
+    $\lambda(x)/x\to1/e$ as $x\downarrow0$. For $x\ge e^2$,
+    \[
+        \log x-\tfrac12\log\log x-1\le\lambda(x)
+             \le\log x-\tfrac12\log\log x .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Existence follows by continuity. Squaring and substituting for $x^2$
+    reduces optimality to $s^2\le t(1+t)+(1+t)e^{2(s-1-t)}$.
+    For $s\le t$ this is strict. For $s\ge t$ insert $e^{s-1-t}\ge s-t$,
+    leaving the slack $t(s-1-t)^2$. The upper estimate follows from
+    $s\le e^{s-1}$ and the lower one by testing $s=1+\frac12\log(1+x)$.
+    For $x\ge e^2$ use $\log x=1+t+\frac12\log t$ and
+    $t\le\sqrt{t(1+t)}\le t+1/2$.
+\end{proof}
+
+\begin{theorem}[Optimized decay per interaction range]
+    \label{thm:optimal_strip_rate}
+    \lean{ManyBody.IsLowEnergyPatch.norm_bandCorrelation_le_optimalRate,
+        ManyBody.IsLowEnergyPatch.norm_bandCorrelation_le_of_boundaryCard,
+        ManyBody.IsGapped.norm_ground_correlation_le_optimalRate}
+    \leanok
+    \uses{def:band_deviation,thm:two_boundaries,lem:optimal_strip_rate}
+    Use the spectral parameters of Theorem~\ref{thm:analytic_clustering}
+    and the static assumptions of Theorem~\ref{thm:two_boundaries}
+    with $R,b>0$, $c\ge0$ the initial budget ratio, and $k$ valid for
+    every $aR\ge1$ at cap $r\le d(\partial S,\partial Y)$.
+    Write $z$ for the internal product coefficient in place of $c$.
+    With $x=\eta/(2kb)$ one has
+    \[
+       \lVert D_z(A,B)\rVert\le
+       12\left(\frac{c|\partial S|}{k}\right)^{\theta_*}
+             e^{-\lambda(x)r/R}\lVert A\rVert\lVert B\rVert .
+    \]
+    For a unique ground state take the ordinary connected correlation
+    and $\eta=\gamma$. The graph may be infinite with finitely many terms.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:analytic_clustering}
+    Set $a=s_*/R$ and $W(d)=e^{ad}$. All capped distances to the target
+    boundary are $r$. The time growth coefficient is $2kb e^{s_*}$,
+    so $\theta(\eta,2kb e^{s_*})=\theta_*$. Raising $e^{-ar}$ to
+    this power gives exactly $e^{-\lambda(x)r/R}$.
+\end{proof}

@@ -143,6 +143,24 @@ theorem IsLowEnergyPatch.nonempty_bounds {H P : Matrix n n ℂ} {w γ : ℝ}
     refine Finset.single_le_sum (f := b) (fun j _ ↦ ?_) (Finset.mem_univ i)
     rcases hb j with h | h <;> simp [h]
 
+/-- Simultaneously diagonalize a Hermitian matrix and its low-energy projection.
+The separation inequalities hold directly on the resulting diagonal entries. -/
+theorem IsLowEnergyPatch.exists_diagonalization {H P : Matrix n n ℂ} {w γ : ℝ}
+    (hP : IsLowEnergyPatch H P w γ) (hH : H.IsHermitian) :
+    ∃ (W : Matrix n n ℂ) (a b : n → ℝ), Wᴴ * W = 1 ∧ W * Wᴴ = 1 ∧
+      P = W * diagonal (fun j ↦ (b j : ℂ)) * Wᴴ ∧ (∀ k, b k = 0 ∨ b k = 1) ∧
+      (∀ k, H *ᵥ W.col k = (a k : ℂ) • W.col k) ∧
+      (∀ i j, b i = 1 → b j = 0 → a i + γ ≤ a j) ∧
+      (∀ i j, b i = 1 → b j = 1 → a i - a j ≤ w) := by
+  obtain ⟨W, a, b, hW, hW', hPd, hb, hne, hHv, hPv⟩ :=
+    exists_common_eigenbasis hH hP.isStarProjection hP.commute
+  have hPi (i) (hi : b i = 1) : P *ᵥ W.col i = W.col i := by rw [hPv, hi]; simp
+  have gap (i j) (hi : b i = 1) (hj : b j = 0) : a i + γ ≤ a j :=
+    hP.gap_le _ _ _ _ (hne i) (hne j) (hHv i) (hPi i hi) (hHv j) (by rw [hPv, hj]; simp)
+  have width (i j) (hi : b i = 1) (hj : b j = 1) : a i - a j ≤ w :=
+    hP.width_le _ _ _ _ (hne i) (hne j) (hHv i) (hPi i hi) (hHv j) (hPi j hj)
+  exact ⟨W, a, b, hW, hW', hPd, hb, hHv, gap, width⟩
+
 /-- The spectral step of patch clustering. Any uniform commutator bound for the
 shifted filter gives a rank-independent estimate of the excursion out of the band. -/
 theorem IsLowEnergyPatch.norm_bandCorrelation_le_of_filter {H P : Matrix n n ℂ} {w γ : ℝ}
@@ -153,8 +171,7 @@ theorem IsLowEnergyPatch.norm_bandCorrelation_le_of_filter {H P : Matrix n n ℂ
       let F := shiftedFrequencyOperator (q / η ^ 2).toNNReal ε μ H A
       ‖F * B - B * F‖ ≤ K) :
     ‖bandCorrelation c P A B‖ ≤ 3 / 2 * Real.exp (-q / 2) * (‖A‖ * ‖B‖) + K := by
-  obtain ⟨W, a, b, hW, hW', hPd, hb, hne, hHv, hPv⟩ :=
-    exists_common_eigenbasis hH hP.isStarProjection hP.commute
+  obtain ⟨W, a, b, hW, hW', hPd, hb, hHv, gap, width⟩ := hP.exists_diagonalization hH
   let D := diagonal (fun i ↦ (b i : ℂ))
   let A' := Wᴴ * A * W
   let B' := Wᴴ * B * W
@@ -181,11 +198,6 @@ theorem IsLowEnergyPatch.norm_bandCorrelation_le_of_filter {H P : Matrix n n ℂ
         _ = _ := by rw [hW', mul_one]; simp only [mul_assoc]
     have h := (hnorm (G ε * B - B * G ε)).trans (hfilter ε hε)
     rwa [mul_sub, sub_mul, ← hmul, ← hmul] at h
-  have hPi (i) (hi : b i = 1) : P *ᵥ W.col i = W.col i := by rw [hPv, hi]; simp
-  have gap (i j) (hi : b i = 1) (hj : b j = 0) : a i + γ ≤ a j :=
-    hP.gap_le _ _ _ _ (hne i) (hne j) (hHv i) (hPi i hi) (hHv j) (by rw [hPv, hj]; simp)
-  have width (i j) (hi : b i = 1) (hj : b j = 1) : a i - a j ≤ w :=
-    hP.width_le _ _ _ _ (hne i) (hne j) (hHv i) (hPi i hi) (hHv j) (hPi j hj)
   have hin : (c = 0 ∧ ∀ i j, b j = 1 → η ≤ a i + μ - a j) ∨
       (c = 1 / 2 ∧ ∀ i j, b j = 1 → (b i = 1 → a i + μ = a j) ∧
         (b i = 0 → η ≤ a i + μ - a j)) := by
