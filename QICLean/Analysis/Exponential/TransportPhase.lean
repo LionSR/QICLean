@@ -143,4 +143,52 @@ theorem norm_path_two_pi_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)
     exact (norm_add_le _ _).trans (by rw [norm_neg]; gcongr)
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add h1 h2)
 
+/-- The opposite boundary unitary has a shorter path estimate.
+Insert the given approximately periodic factor directly in front
+of the twist on the opposite side. -/
+theorem norm_opposite_path_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)}
+    (hcomm : ∀ A ∈ 𝓐, ∀ B ∈ 𝓑, Commute A B) {Q₁ Qm Q₂ U T₁ T₂ K₂ K₂' : Matrix n n ℂ}
+    (hQ₁ : Q₁ ∈ 𝓐) (hQ₂ : Q₂ ∈ 𝓑) (hm₁ : ∀ A ∈ 𝓐, Commute A Qm) (hm₂ : ∀ B ∈ 𝓑, Commute Qm B)
+    (hQ₁H : Q₁.IsHermitian) (hQmH : Qm.IsHermitian) (hQ₂H : Q₂.IsHermitian) {s : ℝ} (hs0 : 0 ≤ s)
+    (hQ₁i : e Q₁ s = 1) (hQmi : e Qm s = 1) (hQ₂i : e Q₂ s = 1)
+    (hU : U ∈ unitaryGroup n ℂ) (hT₁ : T₁ ∈ 𝓐) (hT₂ : T₂ ∈ 𝓑) (hK₂ : K₂ ∈ 𝓑) (hK₂' : K₂' ∈ 𝓑)
+    (hT₁H : T₁.IsHermitian) (hT₂H : T₂.IsHermitian) (hK₂H : K₂.IsHermitian)
+    (hK₂H' : K₂'.IsHermitian) {εT εc εU : ℝ}
+    (hT : ‖Uᴴ * (Q₁ + Qm + Q₂) * U - (Q₁ + Qm + Q₂) - T₁ - T₂‖ ≤ εT)
+    (hc : ‖e (Q₁ + Qm + Q₂ + T₁) s - 1‖ ≤ εc) (hU₂ : ‖Uᴴ * K₂ * U - K₂'‖ ≤ εU) :
+    ‖e (Q₂ + T₂ - K₂') s - Uᴴ * e (Q₂ - K₂) s * U‖ ≤ εc + s * (εT + εU) := by
+  let B := Q₂ - K₂
+  let B' := Q₂ + T₂ - K₂'
+  let E := e (Q₁ + T₁) s
+  have hB : B ∈ 𝓑 := sub_mem hQ₂ hK₂
+  have hB' : B' ∈ 𝓑 := sub_mem (add_mem hQ₂ hT₂) hK₂'
+  have hBH := hQ₂H.sub hK₂H
+  have hBH' := (hQ₂H.add hT₂H).sub hK₂H'
+  have hX : Q₁ + T₁ ∈ 𝓐 := add_mem hQ₁ hT₁
+  have hsum {X Y : Matrix n n ℂ} (hX : X ∈ 𝓐) (hY : Y ∈ 𝓑) :
+      e (X + Qm + Y) s = e X s * e Y s := by
+    rw [hermitianUnitaryPath_add_of_commute _ _ ((hcomm X hX Y hY).add_left (hm₂ Y hY)),
+      hermitianUnitaryPath_add_of_commute _ _ (hm₁ X hX), hQmi, mul_one]
+  have hE : ‖E - 1‖ ≤ εc := by
+    rwa [show Q₁ + Qm + Q₂ + T₁ = Q₁ + T₁ + Qm + Q₂ by abel, hsum hX hQ₂, hQ₂i, mul_one] at hc
+  refine (norm_sub_le_norm_sub_add_norm_sub _ (E * e B' s) _).trans (add_le_add ?_ ?_)
+  · rw [norm_sub_rev, show E * e B' s - e (Q₂ + T₂ - K₂') s = (E - 1) * e B' s by
+      rw [sub_mul, one_mul]]
+    exact (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
+      (CStarRing.norm_le_one_of_mem_unitary (hermitianUnitaryPath_mem_unitary hBH' s))).trans hE)
+  have h1 : Uᴴ * e B s * U = e (Uᴴ * (Q₁ + Qm + B) * U) s := by
+    rw [hermitianUnitaryPath_conjTranspose_mul_mul hU, hsum hQ₁ hB, hQ₁i, one_mul]
+  change ‖e (Q₁ + T₁) s * e B' s - Uᴴ * e B s * U‖ ≤ _
+  rw [h1, ← hsum hX hB']
+  refine (norm_hermitianUnitaryPath_sub_le (((hQ₁H.add hT₁H).add hQmH).add hBH')
+    (isHermitian_conjTranspose_mul_mul U ((hQ₁H.add hQmH).add hBH)) s).trans ?_
+  rw [abs_of_nonneg hs0, mul_comm]
+  refine mul_le_mul_of_nonneg_left ?_ hs0
+  have h2 : Q₁ + T₁ + Qm + B' - Uᴴ * (Q₁ + Qm + B) * U =
+      -(Uᴴ * (Q₁ + Qm + Q₂) * U - (Q₁ + Qm + Q₂) - T₁ - T₂) + (Uᴴ * K₂ * U - K₂') := by
+    unfold B B'
+    noncomm_ring
+  rw [h2]
+  exact (norm_add_le _ _).trans (by rw [norm_neg]; gcongr)
+
 end Matrix

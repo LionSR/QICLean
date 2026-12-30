@@ -271,6 +271,7 @@ mass of a single row of a propagation kernel.
 \begin{theorem}[Locality with a global tail]
     \label{thm:cutoff_locality}
     \lean{ManyBody.IsRegionalFlow.norm_conj_sub_cos_smul_le_of_diameterTail,
+        ManyBody.exists_norm_conj_sub_le_of_diameterTail,
         ManyBody.norm_propagator_sub_regionExpectation_le_of_diameterTail}
     \leanok
     \uses{def:cutoff_flow}
@@ -283,6 +284,8 @@ mass of a single row of a propagation kernel.
        \le\lVert A\rVert\bigl(\sin\theta+
          \cos\theta\,|S|P(K,M,t,l+1)\bigr).
     \]
+    In particular a local approximant exists with error at most
+    $\lVert A\rVert(2\eta t+|S|P(K,M,t,l+1))$.
     The error of conditional expectation on $N_l(S)$ is at most
     $2\lVert A\rVert |S|\bigl(2\eta t+P(K,M,t,l+1)\bigr)$.
 \end{theorem}

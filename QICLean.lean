@@ -331,6 +331,10 @@ public import QICLean.Analysis.Exponential.LayeredConjugation
 public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 public import QICLean.Analysis.Exponential.MatrixCommutator
 public import QICLean.Analysis.Exponential.MatrixFilter
+public import QICLean.Analysis.Exponential.MixedCovariance
+public import QICLean.Analysis.Exponential.MixedEndpoint
+public import QICLean.Analysis.Exponential.MixedError
+public import QICLean.Analysis.Exponential.MixedTwist
 public import QICLean.Analysis.Exponential.NormTail
 public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.Analysis.Exponential.ProductFormulaGrowth
@@ -350,6 +354,7 @@ public import QICLean.Analysis.Exponential.TransportComposition
 public import QICLean.Analysis.Exponential.TransportErrors
 public import QICLean.Analysis.Exponential.TransportFluctuations
 public import QICLean.Analysis.Exponential.TransportPhase
+public import QICLean.Analysis.Exponential.TransportVolume
 public import QICLean.Analysis.Exponential.UnitaryCovariance
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
@@ -1857,6 +1862,9 @@ public import QICLean.Kraus.WordSpan
 public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Average.Current
 public import QICLean.ManyBody.ChargeTransport.Average.CurrentIncidence
+public import QICLean.ManyBody.ChargeTransport.Average.Index
+public import QICLean.ManyBody.ChargeTransport.Average.IndexScaling
+public import QICLean.ManyBody.ChargeTransport.Average.MacroscopicLocality
 public import QICLean.ManyBody.ChargeTransport.Average.Perturbation
 public import QICLean.ManyBody.ChargeTransport.Average.PowerCut
 public import QICLean.ManyBody.ChargeTransport.Average.Profiles
@@ -1864,6 +1872,7 @@ public import QICLean.ManyBody.ChargeTransport.Average.Rates
 public import QICLean.ManyBody.ChargeTransport.Average.ShortRange
 public import QICLean.ManyBody.ChargeTransport.Average.Tail
 public import QICLean.ManyBody.ChargeTransport.Average.Torus
+public import QICLean.ManyBody.ChargeTransport.Average.TorusIndex
 public import QICLean.ManyBody.ChargeTransport.Average.Transport
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
@@ -1888,6 +1897,7 @@ public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
 public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.RapidTransport
+public import QICLean.ManyBody.ChargeTransport.RegionalIndex
 public import QICLean.ManyBody.ChargeTransport.StripFlow
 public import QICLean.ManyBody.ChargeTransport.TopologicalOrder
 public import QICLean.ManyBody.ChargeTransport.Torus
@@ -1945,6 +1955,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction.RealGrowth
 public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 public import QICLean.ManyBody.Dynamics.DecayFunction.StrictStretch
 public import QICLean.ManyBody.Dynamics.DecayFunction.Transformations
+public import QICLean.ManyBody.Dynamics.DecayProducts
 public import QICLean.ManyBody.Dynamics.DecayPropagation
 public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization

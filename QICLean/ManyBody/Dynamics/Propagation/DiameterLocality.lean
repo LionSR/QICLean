@@ -109,6 +109,43 @@ theorem IsRegionalFlow.norm_conj_sub_cos_smul_le_of_diameterTail
     unfold θ cutoffPropagation
     ring)
 
+/-- The global tail enters just once, even for a macroscopic
+source. The approximant has support in any allowed region. -/
+theorem exists_norm_conj_sub_le_of_diameterTail
+    (hH : ∀ t ∈ Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian)
+    (hc : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Icc 0 1))
+    (hU₀ : U 0 = 1)
+    (hU : ∀ t ∈ Icc (0 : ℝ) 1,
+      HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Icc 0 1) t)
+    (hK : 0 < K) (hM₀ : 0 ≤ M)
+    (hM : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x, truncatedStrength G T (Φ s).multiWeight K x ≤ M)
+    (hη : ∀ s ∈ Icc (0 : ℝ) t, diameterTail G T (Φ s).multiWeight K ≤ η)
+    (hA : A ∈ supportedOperators X S) (hD : graphNeighborhood G S l ⊆ D)
+    (ht : t ∈ Icc (0 : ℝ) 1) :
+    ∃ B ∈ supportedOperators X D, ‖(U t)ᴴ * A * U t - B‖ ≤
+      ‖A‖ * (2 * (η * t) + S.card * cutoffPropagation K M t (l + 1)) := by
+  let Ψ (s : ℝ) := (Φ s).below G K
+  have hc' : ∀ k, ContinuousOn (fun s ↦ (Ψ s).term k) (Icc 0 1) :=
+    Interaction.continuousOn_restrict_term hc _
+  obtain ⟨Y, hY⟩ := exists_isRegionalFlow (Φ := Ψ)
+    (fun s hs k ↦ LocalInteraction.isHermitian_restrict_term (hH s hs k)) hc' D
+  let θ := min (2 * (η * t)) (π / 2)
+  have hmem := hY.conj_mem_of_continuous hc' hA (subset_trans subset_graphNeighborhood hD) ht
+  have hsc : cos θ • ((Y t)ᴴ * A * Y t) ∈ supportedOperators X D :=
+    (supportedOperators X D).toSubalgebra.toSubmodule.smul_of_tower_mem _ hmem
+  refine ⟨_, hsc, ?_⟩
+  have he := hY.norm_conj_sub_cos_smul_le_of_diameterTail (Φ := Φ) hH hc hU₀ hU hK hM₀ hM hη
+    hA hD ht
+  refine he.trans (mul_le_mul_of_nonneg_left (add_le_add ?_ ?_) (norm_nonneg _))
+  · have hη₀ : 0 ≤ η :=
+      (norm_nonneg _).trans (((Φ t).norm_hamiltonian_sub_below hK).trans
+        (hη t (right_mem_Icc.mpr ht.1)))
+    have ht₀ := ht.1
+    exact (sin_le (by unfold θ; positivity : 0 ≤ θ)).trans (min_le_left _ _)
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_of_le_one_left (Nat.cast_nonneg _) (cos_le_one _))
+    (cutoffPropagation_nonneg _ hM₀ ht.1 _)
+
 /-- The same cut gives an approximation by the usual conditional
 expectation. The zero support case is exact. -/
 theorem norm_propagator_sub_regionExpectation_le_of_diameterTail
@@ -133,33 +170,18 @@ theorem norm_propagator_sub_regionExpectation_le_of_diameterTail
       Unitary.star_mul_self_of_mem hu, one_mul, regionExpectation_of_mem_supportedOperators
         (supportedOperators_mono subset_graphNeighborhood hA)]
     simp [hS]
-  let D := graphNeighborhood G S l
-  let Ψ (s : ℝ) := (Φ s).below G K
-  have hc' : ∀ k, ContinuousOn (fun s ↦ (Ψ s).term k) (Icc 0 1) :=
-    Interaction.continuousOn_restrict_term hc _
-  obtain ⟨Y, hY⟩ := exists_isRegionalFlow (Φ := Ψ)
-    (fun s hs k ↦ LocalInteraction.isHermitian_restrict_term (hH s hs k)) hc' D
-  let θ := min (2 * (η * t)) (π / 2)
-  have hmem := hY.conj_mem_of_continuous hc' hA (show S ⊆ D from subset_graphNeighborhood) ht
-  have hsc : cos θ • ((Y t)ᴴ * A * Y t) ∈ supportedOperators X D :=
-    (supportedOperators X D).toSubalgebra.toSubmodule.smul_of_tower_mem _ hmem
-  refine (norm_sub_regionExpectation_le_two_mul_norm_sub D _ _ hsc).trans ?_
-  have he := hY.norm_conj_sub_cos_smul_le_of_diameterTail (Φ := Φ) hH hc hU₀ hU hK hM₀ hM hη
+  obtain ⟨B, hB, he⟩ := exists_norm_conj_sub_le_of_diameterTail hH hc hU₀ hU hK hM₀ hM hη
     hA (Finset.Subset.refl (graphNeighborhood G S l)) ht
-  refine (mul_le_mul_of_nonneg_left he zero_le_two).trans ?_
+  refine (norm_sub_regionExpectation_le_two_mul_norm_sub _ _ B hB).trans
+    ((mul_le_mul_of_nonneg_left he zero_le_two).trans ?_)
   rw [← mul_assoc, mul_assoc (2 * ‖A‖), mul_add (S.card : ℝ)]
-  refine mul_le_mul_of_nonneg_left (add_le_add ?_ ?_) (by positivity)
-  · have hη₀ : 0 ≤ η :=
-      (norm_nonneg _).trans (((Φ t).norm_hamiltonian_sub_below hK).trans
-        (hη t (right_mem_Icc.mpr ht.1)))
-    have ht₀ := ht.1
-    have hθ : 0 ≤ θ := by unfold θ; positivity
-    have hn : (1 : ℝ) ≤ S.card := by
-      exact_mod_cast (card_pos.mpr (ne_empty_iff_nonempty.mp hS))
-    exact (sin_le hθ).trans ((min_le_left _ _).trans
-      (le_mul_of_one_le_left (by positivity) hn))
-  exact mul_le_mul_of_nonneg_right
-    (mul_le_of_le_one_left (Nat.cast_nonneg _) (cos_le_one _))
-    (cutoffPropagation_nonneg _ hM₀ ht.1 _)
+  have hη₀ : 0 ≤ η :=
+    (norm_nonneg _).trans (((Φ t).norm_hamiltonian_sub_below hK).trans
+      (hη t (right_mem_Icc.mpr ht.1)))
+  have ht₀ := ht.1
+  have hn : (1 : ℝ) ≤ S.card := by
+    exact_mod_cast (card_pos.mpr (ne_empty_iff_nonempty.mp hS))
+  exact mul_le_mul_of_nonneg_left (add_le_add (le_mul_of_one_le_left (by positivity) hn) le_rfl)
+    (by positivity)
 
 end ManyBody

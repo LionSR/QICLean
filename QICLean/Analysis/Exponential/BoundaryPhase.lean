@@ -81,20 +81,19 @@ theorem exists_common_phase_of_conjugate (hΩ : ‖Ω‖ = 1)
     (h4.trans (add_le_add h1 (mul_le_mul h3 h5 (Real.sqrt_nonneg _) zero_le_two))))
     (le_of_eq (by ring))
 
-/-- A boundary twist at a common period. No square roots of
-correlations occur in this estimate. -/
-theorem norm_boundaryTwist_sub_one_le (hΩ : ‖Ω‖ = 1)
+/-- Both factors of the corrected total twist have small
+variance at the common period of the middle charge. -/
+theorem vectorVariance_boundaryUnitary_le (hΩ : ‖Ω‖ = 1)
     (hcomm : ∀ X ∈ 𝓐, ∀ Y ∈ 𝓑, Commute X Y)
     (hm₁ : ∀ X ∈ 𝓐, Commute X Qm) (hm₂ : ∀ Y ∈ 𝓑, Commute Qm Y)
     (hA : A ∈ 𝓐) (hB : B ∈ 𝓑)
     (hAH : A.IsHermitian) (hQ : Qm.IsHermitian) (hBH : B.IsHermitian) (hζ : 0 ≤ ζ)
     (hclus : ∀ X ∈ 𝓐, ∀ Y ∈ 𝓑,
       ‖⟪Ω, T (X * Y) Ω⟫_ℂ - ⟪Ω, T X Ω⟫_ℂ * ⟪Ω, T Y Ω⟫_ℂ‖ ≤ ζ * (‖X‖ * ‖Y‖))
-    (hU : U ∈ unitaryGroup n ℂ) (hinv : vectorVariance Ω U ≤ ν ^ 2)
     (hκ : 0 ≤ κ) (hK : vectorVariance Ω (A + Qm + B) ≤ κ ^ 2)
-    (hs : 0 ≤ s) (hQmi : e Qm s = 1) (hAs : ‖e A' s - Uᴴ * e A s * U‖ ≤ τ) :
-    ‖⟪Ω, T (e A' s * e A (-s)) Ω⟫_ℂ - 1‖ ≤
-      τ + min 2 (4 * (ν ^ 2 + (s * κ) ^ 2 + 2 * ζ)) := by
+    (hs : 0 ≤ s) (hQmi : e Qm s = 1) :
+    vectorVariance Ω (e A s) ≤ (s * κ) ^ 2 + 2 * ζ ∧
+      vectorVariance Ω (e B s) ≤ (s * κ) ^ 2 + 2 * ζ := by
   let W := e A s
   have hW := hermitianUnitaryPath_mem_unitary hAH s
   have hV := hermitianUnitaryPath_mem_unitary hBH s
@@ -118,6 +117,36 @@ theorem norm_boundaryTwist_sub_one_le (hΩ : ‖Ω‖ = 1)
     refine (norm_hermitianUnitaryPath_apply_sub_le hP l s Ω).trans ?_
     rw [hl, abs_of_nonneg hs]
     exact mul_le_mul_of_nonneg_left (norm_apply_sub_le_of_vectorVariance_le hκ hK) hs
+  have hw := hermitianUnitaryPath_mem 𝓐 hA s
+  have hv := hermitianUnitaryPath_mem 𝓑 hB s
+  have h4 := (hcomm _ hw _ hv).eq
+  refine ⟨h2.trans (add_le_add h3 le_rfl), ?_⟩
+  refine (vectorVariance_left_le_of_mul hΩ hV hW (ζ := ζ) ?_).trans ?_
+  · rw [← h4, mul_comm ⟪Ω, T (e B s) Ω⟫_ℂ]
+    exact (hclus _ hw _ hv).trans (mul_le_of_le_one_right hζ
+      ((mul_le_of_le_one_left (norm_nonneg _) (CStarRing.norm_le_one_of_mem_unitary hW)).trans
+        (CStarRing.norm_le_one_of_mem_unitary hV)))
+  rw [← h4]
+  exact add_le_add h3 le_rfl
+
+/-- A boundary twist at a common period. No square roots of
+correlations occur in this estimate. -/
+theorem norm_boundaryTwist_sub_one_le (hΩ : ‖Ω‖ = 1)
+    (hcomm : ∀ X ∈ 𝓐, ∀ Y ∈ 𝓑, Commute X Y)
+    (hm₁ : ∀ X ∈ 𝓐, Commute X Qm) (hm₂ : ∀ Y ∈ 𝓑, Commute Qm Y)
+    (hA : A ∈ 𝓐) (hB : B ∈ 𝓑)
+    (hAH : A.IsHermitian) (hQ : Qm.IsHermitian) (hBH : B.IsHermitian) (hζ : 0 ≤ ζ)
+    (hclus : ∀ X ∈ 𝓐, ∀ Y ∈ 𝓑,
+      ‖⟪Ω, T (X * Y) Ω⟫_ℂ - ⟪Ω, T X Ω⟫_ℂ * ⟪Ω, T Y Ω⟫_ℂ‖ ≤ ζ * (‖X‖ * ‖Y‖))
+    (hU : U ∈ unitaryGroup n ℂ) (hinv : vectorVariance Ω U ≤ ν ^ 2)
+    (hκ : 0 ≤ κ) (hK : vectorVariance Ω (A + Qm + B) ≤ κ ^ 2)
+    (hs : 0 ≤ s) (hQmi : e Qm s = 1) (hAs : ‖e A' s - Uᴴ * e A s * U‖ ≤ τ) :
+    ‖⟪Ω, T (e A' s * e A (-s)) Ω⟫_ℂ - 1‖ ≤
+      τ + min 2 (4 * (ν ^ 2 + (s * κ) ^ 2 + 2 * ζ)) := by
+  let W := e A s
+  have hW := hermitianUnitaryPath_mem_unitary hAH s
+  have h2 := (vectorVariance_boundaryUnitary_le hΩ hcomm hm₁ hm₂ hA hB hAH hQ hBH hζ hclus
+    hκ hK hs hQmi).1
   have h4 : ‖⟪Ω, T (Uᴴ * W * U * Wᴴ) Ω⟫_ℂ - 1‖ ≤
       min 2 (4 * (ν ^ 2 + (s * κ) ^ 2 + 2 * ζ)) := by
     refine le_min ((norm_groupCommutator_sub_one_le hΩ hU hW).trans ?_)

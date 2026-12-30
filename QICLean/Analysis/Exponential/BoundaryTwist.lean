@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.CenteredTransfer
-import QICLean.Analysis.Exponential.TransferDerivative
+public import QICLean.Analysis.Exponential.TransferDerivative
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Norm.MatrixToEuclidean
@@ -42,16 +42,16 @@ variable {Ω : EuclideanSpace ℂ n}
 variable {𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)}
   {A A' Qm B B' : Matrix n n ℂ} {s ν ζ κ ε σ δ a b : ℝ}
 
-/-- The derivative of `⟨Ω, e^{itA'} e^{-itA} Ω⟩`. -/
-private theorem hasDerivAt_inner_path (Ω : EuclideanSpace ℂ n) (A A' : Matrix n n ℂ) (t : ℝ) :
-    HasDerivAt (fun t : ℝ ↦ ⟪Ω, T (e A' t * 1 * e A (-t)) Ω⟫_ℂ)
-      (Complex.I * ⟪Ω, T (e A' t * (A' - A) * e A (-t)) Ω⟫_ℂ) t := by
+/-- The derivative of `⟨Ω, U e^{itA'} e^{-itA} Ω⟩`. -/
+theorem hasDerivAt_inner_mul_path (Ω : EuclideanSpace ℂ n) (U A A' : Matrix n n ℂ) (t : ℝ) :
+    HasDerivAt (fun t : ℝ ↦ ⟪Ω, T (U * (e A' t * e A (-t))) Ω⟫_ℂ)
+      (Complex.I * ⟪Ω, T (U * (e A' t * (A' - A) * e A (-t))) Ω⟫_ℂ) t := by
   have h1 := MatrixEvolution.hasDerivAt_hermitianUnitaryPath_mul_neg A' A t
   let φ : Matrix n n ℂ →ₗ[ℝ] ℂ :=
-    { toFun := fun M ↦ ⟪Ω, T M Ω⟫_ℂ
-      map_add' := fun M N ↦ by rw [map_add, _root_.add_apply, inner_add_right]
+    { toFun := fun M ↦ ⟪Ω, T (U * M) Ω⟫_ℂ
+      map_add' := fun M N ↦ by rw [mul_add, map_add, _root_.add_apply, inner_add_right]
       map_smul' := fun r M ↦ by
-        rw [← Complex.coe_smul, map_smul, _root_.smul_apply, inner_smul_right]
+        rw [mul_smul_comm, ← Complex.coe_smul, map_smul, _root_.smul_apply, inner_smul_right]
         exact (Complex.real_smul).symm }
   have h2 := (LinearMap.toContinuousLinearMap φ).hasFDerivAt.comp_hasDerivAt t h1
   have h3 : (Complex.I • (e A' t * (A' - A) * e A' (-t))) * (e A' t * e A (-t)) =
@@ -59,10 +59,9 @@ private theorem hasDerivAt_inner_path (Ω : EuclideanSpace ℂ n) (A A' : Matrix
     rw [smul_mul_assoc, mul_assoc (e A' t * (A' - A)), ← mul_assoc (e A' (-t)),
       hermitianUnitaryPath_neg_mul, one_mul]
   have h4 : φ (Complex.I • (e A' t * (A' - A) * e A (-t))) =
-      Complex.I * ⟪Ω, T (e A' t * (A' - A) * e A (-t)) Ω⟫_ℂ := by
+      Complex.I * ⟪Ω, T (U * (e A' t * (A' - A) * e A (-t))) Ω⟫_ℂ := by
     change ⟪Ω, T _ Ω⟫_ℂ = _
-    rw [map_smul, _root_.smul_apply, inner_smul_right]
-  simp only [mul_one]
+    rw [mul_smul_comm, map_smul, _root_.smul_apply, inner_smul_right]
   exact h2.congr_deriv ((congrArg φ h3).trans h4)
 
 /-- Integrated transfer error. The first branch needs only the
@@ -170,8 +169,10 @@ theorem norm_boundaryTwist_sub_exp_le
     rw [hd, mul_assoc Complex.I, ← mul_sub, norm_mul, Complex.norm_I, one_mul]
     exact twist_residual hΩ hcomm hm₁ hm₂ hA hA' hB hB' hAH hAH' hQ hBH hBH' hζ hclus
       hδ hσ hc h h'
+  have hχ : ∀ t, HasDerivAt χ (χ' t) t := by
+    simpa only [χ, χ', mul_one, one_mul] using hasDerivAt_inner_mul_path Ω 1 A A'
   have hh (p q r : ℝ) := Complex.norm_sub_exp_le_of_quadratic (a := d) (p := p) (q := q)
-    (r := r) (χ' := χ') h0 (hasDerivAt_inner_path Ω A A') hs
+    (r := r) (χ' := χ') h0 hχ hs
   rw [← hd, ← mul_one (e A' s), twistError]
   dsimp only
   rw [← min_add_add_left]

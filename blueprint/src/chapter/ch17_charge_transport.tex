@@ -177,6 +177,7 @@ contains the identity matrix.
 \end{proof}
 
 \input{chapter/ch17_transport_variance}
+\input{chapter/ch17_mixed_twist}
 
 \section{The index theorem}
 \label{sec:charge_transport_index}
@@ -349,22 +350,25 @@ contains the identity matrix.
     Approximations of $U^\dagger K_jU$ may be replaced by their Hermitian parts.
 \end{proof}
 
-\begin{corollary}[One index for both estimates]
+\begin{corollary}[One index for all estimates]
     \label{cor:transport_index_rates}
     \lean{ManyBody.exists_int_norm_transportedCharge_bounds_of_isLocalNet,
-        ManyBody.exists_int_norm_transportedCharge_bounds}
+        ManyBody.exists_int_norm_transportedCharge_bounds,
+        ManyBody.exists_int_norm_transportedCharge_rates_of_isLocalNet,
+        ManyBody.exists_int_norm_transportedCharge_rates}
     \leanok
     \uses{thm:charge_transport_index}
     Under the same assumptions, one integer satisfies the
-    one-sided bound of Theorem~\ref{thm:transport_variance}
-    and also the two-sided bound when
+    one-sided bounds of Theorems~\ref{thm:transport_variance}
+    and~\ref{thm:mixed_index}, and also the two-sided bounds when
     $\lVert Q\rVert,\lVert T_2\rVert,\lVert K_2\rVert\le M$.
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:transport_variance, lem:charge_split}
-    Use the same charge splitting and replace the approximants
-    by their Hermitian parts. Of the two integers use the
-    closer one whenever both estimates apply.
+    \uses{thm:mixed_index, lem:charge_split}
+    Split the charge and replace the approximants by their
+    Hermitian parts. Both twists bound the chord of the same
+    phase, so one application of Theorem~\ref{thm:mixed_index}
+    gives all the inequalities.
 \end{proof}
 
 \begin{theorem}[Choice of the transported charge]
@@ -1036,6 +1040,7 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
 \input{chapter/ch17_exchange_wire}
 \input{chapter/ch17_averaged_transport}
 \input{chapter/ch17_averaged_rates}
+\input{chapter/ch17_averaged_index}
 
 \section{Bloch's theorem}
 \label{sec:charge_transport_bloch}

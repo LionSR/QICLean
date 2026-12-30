@@ -7,6 +7,9 @@ module
 
 public import QICLean.Analysis.Exponential.TransportPhase
 public import QICLean.Analysis.Exponential.TransportErrors
+public import QICLean.Analysis.Exponential.MixedError
+import QICLean.Analysis.Exponential.MixedEndpoint
+import QICLean.Analysis.Exponential.TransportVolume
 import QICLean.Analysis.Exponential.BoundaryPhase
 import QICLean.Analysis.Exponential.CorrectedTransport
 import QICLean.Analysis.Norm.MatrixToEuclidean
@@ -26,6 +29,8 @@ two regions of a spin system and to the even algebras of two regions of a fermio
 
 ## Main results
 
+* `Matrix.exists_int_norm_inner_transport_rates` — simultaneous one- and two-sided estimates.
+* `Matrix.exists_int_norm_inner_transport_sub_le_mixed` — only the state errors pay for size.
 * `Matrix.exists_int_norm_inner_transport_sub_le_error` — the finite fluctuation bound.
 * `Matrix.exists_int_norm_inner_transport_sub_le_linear` — linear dependence on clustering.
 * `Matrix.exists_int_norm_inner_transport_sub_le_quadratic` — quadratic fluctuation error.
@@ -97,11 +102,13 @@ include hcomm hQ₁ hQ₂ hm₁ hm₂ hQ₁H hQmH hQ₂H hQ₁i hQmi hQ₂i
   hU hT₁ hT₂ hK₁ hK₂ hK₁' hK₂' hT₁H hT₂H hK₁H hK₂H hK₁H' hK₂H' hΩ hMT hMK hT hc hU₁ hU₂
   hν hinv hκ hK hclus
 
-/-- **Finite index estimate using the fluctuation of the corrected transport.**
-No bound on the second side is required. -/
-theorem exists_int_norm_inner_transport_sub_le_error :
+/-- The ordinary and mixed twists control the same integer.
+No norm bound on the total charge or the second side is needed. -/
+theorem exists_int_norm_inner_transport_errors :
     ∃ m : ℤ, ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤
-      transportError M (√(vectorVariance Ω (T₁ + K₁ - K₁'))) εT εc εU ν κ ζ := by
+        transportError M (√(vectorVariance Ω (T₁ + K₁ - K₁'))) εT εc εU ν κ ζ ∧
+      ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤ mixedTransportError M ‖T₁ + K₁ - K₁'‖
+        (√(vectorVariance Ω (T₁ + K₁ - K₁'))) εT εc εU ν κ ζ := by
   have hζ := clustering_nonneg hΩ hclus
   let s : ℝ := 2 * Real.pi
   have hs0 : 0 ≤ s := by unfold s; positivity
@@ -133,6 +140,10 @@ theorem exists_int_norm_inner_transport_sub_le_error :
   rw [← hD] at hδ
   have he := norm_exp_boundary_sub_one_le hΩ hcomm hm₁ hm₂ hA hA' hB hB' hAH hAH' hQmH
     hBH hBH' hζ hclus hU hν hinv hκ hK hδ le_rfl hs0 hQmi hPU hAs
+  have hBs := norm_opposite_path_sub_le hcomm hQ₁ hQ₂ hm₁ hm₂ hQ₁H hQmH hQ₂H hs0 hQ₁i hQmi hQ₂i
+    hU hT₁ hT₂ hK₂ hK₂' hT₁H hT₂H hK₂H hK₂H' hT hc hU₂
+  have he' := norm_exp_mixedBoundary_sub_one_le hΩ hcomm hm₁ hm₂ hA hA' hB hB' hAH hAH' hQmH
+    hBH hBH' hζ hclus hU hν hinv hκ hK hPU le_rfl le_rfl hs0 hQmi hBs
   have hv : √(vectorVariance Ω U) ≤ ν := by
     rw [sqrt_vectorVariance]
     exact norm_apply_sub_le_of_vectorVariance_le hν hinv
@@ -150,26 +161,82 @@ theorem exists_int_norm_inner_transport_sub_le_error :
   have hu := (isSymmetric_toEuclideanLin_iff.mpr hT₁H).coe_re_inner_self_apply Ω
   have hw := (isSymmetric_toEuclideanLin_iff.mpr (hAH'.sub hAH)).coe_re_inner_self_apply Ω
   rw [← hD]
-  unfold s at he
-  push_cast at he
-  exact lift_phase hu hw hΔ he
+  unfold s at he he'
+  push_cast at he he'
+  obtain ⟨m, hm⟩ := lift_phase hu hw hΔ (le_min he he')
+  exact ⟨m, hm.trans (min_le_min le_rfl (add_le_add le_rfl
+      (div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num)))),
+    hm.trans (min_le_min le_rfl (add_le_add le_rfl
+      (div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num))))⟩
+
+/-- **Finite index estimate using the fluctuation of the corrected transport.**
+No bound on the second side is required. -/
+theorem exists_int_norm_inner_transport_sub_le_error :
+    ∃ m : ℤ, ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤
+      transportError M (√(vectorVariance Ω (T₁ + K₁ - K₁'))) εT εc εU ν κ ζ := by
+  obtain ⟨m, hm, _⟩ := exists_int_norm_inner_transport_errors
+    hcomm hQ₁ hQ₂ hm₁ hm₂ hQ₁H hQmH hQ₂H hQ₁i hQmi hQ₂i
+    hU hT₁ hT₂ hK₁ hK₂ hK₁' hK₂' hT₁H hT₂H hK₁H hK₂H hK₁H' hK₂H' hΩ hMT hMK hT hc hU₁ hU₂
+    hν hinv hκ hK hclus
+  exact ⟨m, hm⟩
+
+/-- Three simultaneous estimates. The mixed and linear bounds
+use only the measured side. The third estimate can improve
+the coefficient on first-order errors in large systems. -/
+theorem exists_int_norm_inner_transport_rates :
+    ∃ m : ℤ, ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤
+        min (1 / 2) ((5 + 60 * M) * (εT + εc + εU + ν + κ + ζ)) ∧
+      ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤
+        4 * εT + εc / 4 + 9 * εU + ν ^ 2 + 90 * κ ^ 2 +
+          10 * M * ν + (2 + 8 * M) * ζ ∧
+      (‖Q₁ + Qm + Q₂‖ ≤ M → ‖T₂‖ ≤ M → ‖K₂‖ ≤ M →
+        ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤
+          min (4 * (εT + εc + εU) + 2 * M * ν +
+              (100 + 240 * M) * (ν ^ 2 + (κ + εT + εU) ^ 2 + ζ))
+            (4 * (εT + εc + εU) + 2 * M * ν +
+              360 * (εT + εU + (1 + M) * (ν + κ + √ζ)) ^ 2)) := by
+  have hεT := (norm_nonneg _).trans hT
+  have hεc := (norm_nonneg _).trans hc
+  have hεU := (norm_nonneg _).trans hU₁
+  have hM := (norm_nonneg _).trans hMT
+  have hζ := clustering_nonneg hΩ hclus
+  obtain ⟨m, hm, hm'⟩ := exists_int_norm_inner_transport_errors
+    hcomm hQ₁ hQ₂ hm₁ hm₂ hQ₁H hQmH hQ₂H hQ₁i hQmi hQ₂i
+    hU hT₁ hT₂ hK₁ hK₂ hK₁' hK₂' hT₁H hT₂H hK₁H hK₂H hK₁H' hK₂H' hΩ hMT hMK hT hc hU₁ hU₂
+    hν hinv hκ hK hclus
+  refine ⟨m, le_min (hm.trans transportError_le_half)
+    (hm.trans (transportError_le_linear hM hεT hεc hεU hν hκ hζ)), hm'.trans ?_, ?_⟩
+  · exact mixedTransportError_le hM hεT hεc hεU hν hζ (Real.sqrt_nonneg _)
+      (sqrt_vectorVariance_le_norm hΩ _) (norm_correctedTransport_le hU hMT hMK hU₁)
+  intro hMQ hMT' hMK'
+  have hσ := sqrt_vectorVariance_correctedTransport_le hΩ hU hν hinv hκ hK
+    hMQ hMT hMT' hMK hMK' hT hU₁ hU₂ ((hT₁H.add hK₁H).sub hK₁H') hζ
+      (hclus _ (sub_mem (add_mem hT₁ hK₁) hK₁') _ (sub_mem (add_mem hT₂ hK₂) hK₂'))
+  exact hm.trans (le_min (transportError_le_quadratic hM hεT hεc hεU hν hκ hζ
+    (Real.sqrt_nonneg _) hσ) (transportError_le_volume hM hεT hεc hεU hν hκ hζ hσ))
+
+/-- A one-sided bound with an absolute cost for the charge
+variance and for all operator errors. -/
+theorem exists_int_norm_inner_transport_sub_le_mixed :
+    ∃ m : ℤ, ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤
+      4 * εT + εc / 4 + 9 * εU + ν ^ 2 + 90 * κ ^ 2 +
+        10 * M * ν + (2 + 8 * M) * ζ := by
+  obtain ⟨m, _, hm, _⟩ := exists_int_norm_inner_transport_rates
+    hcomm hQ₁ hQ₂ hm₁ hm₂ hQ₁H hQmH hQ₂H hQ₁i hQmi hQ₂i
+    hU hT₁ hT₂ hK₁ hK₂ hK₁' hK₂' hT₁H hT₂H hK₁H hK₂H hK₁H' hK₂H' hΩ hMT hMK hT hc hU₁ hU₂
+    hν hinv hκ hK hclus
+  exact ⟨m, hm⟩
 
 /-- Linear error in the clustering bound. Only the norms of the
 transport and the correction on the measured boundary enter. -/
 theorem exists_int_norm_inner_transport_sub_le_linear :
     ∃ m : ℤ, ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤
       min (1 / 2) ((5 + 60 * M) * (εT + εc + εU + ν + κ + ζ)) := by
-  have hεT := (norm_nonneg _).trans hT
-  have hεc := (norm_nonneg _).trans hc
-  have hεU := (norm_nonneg _).trans hU₁
-  have hM := (norm_nonneg _).trans hMT
-  have hζ := clustering_nonneg hΩ hclus
-  obtain ⟨m, hm⟩ := exists_int_norm_inner_transport_sub_le_error
+  obtain ⟨m, hm, _⟩ := exists_int_norm_inner_transport_rates
     hcomm hQ₁ hQ₂ hm₁ hm₂ hQ₁H hQmH hQ₂H hQ₁i hQmi hQ₂i
     hU hT₁ hT₂ hK₁ hK₂ hK₁' hK₂' hT₁H hT₂H hK₁H hK₂H hK₁H' hK₂H' hΩ hMT hMK hT hc hU₁ hU₂
     hν hinv hκ hK hclus
-  exact ⟨m, le_min (hm.trans transportError_le_half)
-    (hm.trans (transportError_le_linear hM hεT hεc hεU hν hκ hζ))⟩
+  exact ⟨m, hm⟩
 
 /-- A quadratic charge fluctuation cost with norm bounds on the
 total charge and on both sides. In the exactly invariant case the
@@ -179,20 +246,11 @@ theorem exists_int_norm_inner_transport_sub_le_quadratic
     ∃ m : ℤ, ‖⟪Ω, T T₁ Ω⟫_ℂ - m‖ ≤
       4 * (εT + εc + εU) + 2 * M * ν +
         (100 + 240 * M) * (ν ^ 2 + (κ + εT + εU) ^ 2 + ζ) := by
-  have hεT := (norm_nonneg _).trans hT
-  have hεc := (norm_nonneg _).trans hc
-  have hεU := (norm_nonneg _).trans hU₁
-  have hM := (norm_nonneg _).trans hMT
-  have hζ := clustering_nonneg hΩ hclus
-  obtain ⟨m, hm⟩ := exists_int_norm_inner_transport_sub_le_error
+  obtain ⟨m, _, _, hm⟩ := exists_int_norm_inner_transport_rates
     hcomm hQ₁ hQ₂ hm₁ hm₂ hQ₁H hQmH hQ₂H hQ₁i hQmi hQ₂i
     hU hT₁ hT₂ hK₁ hK₂ hK₁' hK₂' hT₁H hT₂H hK₁H hK₂H hK₁H' hK₂H' hΩ hMT hMK hT hc hU₁ hU₂
     hν hinv hκ hK hclus
-  have hσ := sqrt_vectorVariance_correctedTransport_le hΩ hU hν hinv hκ hK
-    hMQ hMT hMT' hMK hMK' hT hU₁ hU₂ ((hT₁H.add hK₁H).sub hK₁H') hζ
-      (hclus _ (sub_mem (add_mem hT₁ hK₁) hK₁') _ (sub_mem (add_mem hT₂ hK₂) hK₂'))
-  exact ⟨m, hm.trans (transportError_le_quadratic hM hεT hεc hεU hν hκ hζ
-    (Real.sqrt_nonneg _) hσ)⟩
+  exact ⟨m, (hm hMQ hMT' hMK').trans (min_le_left _ _)⟩
 
 /-- **Integrality of the transport between two commuting algebras.** Let `𝓐` and `𝓑` be commuting
 `*`-algebras of matrices, `Q₁` in `𝓐`, `Q₂` in `𝓑` and `Q_m` commuting with both, all Hermitian with
