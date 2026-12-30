@@ -65,7 +65,8 @@ theorem tilt_le_clusteringPower (hη : 0 < η) {u : ℝ} (hu : u ≤ v) :
   rw [min_eq_right h]
   nlinarith [sq_nonneg (u - η)]
 
-private theorem balance (hη : 0 < η) (v L : ℝ) :
+/-- At the optimal tilt the spatial, spectral and time-tail exponents agree. -/
+theorem balanced_exponents (hη : 0 < η) (v L : ℝ) :
     let q := 2 * clusteringPower η v * L
     (-L) + ((v - min v η) * (q / η) + (q / η ^ 2) * (min v η) ^ 2 / 2) = -q / 2 := by
   dsimp only [clusteringPower]
@@ -104,7 +105,7 @@ theorem balanced_cauchy_error_le (hη : 0 < η) (hv : 0 ≤ v) {L D q ε : ℝ}
   have hb : -L + ((v - min v η) * T + (h : ℝ) * (min v η) ^ 2 / 2) = -q / 2 := by
     unfold T
     rw [hh', heq]
-    exact balance hη v L
+    exact balanced_exponents hη v L
   have he := integral_cauchyProfile_le_tilt hh hε hT.le (le_min hv hη.le) (min_le_left v η)
   have hs : kernel h⁻¹ 0 * (2 * D * exp (-L) *
       (∫ t in Icc (-T) T, cauchyProfile ε v t ∂gaussianReal 0 h)) ≤

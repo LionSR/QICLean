@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.Calculus.CauchyProfile
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Probability.Moments.IntegrableExpMul
 
 /-!
 # A uniform short-time estimate for Gaussian clustering
@@ -82,20 +83,33 @@ private theorem small_window {h : ℝ≥0} (hh : 0 < h) {b v : ℝ} (hb : 0 ≤ 
       unfold f
       linarith [integral_twosided_exp_le hb v]
 
-private theorem large_window {h : ℝ≥0} (hh : 0 < h) (u z : ℝ) :
-    kernel h⁻¹ 0 * (∫ t, (√(h : ℝ))⁻¹ * exp z * (exp (u * t) + exp (-u * t))
-      ∂gaussianReal 0 h) ≤ exp (z + (h : ℝ) * u ^ 2 / 2) := by
-  have hm (a : ℝ) : (∫ t, exp (a * t) ∂gaussianReal 0 h) = exp ((h : ℝ) * a ^ 2 / 2) := by
-    change mgf id (gaussianReal 0 h) a = _
+/-- Integrating a two-sided exponential against the centered Gaussian costs
+at most twice the one-sided moment, also at zero variance. -/
+theorem integral_exp_abs_le (h : ℝ≥0) (a : ℝ) :
+    ∫ t, exp (a * |t|) ∂gaussianReal 0 h ≤ 2 * exp ((h : ℝ) * a ^ 2 / 2) := by
+  have hm (u : ℝ) : (∫ t, exp (u * t) ∂gaussianReal 0 h) = exp ((h : ℝ) * u ^ 2 / 2) := by
+    change mgf id (gaussianReal 0 h) u = _
     simp only [mgf_id_gaussianReal, zero_mul, zero_add]
-  rw [integral_const_mul, integral_add (integrable_exp_mul_gaussianReal u)
-    (integrable_exp_mul_gaussianReal (-u)), hm, hm, neg_sq, kernel_inv_zero_eq_sqrt,
-    sqrt_div (by positivity)]
+  have hx := integrable_exp_mul_gaussianReal (μ := 0) (v := h) a
+  have hy := integrable_exp_mul_gaussianReal (μ := 0) (v := h) (-a)
+  have hint : Integrable (fun t : ℝ ↦ exp (a * |t|)) (gaussianReal 0 h) :=
+    integrable_exp_mul_abs (X := id) hx hy
+  have hle := integral_mono hint (hx.add hy) (exp_abs_le_add a)
+  simp only [Pi.add_apply] at hle
+  rwa [integral_add hx hy, hm, hm, neg_sq, ← two_mul] at hle
+
+private theorem large_window {h : ℝ≥0} (hh : 0 < h) (u z : ℝ) :
+    kernel h⁻¹ 0 * (∫ t, (√(h : ℝ))⁻¹ * exp z * exp (u * |t|)
+      ∂gaussianReal 0 h) ≤ exp (z + (h : ℝ) * u ^ 2 / 2) := by
+  rw [integral_const_mul, kernel_inv_zero_eq_sqrt, sqrt_div (by positivity)]
   calc
+    _ ≤ √(h : ℝ) / √(2 * π) *
+        ((√(h : ℝ))⁻¹ * exp z * (2 * exp ((h : ℝ) * u ^ 2 / 2))) := by
+      gcongr
+      exact integral_exp_abs_le _ _
     _ = 2 / √(2 * π) * exp (z + (h : ℝ) * u ^ 2 / 2) := by
       rw [exp_add]
       field_simp
-      ring
     _ ≤ _ := mul_le_of_le_one_left (exp_pos _).le ((div_le_one (by positivity)).mpr
       (le_sqrt_of_sq_le (by linarith [pi_gt_three])))
 
@@ -123,14 +137,15 @@ theorem integral_cauchyProfile_le_tilt {h : ℝ≥0} (hh : 0 < h)
   let b := min T √(h : ℝ)
   let q := fun t : ℝ ↦ v * (exp (v * t) + exp (-v * t))
   let z := (v - u) * T
-  let g := fun t : ℝ ↦ (√(h : ℝ))⁻¹ * exp z * (exp (u * t) + exp (-u * t))
+  let g := fun t : ℝ ↦ (√(h : ℝ))⁻¹ * exp z * exp (u * |t|)
   let ν := gaussianReal 0 h
   have hv := hu.trans huv
   have hb : 0 ≤ b := le_min hT (sqrt_nonneg _)
   have hq : IntegrableOn q (Icc (-b) b) ν :=
     Continuous.integrableOn_Icc (by unfold q; fun_prop)
   have hg : Integrable g ν :=
-    ((integrable_exp_mul_gaussianReal u).add (integrable_exp_mul_gaussianReal (-u))).const_mul _
+    (integrable_exp_mul_abs (X := id) (integrable_exp_mul_gaussianReal u)
+      (integrable_exp_mul_gaussianReal (-u))).const_mul _
   have hmaj (t : ℝ) : (Icc (-T) T).indicator (cauchyProfile ε v) t ≤
       (Icc (-b) b).indicator q t + g t := by
     have hg0 : 0 ≤ g t := by unfold g; positivity
@@ -147,9 +162,8 @@ theorem integral_cauchyProfile_le_tilt {h : ℝ≥0} (hh : 0 < h)
       have hi : ‖((ε : ℂ) - Complex.I * t)⁻¹‖ ≤ (√(h : ℝ))⁻¹ :=
         (norm_inv_cauchyDenominator_le_abs_time ε (abs_pos.mp ht0)).trans
           (inv_anti₀ (by positivity) (le_of_not_ge ht'))
-      have he : exp (v * |t|) - 1 ≤ exp z * (exp (u * t) + exp (-u * t)) := by
-        refine (sub_le_self _ zero_le_one).trans (le_trans ?_
-          (mul_le_mul_of_nonneg_left (exp_abs_le_add u t) (exp_pos z).le))
+      have he : exp (v * |t|) - 1 ≤ exp z * exp (u * |t|) := by
+        refine (sub_le_self _ zero_le_one).trans ?_
         rw [← exp_add, exp_le_exp]
         unfold z
         linarith [mul_le_mul_of_nonneg_left htT (sub_nonneg.mpr huv)]

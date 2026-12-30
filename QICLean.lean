@@ -251,6 +251,7 @@ public import QICLean.Algebra.Word.TwoMarkerMiddleWords
 public import QICLean.Algebra.Word.TwoMarkerWordCoefficients
 public import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 public import QICLean.Algebra.Word.WordMultiplicity
+public import QICLean.Analysis.Calculus.BalancedAverage
 public import QICLean.Analysis.Calculus.CauchyProfile
 public import QICLean.Analysis.Calculus.CauchyTilt
 public import QICLean.Analysis.Calculus.CauchyTransform
@@ -2047,6 +2048,7 @@ public import QICLean.ManyBody.Dynamics.PowerDecay
 public import QICLean.ManyBody.Dynamics.PowerLocalization
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.Propagation.AveragedEnvelope
+public import QICLean.ManyBody.Dynamics.Propagation.BoundaryWeight
 public import QICLean.ManyBody.Dynamics.Propagation.Commutator
 public import QICLean.ManyBody.Dynamics.Propagation.Cut
 public import QICLean.ManyBody.Dynamics.Propagation.CutoffPower
@@ -2067,6 +2069,7 @@ public import QICLean.ManyBody.Dynamics.Propagation.RapidEnvelope
 public import QICLean.ManyBody.Dynamics.Propagation.RegionFlow
 public import QICLean.ManyBody.Dynamics.Propagation.SiteRecursion
 public import QICLean.ManyBody.Dynamics.Propagation.Sphere
+public import QICLean.ManyBody.Dynamics.Propagation.Static
 public import QICLean.ManyBody.Dynamics.Propagation.TorusKernel
 public import QICLean.ManyBody.Dynamics.Propagation.TorusMass
 public import QICLean.ManyBody.Dynamics.Propagation.TorusTail
@@ -2237,6 +2240,8 @@ public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+public import QICLean.ManyBody.Hamiltonian.GroundCompression
+public import QICLean.ManyBody.Hamiltonian.GroundLocality
 public import QICLean.ManyBody.Hamiltonian.GroundPatch
 public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
@@ -2280,6 +2285,7 @@ public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstim
 public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleLowerEndpoint
 public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.MomentClustering
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Chain
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ChiralChain
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ChiralZeroModes
