@@ -1,0 +1,576 @@
+\section{The spectrum and bond response at the spin-wave threshold}
+\label{sec:spin_wave}
+
+We use the rings and thresholds of Definitions~\ref{def:interval_ring}
+and~\ref{def:interval_threshold}. Put $(x,y)=\operatorname{Re}\braket{x}{y}$,
+$A_{s,m}=W_m(s)$, $n=k+1$ and $g=T_k$. A spin wave in the ferromagnet
+obstructs a smaller uniform threshold~\cite[after Theorem~3]{GossetMozgunov2016LocalGap}.
+Here we ask what a low positive energy forces when the windows nearly reach $g$.
+
+\begin{definition}[Windows near the threshold]
+    \label{def:spin_wave_chain}
+    \lean{ProjectionGeometry.IntervalGap.IsChain.nonneg,
+        ProjectionGeometry.IntervalGap.IsChain.le_one, ProjectionGeometry.SpinWave.Chain,
+        ProjectionGeometry.SpinWave.Chain.commute_of_ne, ProjectionGeometry.SpinWave.left_ne_right,
+        ProjectionGeometry.SpinWave.threshold_pos,
+        ProjectionGeometry.SpinWave.Chain.of_projections}
+    \leanok
+    \uses{def:interval_ring, def:interval_threshold}
+    Take $2\le k$, $2k\le N$. We consider an eigenvalue $\mu$ of $H$ such that
+    \begin{align*}
+        0<\mu\le\eta\le g/8,\qquad A_{s,k}^2\ge(g-\eta)A_{s,k}
+    \end{align*}
+    for every $s$. Write $r=\eta/g$ and $\varepsilon=256\sqrt r$.
+    The two neighbors of any bond are distinct, and it commutes with all other bonds.
+\end{definition}
+
+\begin{theorem}[Quadratic form of the gap]
+    \label{thm:spin_wave_square}
+    \lean{LinearMap.re_inner_pos_of_apply_eq_smul, LinearMap.le_of_square_of_apply_eq_smul,
+        LinearMap.IsPositive.forall_hasEigenvalue_of_pos_eigenvectors,
+        LinearMap.IsPositive.forall_hasEigenvalue_of_quadraticForm_sq_ge,
+        LinearMap.IsPositive.quadraticForm_sq_ge_of_pos_eigenvectors}
+    \leanok
+    For $H\ge0$, the inequality $H^2\ge\gamma H$ holds if and only if every
+    positive eigenvalue $\mu$ satisfies $\gamma\le\mu$. On any nonzero
+    eigenvector $x$ for such $\mu$, one has $(Hx,x)>0$, and the inequality
+    on $x$ alone gives $\gamma\le\mu$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_eigenvalue_forms}
+    In an orthonormal eigenbasis the coefficients are $\mu(\mu-\gamma)$.
+\end{proof}
+
+\subsection{Window moments and nested projections}
+\label{sec:spin_wave_moments}
+
+\begin{theorem}[Products and defects of positive contractions]
+    \label{thm:spin_wave_contractions}
+    \lean{LinearMap.re_inner_apply_le_of_le, LinearMap.mul_nonneg_of_commute,
+        LinearMap.mul_le_left_of_commute, LinearMap.norm_sq_apply_le_re_inner_of_le_one,
+        LinearMap.norm_apply_le_of_le_one, LinearMap.norm_sq_defect_le}
+    \leanok
+    If $A\le B$, then $(Ax,x)\le(Bx,x)$. For commuting $L,R\ge0$,
+    $LR\ge0$. If $L\ge0$ commutes with $R\le I$, then $LR\le L$.
+    For $0\le L\le I$,
+    \begin{align}
+        \|Lx\|^2&\le(Lx,x)\le\|x\|^2, \notag\\
+        \|(L^2-L)x\|^2&\le(Lx,x)-\|Lx\|^2. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Use positivity of commuting products on $L(I-R)$ and
+    $0\le L(I-L)\le I$.
+\end{proof}
+
+\begin{definition}[Stationary moments]
+    \label{def:spin_wave_moments}
+    \lean{ProjectionGeometry.SpinWave.Moments}
+    \leanok
+    \uses{def:spin_wave_chain}
+    The moments of an eigenvector $Hx=\mu x$ are stationary if
+    $(h_i x,x)=e$ and $(h_i x,h_{i+d}x)=F_d$ independently of $i$.
+\end{definition}
+
+\begin{theorem}[Direct sum over translates]
+    \label{thm:spin_wave_stationary}
+    \lean{ProjectionGeometry.SpinWave.Chain.stationary_realization}
+    \leanok
+    \uses{def:spin_wave_moments}
+    For $H\psi=\mu\psi$ with $(H\psi,\psi)=1$, the ring on $N$ copies
+    has stationary moments at $\mu$ with $e=1$. It preserves the window gaps
+    and introduces no new eigenvalues of the sum.
+\end{theorem}
+\begin{proof}\leanok
+    In copy $s$ take $h_{s+i}$ and the same vector $\psi$.
+    Summation over $s$ removes the origin.
+\end{proof}
+
+\begin{theorem}[Second moments with a retained pair]
+    \label{thm:spin_wave_second}
+    \lean{ProjectionGeometry.SpinWave.Moments.window_mean,
+        ProjectionGeometry.SpinWave.Moments.pair_mul,
+        ProjectionGeometry.SpinWave.Moments.pair_nonneg,
+        ProjectionGeometry.SpinWave.Moments.diagonal_le,
+        ProjectionGeometry.SpinWave.Moments.distant_slack,
+        ProjectionGeometry.SpinWave.Moments.weighted_slack,
+        ProjectionGeometry.SpinWave.Moments.pair_slack,
+        ProjectionGeometry.SpinWave.Moments.window_second,
+        ProjectionGeometry.SpinWave.Moments.window_pair_second}
+    \leanok
+    \uses{def:spin_wave_moments}
+    For stationary moments $(A_{s,m}x,x)=me$, $(h_s h_{s+d}x,x)=F_d$,
+    $F_0\le e$ and $F_d\ge0$ for $2\le d\le N-2$.
+    Write $S_{s,m}=(1+(m-1)\mu)e-\|A_{s,m}x\|^2$.
+    If $2\le K\le N/2$, $1\le m\le K$ and $1\le d<K$, then
+    \begin{align}
+        S_{s,m}\ge e-F_0+2\bigl(m-1-(m-d)_+\bigr)F_d\ge0. \notag
+    \end{align}
+    For $m+2\le K$, $S_{s,m}+S_{t,m+2}\ge(4m-2)F_{m+1}$ at any starts $s,t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_contractions}
+    Subtract $mF_0+2\sum_{d=1}^{K-1}(m-d)_+ F_d$ from
+    $e+(m-1)\sum_d F_d$, using $F_d=F_{-d}$.
+\end{proof}
+
+\begin{definition}[Nested intervals and orthogonal differences]
+    \label{def:spin_wave_nested}
+    \lean{ProjectionGeometry.SpinWave.NestedWindows, ProjectionGeometry.SpinWave.excited,
+        ProjectionGeometry.SpinWave.shell, ProjectionGeometry.SpinWave.excited_proj,
+        ProjectionGeometry.SpinWave.excited_mul, ProjectionGeometry.SpinWave.excited_mem,
+        ProjectionGeometry.SpinWave.NestedWindows.nonneg,
+        ProjectionGeometry.SpinWave.NestedWindows.le_total,
+        ProjectionGeometry.SpinWave.NestedWindows.excited_zero, ProjectionGeometry.SpinWave.mass}
+    \leanok
+    Consider an increasing sequence $0\le A_b\le A_{b+2}\le\cdots\le A_k\le H$,
+    $b=1$ or $2$, with $A_{b-2}=0$ and $[A_i,H-A_j]=0$ for $i<j$.
+    Write $P_m$ for the orthogonal projection onto $(\ker A_m)^\perp$,
+    $d_m=(P_m-P_{m-2})x$, $B_m=\|P_m x\|^2$ and $D_m=\|d_m\|^2$.
+    Thus $P_{b-2}=0$, $A_mP_m=A_m$ and $P_i\le P_j$ for $i\le j$.
+    For real coefficients $a_m$ set $U=\sum_m a_m^2D_m$.
+    Indices $m$ run from $b$ to $k$ in steps of two.
+\end{definition}
+
+\begin{theorem}[Centered windows and a trial vector]
+    \label{thm:spin_wave_trial}
+    \lean{ProjectionGeometry.SpinWave.centered, ProjectionGeometry.SpinWave.centered_eq,
+        ProjectionGeometry.SpinWave.Moments.centeredEstimate,
+        ProjectionGeometry.SpinWave.excited_norm_mono,
+        ProjectionGeometry.SpinWave.commute_excited_of_commute,
+        ProjectionGeometry.SpinWave.NestedWindows.commute_excited,
+        ProjectionGeometry.SpinWave.NestedWindows.shell_inner_eq_zero,
+        ProjectionGeometry.SpinWave.NestedWindows.map_shell_eq_zero,
+        ProjectionGeometry.SpinWave.NestedWindows.shell_orthogonal,
+        ProjectionGeometry.SpinWave.NestedWindows.norm_shell,
+        ProjectionGeometry.SpinWave.NestedWindows.previous_le,
+        ProjectionGeometry.SpinWave.NestedWindows.shell_lower,
+        ProjectionGeometry.SpinWave.NestedWindows.shell_upper,
+        ProjectionGeometry.SpinWave.NestedWindows.cross_le,
+        ProjectionGeometry.SpinWave.NestedWindows.diagonal_le,
+        ProjectionGeometry.SpinWave.NestedWindows.norm_trial_sq,
+        ProjectionGeometry.SpinWave.NestedWindows.trial_bound,
+        ProjectionGeometry.SpinWave.square_le, ProjectionGeometry.SpinWave.CenteredEstimate,
+        ProjectionGeometry.SpinWave.CenteredEstimate.length_ge,
+        ProjectionGeometry.SpinWave.CenteredEstimate.length_mono,
+        ProjectionGeometry.SpinWave.CenteredEstimate.projected_mean,
+        ProjectionGeometry.SpinWave.CenteredEstimate.terminal_le,
+        ProjectionGeometry.SpinWave.CenteredEstimate.last_shell_lower}
+    \leanok
+    \uses{def:spin_wave_nested, def:spin_wave_moments}
+    Take stationary moments with $e=1$ and $2\le k\le N/2$.
+    Use the windows $A_m=A_{(k-m)/2,m}$ centered in $A_k$.
+    Suppose $A_k$ has gap $\gamma$, $0\le4\mu\le\gamma$ and $n^2\mu\le5/2$.
+    Then $\gamma B_k\le k$ and $2D_k\ge k(k-1)$.
+    For $a_m$ decreasing to $a_k>0$ define $b_m=a_m-a_{m+2}$ and
+    $C_m=-((A_{m+2}-A_m)d_m,d_{m+2})$ for $m<k$. Then
+    \begin{align*}
+       (\gamma-\mu)U\le a_k^2(k-\mu B_k)+\sum_{m<k} b_m^2 C_m .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_second}
+    The kernel of a positive sum is the intersection of the kernels.
+    Thus the projections are nested. Commuting $P_{m-2}$ with $H-A_m$
+    gives $(d_m,A_m x)\ge m-\mu B_{m-2}$.
+    At $m=k$ use Cauchy--Schwarz with the second moment bound.
+    Write $\sum a_m d_m=a_kP_kx+\sum_{m<k}b_mP_mx$.
+    In the form $A_k-\mu I$ the cross terms are nonpositive since
+    $HP_i x$ lies in the range of $P_j$ for $i<j$.
+    The diagonal at $m<k$ is at most $-(HP_m x,d_{m+2})=C_m$.
+\end{proof}
+
+\begin{theorem}[Boundary cost]
+    \label{thm:spin_wave_boundary}
+    \lean{LinearMap.quadratic_young, LinearMap.neg_four_re_inner_add_le,
+        ProjectionGeometry.SpinWave.conductance, ProjectionGeometry.SpinWave.penalty,
+        ProjectionGeometry.SpinWave.correction, ProjectionGeometry.SpinWave.edgeCorrection,
+        ProjectionGeometry.SpinWave.excess, ProjectionGeometry.SpinWave.excess_lower,
+        ProjectionGeometry.SpinWave.boundary_cross,
+        ProjectionGeometry.SpinWave.CenteredEstimate.surplus,
+        ProjectionGeometry.SpinWave.CenteredEstimate.surplus_le_of_square}
+    \leanok
+    \uses{def:spin_wave_nested, def:spin_wave_moments}
+    In the centered windows of Theorem~\ref{thm:spin_wave_trial}, set
+    \begin{align*}
+        X_m&=2B_{m-2}/m+m-1,&Y_m&=D_m/m^2-1+\mu X_m,\\
+        c_m&=m(m+2)/2,&\tau_m&=\min\{9,9(m+2)/(4m-2)\}.
+    \end{align*}
+    Then $S_m+\|d_m/m-A_m x\|^2\le Y_m$, where $S_m$ is the
+    second moment deficit at this window. With
+    $E_m=c_m(X_m+X_{m+2}-4D_m/m)/2$, one has
+    \begin{align*}
+        C_m\le c_m+c_m\tau_m(Y_m+Y_{m+2})/2-\mu E_m.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_trial, thm:spin_wave_second, thm:spin_wave_contractions}
+    Expand the squared distance using $(d_m,A_m x)\ge m-\mu B_{m-2}$.
+    For the two new bonds $L,R$, put $T=L+R$, $Z=LR$ and
+    $v=d_{m+2}/(m+2)-d_m/m$. Use $T\le I+Z$ and Young's inequality
+    on $v=(v-Tx)+Tx$ in the form $Z$, with parameters $1$ and $1/4$.
+    The retained pair gives $(4m-2)(Zx,x)\le Y_m+Y_{m+2}$.
+\end{proof}
+
+\begin{theorem}[Strict remainder for the sine profile]
+    \label{thm:spin_wave_remainder}
+    \lean{Real.sin_sub_mul_cos_le, Real.sin_mul_div_antitone, Real.sin_half_step_lower,
+        Real.sin_weight_step_bounds, ProjectionGeometry.SpinWave.weight,
+        ProjectionGeometry.SpinWave.weight_pos, ProjectionGeometry.SpinWave.weight_step_le,
+        ProjectionGeometry.SpinWave.threshold_eq, ProjectionGeometry.SpinWave.threshold_bound,
+        ProjectionGeometry.SpinWave.weighted_energy_le,
+        ProjectionGeometry.SpinWave.weighted_correction_le,
+        ProjectionGeometry.SpinWave.CenteredEstimate.trial_remainder}
+    \leanok
+    \uses{def:spin_wave_nested, def:spin_wave_moments}
+    Under the hypotheses of Theorem~\ref{thm:spin_wave_trial} take
+    $t=\pi/(2n)$ and $a_m=\sin(mt)/m$. Then $U>0$ and
+    \begin{align*}
+        \frac{g}{36n^2}\sum_m m^2Y_m\le(g+2\mu-\gamma)U.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_boundary, thm:spin_wave_trial}
+    The sine addition law gives
+    $ka_k^2+\sum_{m<k}c_mb_m^2=g\sum_m m^2a_m^2$ by summation by parts.
+    Put $p_m=c_m\tau_m b_m^2/2$ and set missing edge terms to zero.
+    The bounds on successive differences of $\sin(mt)/m$ give
+    $p_{m-2}+p_m+gm^2/(36n^2)\le gm^2a_m^2$.
+    Summing the $X_m$ terms using $B_m-B_{m-2}=D_m$ yields
+    $g\sum_m m^2a_m^2X_m\le U+a_k^2B_k+\sum_{m<k} b_m^2E_m$.
+    Substitute the boundary cost in the trial bound and cancel.
+\end{proof}
+
+\subsection{From endpoints to the cycle Laplacian}
+\label{sec:spin_wave_modes}
+
+\begin{theorem}[Two successive lengths]
+    \label{thm:spin_wave_pair}
+    \lean{ProjectionGeometry.SpinWave.CenteredEstimate.surplus_bound,
+        ProjectionGeometry.SpinWave.CenteredEstimate.good_pair,
+        ProjectionGeometry.SpinWave.CenteredEstimate.shell_error}
+    \leanok
+    \uses{def:spin_wave_chain, def:spin_wave_moments, def:spin_wave_nested}
+    For stationary moments with $e=1$, some $m\ge3k/4$ satisfies
+    $Y_j\le\varepsilon^2$ and $\|d_j-jA_j x\|\le j\varepsilon$
+    for each positive $j$ among $m,m-2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_remainder, thm:spin_wave_boundary}
+    With $\gamma=g-\eta$, the bound $a_j^2\le\gamma$ gives $U\le k$.
+    Hence $\sum j^2Y_j\le k^3\varepsilon^2/256$. Average pairs of
+    successive terms for $m=k-2q$ with $0\le q\le k/8$.
+\end{proof}
+
+\begin{theorem}[Action on a neighboring excitation]
+    \label{thm:spin_wave_endpoint}
+    \lean{ProjectionGeometry.SpinWave.Chain.critical_mode, ProjectionGeometry.SpinWave.Dilute,
+        ProjectionGeometry.SpinWave.Moments.dilute, ProjectionGeometry.SpinWave.neighbors,
+        ProjectionGeometry.SpinWave.neighbors_symm, ProjectionGeometry.SpinWave.distant,
+        ProjectionGeometry.SpinWave.distant_symm,
+        ProjectionGeometry.SpinWave.Chain.distant_commute,
+        ProjectionGeometry.SpinWave.Chain.distant_nonneg,
+        ProjectionGeometry.SpinWave.Moments.split_pair,
+        ProjectionGeometry.SpinWave.Moments.distant_sum,
+        ProjectionGeometry.SpinWave.Chain.local_action,
+        ProjectionGeometry.SpinWave.ApproximateMode,
+        ProjectionGeometry.SpinWave.ApproximateMode.laplacian,
+        ProjectionGeometry.SpinWave.Moments.approximateMode,
+        ProjectionGeometry.SpinWave.Moments.endpoint,
+        ProjectionGeometry.SpinWave.Chain.pair_energy,
+        ProjectionGeometry.SpinWave.Moments.distant_prefix,
+        ProjectionGeometry.SpinWave.Dilute.distant_energy}
+    \leanok
+    \uses{def:spin_wave_chain, def:spin_wave_moments}
+    In the direct sum over origins write $w_i=h_ix$ and
+    $R_{ij}=(w_i,w_j)$ at cyclic distance at least two, zero otherwise.
+    For every $i$,
+    \begin{align*}
+        0&\le1-\|w_i\|^2\le\varepsilon^2,&
+        \sum_j R_{ij}&\le\varepsilon^2,\\
+        \|h_iw_i-w_i\|&\le\varepsilon,&
+        \|w_i+2h_iw_{i\pm1}\|&\le7\varepsilon .
+    \end{align*}
+    In particular $\|Hw_i-w_i+(w_{i-1}+w_{i+1})/2\|\le\mu+14\varepsilon$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_stationary, thm:spin_wave_pair, thm:spin_wave_second,
+        thm:spin_wave_contractions}
+    For the chosen $m$, $S_m\le\varepsilon^2$ bounds both
+    $1-F_0+\sum_jR_{ij}$ and $2\sum_{d=2}^{m-1}(d-1)F_d$.
+    The latter bounds $\|\sum_{d=2}^{u-1} h_i w_{i+d}\|^2$ for $2\le u\le m$
+    by expanding and commuting non-neighbors.
+    Apply the left endpoint bond $h_i$ to $d_m+d_{m-2}=P_mx-P_{m-4}x$,
+    taking absent terms as zero. The interior term is bounded by
+    $(2m-3)\varepsilon$ using the gap on the window starting at $i+2$.
+    Since $h_iP_mx=w_i$, the two length estimates leave
+    $(m-1)\|w_i+2h_iw_{i+1}\|\le7(m-1)\varepsilon$.
+    Translate and reflect, then expand $[H,h_i]x$.
+\end{proof}
+
+\begin{definition}[Real cycle modes]
+    \label{def:spin_wave_hartley}
+    \lean{ZMod.hartley, ZMod.cycleEnergy, ZMod.cycleEnergy_intCast, ZMod.cycleEnergy_mem,
+        ZMod.sum_cycleEnergy, ZMod.hartley_equation, ZMod.hartley_orthogonal, ZMod.hartley_norm_sq,
+        ZMod.stdAddChar_int_add_neg_div_two, ProjectionGeometry.SpinWave.CycleMode.hartley,
+        ProjectionGeometry.SpinWave.wave, ProjectionGeometry.SpinWave.wave_norm_sq,
+        ProjectionGeometry.SpinWave.CycleMode, ProjectionGeometry.SpinWave.CycleMode.difference_sq,
+        ProjectionGeometry.SpinWave.hartley_parseval}
+    \leanok
+    Let $a$ be a nonzero real vector with
+    $a_{i-1}+a_{i+1}=2(1-\nu)a_i$ and set $A=\sum_i a_i^2$.
+    Then $\sum_i(a_{i+1}-a_i)^2=2\nu A$.
+    For $q_j=2\pi j/N$, the Hartley modes
+    $a_{ji}=\cos(q_j i)+\sin(q_j i)$ have energies
+    $\nu_j=1-\cos q_j$. Character orthogonality gives
+    $\sum_j a_{ji}a_{jl}=N\delta_{il}$ and $A=N$ for each mode.
+    For $N\ge2$, $\sum_j\nu_j=N$.
+\end{definition}
+
+\begin{theorem}[Size and residual of a mode]
+    \label{thm:spin_wave_residual}
+    \lean{ProjectionGeometry.SpinWave.edgeError,
+        ProjectionGeometry.SpinWave.ApproximateMode.current_bound,
+        ProjectionGeometry.SpinWave.quadratic_sum_le_of_pair,
+        ProjectionGeometry.SpinWave.Moments.wave_mass,
+        ProjectionGeometry.SpinWave.Chain.wave_action,
+        ProjectionGeometry.SpinWave.ApproximateMode.wave_residual}
+    \leanok
+    \uses{def:spin_wave_chain, def:spin_wave_hartley}
+    For $0\le\nu\le2$ let $v=\sum_i a_i w_i$ in the direct sum over origins.
+    Then
+    \begin{align*}
+        \left|\|v\|^2-\nu A\right|&\le(4\varepsilon^2+\mu)A,\\
+        \|(H-(\mu+\nu)I)v\|^2&\le520\varepsilon^2\nu A .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_endpoint}
+    The distant part of $\|v\|^2$ has modulus at most $\varepsilon^2 A$
+    by the row sum bound. The rest is $(F_0+2(1-\nu)F_1)A$.
+    For $D_i^\pm=h_i(w_{i\pm1}+x/2)$ the residual is
+    $\sum_{i,\pm}(a_{i\pm1}-a_i)D_i^\pm$.
+    For each sign $\|\sum_i b_iD_i^\pm\|^2\le65\varepsilon^2\sum_i b_i^2$.
+    Indeed the five nearest terms in each row cost at most $5(7/2)^2\varepsilon^2$.
+    For more distant pairs use positivity of $h_i h_j$ and
+    $h_i h_j\le h_j$ to bound the remaining cost by
+    $\sum_j(2R_{i\pm1,j}+R_{ij})\le3\varepsilon^2$.
+    Apply the cycle difference identity to both sums.
+\end{proof}
+
+\begin{theorem}[Inclusion of the spin-wave band]
+    \label{thm:spin_wave_band}
+    \lean{LinearMap.IsSymmetric.exists_eigenvalue_of_residual_lt,
+        ProjectionGeometry.SpinWave.exists_cycle_energy_near,
+        ProjectionGeometry.SpinWave.Chain.cycle_spectrum,
+        ProjectionGeometry.SpinWave.Chain.spectral_band,
+        ProjectionGeometry.SpinWave.spectral_band_of_critical_windows,
+        ProjectionGeometry.SpinWave.Moments.mode_energy}
+    \leanok
+    \uses{def:spin_wave_chain, def:spin_wave_hartley}
+    Every $\nu_j$ lies within $6400\sqrt r$ of an eigenvalue of $H$.
+    If instead the low energy is detected by failure of $H^2\ge\eta H$,
+    every point of $[0,2]$ lies within $6400\sqrt r+\pi/N$ of an eigenvalue.
+    For each $\delta>0$, a single $r>0$ and a minimum ring size suffice
+    for accuracy $\delta$ for every $2\le k\le N/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_residual, thm:spin_wave_stationary, thm:spin_wave_square}
+    For $\nu_j\le24\varepsilon$ use $\mu$. Otherwise
+    $\|v\|^2\ge15\nu_j A/16$ and the residual divided by $\|v\|$ is
+    less than $24\varepsilon$. Expansion in an eigenbasis gives an eigenvalue
+    within $24\varepsilon$ of $\mu+\nu_j$.
+    Use $\mu\le\varepsilon$ and round each angle to the nearest $2\pi j/N$.
+\end{proof}
+
+\subsection{Bond response}
+\label{sec:spin_wave_response}
+
+\begin{definition}[Intensity at each energy transfer]
+    \label{def:spin_wave_intensity}
+    \lean{ProjectionGeometry.SpinWave.bondMode, ProjectionGeometry.SpinWave.bondWeight,
+        ProjectionGeometry.SpinWave.structureFactor,
+        ProjectionGeometry.SpinWave.structureFactor_nonneg,
+        ProjectionGeometry.SpinWave.sum_structureFactor}
+    \leanok
+    \uses{def:spin_wave_chain, def:spin_wave_hartley}
+    Take $H\psi=\mu\psi$, $(H\psi,\psi)=1$ and an orthonormal eigenbasis
+    $He_\alpha=\lambda_\alpha e_\alpha$. Put $E_\alpha=\lambda_\alpha-\mu$ and
+    \begin{align*}
+        S_{j\alpha}&=\frac1N\sum_s\left|\left\langle e_\alpha,
+            \sum_i a_{ji}h_{s+i}\psi\right\rangle\right|^2,\\
+        W_\alpha&=\sum_i|\braket{e_\alpha}{h_i\psi}|^2
+             =\frac1N\sum_j S_{j\alpha},
+    \end{align*}
+    where the last equality follows from orthogonality.
+\end{definition}
+
+\begin{theorem}[Structure factor and autocorrelation]
+    \label{thm:spin_wave_response}
+    \lean{ProjectionGeometry.SpinWave.Chain.bondWeight_le,
+        ProjectionGeometry.SpinWave.Chain.bond_response,
+        ProjectionGeometry.SpinWave.Chain.bond_autocorrelation,
+        ProjectionGeometry.SpinWave.Chain.structure_factor}
+    \leanok
+    \uses{def:spin_wave_intensity}
+    At each frequency one has
+    \begin{align*}
+       \left|\sum_\alpha S_{j\alpha}-\nu_j\right|&\le5\varepsilon^2,&
+       \sum_\alpha(E_\alpha-\nu_j)^2 S_{j\alpha}&\le520\varepsilon^2\nu_j .
+    \end{align*}
+    Let $f\colon\R\to\C$ be $L$-Lipschitz, with $|f|\le B$ on $[0,2]$. Then
+    \begin{align*}
+      \left|\sum_\alpha W_\alpha f(E_\alpha)-\frac1N\sum_j\nu_j f(\nu_j)\right|
+       \le23\varepsilon L+5\varepsilon^2 B .
+    \end{align*}
+    For $f(u)=e^{itu}$ the error is at most $23\varepsilon |t|+5\varepsilon^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_residual, thm:spin_wave_contractions}
+    Expand the squared norm and residual of each Hartley mode in the eigenbasis.
+    Since $\sum_\alpha W_\alpha\le1$ and $\sum_j\nu_j=N$, Cauchy--Schwarz
+    bounds the average absolute energy deviation by $\sqrt{520}\,\varepsilon$.
+    Apply the Lipschitz estimate and then the intensity estimate.
+\end{proof}
+
+\subsection{Obstructions to smaller spectral errors}
+\label{sec:spin_wave_rates}
+
+\begin{theorem}[Gaps from adjacent overlaps]
+    \label{thm:spin_wave_path}
+    \lean{ProjectionGeometry.SpinWave.alternating_path_le,
+        ProjectionGeometry.SpinWave.path_mode_le_cos,
+        ProjectionGeometry.quadraticForm_sum_projections_of_weighted_path_overlap,
+        ProjectionGeometry.quadraticForm_sum_projections_of_path_overlap,
+        ProjectionGeometry.cyclic_add_cast_ne,
+        ProjectionGeometry.quadraticForm_cyclicWindowSum_of_weighted_overlap,
+        ProjectionGeometry.quadraticForm_cyclicWindowSum_of_overlap}
+    \leanok
+    For $k$ projections on a path with commuting non-neighbors suppose
+    $2(h_i x,h_{i+1}x)\ge-b_i\|h_i x\|\|h_{i+1}x\|$.
+    Constant $b_i=1$ gives gap at least $g$. For odd $k\ge3$,
+    alternating weights $1\pm a$ with $0\le a<1$ give gap at least $(1-2a^2)g$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_contractions}
+    Bound the squared norm of the sum by the scalar tridiagonal form on
+    $\|h_i x\|$. For constant weights use the positive sine eigenvector.
+    For alternating weights eliminate the even indices and apply the same
+    inequality on the shorter path, as in the eigenvalue formula
+    of~\cite[Theorem~2.3]{Gover1994Toeplitz}.
+\end{proof}
+
+\begin{theorem}[A hole on a magnetic cycle]
+    \label{thm:spin_wave_magnetic}
+    \lean{ProjectionGeometry.SpinWave.MagneticCycle.Space,
+        ProjectionGeometry.SpinWave.MagneticCycle.edge,
+        ProjectionGeometry.SpinWave.MagneticCycle.bond,
+        ProjectionGeometry.SpinWave.MagneticCycle.bond_projection,
+        ProjectionGeometry.SpinWave.MagneticCycle.edge_apply,
+        ProjectionGeometry.SpinWave.MagneticCycle.edge_inner,
+        ProjectionGeometry.SpinWave.MagneticCycle.edge_norm_sq,
+        ProjectionGeometry.SpinWave.MagneticCycle.bond_apply,
+        ProjectionGeometry.SpinWave.MagneticCycle.inner_zero_of_edge_support,
+        ProjectionGeometry.SpinWave.MagneticCycle.commute_of_edge_support,
+        ProjectionGeometry.SpinWave.MagneticCycle.bond_commute,
+        ProjectionGeometry.SpinWave.MagneticCycle.chain,
+        ProjectionGeometry.SpinWave.MagneticCycle.line_overlap,
+        ProjectionGeometry.SpinWave.MagneticCycle.window_gap,
+        ProjectionGeometry.SpinWave.MagneticCycle.sum_bond_apply,
+        ProjectionGeometry.SpinWave.MagneticCycle.center_frequency,
+        ProjectionGeometry.SpinWave.MagneticCycle.constant_mode,
+        ProjectionGeometry.SpinWave.MagneticCycle.twist_bound,
+        ProjectionGeometry.SpinWave.MagneticCycle.dispersion_hole,
+        ProjectionGeometry.SpinWave.MagneticCycle.rate_obstruction}
+    \leanok
+    \uses{def:spin_wave_chain}
+    Let $N=2L\ge2k$, $k\ge2$. For arbitrarily small $\eta>0$, projections
+    onto $e_i-z e_{i+1}$ in $\C^N$ with $|z|=1$ have all window gaps at
+    least $g$, a positive eigenvalue below $\eta$ and
+    $|\xi-1|\ge\sqrt\eta/2$ for every eigenvalue $\xi$.
+    If $L$ is odd, also $|\xi-1|\ge 1/N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_path}
+    Take $z=e^{i\theta}$, $0<N\theta\le\pi/2$, $\eta=2(1-\cos\theta)$.
+    The normalized magnetic Laplacian~\cite[equation~(2.5)]{FabilaCarrasco2023Magnetic}
+    has the constant eigenvector at $\eta/2$. Iterating the eigenvector
+    equation in steps of two from a largest coordinate gives
+    $|1-(-1)^L z^N|\le N|\xi-1|$. Take imaginary and real parts.
+\end{proof}
+
+\begin{theorem}[An alternating cycle with a common zero]
+    \label{thm:spin_wave_alternating}
+    \lean{ProjectionGeometry.SpinWave.AlternatingCycle.parity,
+        ProjectionGeometry.SpinWave.AlternatingCycle.parity_sq,
+        ProjectionGeometry.SpinWave.AlternatingCycle.parity_next,
+        ProjectionGeometry.SpinWave.AlternatingCycle.diagonal,
+        ProjectionGeometry.SpinWave.AlternatingCycle.diagonal_apply,
+        ProjectionGeometry.SpinWave.AlternatingCycle.diagonal_symmetric,
+        ProjectionGeometry.SpinWave.AlternatingCycle.scale,
+        ProjectionGeometry.SpinWave.AlternatingCycle.weight_bounds,
+        ProjectionGeometry.SpinWave.AlternatingCycle.scale_sq,
+        ProjectionGeometry.SpinWave.AlternatingCycle.edge,
+        ProjectionGeometry.SpinWave.AlternatingCycle.bond,
+        ProjectionGeometry.SpinWave.AlternatingCycle.bond_projection,
+        ProjectionGeometry.SpinWave.AlternatingCycle.chain,
+        ProjectionGeometry.SpinWave.AlternatingCycle.scale_symmetric,
+        ProjectionGeometry.SpinWave.AlternatingCycle.edge_norm_sq,
+        ProjectionGeometry.SpinWave.AlternatingCycle.edge_overlap,
+        ProjectionGeometry.SpinWave.AlternatingCycle.bond_eq,
+        ProjectionGeometry.SpinWave.AlternatingCycle.sum_eq,
+        ProjectionGeometry.SpinWave.AlternatingCycle.gap_of_alternating_overlaps,
+        ProjectionGeometry.SpinWave.AlternatingCycle.window_gap,
+        ProjectionGeometry.SpinWave.AlternatingCycle.anticommutator,
+        ProjectionGeometry.SpinWave.AlternatingCycle.spectral_hole,
+        ProjectionGeometry.SpinWave.AlternatingCycle.common_ground,
+        ProjectionGeometry.SpinWave.AlternatingCycle.low_test,
+        ProjectionGeometry.SpinWave.AlternatingCycle.relative_obstruction}
+    \leanok
+    \uses{def:spin_wave_chain}
+    Fix odd $k\ge3$ and $0<r\le1/8$. On arbitrarily large rings with
+    $4\mid N$ there are rank-one projections with a common zero,
+    window gaps at least $(1-r)g$, an arbitrarily small positive energy
+    and $|\xi-1|\ge\sqrt{r/2}$ for every eigenvalue.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_magnetic, thm:spin_wave_path, thm:spin_wave_square}
+    Put $J_{ii}=(-1)^i$, $a=\sqrt{r/2}$ and $D=(I+aJ)^{1/2}$.
+    Project onto $u_i=D(e_i-e_{i+1})$. The sum is $H_a=DH_0D$ for
+    the untwisted cycle. Pull back its constant and low Fourier modes
+    by $D^{-1}$. The adjacent overlaps alternate, and
+    $J(H_a-I)+(H_a-I)J=2aI$ gives the hole.
+\end{proof}
+
+\begin{theorem}[An exact local threshold and a positive global gap]
+    \label{thm:spin_wave_lift}
+    \lean{ProjectionGeometry.FrameLift.Space, ProjectionGeometry.FrameLift.vector,
+        ProjectionGeometry.FrameLift.line, ProjectionGeometry.FrameLift.line_projection,
+        ProjectionGeometry.FrameLift.line_apply, ProjectionGeometry.FrameLift.gram,
+        ProjectionGeometry.FrameLift.vector_norm_sq,
+        ProjectionGeometry.FrameLift.eigenvalue_transfer, ProjectionGeometry.FrameLift.sum_mode,
+        ProjectionGeometry.FrameLift.line_commute, ProjectionGeometry.FrameLift.common_ground,
+        ProjectionGeometry.SpinWave.LiftedCycle.Space,
+        ProjectionGeometry.SpinWave.LiftedCycle.bond,
+        ProjectionGeometry.SpinWave.LiftedCycle.bond_projection,
+        ProjectionGeometry.SpinWave.LiftedCycle.chain,
+        ProjectionGeometry.SpinWave.LiftedCycle.window_gap,
+        ProjectionGeometry.SpinWave.LiftedCycle.gap_mode,
+        ProjectionGeometry.SpinWave.LiftedCycle.gap_lower,
+        ProjectionGeometry.SpinWave.LiftedCycle.spectral_hole,
+        ProjectionGeometry.SpinWave.LiftedCycle.critical_obstruction}
+    \leanok
+    \uses{def:spin_wave_chain}
+    Fix odd $k\ge3$, $0<r\le1/8$, $N\ge2k$ and $4\mid N$. There are
+    rank-one projections with a common zero, all window gaps at least $g$,
+    positive gap $rg/2$ and $|\xi-1|\ge\sqrt r/4$ for every eigenvalue.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_alternating, thm:spin_wave_path}
+    Take $a=\sqrt r/3$ in the alternating construction and $t=rg/2$.
+    Replace $u_i$ by $\sqrt{1-t}\,u_i\oplus\sqrt{2t}\,e_i$.
+    The normalized Gram matrix changes from $G$ to $(1-t)G+tI$.
+    The synthesis map transfers nonzero eigenvalues, and $\sum_i u_i=0$
+    gives the eigenvalue $t$. The lower bound on each window becomes
+    $t+(1-t)(1-2a^2)g\ge g$.
+\end{proof}
