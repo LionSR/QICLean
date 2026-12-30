@@ -210,3 +210,152 @@ and trace norms are unhalved.
     $c=2a\tanh(t/2)+b^2a^2/2$. The small-slope limit gives necessity.
     Sufficiency follows from robust decoupling.
 \end{proof}
+
+\subsection{The least error at a prescribed distance}
+
+\begin{definition}[Tilted information curve]
+    \label{def:tilted_divergence}
+    \lean{Real.tiltDisplacement, Real.tiltDivergence}
+    \leanok
+    \uses{def:triangle_max}
+    For $0\le d<2$ define
+    \[
+       V_t(d)=\sup_{a\ge0}\{da-C_*(t,a)\}.
+    \]
+    At positive slope write $d_t(a)=2(T_{2(t+a)}(q_*)-q_*)$, where
+    $q_*$ is computed at $(t,a)$.
+\end{definition}
+
+\begin{lemma}[Inverting the displacement]
+    \label{lem:tilted_displacement}
+    \lean{Real.tiltPenalty_tangent, Real.tiltCost_tangent, Real.log_add_le_tiltCost,
+        Real.continuousAt_tiltDisplacement, Real.exists_tiltDisplacement,
+        Real.tiltDivergence_eq_zero, Real.tiltDivergence_eq,
+        Real.exists_tiltDivergence_slope, Real.le_tiltDivergence,
+        Real.tiltDivergence_zero_field, Real.quadratic_le_tiltDivergence}
+    \leanok
+    \uses{def:tilted_divergence}
+    We have $V_0=V$ and $V_t(d)=0$ for $d\le2\tanh(t/2)$.
+    Above this threshold there is $a>0$ with $d_t(a)=d$.
+    Any such $a$ gives $V_t(d)=da-C_*(t,a)$. In particular
+    \[
+        V_t(d)\ge \tfrac12\cosh^2(t/2)\max(0,d-2\tanh(t/2))^2 .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:triangle_max, lem:triangle_curvature}
+    Jensen's inequality for a tilt starting at the final probability gives
+    $C_*(t,b)\ge C_*(t,a)+d_t(a)(b-a)$ for every $b\ge0$.
+    The displacement is continuous for $a>0$ and at most
+    $2\tanh((t+a)/2)$. Taking $b=0$ and using a trial prior $p>0$ gives
+    $ad_t(a)\ge C_*(t,a)\ge \log p+2(1-p)a$.
+    First take $p$ small and then $a$ large to exceed any target
+    below two. Use the intermediate value theorem and the tangent.
+    The two quadratic estimates give the flat interval and the
+    lower bound by optimizing a quadratic in $a$.
+\end{proof}
+
+\begin{theorem}[Exact three-state minimum]
+    \label{thm:tilted_minimum}
+    \lean{Real.binaryTilt_mem_Ioo, Real.exists_tiltDivergence_model,
+        binaryRelativeEntropy_binaryTilt, binaryRelativeEntropy_of_binaryTilt,
+        Matrix.tiltDivergence_le_of_balance, Matrix.exists_qubit_tiltDivergence,
+        Matrix.entropy_triangle_lower_bound_iff}
+    \leanok
+    \uses{def:tilted_divergence, lem:triangle_test}
+    At fixed $d=\|\rho-\tau\|_1$ the minimum over states with nested supports of
+    \[
+       \max\{D(\rho\|\sigma),D(\rho\|\tau)+D(\tau\|\sigma)-td\}
+    \]
+    is $V_t(d)$. Three commuting faithful qubit states attain it.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:tilted_displacement, thm:triangle_max}
+    The lower bound follows from the maximizing slope. For attainment
+    use binary probabilities $T_w(q),q,T_{2s}(q)$.
+    Above threshold take $s=t$, $w=2(t+a)$ and the optimal prior.
+    Below threshold choose $0\le s\le t$ with $2\tanh(s/2)=d$,
+    $w=2s$, $q=1/(1+e^s)$. In both cases
+    \[
+      D_2(p\|T_{2s}(q))=D_2(p\|q)-2sp+\log Z(q,2s).
+    \]
+    With $p=T_w(q)$ this gives the desired direct cost, and the
+    undiscounted two-step entropy exceeds it by $sd$.
+\end{proof}
+
+\begin{theorem}[Exact thermal infimum]
+    \label{thm:tilted_infimum}
+    \lean{exists_rational_binaryTilt_add, exists_rational_tiltDivergence,
+        ManyBody.tiltDivergence_productOfMarginals_le, ManyBody.IsThermalPair.mono,
+        ManyBody.IsThermalPair.lower, ManyBody.exists_thermalPair_lt,
+        ManyBody.isGLB_thermalPair}
+    \leanok
+    \uses{def:triangle_pairs, def:tilted_divergence}
+    For every $0\le d<2$, the infimum of $E$ over all attainable
+    pairs $(d,E)$ at budget $t$ is $V_t(d)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:triangle_decoupling, thm:tilted_minimum, lem:triangle_bond}
+    The lower bound applies directly to the product of the input
+    marginals. For the converse, round $q$ in the minimizing triple
+    down to $q_n=\lfloor nq\rfloor/n$. Recompute the log odds to give
+    the exact input probability $p_n=q_n+d/2$. The two probabilities
+    remain interior for all sufficiently large $n$. Both the binary
+    entropy and its correction $-2sp_n+\log Z(q_n,2s)$ converge.
+    Realize these experiments by cyclic bonds at budget $s\le t$.
+\end{proof}
+
+
+\subsection{Near full distinguishability}
+
+\begin{definition}[Pure alternative and correction scale]
+    \label{def:tilted_endpoint}
+    \lean{Real.tiltEdge, Real.tiltGapScale, Real.tiltGapScale_pos, Real.tiltEdge_eq_log}
+    \leanok
+    Write $w=(1-d/2)^{-1}$, $z=w+e^{2t}-1$ and define
+    \[
+       L=\log z-2t=\log(1+(w-1)e^{-2t}),\qquad
+       M=\exp(-2t-w^2/z)>0 .
+    \]
+    The cost $L$ corresponds to prior $1/w$ and input probability one.
+\end{definition}
+
+\begin{theorem}[Logarithmic divergence and its first corrections]
+    \label{thm:tilted_endpoint}
+    \lean{Real.tiltDivergence_endpoint_bounds, Real.vajda_endpoint_exp,
+        Real.tiltDivergence_le_binary, Real.tiltDivergence_endpoint_gap,
+        Real.tendsto_tiltGapScale, Real.tendsto_tiltDivergence_endpoint,
+        Real.tendsto_tiltDivergence_shift}
+    \leanok
+    \uses{def:tilted_endpoint, def:tilted_divergence}
+    For $w\ge1$ we have $0\le L-V_t(d)\le zM$. For $w>1$ set
+    $A=(w-1)M$, $\delta=A/(1+wA)$. Then
+    $\delta(1-\delta-w^2A)\le L-V_t(d)$.
+    For fixed $t\ge0$ as $w\to\infty$,
+    \[
+      \frac{L-V_t(2-2/w)}{we^{-w}}\longrightarrow e^{e^{2t}-1-2t},
+      \qquad
+      w\bigl(V_t(2-2/w)-\log w+2t\bigr)\longrightarrow e^{2t}-1 .
+    \]
+    In particular $0\le\log w-V(d)\le we^{-w}$ at zero field.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:tilted_displacement, lem:vajda_affine}
+    Test the maximizing slope with prior $1/w$ for $V_t(d)\le L$.
+    Conversely choose $2a=w^2/z$, $v=2(t+a)$, $Z=Z(q,2t)$.
+    The logarithm of $Z(q,v)z/(Ze^v)$ is at most the ratio minus
+    one. Its first term satisfies
+    \[
+      \frac{zq}{Z}-1-\frac{w^2}{z}\left(q-\frac1w\right)
+      =-\frac{(e^{2t}-1)(wq-1)^2}{zZ}.
+    \]
+    The remaining term is at most $ze^{-v}$, giving the upper bound on
+    the gap. For the lower bound take $q=1/w-\delta$ and $p=1-\delta$.
+    The binary trial cost $D_2(p\|q)-2tp+\log Z(q,2t)$ is at least
+    $V_t(d)$. Apply $\log x\le x-1$ to $wZ(q,2t)/z$, $1+wA$ and
+    $1-\delta$, and use $\delta(1+wA)=A$. Finally
+    $w-w^2/z\to e^{2t}-1$ and all polynomial multiples of $M$ tend
+    to zero. The two gap bounds squeeze the exponential correction.
+    Expand the remaining logarithm by bounding
+    $w\log(1+k/w)$ between $k/(1+k/w)$ and $k$ for $k=e^{2t}-1$.
+\end{proof}

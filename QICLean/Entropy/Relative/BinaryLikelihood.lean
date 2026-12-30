@@ -46,6 +46,45 @@ theorem exists_binaryTilt_of_target {a b : ℝ}
   unfold w
   ring
 
+/-- Round a binary experiment while preserving its displacement exactly.
+The entropy may include any correction continuous at the given prior. -/
+theorem exists_rational_binaryTilt_add {d a b ε : ℝ}
+    (ha : a ∈ Ioo (0 : ℝ) 1) (hb : b ∈ Ioo (0 : ℝ) 1) (he : a - b = d / 2)
+    {f : ℝ → ℝ} (hf : ContinuousAt f b) (hε : 0 < ε) :
+    ∃ n m : ℕ, 0 < n ∧ 0 < m ∧ m < n ∧ ∃ w : ℝ,
+      let q := m / (n : ℝ)
+      q * exp w / binaryPartition q w - q = d / 2 ∧
+        binaryTiltInformation q w + f q < binaryRelativeEntropy a b + f b + ε := by
+  let q (n : ℕ) := (⌊b * n⌋₊ : ℝ) / n
+  have hq : Tendsto q atTop (𝓝 b) := (tendsto_nat_floor_mul_div_atTop hb.1.le).comp
+    (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hu : Tendsto (fun n ↦ q n + d / 2) atTop (𝓝 a) := by
+    simpa only [show b + d / 2 = a by linarith] using hq.add_const (d / 2)
+  have hh : Tendsto (fun n ↦ binaryRelativeEntropy (q n + d / 2) (q n)) atTop
+      (𝓝 (binaryRelativeEntropy a b)) := by
+    have hc := (tendsto_const_nhds (x := (1 : ℝ))).sub hu
+    have hk := (tendsto_const_nhds (x := (1 : ℝ))).sub hq
+    exact (hu.mul ((hu.div hq hb.1.ne').log (div_pos ha.1 hb.1).ne')).add
+      (hc.mul ((hc.div hk (sub_pos.mpr hb.2).ne').log
+        (div_pos (sub_pos.mpr ha.2) (sub_pos.mpr hb.2)).ne'))
+  have hgood : ∀ᶠ n in atTop, 0 < n ∧ q n ∈ Ioo (0 : ℝ) 1 ∧
+      q n + d / 2 ∈ Ioo (0 : ℝ) 1 ∧
+      binaryRelativeEntropy (q n + d / 2) (q n) + f (q n) <
+        binaryRelativeEntropy a b + f b + ε := by
+    filter_upwards [eventually_gt_atTop (0 : ℕ), hq (isOpen_Ioo.mem_nhds hb),
+      hu (isOpen_Ioo.mem_nhds ha),
+      (hh.add (hf.tendsto.comp hq)) (Iio_mem_nhds (lt_add_of_pos_right _ hε))]
+    exact fun n hn h1 h2 h3 ↦ ⟨hn, h1, h2, h3⟩
+  obtain ⟨n, hn, h1, h2, h3⟩ := hgood.exists
+  obtain ⟨w, hw, h⟩ := exists_binaryTilt_of_target h2 h1
+  refine ⟨n, ⌊b * n⌋₊, hn, ?_, ?_, w, ?_, (congrArg (· + f (q n)) h).trans_lt h3⟩
+  · have hz := (lt_div_iff₀ (show 0 < (n : ℝ) by positivity)).mp h1.1
+    rw [zero_mul] at hz
+    exact_mod_cast hz
+  · exact_mod_cast (div_lt_one (show 0 < (n : ℝ) by positivity)).mp h1.2
+  change q n * exp w / binaryPartition (q n) w - q n = d / 2
+  rw [hw, add_sub_cancel_left]
+
 /-- Approximate the information optimum by finite multiplicities to any
 positive tolerance, keeping the trace norm exactly equal to `d`. -/
 theorem exists_rational_binaryTilt (d : ℝ) (hd : d ∈ Ico (0 : ℝ) 2)
@@ -54,31 +93,8 @@ theorem exists_rational_binaryTilt (d : ℝ) (hd : d ∈ Ico (0 : ℝ) 2)
       2 * |(m / (n : ℝ)) * exp w / binaryPartition (m / (n : ℝ)) w - m / (n : ℝ)| = d ∧
         binaryTiltInformation (m / (n : ℝ)) w < vajda d + ε := by
   obtain ⟨a, b, ha, hb, he, hi⟩ := Matrix.exists_binary_pinsker_extremizer hd
-  let q (n : ℕ) := (⌊b * n⌋₊ : ℝ) / n
-  have hq : Tendsto q atTop (𝓝 b) := (tendsto_nat_floor_mul_div_atTop hb.1.le).comp
-    (tendsto_natCast_atTop_atTop (R := ℝ))
-  have hu : Tendsto (fun n ↦ q n + d / 2) atTop (𝓝 a) := by
-    simpa only [show b + d / 2 = a by linarith] using hq.add_const (d / 2)
-  have hh : Tendsto (fun n ↦ binaryRelativeEntropy (q n + d / 2) (q n)) atTop (𝓝 (vajda d)) := by
-    rw [← hi]
-    have hc := (tendsto_const_nhds (x := (1 : ℝ))).sub hu
-    have hk := (tendsto_const_nhds (x := (1 : ℝ))).sub hq
-    exact (hu.mul ((hu.div hq hb.1.ne').log (div_pos ha.1 hb.1).ne')).add
-      (hc.mul ((hc.div hk (sub_pos.mpr hb.2).ne').log
-        (div_pos (sub_pos.mpr ha.2) (sub_pos.mpr hb.2)).ne'))
-  have hgood : ∀ᶠ n in atTop, 0 < n ∧ q n ∈ Ioo (0 : ℝ) 1 ∧
-      q n + d / 2 ∈ Ioo (0 : ℝ) 1 ∧
-      binaryRelativeEntropy (q n + d / 2) (q n) < vajda d + ε := by
-    filter_upwards [eventually_gt_atTop (0 : ℕ), hq (isOpen_Ioo.mem_nhds hb),
-      hu (isOpen_Ioo.mem_nhds ha), hh (Iio_mem_nhds (lt_add_of_pos_right (vajda d) hε))]
-    exact fun n hn h1 h2 h3 ↦ ⟨hn, h1, h2, h3⟩
-  obtain ⟨n, hn, h1, h2, h3⟩ := hgood.exists
-  obtain ⟨w, hw, h⟩ := exists_binaryTilt_of_target h2 h1
-  refine ⟨n, ⌊b * n⌋₊, hn, ?_, ?_, w, ?_, h.trans_lt h3⟩
-  · have hz := (lt_div_iff₀ (show 0 < (n : ℝ) by positivity)).mp h1.1
-    rw [zero_mul] at hz
-    exact_mod_cast hz
-  · exact_mod_cast (div_lt_one (show 0 < (n : ℝ) by positivity)).mp h1.2
-  change 2 * |q n * exp w / binaryPartition (q n) w - q n| = d
-  rw [hw, add_sub_cancel_left, abs_of_nonneg (by linarith [hd.1])]
+  obtain ⟨n, m, hn, hm, hm', w, hw, hi'⟩ := exists_rational_binaryTilt_add ha hb he
+    (f := fun _ ↦ 0) continuousAt_const hε
+  refine ⟨n, m, hn, hm, hm', w, ?_, by simpa [hi] using hi'⟩
+  rw [hw, abs_of_nonneg (by linarith [hd.1])]
   ring

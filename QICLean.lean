@@ -660,6 +660,9 @@ public import QICLean.Analysis.Real.StretchedExponential
 public import QICLean.Analysis.Real.StretchedExponentialSummability
 public import QICLean.Analysis.Real.Tanh
 public import QICLean.Analysis.Real.TiltCurvature
+public import QICLean.Analysis.Real.TiltDisplacement
+public import QICLean.Analysis.Real.TiltDivergence
+public import QICLean.Analysis.Real.TiltEndpoint
 public import QICLean.Analysis.Real.TiltMaximum
 public import QICLean.Analysis.Real.TiltPenalty
 public import QICLean.Analysis.Real.TiltResponse
@@ -1617,6 +1620,7 @@ public import QICLean.Entropy.Relative.ResolventIntegral
 public import QICLean.Entropy.Relative.RootFidelityRelativeEntropy
 public import QICLean.Entropy.Relative.SharpPetz
 public import QICLean.Entropy.Relative.SharpProductOverlap
+public import QICLean.Entropy.Relative.SharpTriangle
 public import QICLean.Entropy.Relative.Specht
 public import QICLean.Entropy.Relative.SupportIntegral
 public import QICLean.Entropy.Relative.SupportLeftRightQuadratic
@@ -1628,6 +1632,9 @@ public import QICLean.Entropy.Relative.SymmetricPinsker
 public import QICLean.Entropy.Relative.TensorAdditivity
 public import QICLean.Entropy.Relative.ThreeStates
 public import QICLean.Entropy.Relative.TiltBound
+public import QICLean.Entropy.Relative.TiltEndpointAsymptotics
+public import QICLean.Entropy.Relative.TiltEndpointGap
+public import QICLean.Entropy.Relative.TiltedLikelihood
 public import QICLean.Entropy.Renyi.CappedTrace
 public import QICLean.Entropy.Renyi.FlatDensityEntropy
 public import QICLean.Entropy.Renyi.SandwichedRenyi
@@ -2433,6 +2440,7 @@ public import QICLean.ManyBody.Thermal.Locality
 public import QICLean.ManyBody.Thermal.MarginalInformation
 public import QICLean.ManyBody.Thermal.MutualInformation
 public import QICLean.ManyBody.Thermal.OptimalAreaLaw
+public import QICLean.ManyBody.Thermal.OptimalFreeEnergy
 public import QICLean.ManyBody.Thermal.OptimalStability
 public import QICLean.ManyBody.Thermal.PerturbationFormula
 public import QICLean.ManyBody.Thermal.ProductApproximation

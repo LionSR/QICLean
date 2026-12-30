@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.Vajda
+import QICLean.Analysis.Real.TiltEndpoint
 
 /-!
 # Nearly orthogonal states
@@ -22,39 +23,26 @@ namespace Real
 
 variable {d w : ℝ}
 
+/-- Sharp exponential majorant, valid down to zero displacement. -/
+theorem vajda_endpoint_exp (hd : d ∈ Ico (0 : ℝ) 2) (hw : w = (1 - d / 2)⁻¹) :
+    0 ≤ log w - vajda d ∧ log w - vajda d ≤ w * exp (-w) := by
+  have hx : 0 < 1 - d / 2 := by linarith [hd.2]
+  have hw1 : 1 ≤ w := hw.symm ▸ one_le_inv₀ hx |>.mpr (by linarith [hd.1])
+  have hw0 := zero_lt_one.trans_le hw1
+  have he : 2 - 2 / w = d := by rw [hw, div_inv_eq_mul]; ring
+  have hh : w ^ 2 / w = w := by field_simp
+  simpa only [tiltEdge, tiltGapScale, he, tiltDivergence_zero_field, mul_zero, exp_zero,
+    sub_self, add_zero, zero_add, sub_zero, hh] using
+    tiltDivergence_endpoint_bounds (t := 0) le_rfl hw1
+
 /-- A sharp logarithmic scale near full distinguishability. -/
 theorem vajda_endpoint_bounds (hd : d ∈ Ico (0 : ℝ) 2) (hw : w = (1 - d / 2)⁻¹) :
     0 ≤ log w - vajda d ∧ log w - vajda d ≤ w / (exp w - 1) := by
-  have h := hd.2
-  have hb : 0 < 1 - d / 2 := by linarith
-  have hw0 : 0 < w := hw.symm ▸ inv_pos.mpr hb
-  have he : (1 - d / 2) * w = 1 := by rw [hw, mul_inv_cancel₀ hb.ne']
-  constructor
-  · obtain ⟨t, ht, ht'⟩ := exists_spechtResponse hd
-    rw [sub_nonneg, vajda_eq ht ht', hw, log_inv]
-    let b := 1 - d / 2
-    have hm : b ∈ Icc (0 : ℝ) 1 := ⟨hb.le, sub_le_self _ (by linarith [hd.1])⟩
-    have hc := binaryPartition_pos hm (2 * t)
-    have hk : binaryPartition b (2 * t) = 1 + expSecant (2 * t) * (2 * t * b) := by
-      rcases ht.eq_or_lt with rfl | ht
-      · simp [binaryPartition]
-      rw [binaryPartition, expSecant, ite_eq_right (by positivity : 2 * t ≠ 0)]
-      field_simp
-      ring
-    have hl := log_sub_le_logSpecht (show 0 ≤ 2 * t by positivity) hc hk.le
-    have ha := log_le_log (mul_pos hb (exp_pos (2 * t)))
-      (show b * exp (2 * t) ≤ binaryPartition b (2 * t) from
-        le_add_of_nonneg_left (sub_nonneg.mpr hm.2))
-    rw [log_mul hb.ne' (exp_pos _).ne', log_exp] at ha
-    unfold b at hl
-    linarith only [ha, hl]
-  have hp : 0 < exp w - 1 := by linarith [add_one_le_exp w]
-  have hk := log_le_log hp (show exp w - 1 ≤ exp w by linarith)
-  rw [log_exp] at hk
-  have hs := le_vajda hd (show 0 ≤ w / 2 by positivity)
-  rw [show 2 * (w / 2) = w by ring, logSpecht, expSecant, ite_eq_right hw0.ne',
-    log_div hp.ne' hw0.ne', inv_div] at hs
-  linarith only [hk, he, hs]
+  obtain ⟨hl, hu⟩ := vajda_endpoint_exp hd hw
+  have hw0 : 0 < w := hw.symm ▸ inv_pos.mpr (by linarith [hd.2])
+  rw [exp_neg, ← div_eq_mul_inv] at hu
+  exact ⟨hl, hu.trans (div_le_div_of_nonneg_left hw0.le
+    (sub_pos.mpr (one_lt_exp_iff.mpr hw0)) (sub_le_self _ zero_le_one))⟩
 
 private theorem optimizer_bounds (hd : d ∈ Ico (1 : ℝ) 2)
     (hw : w = (1 - d / 2)⁻¹) {t : ℝ} (ht : 0 ≤ t) (he : spechtResponse t = d) :
