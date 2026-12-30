@@ -11,7 +11,7 @@ companion file of TNLean, `docs/open_problems.md` there.
 
 ## How to read the status column
 
-Statuses were last reviewed on 19 December 2026.
+The survey dates from 19 December 2026. The PPT squared and word length entries were updated on 30 December 2026.
 
 - **Open**: no proof or refutation is known to the maintainers.
 - **Announced**: a proof or refutation has been made public and has not been
@@ -49,11 +49,20 @@ partial transposes.
 
 | Declaration | Source | Status |
 |---|---|---|
-| `PPTSquaredConjecture` | M. Christandl; arXiv:1807.01266, Conjecture 1.1 | Refutation announced: a trace-preserving map on $\mathcal{M}_{21}$ (`openai/math`, manuscript of 27 September 2026, with a Lean statement and proof in that collection). True for $d=3$. The negation is not proved in this library. |
-| `PPTSquaredCompositionConjecture` | arXiv:1807.01266, Conjecture 4.1 | Refutation announced: maps $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ (same manuscript). The negation is not proved in this library. |
+| `PPTSquaredConjecture` | M. Christandl; arXiv:1807.01266, Conjecture 1.1 | Refuted here by `not_pptSquaredConjecture`. True for $d=3$. |
+| `PPTSquaredCompositionConjecture` | arXiv:1807.01266, Conjecture 4.1 | Refuted here by `not_pptSquaredCompositionConjecture`, even for trace-preserving maps of dimensions $10\to6\to10$. |
 | `PPTSchmidtNumberConjecture` | arXiv:1807.01266, Conjecture 2.1 | True for $d=2,3$. Proofs for $d=4$ announced (arXiv:2612.11228, arXiv:2612.24949). Open for $d\ge5$. |
 | `NPTBoundEntanglementConjecture` | arXiv:quant-ph/9910026, Section II; arXiv:quant-ph/9910022 | Proved downstream, for the definition of undistillability of this library: `NPTEnt.exists_npt_undistillable_iff_three_le` in [NPTEnt](https://github.com/LionSR/NPTEnt), after I. Faisal, arXiv:2611.34921. NPTEnt is built against an earlier revision of this library. |
 | `WernerQutritUndistillabilityConjecture` | arXiv:quant-ph/9910022, Section VI | Open. The states covered by arXiv:2611.34921 lie near the boundary of the states with positive partial transpose. |
+
+The [proof](../QICLean/Channel/Entanglement/PPTSquaredRefutation.lean) uses
+the integer matrices and exterior construction from [OpenAI's
+dimension-ten example](https://github.com/openai/math). It checks
+two finite-field factorizations and proves independence for every
+selection by symmetry. A complementary-minor identity reduces each
+product transition to a determinant. Only nineteen of the twenty
+directions are needed. Theorem `exists_pptChannels_ten_six_ten` gives
+a trace-preserving pair.
 
 The library proves the two PPT squared statements equivalent, including
 the restriction to trace-preserving maps. For a composition
@@ -78,7 +87,7 @@ The notions needed are in the library unless the entry says otherwise.
 | Problem | Source | Status |
 |---|---|---|
 | The largest injectivity length of a normal family of $D$-by-$D$ matrices | [Cirac, Garre-Rubio and Pérez-García, Question 3](https://arxiv.org/pdf/1903.09439) and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf) | For $D\ge4$ the maximum lies in $[D^2-D+1,D^2-1]$. See the [proved thresholds](#proved-wielandt-thresholds) and [proof and examples](new-results/exact-word-length.md). |
-| The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open; at least $4$. |
+| The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open. Between $4$ and $10$ by the qutrit result and [Correia](https://doi.org/10.5281/zenodo.25113569). |
 | Undistillability of every two-qudit Werner state with non-positive partial transpose that is one-copy undistillable, for every $d\ge3$ | arXiv:quant-ph/9910026; arXiv:quant-ph/9910022 | Open. Two-copy undistillability of the whole range was announced in July 2026 (arXiv:2607.21367 and three independent manuscripts). |
 | Whether a positive map that is neither completely positive nor completely copositive can have all its tensor powers positive | A. Müller-Hermes, D. Reeb, M. M. Wolf, arXiv:1502.05630 | Open. |
 | Whether every absolutely PPT state on $\mathbb{C}^3\otimes\mathbb{C}^3$ is absolutely separable | S. Arunachalam, N. Johnston, V. Russo, arXiv:1405.5853 | Open. |
@@ -118,22 +127,15 @@ check once the data are exact. The library has a reduction of invariant
 matrices to blocks (`QICLean/Algebra/Matrix/InvariantBlocks.lean`) and a
 Choi-certificate soundness bridge (`QICLean/Channel/Entanglement/ChoiCertificate.lean`).
 
-1. `¬ PPTSquaredCompositionConjecture`, from the maps
-   $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ of the announced
-   counterexample. Complete positivity and complete copositivity follow from
-   explicit Kraus operators. The composition is shown not to be entanglement
-   breaking by twenty product vectors in the kernel of its Choi matrix that
-   are in general position; the general position is the costly part of the
-   published proof.
-2. A completely positive and completely copositive map on $\mathcal{M}_d$,
+1. A completely positive and completely copositive map on $\mathcal{M}_d$,
    $4\le d\le9$, whose square is not entanglement breaking, given by a
    rational Choi matrix and an entanglement witness.
-3. Partial results towards `WernerQutritUndistillabilityConjecture`: one-copy
+2. Partial results towards `WernerQutritUndistillabilityConjecture`: one-copy
    and two-copy undistillability at $\beta=\tfrac12$, and undistillability
    for every number of copies on a larger interval of $\beta$ by exact
    certificates of the kind used in arXiv:2611.34921. NPTEnt covers
    $\beta\le 8/5551$.
-4. A state on $\mathbb{C}^5\otimes\mathbb{C}^5$ with positive partial
+3. A state on $\mathbb{C}^5\otimes\mathbb{C}^5$ with positive partial
    transpose and Schmidt number five, given by a rational matrix and a
    witness, which would refute `PPTSchmidtNumberConjecture`.
 

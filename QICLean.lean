@@ -112,6 +112,7 @@ public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 public import QICLean.Algebra.Hermitian.StateSymmetry
+public import QICLean.Algebra.Kronecker.AlternatingCompression
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 public import QICLean.Algebra.Kronecker.JordanWigner
@@ -179,7 +180,10 @@ public import QICLean.Algebra.MatrixAlgebra.MatrixUnitFactorization
 public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+public import QICLean.Algebra.MatrixPencil.AlternatingPairs
 public import QICLean.Algebra.MatrixPencil.BilinearRelation
+public import QICLean.Algebra.MatrixPencil.BlockGram
+public import QICLean.Algebra.MatrixPencil.ComplementaryMinors
 public import QICLean.Algebra.MatrixPencil.Eliminant
 public import QICLean.Algebra.MatrixPencil.LiftedSpan
 public import QICLean.Algebra.MatrixPencil.ParameterRoots
@@ -1102,6 +1106,7 @@ public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 public import QICLean.Channel.Entanglement.Conjectures
 public import QICLean.Channel.Entanglement.CoordinateEmbedding
 public import QICLean.Channel.Entanglement.CopositiveClosure
+public import QICLean.Channel.Entanglement.CopositiveTensor
 public import QICLean.Channel.Entanglement.DecomposableWitness
 public import QICLean.Channel.Entanglement.DephasingCost
 public import QICLean.Channel.Entanglement.DephasingThreshold
@@ -1113,6 +1118,7 @@ public import QICLean.Channel.Entanglement.EnsembleFidelity
 public import QICLean.Channel.Entanglement.EntanglementBreaking
 public import QICLean.Channel.Entanglement.EntanglementBreakingLimit
 public import QICLean.Channel.Entanglement.EntanglementWitness
+public import QICLean.Channel.Entanglement.ExteriorMaps
 public import QICLean.Channel.Entanglement.FilteredPhase
 public import QICLean.Channel.Entanglement.FilteredPowers
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
@@ -1137,6 +1143,7 @@ public import QICLean.Channel.Entanglement.PPTPostselection
 public import QICLean.Channel.Entanglement.PPTRegularization
 public import QICLean.Channel.Entanglement.PPTSameDimension
 public import QICLean.Channel.Entanglement.PPTSquare
+public import QICLean.Channel.Entanglement.PPTSquaredRefutation
 public import QICLean.Channel.Entanglement.PPTSwitch
 public import QICLean.Channel.Entanglement.PartialMeasurement
 public import QICLean.Channel.Entanglement.PerronFilter
@@ -1188,6 +1195,7 @@ public import QICLean.Channel.Entanglement.SeparableOperationTensor
 public import QICLean.Channel.Entanglement.SeparableOverlap
 public import QICLean.Channel.Entanglement.SharpNoiseThreshold
 public import QICLean.Channel.Entanglement.SingletProduct
+public import QICLean.Channel.Entanglement.SingularTransitions
 public import QICLean.Channel.Entanglement.Superactivation
 public import QICLean.Channel.Entanglement.TraceNormCoherence
 public import QICLean.Channel.Entanglement.TransposeDepolarizingSeparable
@@ -1247,6 +1255,7 @@ public import QICLean.Channel.KrausMap.ChoiResidual
 public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 public import QICLean.Channel.KrausMap.ConditionNumberInterpolation
 public import QICLean.Channel.KrausMap.FlaggedCompletion
+public import QICLean.Channel.KrausMap.GramBlockMap
 public import QICLean.Channel.KrausMap.KrausAction
 public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Channel.KrausMap.KrausCornerCompression
@@ -1266,6 +1275,8 @@ public import QICLean.Channel.KrausMap.KrausSupportAbsorption
 public import QICLean.Channel.KrausMap.KrausUnitaryFreedom
 public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import QICLean.Channel.KrausMap.OrderedRectangular
+public import QICLean.Channel.KrausMap.ParallelMaps
+public import QICLean.Channel.KrausMap.PencilGramMap
 public import QICLean.Channel.KrausMap.ProjectivePairCompletion
 public import QICLean.Channel.KrausMap.ProjectivePairInterpolation
 public import QICLean.Channel.KrausMap.ProjectivePairSupports

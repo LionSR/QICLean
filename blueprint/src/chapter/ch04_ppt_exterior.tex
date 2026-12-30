@@ -1,0 +1,201 @@
+\section{Refutation of the PPT squared conjectures}\label{sec:ppt_refutation}
+
+The tensor construction in \cite{OpenAI2026DimensionTen} converts
+rank loss of a four-dimensional map into product tests in dimension
+ten. We use integral coordinates throughout. A complementary-minor
+identity gives the exact transition on every input direction,
+including perturbations of a singular direction.
+
+\begin{lemma}[Parallel maps and adjoints]\label{lem:ppt_parallel}
+    \lean{Matrix.tensorMapBothLM, Matrix.tensorMapBothLM_kronecker, Matrix.eq_of_eq_on_kronecker,
+        Matrix.tensorMapBothLM_comp, Matrix.idTensorMapLM_isCPMap, IsCPMap.tensorMapBothLM,
+        IsChannel.tensorMapBothLM, Matrix.tensorMapBothLM_comp_transpose,
+        Matrix.isCompletelyCopositiveMap_iff_transpose_comp, IsCPMap.transpose_comp,
+        IsCPMap.comp_transpose, IsCompletelyCopositiveMap.traceAdjointMap,
+        IsCompletelyCopositiveMap.tensorMapBothLM}
+    \leanok
+    \uses{def:cp_map, lem:ppt_filters}
+    For matrix maps $S,T$ the parallel map is determined by
+    $A\otimes B\mapsto S(A)\otimes T(B)$. It respects composition,
+    complete positivity, complete copositivity and the channel
+    property. Complete copositivity is equivalent to complete
+    positivity after output transpose and is preserved by the
+    trace adjoint.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Product matrix units span. Apply the two local maps successively,
+    extending each Kraus operator by the identity on the opposite side.
+    The transpose of a tensor is the tensor of the transposes.
+    Simultaneous input and output transpose conjugates the Kraus
+    operators, so the transpose conventions agree. The trace adjoint
+    reverses composition and fixes transposition.
+\end{proof}
+
+\begin{lemma}[Gram blocks]\label{lem:ppt_block_gram}
+    \lean{Matrix.gramBlockMap, Matrix.gramBlockMap_apply, Matrix.gramBlockMap_isCPMap,
+        Matrix.gramBlockMap_transpose_pure, Matrix.gramBlockMap_transpose,
+        Matrix.gramBlockMap_isCompletelyCopositiveMap, MatrixPencil.blocks_symm,
+        MatrixPencil.blocks_gram_transpose, MatrixPencil.blocks_first,
+        MatrixPencil.blocks_conjTranspose, MatrixPencil.blocks_hermitian_symm,
+        MatrixPencil.pencilMap, MatrixPencil.pencilMap_cp, MatrixPencil.pencilMap_copositive,
+        MatrixPencil.pencilMap_transpose, MatrixPencil.transpose_pencilMap,
+        MatrixPencil.pencilMap_pure, MatrixPencil.pencilMap_mulVec,
+        MatrixPencil.pencilMap_det_eq_zero, MatrixPencil.pencilMap_first,
+        MatrixPencil.pencilMap_det_ne_zero}
+    \leanok
+    \uses{def:ppt_pencil, def:cp_map}
+    Let $M_i$ be rectangular matrices with a common shape. Then
+    $L(A)=\sum_{i,j} A_{ij}M_i^*M_j$ is completely positive and
+    $L(P_x^{\mathsf T})=M(x)^*M(x)$ for $M(x)=\sum_i x_i M_i$.
+    If $M_i^*M_j=M_j^*M_i$ the input transpose is redundant and
+    the map is PPT. The integer blocks of Definition~\ref{def:ppt_pencil}
+    satisfy this symmetry, give symmetric outputs and have
+    $L(P_{e_0})=36I_4$. Each nonzero right null vector of $M(x)$
+    certifies $\det L(P_x)=0$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Use Kraus matrices $(Q_r)_{ai}=\overline{(M_i)_{ra}}$.
+    Expand the Gram matrix of the pencil, then exchange $i,j$.
+    Check the cross products and the first block over the integers,
+    and map the identities to the complex numbers.
+\end{proof}
+
+\begin{lemma}[Integral coordinates]\label{lem:ppt_wedge}
+    \lean{Matrix.alternatingColumns, Matrix.secondMinors, Matrix.wedgeCoords,
+        Matrix.secondMinors_apply, Matrix.alternatingColumns_conjTranspose,
+        Matrix.alternatingColumns_transpose_mul, Matrix.mul_alternatingColumns,
+        Matrix.alternatingColumns_transpose_mulVec, Matrix.alternatingColumns_kronecker,
+        MatrixPencil.symmetricIndex, MatrixPencil.symmetricEmbedding,
+        MatrixPencil.symmetricEmbedding_mulVec, MatrixPencil.exteriorPairs,
+        MatrixPencil.orientation, MatrixPencil.orientation_rev, MatrixPencil.complementMatrix,
+        MatrixPencil.complementMatrix_transpose, MatrixPencil.complementMatrix_conjTranspose,
+        MatrixPencil.complementMatrix_mul, MatrixPencil.complementMatrix_sq,
+        MatrixPencil.exteriorSquare, MatrixPencil.exteriorSquare_one,
+        MatrixPencil.alternatingColumns_wedge}
+    \leanok
+    \uses{lem:ppt_lifted_span}
+    Let $U$ send each diagonal pair to the corresponding simple
+    tensor and each off-diagonal pair to the sum of its two orders.
+    Then $U\nu(x)=x\otimes x$. Let $V$ send a strictly increasing pair
+    to the difference of its two orders. For the second minor matrix
+    $W(A)_{ij,kl}=A_{ik}A_{jl}-A_{il}A_{jk}$ we have
+    \[
+        V^{\mathsf T}(A\otimes A)V=2W(A).
+    \]
+    The signed complementary permutation $K$ reverses lexicographic
+    pair order in dimension four, with signs $(+,-,+,+,-,+)$.
+    It satisfies $K=K^{\mathsf T}=K^{-1}=K^*$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The index of either order in the symmetric table gives the same
+    monomial. On the alternating side subtract rows and then columns
+    to obtain twice the minor. This calculation allows arbitrary
+    rectangular matrices and arbitrary lists of row and column pairs.
+    On $x\wedge y$, $V$ gives $x\otimes y-y\otimes x$. Reversing
+    the six signs preserves them, so applying $K$ twice gives the identity.
+\end{proof}
+
+\begin{theorem}[Complementary minors]\label{thm:ppt_minors}
+    \lean{MatrixPencil.det_eq_pairing, MatrixPencil.exteriorSquare_pairing,
+        MatrixPencil.complementMatrix_exteriorSquare, MatrixPencil.integral_complement_pairing,
+        MatrixPencil.trace_integral_complement_pairing}
+    \leanok
+    \uses{lem:ppt_wedge}
+    Over every commutative ring, for every four by four matrix $A$,
+    \[
+       W(A)^{\mathsf T}K W(A)=\det(A) K,\qquad
+       K(2W(A))^{\mathsf T}K(2W(A))=4\det(A)I_6 .
+    \]
+    The trace of the second product is $24\det(A)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Expand the determinant along the first two columns. The six terms
+    pair each row minor with the complementary row minor. Thus the
+    entry at two column pairs is the determinant of $A$ with those
+    four columns selected in order. The selection is right multiplication
+    by the corresponding selection from the identity, even if columns
+    repeat. By multiplicativity the answer is $\det(A)$ times the
+    same entry for the identity. Since $W(I)=I$, this gives the first
+    formula. Multiply by $K$ and restore the two factors of two.
+\end{proof}
+
+\begin{theorem}[Exterior-square test]\label{thm:ppt_exterior}
+    \lean{MatrixPencil.exteriorMap, MatrixPencil.dualExteriorMap, MatrixPencil.exteriorMap_cp,
+        MatrixPencil.exteriorMap_copositive, MatrixPencil.dualExteriorMap_cp,
+        MatrixPencil.dualExteriorMap_copositive, MatrixPencil.exteriorMap_quadratic,
+        MatrixPencil.dualExteriorMap_apply, MatrixPencil.dualExteriorMap_mul_exteriorMap,
+        MatrixPencil.trace_dualExteriorMap_mul_exteriorMap, MatrixPencil.firstLeg,
+        MatrixPencil.secondLeg, MatrixPencil.exteriorComposition, MatrixPencil.exteriorLegs_ppt,
+        MatrixPencil.exteriorComposition_transition, MatrixPencil.exteriorComposition_quadratic,
+        MatrixPencil.exteriorComposition_ne_zero, MatrixPencil.exteriorComposition_kernel,
+        MatrixPencil.exteriorComposition_not_eb_of_gap, MatrixPencil.exteriorComposition_not_eb,
+        MatrixPencil.exteriorComposition_no_product}
+    \leanok
+    \uses{lem:ppt_parallel, thm:ppt_minors, thm:ppt_product_transition, thm:ppt_kernel}
+    For a PPT map $L$ in dimension four put
+    \[
+       S(A)=V^*(L\otimes L)(UAU^*)V,\qquad
+       R(A)=K S(A)^{\mathsf T} K.
+    \]
+    Both $E=S\circ\vartheta$ and $F=R^*$ are PPT, where $\vartheta$
+    denotes transpose and $R^*$ the trace adjoint. Write $T=F\circ E$.
+    For any direction $x$ put $u=\nu(x)$ and $B=L(P_x)$. Then
+    \[
+       R(P_u)S(P_u)=4\det(B)I_6,\qquad
+       \operatorname{tr}(P_u T(P_u^{\mathsf T}))=24\det(B).
+    \]
+    Nineteen singular directions with full spark lifts exclude all
+    nonzero product vectors from the range of the Choi matrix of $T$.
+    Given one full-rank direction, $T$ is then not entanglement breaking.
+    More generally, a list $u_i=\nu(x_i)$ suffices if
+    \[
+       24\sum_i\operatorname{Re}\det L(P_{x_i}) <
+       g(u,u)\operatorname{Re}\operatorname{tr}T(I).
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    Apply Lemma~\ref{lem:ppt_parallel} and close under the two
+    single-Kraus filters. The input transpose cancels the transpose
+    in the Choi convention, giving the trace pairing of $R$ and $S$.
+    Since $S(P_u)=2W(B)$, Theorem~\ref{thm:ppt_minors} gives the
+    two identities. Positivity converts zero expectations into kernel
+    vectors. Apply Theorems~\ref{thm:ppt_kernel}
+    and~\ref{thm:ppt_product_transition}, with $19=10+10-1$.
+\end{proof}
+
+\begin{theorem}[The two PPT squared conjectures are false]\label{thm:ppt_false}
+    \lean{MatrixPencil.pencil_product_certificate,
+        MatrixPencil.pencilComposition_not_entanglementBreaking,
+        MatrixPencil.pencilComposition_no_product, QuantumInfo.exists_pptChannels_ten_six_ten,
+        QuantumInfo.not_pptSquaredCompositionConjecture, QuantumInfo.not_pptSquaredConjecture,
+        QuantumInfo.exists_strict_pptChannel_square_of_sixteen_le}
+    \leanok
+    \uses{conj:ppt_squared, conj:ppt_squared_composition, thm:ppt_exterior,
+        thm:ppt_directions, lem:ppt_block_gram, thm:ppt_distance, lem:ppt_normalization,
+        thm:ppt_square_dim, thm:ppt_squared_iff, thm:ppt_power_same_dim}
+    There are PPT channels in dimensions $10\to6\to10$ whose
+    composition preserves entanglement on some bipartite input.
+    There is a positivity-improving PPT channel in every dimension
+    $d\ge16$ with the same property for its square.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Use the twenty real directions of Theorem~\ref{thm:ppt_directions}.
+    Their quadratic probes have distance $20+2-10-10=2$.
+    Lemma~\ref{lem:ppt_block_gram} gives zero determinants on them
+    and determinant $36^4$ at $e_0$. Apply Theorem~\ref{thm:ppt_exterior}.
+    Normalize the two maps with a single input filter. Entanglement
+    breaking after normalization would imply it before normalization
+    by precomposition. The two-sector dimension bound gives
+    $\max(10,6+10)=16$. Theorem~\ref{thm:ppt_power_same_dim} allows
+    strict positivity improvement without enlarging the space.
+\end{proof}
+
+This last dimension is a bound from a general reduction. For earlier
+and later single-channel constructions see \cite{OpenAI2026DimensionTen,
+Pullagurla2026PPT,Correia2026Fourteen,Correia2026Ten}.

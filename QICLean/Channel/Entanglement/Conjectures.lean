@@ -94,6 +94,7 @@ that are both completely positive and completely copositive, the composition
 
 The equivalence proved in Section 4.1 is formalized in `PPTChannelSquare`
 with a dimension-sensitive trace-preserving realization of the converse.
+Both versions are refuted in `PPTSquaredRefutation`.
 The definitions are identified as at `PPTSquaredConjecture`. -/
 def PPTSquaredCompositionConjecture : Prop :=
   ∀ (d₁ d₂ d₃ : ℕ)
