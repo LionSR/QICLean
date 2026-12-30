@@ -1,0 +1,242 @@
+\section{Sharp area bounds at fixed temperature}
+\label{sec:thermal_specht}
+
+The constant in Theorem~\ref{thm:thermal_optimal_area} is uniform in
+temperature. At a prescribed inverse temperature the sharp bound comes
+from optimizing the relative entropy of a tilted two-point distribution.
+
+\begin{definition}[Exponential secant and Specht ratio]
+    \label{def:thermal_specht}
+    \lean{Real.expSecant, Real.logSpecht}
+    \leanok
+    Write $m(w)=(e^w-1)/w$ for $w\ne 0$ and $m(0)=1$.
+    The logarithm of the Specht ratio at $e^w$ is
+    $F(w)=\log m(w)+1/m(w)-1$.
+\end{definition}
+
+\begin{lemma}[Sharp exponential chord inequality]
+    \label{lem:thermal_chord}
+    \lean{Real.expSecant_zero, Real.logSpecht_zero,
+        Real.expSecant_bounds, Real.exp_le_one_add_expSecant_mul,
+        Real.log_sub_le_logSpecht, Real.logSpecht_nonneg,
+        Real.logSpecht_le, Real.logSpecht_wide,
+        Real.continuous_expSecant, Real.continuousAt_logSpecht}
+    \leanok
+    \uses{def:thermal_specht}
+    For $w\ge 0$, $1\le m(w)\le e^w$. If $0\le x\le w$ and
+    $0<z\le 1+m(w)x$, then
+    \[
+      e^x\le 1+m(w)x,\qquad \log z-x\le F(w).
+    \]
+    Both $m$ and $F$ are continuous there, $F(0)=0$ and
+    $0\le F(w)\le w$. When $w\ge1$ the bounds sharpen to
+    $w-\log w-1\le F(w)\le w-\log w$.
+\end{lemma}
+\begin{proof}\leanok
+    Use convexity of the exponential between the endpoints and
+    the tangent to the logarithm at $m(w)$. The secant tends to
+    the derivative at zero. For $w\ge1$, substitute
+    $\log m=w-\log w+\log(1-e^{-w})$ and bound
+    $-\log(1-e^{-w})\le 1/(e^w-1)\le 1/m$.
+\end{proof}
+
+\begin{definition}[Binary tilt]
+    \label{def:thermal_tilt}
+    \lean{Real.binaryPartition, Real.binaryTiltInformation}
+    \leanok
+    For $0\le p\le1$, set $Z(p,w)=1-p+pe^w$ and
+    $B(p,w)=wpe^w/Z(p,w)-\log Z(p,w)$.
+\end{definition}
+
+\begin{theorem}[Extremal tilt]
+    \label{thm:thermal_tilt}
+    \lean{Real.binaryPartition_pos, Real.binaryTiltInformation_zero,
+        Real.continuousAt_binaryTiltInformation,
+        Real.hasDerivAt_binaryTiltInformation, Real.binaryTiltInformation_le_sq,
+        Real.binaryTiltInformation_le_logSpecht,
+        Real.exists_binaryTiltInformation_eq_logSpecht,
+        Real.logSpecht_le_sq, Real.logSpecht_mono, Real.binaryTiltInformation_one_sub,
+        Real.exists_binaryTiltInformation_eq_logSpecht_abs}
+    \leanok
+    \uses{def:thermal_tilt, def:thermal_specht}
+    At every signed $w$, $\max_{0\le p\le1}B(p,w)=F(|w|)$.
+    On $[0,\infty)$ the function $F$ is nondecreasing and
+    $F(w)\le w^2/8$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_chord}
+    For $w>0$ apply the chord inequality with
+    $z=e^w/Z$ and $x=w(1-p)/Z$. Then $z=1+m(w)x$ and
+    $\log z-x=B(p,w)$. Choose $p=(e^w/m(w)-1)/(e^w-1)$ to
+    make $z=m(w)$, attaining equality. Use $B(p,0)=0$ and
+    $B(1-p,-w)=B(p,w)$ for the remaining signs.
+    The denominator $Z$ is positive, giving continuity in $p$.
+    For $w\ge0$ the derivative in $w$ is $wp(1-p)e^w/Z^2$,
+    between zero and $w/4$. Compare with $w^2/8$ and maximize.
+\end{proof}
+
+\begin{theorem}[Fourth-order improvement]
+    \label{thm:thermal_specht_remainder}
+    \lean{Real.logSpecht_two_mul, Real.hasDerivAt_logSpecht_two_mul,
+        Real.langevin_bounds, Real.logSpecht_remainder,
+        Real.tendsto_logSpecht_deficit_div_fourth}
+    \leanok
+    \uses{def:thermal_specht}
+    For every $t\ge0$,
+    \[
+      0\le F(2t)-\frac{t^2}{2}+\frac{t^4}{36}\le\frac{t^6}{405}.
+    \]
+    In particular $(t^2/2-F(2|t|))/t^4\to 1/36$ as $t\to0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_chord}
+    For $t>0$ write $F(2t)=\log(\sinh(t)/t)+t\coth(t)-1$.
+    Its derivative is $t(1-L(t)^2)$ with $L(t)=\coth(t)-1/t$.
+    Multiplying by $t\sinh(t)$ and differentiating successively gives
+    $\max(0,t/3-t^3/45)\le L(t)\le t/3$.
+    Hence $0\le t^2/9-L(t)^2\le 2t^4/135$. Compare derivatives
+    and use continuity at zero.
+\end{proof}
+
+\begin{theorem}[Spectral relative entropy bound]
+    \label{thm:thermal_spectral_dual}
+    \lean{Matrix.IsHermitian.exp_chord, Matrix.log_trace_exp_mul_sub_le_logSpecht,
+        Matrix.trace_change_sub_relativeEntropy_le_logSpecht,
+        Matrix.trace_change_sub_relativeEntropy_le_logSpecht_of_norm,
+        Matrix.quantumRelativeEntropy_le_logSpecht}
+    \leanok
+    \uses{def:thermal_specht, thm:gt_two_weights}
+    Suppose $\sigma$ is a faithful state, $\rho$ is any state,
+    and $H$ has spectrum in $[l,l+w]$. Then
+    \[
+      \tr H(\rho-\sigma)-D(\rho\|\sigma)
+       \le\log\tr(e^H\sigma)-\tr(\sigma H)\le F(w).
+    \]
+    The second estimate also holds for singular $\sigma$. One may take
+    $w=2\|H\|$. For faithful $\rho$,
+    $D(\rho\|\sigma)\le F(w)$ if $\log\sigma-\log\rho$
+    has spectrum in such an interval.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_chord, thm:gt_two_weights}
+    The first step is the two-weight variational inequality.
+    Functional calculus bounds $e^{H-l}$ between $1$ and
+    $1+m(w)(H-l)$. Apply the scalar chord estimate after taking the
+    expectation in $\sigma$. Finally take $H=\log\sigma-\log\rho$
+    and exchange the two states in the variational inequality.
+\end{proof}
+
+\begin{theorem}[Spectral area laws]
+    \label{thm:thermal_spectral_area}
+    \lean{ManyBody.stateMutualInformation_le_logSpecht_add,
+        ManyBody.stateMutualInformation_gibbsState_le_logSpecht,
+        ManyBody.stateMutualInformation_gibbsState_le_logSpecht_of_norm,
+        ManyBody.Interaction.stateMutualInformation_le_logSpecht_sum_add_medGap,
+        ManyBody.Interaction.stateMutualInformation_le_logSpecht_sum,
+        ManyBody.Interaction.stateMutualInformation_le_logSpecht_of_separator,
+        ManyBody.Interaction.stateMutualInformation_le_logSpecht_box,
+        ManyBody.Interaction.stateMutualInformation_le_logSpecht_circulant}
+    \leanok
+    \uses{def:thermal_separator_cost, thm:thermal_quadratic, def:thermal_specht}
+    Let $\sigma$ be Gibbs for $H=L+K+R$ with $L,R$ acting on opposite
+    sides of a cut. If $\beta K$ has spectral width at most $w$, then
+    \[
+      I_\rho(A:A^c)\le F(w)+D(\rho\|\sigma)+\beta\tr K(\sigma-\rho).
+    \]
+    For a separator $U$ meeting all crossing supports,
+    \[
+      I_\sigma(A:A^c)\le
+        \sum_{x\in U}F(2|\beta|b_x)+\Delta_U ,
+    \]
+    where $\Delta_U$ is the Markov entropy decomposition gap with
+    overlap $U$. For commuting interactions the gap vanishes.
+    In particular, on a box or finite abelian Cayley graph,
+    range $r$ and $b_x\le J$ give the commuting bound
+    $r|\partial_E A|F(2|\beta|J)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_spectral_dual, thm:thermal_quadratic, thm:thermal_separator,
+        thm:thermal_separator_cost, thm:sites_range_separator, thm:thermal_tilt}
+    Apply the spectral dual estimate with test $\beta K$ and the
+    product of the marginals of $\rho$ as first state. The internal
+    energies cancel by equality of the marginals. Apply the result
+    at $\rho=\sigma$ to each single-site cut of the separator
+    inequality. Finally use monotonicity and $|U|\le r|\partial_E A|$.
+\end{proof}
+
+\begin{lemma}[Reflection bond]
+    \label{lem:thermal_reflection}
+    \lean{Matrix.IsHermitian.exp_smul_of_idempotent,
+        ManyBody.trace_exp_smul_projection, ManyBody.vonNeumannEntropy_gibbsState_projection,
+        ManyBody.regionExpectation_gibbsState_projection,
+        ManyBody.stateMutualInformation_gibbsState_projection,
+        ManyBody.stateMutualInformation_gibbsState_reflection}
+    \leanok
+    \uses{def:thermal_tilt, def:state_mutual_information}
+    Let $P$ be an orthogonal projection on a $d$-dimensional
+    tensor product with $\tr P=pd$. The state proportional to
+    $e^{wP}$ has entropy $\log d-B(p,w)$. If both regional expectations
+    of $P$ are $p1$, its marginals are maximally mixed and its mutual
+    information is $B(p,w)$. For the Hamiltonian $1-2P$ take $w=2\beta$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:gm_flat}
+    Spectral calculus gives $e^{wP}=1+(e^w-1)P$, of trace $d Z(p,w)$.
+    Compute the expectation of $P$ and substitute in the Gibbs
+    entropy formula. The regional expectations of the normalized
+    exponential are $1/d$ times the identity. A scalar energy shift
+    leaves the Gibbs state unchanged.
+\end{proof}
+
+\begin{definition}[Sum bond]
+    \label{def:thermal_sum_bond}
+    \lean{ManyBody.SumBond.projection, ManyBody.SumBond.bond}
+    \leanok
+    On spins valued in a finite abelian group $G$ let $P$ be diagonal,
+    indicating $s_x+s_y\in T$ for a subset $T\subseteq G$.
+    The bond is $1-2P$.
+\end{definition}
+
+\begin{lemma}[Cyclic spin chains]
+    \label{lem:thermal_sum_chain}
+    \lean{ManyBody.SumBond.projection_isHermitian, ManyBody.SumBond.projection_mul_self,
+        ManyBody.SumBond.bond_isHermitian, ManyBody.SumBond.bond_mem, ManyBody.SumBond.norm_bond,
+        ManyBody.SumBond.regionExpectation_projection,
+        ManyBody.SumBond.stateMutualInformation_bond, ManyBody.SumBond.exists_chain}
+    \leanok
+    \uses{def:thermal_sum_bond, def:thermal_tilt}
+    For $x,y$ on opposite sides of a cut, the Hermitian bond has
+    norm one, acts only on $\{x,y\}$ and contributes $B(|T|/|G|,2\beta)$.
+    For every $r,n\ge1$ and $0\le m\le n$ there is a chain with
+    one boundary edge and $r$ disjoint bonds of range $r$, unit
+    site budget and mutual information $r B(m/n,2\beta)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_reflection, thm:thermal_ising_sharp_chain}
+    The indicator is idempotent and the bond has entries $\pm1$ on
+    the diagonal. Averaging the unseen spin translates a uniform
+    group element, giving the constant $|T|/|G|$ on each side.
+    Use the matching across the central edge with $G=\mathbb Z/n\mathbb Z$
+    and $|T|=m$. Add the independent contributions.
+\end{proof}
+
+\begin{theorem}[Optimal uniform area coefficient at fixed temperature]
+    \label{thm:thermal_fixed_optimal}
+    \lean{ManyBody.SumBond.logSpecht_le_of_area_law,
+        ManyBody.commuting_fixed_temperature_area_law_iff}
+    \leanok
+    \uses{def:thermal_separator_cost, def:thermal_specht}
+    Fix $r\ge1$ and $\beta\in\mathbb R$. For all finite integer boxes,
+    all finite local dimensions, all pairwise commuting interactions
+    of range at most $r$ with $b_x\le1$, and every cut, the inequality
+    $I_\sigma(A:A^c)\le c|\partial_E A|$ holds if and only if
+    $c\ge r F(2|\beta|)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_spectral_area, lem:thermal_sum_chain, thm:thermal_tilt,
+        lem:thermal_separator_price}
+    Sufficiency is the spectral area law. For necessity take an
+    optimizing $p$ for the signed tilt $2\beta$ and choose
+    $m=\lfloor pn\rfloor$. The chain bounds pass to the limit by
+    continuity in $p$. The argument permits increasing local dimension.
+\end{proof}

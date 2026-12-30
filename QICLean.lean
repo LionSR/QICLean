@@ -571,6 +571,7 @@ public import QICLean.Analysis.Projection.WeightedProjection
 public import QICLean.Analysis.ProjectiveFixedRay
 public import QICLean.Analysis.Real.AntitoneDecay
 public import QICLean.Analysis.Real.BernsteinScalar
+public import QICLean.Analysis.Real.BinaryTilt
 public import QICLean.Analysis.Real.BirkhoffAdjointDiameter
 public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 public import QICLean.Analysis.Real.BirkhoffComposition
@@ -643,6 +644,8 @@ public import QICLean.Analysis.Real.SinePowerSums
 public import QICLean.Analysis.Real.SinhIntegral
 public import QICLean.Analysis.Real.SinhMoment
 public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Analysis.Real.Specht
+public import QICLean.Analysis.Real.SpechtExpansion
 public import QICLean.Analysis.Real.SpinPair
 public import QICLean.Analysis.Real.StretchedBallKernel
 public import QICLean.Analysis.Real.StretchedExponential
@@ -1580,6 +1583,7 @@ public import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
 public import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
 public import QICLean.Entropy.Relative.ResolventIntegral
 public import QICLean.Entropy.Relative.RootFidelityRelativeEntropy
+public import QICLean.Entropy.Relative.Specht
 public import QICLean.Entropy.Relative.SupportIntegral
 public import QICLean.Entropy.Relative.SupportLeftRightQuadratic
 public import QICLean.Entropy.Relative.SupportLeftRightRelativeModular
@@ -2375,6 +2379,8 @@ public import QICLean.ManyBody.Thermal.Clustering
 public import QICLean.ManyBody.Thermal.CommutingClustering
 public import QICLean.ManyBody.Thermal.ConnectingDistance
 public import QICLean.ManyBody.Thermal.CovarianceBound
+public import QICLean.ManyBody.Thermal.CyclicBond
+public import QICLean.ManyBody.Thermal.CyclicMatching
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance
 public import QICLean.ManyBody.Thermal.IndependentBlocks
 public import QICLean.ManyBody.Thermal.IsingMatching
@@ -2386,12 +2392,15 @@ public import QICLean.ManyBody.Thermal.MutualInformation
 public import QICLean.ManyBody.Thermal.OptimalAreaLaw
 public import QICLean.ManyBody.Thermal.PerturbationFormula
 public import QICLean.ManyBody.Thermal.ProductApproximation
+public import QICLean.ManyBody.Thermal.ProjectionBond
 public import QICLean.ManyBody.Thermal.QuadraticAreaLaw
 public import QICLean.ManyBody.Thermal.RingEntropy
 public import QICLean.ManyBody.Thermal.Separator
 public import QICLean.ManyBody.Thermal.SeparatorAreaLaw
 public import QICLean.ManyBody.Thermal.SeparatorCost
 public import QICLean.ManyBody.Thermal.SharpChain
+public import QICLean.ManyBody.Thermal.SharpSpectralAreaLaw
+public import QICLean.ManyBody.Thermal.SpectralAreaLaw
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
 public import QICLean.Probability.Concentration.MatrixBernsteinOneSided
