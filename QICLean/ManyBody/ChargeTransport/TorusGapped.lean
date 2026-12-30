@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.ChargeTransport.Transport
-public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.ManyBody.Dynamics.SupportBudget
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 import QICLean.Analysis.Exponential.AlmostInvariantProjection
@@ -30,6 +30,7 @@ state is the case of rank one.
 * `ManyBody.card_edist_eq_torusGraph_le` — the spheres of the torus grow polynomially.
 * `ManyBody.isUniformlyLocal_torusGraph` — interactions of finite range and strength on the torus
   are uniformly local.
+* `ManyBody.isUniformlyLocal_torusGraph_of_arity` — optimal dimension exponent at fixed arity.
 * `ManyBody.subset_halfTorus_or_subset_torusStrip` — the terms crossing the boundary of the half
   torus.
 * `ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus` — the index theorem for a low-energy
@@ -66,6 +67,19 @@ theorem card_edist_eq_torusGraph_le (x : Fin d → ZMod L) (r : ℕ) :
       2 ^ d * ((r : ℝ) + 1) ^ d :=
   rectangularTorusGraph.card_sphere_le (L := fun _ : Fin d ↦ L) x r
 
+/-- **Arity-sensitive locality.** Both the site strength and the degree
+of sphere growth have the optimal dimension and radius exponents, respectively,
+for fixed range and body order in positive dimension. -/
+theorem isUniformlyLocal_torusGraph_of_arity {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)]
+    [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)}
+    {Φ : Interaction X T} {R k : ℕ} {J : ℝ} (hT : Function.Injective T) (hne : ∀ i, (T i).Nonempty)
+    (hR : ∀ i, ∀ x ∈ T i, ∀ y ∈ T i, (torusGraph d L).edist x y ≤ R)
+    (hk : ∀ i, (T i).card ≤ k)
+    (hJ : ∀ i, ‖Φ.term i‖ ≤ J) (hJ0 : 0 ≤ J) :
+    IsUniformlyLocal (torusGraph d L) Φ R k (Nat.latticeIncidentCount d k R * J)
+      (max 1 (2 * d : ℝ)) (d - 1) :=
+  isUniformlyLocal_rectangularTorusGraph_of_arity (L := fun _ : Fin d ↦ L) hT hne hR hk hJ hJ0
+
 /-- **Finite range and finite interaction strength.** Let the terms of an interaction on the torus
 have distinct nonempty supports of diameter at most `R`, and norms at most `J`. Then the interaction
 is uniformly local with constants that depend on `d`, `R` and `J` only. These are the assumptions on
@@ -77,27 +91,19 @@ theorem isUniformlyLocal_torusGraph {X : (Fin d → ZMod L) → Type*} [∀ v, F
     (hR : ∀ i, ∀ x ∈ T i, ∀ y ∈ T i, (torusGraph d L).edist x y ≤ R)
     (hJ : ∀ i, ‖Φ.term i‖ ≤ J) (hJ0 : 0 ≤ J) :
     IsUniformlyLocal (torusGraph d L) Φ R ((2 * R + 1) ^ d) (2 ^ (2 * R + 1) ^ d * J) (2 ^ d)
-      d where
-  nonempty := hne
-  edist_le := hR
-  card_le i := by
+      d := by
+  have hv (i : ι) : (T i).card ≤ (2 * R + 1) ^ d := by
     obtain ⟨x, hx⟩ := hne i
     exact (Finset.card_le_card fun y hy ↦ mem_graphBall.mpr (hR i x hx y hy)).trans
       (card_graphBall_torusGraph_le x R)
-  sum_norm_le x := by
-    have hcard : (Finset.univ.filter fun i ↦ x ∈ T i).card ≤ 2 ^ (2 * R + 1) ^ d := by
-      calc (Finset.univ.filter fun i ↦ x ∈ T i).card
-          ≤ (graphBall (torusGraph d L) x R).powerset.card :=
-            Finset.card_le_card_of_injOn T (fun i hi ↦ Finset.mem_powerset.mpr fun y hy ↦
-              mem_graphBall.mpr (hR i x (Finset.mem_filter.mp hi).2 y hy)) hT.injOn
-        _ ≤ _ := by
-            rw [Finset.card_powerset]
-            exact Nat.pow_le_pow_right two_pos (card_graphBall_torusGraph_le x R)
-    refine (Finset.sum_le_card_nsmul _ _ J fun i _ ↦ hJ i).trans ?_
-    rw [nsmul_eq_mul]
-    gcongr
-    exact_mod_cast hcard
-  card_sphere_le := card_edist_eq_torusGraph_le
+  have h := IsUniformlyLocal.of_term_bound hT hne hR hv
+    (fun x ↦ card_graphBall_torusGraph_le x R) card_edist_eq_torusGraph_le hJ hJ0
+  refine { h with sum_norm_le := ?_ }
+  intro x
+  refine (h.sum_norm_le x).trans (mul_le_mul_of_nonneg_right ?_ hJ0)
+  have hc := Nat.incidentCount_le_pow
+    (show 1 ≤ (2 * R + 1) ^ d from Nat.pow_pos (by omega)) ((2 * R + 1) ^ d)
+  exact_mod_cast hc.trans (Nat.pow_le_pow_right two_pos (Nat.sub_le _ _))
 
 /-- A set of diameter at most `R` lies inside the half torus, outside it, or in one of the strips of
 half width `2 R` around the coordinates `0` and `L / 2`. -/
@@ -123,21 +129,22 @@ the charge `Q_Γ` of the half torus through its two boundaries by `T₋` and `T�
 `IsChargeTransport`. Then `tr(P T₋)` is within `g(L)` of an integer. Bachmann, Bols, De Roeck and
 Fraas, arXiv:2001.06458, Theorem `thm:Index`, for the torus.
 
-The constants `2^d` and `d` in the uniform locality are those of the growth of the torus, see
-`card_edist_eq_torusGraph_le`.
+The growth parameters are free. The default values preserve the earlier API.
+Use `Kg := max 1 (2 * d : ℝ)` and `kg := d - 1` with `isUniformlyLocal_torusGraph_of_arity`.
 
 **Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
 same footing; this is the statement for spin systems, with the charges of Section `sec:charge`. See
 `docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
 theorem exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange (d : ℕ) {w γ : ℝ}
     (hγ0 : 0 < γ) (hγ : 2 * w < γ) {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) (Rq : ℕ)
-    {f : ℕ → ℝ} (hf : HasRapidDecay f) (C : ℝ) :
+    {f : ℕ → ℝ} (hf : HasRapidDecay f) (C : ℝ)
+    (Kg : ℝ := 2 ^ d) (kg : ℕ := d) :
     ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
       {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
       {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction X T}
       {q : Finset (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ}
       {P U Tm Tp : Matrix (Config X) (Config X) ℂ},
-      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
       IsLocalCharge (supportedOperators X) q → HasChargeRange (torusGraph d L) q Rq →
       (∀ Z, ‖q Z‖ ≤ m) → (∀ i, Commute (Φ.term i) (totalCharge q Finset.univ)) →
       IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p →
@@ -145,7 +152,7 @@ theorem exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange (d 
         (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) f L C P U Tm Tp →
       ∃ k : ℤ, ‖(P * Tm).trace - k‖ ≤ g L := by
   obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_trace_transportedCharge_circle hγ0 hγ hp1 R vR b₀
-    (2 ^ d) m d Rq hf 1 C d
+    Kg m kg Rq hf 1 C d
   refine ⟨g, hg, fun L _ j X _ _ ι _ T Φ q P U Tm Tp hΦ hHerm hq hqR hm hcons hP hp hU ↦ ?_⟩
   exact h L (natAbs_valMinAbs_sub_le_torusGraph_edist j)
     ((card_finset_torus_le Finset.univ).trans_eq (by rw [one_mul, add_comm])) hΦ hHerm hq hqR hm
@@ -168,13 +175,14 @@ same footing; this is the statement for spin systems. See
 `docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
 theorem exists_hasRapidDecay_trace_transportedCharge_torus (d : ℕ) {w γ : ℝ} (hγ0 : 0 < γ)
     (hγ : 2 * w < γ) {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) {f : ℕ → ℝ}
-    (hf : HasRapidDecay f) (C : ℝ) :
+    (hf : HasRapidDecay f) (C : ℝ)
+    (Kg : ℝ := 2 ^ d) (kg : ℕ := d) :
     ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
       {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
       {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction X T}
       {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ}
       {P U Tm Tp : Matrix (Config X) (Config X) ℂ},
-      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
       IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p →
@@ -182,7 +190,7 @@ theorem exists_hasRapidDecay_trace_transportedCharge_torus (d : ℕ) {w γ : ℝ
         (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) f L C P U Tm Tp →
       ∃ k : ℤ, ‖(P * Tm).trace - k‖ ≤ g L := by
   obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange d hγ0
-    hγ hp1 R vR b₀ |m| 0 hf C
+    hγ hp1 R vR b₀ |m| 0 hf C Kg kg
   refine ⟨g, hg, fun L _ j X _ _ ι _ T Φ q P U Tm Tp hΦ hHerm hq hm hcons hP hp hU ↦ ?_⟩
   have hQ : totalCharge (onSiteCharge q) = regionCharge q := funext (totalCharge_onSiteCharge q)
   exact h L j hΦ hHerm hq.isLocalCharge (hasChargeRange_onSiteCharge _ q)
@@ -200,20 +208,21 @@ two boundaries of the half torus by `T₋` and `T₊`, and the variance of `U` i
 Then `⟨Ω, T₋ Ω⟩` is within `g(L)` of an integer. Bachmann, Bols, De Roeck and Fraas,
 arXiv:1810.07351, Theorem `thm:main` and Proposition `prop:Ks`.
 
-The constants `2^d` and `d` in the uniform locality are those of the growth of the torus, see
-`card_edist_eq_torusGraph_le`.
+The growth parameters are free. The default values preserve the earlier API.
+Use `Kg := max 1 (2 * d : ℝ)` and `kg := d - 1` with `isUniformlyLocal_torusGraph_of_arity`.
 
 **Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
 same footing; this is the statement for spin systems. See
 `docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
 theorem exists_hasRapidDecay_transportedCharge_of_isGapped (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
-    (b₀ m : ℝ) {f : ℕ → ℝ} (hf : HasRapidDecay f) (C : ℝ) :
+    (b₀ m : ℝ) {f : ℕ → ℝ} (hf : HasRapidDecay f) (C : ℝ)
+    (Kg : ℝ := 2 ^ d) (kg : ℕ := d) :
     ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
       {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
       {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction X T}
       {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ}
       {U Tm Tp : Matrix (Config X) (Config X) ℂ} {E : ℝ} {Ω : EuclideanSpace ℂ (Config X)},
-      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
       ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
@@ -237,7 +246,7 @@ theorem exists_hasRapidDecay_transportedCharge_of_isGapped (d : ℕ) {δ : ℝ} 
   have hle (n : ℕ) : f n ≤ |f n| + 2 * √|f n| :=
     (le_abs_self _).trans (le_add_of_nonneg_right (by positivity))
   obtain ⟨g, hg, h⟩ :=
-    exists_hasRapidDecay_trace_transportedCharge_torus d hδ hγ le_rfl R vR b₀ m hf' C
+    exists_hasRapidDecay_trace_transportedCharge_torus d hδ hγ le_rfl R vR b₀ m hf' C Kg kg
   refine ⟨g, hg, ?_⟩
   intro L _ j X _ _ ι _ T Φ q U Tm Tp E Ω hΦ hHerm hq hm hcons hΩ hgap hline hU hloc hTm hTp hTmS
     hTpS hT hexp hTmn hvar
