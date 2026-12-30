@@ -1,0 +1,227 @@
+\subsection{The norm of the total response}
+\label{sec:matching_response}
+
+Here the quantity being optimized is
+$\lVert\operatorname{ad}_F^k H\rVert$ for $H=\sum_i h_i$,
+where $F=\sum_x f_x n_x$ and $k\ge1$.
+Only $H$ must conserve the total number. Write $\mathcal R_k(b,f)$
+for the possible norms with Hermitian terms on the prescribed supports
+and $\sum_{i:x\in T_i}\lVert h_i\rVert\le b_x$.
+Write $\mathcal R_k^+(b,f)$ for the case of positive terms.
+
+\begin{lemma}[Exact reduction for positive interactions]
+    \label{lem:response_positive}
+    \lean{ManyBody.Wire.hamiltonianResponses, ManyBody.Wire.norm_hamiltonianResponse_le,
+        ManyBody.Wire.hamiltonianResponses_le_of_cover, ManyBody.Wire.positive_response_iff,
+        ManyBody.Wire.isGreatest_positive_response}
+    \leanok
+    \uses{thm:charge_derive,thm:profile_opt}
+    Every response is bounded by
+    $\sum_i\lVert h_i\rVert M_{T_i}(f)^k$ and hence by any
+    feasible price certificate from Theorem~\ref{thm:profile_opt}.
+    Moreover $\mathcal R_k^+(b,f)=\tfrac12\mathcal R_k(b,f)$.
+\end{lemma}
+\begin{proof}\leanok
+    Use the global mode bound with the centered occupations.
+    For positive $h$ use $2h-\lVert h\rVert I$.
+    In the other direction use $(\lVert h\rVert I-h)/2$.
+    Neither operation increases the norm. The sum still conserves
+    charge and scalar shifts disappear in positive derivatives.
+\end{proof}
+
+\begin{lemma}[Matching rewards]
+    \label{lem:matching_value}
+    \lean{Incidence.IsMatching, Incidence.isMatching_empty, Incidence.IsMatching.mono,
+        Incidence.IsMatching.card_mul_le, Incidence.packing_of_disjoint, Incidence.matchingValue,
+        Incidence.isGreatest_matchingValue, Incidence.exists_matchingValue,
+        Incidence.IsMatching.sum_le, Incidence.matchingValue_nonneg,
+        Incidence.matchingValue_le_iff, Incidence.IsMatching.lift, Finset.medianCost_mono,
+        Finset.medianCost_eq_zero_iff, Finset.medianCost_pair, Finset.abs_sub_le_medianCost,
+        Finset.sum_medianCost_le}
+    \leanok
+    \uses{lem:median_reversal,lem:site_price}
+    Write $\nu(T,d)$ for the maximum of $\sum_{i\in J}d_i$
+    over matchings $J$ of labels with nonempty disjoint supports.
+    It is attained, nonnegative, and at least every matching reward.
+    Matchings restrict to subsets and lift along any representation
+    of their supports in another family. They use at least $n|J|$
+    vertices if each selected support has size at least $n$.
+    With common budget $B\ge0$, weight $B$ on each selected term
+    and zero elsewhere is feasible.
+    The cost $M_S(f)$ is monotone in $S$, vanishes exactly on
+    constant restrictions and satisfies
+    $M_{\{x,y\}}(f)=|f_x-f_y|$.
+    For disjoint $T_i\subset S$, $\sum_i M_{T_i}(f)\le M_S(f)$.
+\end{lemma}
+\begin{proof}\leanok
+    Maximize over the finite collection containing the empty matching.
+    Disjointness and nonemptiness force distinct representatives after
+    relabeling. Count sites in the disjoint union.
+    For the cost inequalities use a common median of the larger set.
+    On two sites one endpoint is a median by the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Simultaneous addition of local optima]
+    \label{thm:matching_lower}
+    \lean{ManyBody.Wire.exists_disjoint_response, ManyBody.Wire.response_of_disjoint,
+        ManyBody.Wire.isGreatest_response_of_disjoint, ManyBody.Wire.response_of_matching,
+        ManyBody.Wire.matchingValue_mem_responses, ManyBody.Wire.response_of_matching_lift}
+    \leanok
+    \uses{lem:reversal_eigenvalue,lem:response_positive,lem:matching_value}
+    For any feasible packing $w$ with pairwise disjoint positive-weight
+    supports, one choice of terms of norms $w_i$ realizes
+    \[
+      \left\lVert\operatorname{ad}_{F(u\circ f)}^k H\right\rVert
+        =\sum_i w_i M_{T_i}(u\circ f)^k
+    \]
+    for every nondecreasing $u$ and every $k\ge1$.
+    This is the maximum if the sum equals a dual price bound.
+    In particular for common budget $B$,
+    $B\nu(T,(M_{T_i}(f)^k)_i)\in\mathcal R_k(B,f)$.
+    Any auxiliary family whose supports occur in $T$ gives
+    another attainable matching value.
+\end{theorem}
+\begin{proof}\leanok
+    Use reversal exchanges of the required strengths.
+    The disjoint eigenvalue witnesses all have phase $i^k$,
+    with $i$ here the imaginary unit. Apply the common-witness
+    norm equality and lift a maximizing matching if necessary.
+\end{proof}
+
+\begin{lemma}[Operator norm with overlapping blocks]
+    \label{lem:masked_norm}
+    \lean{Matrix.norm_sum_le_of_masks, Matrix.norm_sum_le_of_mask}
+    \leanok
+    Let $A_i$ be supported on rows $L_i$ and columns $R_i$,
+    with norm at most $a_i$. If
+    $\sum_{i:x\in L_i} a_i\le C$ and
+    $\sum_{i:y\in R_i} a_i\le D$, then
+    $\lVert\sum_i A_i\rVert\le\sqrt C\sqrt D$.
+    For identical masks on both sides a common nonnegative bound
+    $C$ suffices.
+\end{lemma}
+\begin{proof}\leanok
+    For unit vectors $s,t$, restrict $s$ and $t$ to the indicated
+    rows and columns before evaluating $\langle s,A_it\rangle$.
+    Apply Cauchy--Schwarz to the two lists of restricted norms
+    weighted by $\sqrt{a_i}$. The first sum of squares is at most
+    $\sum_x |s_x|^2 C=C$, and likewise for the second.
+\end{proof}
+
+\begin{theorem}[One occupation cut for the entire response]
+    \label{thm:response_cut}
+    \lean{ManyBody.Wire.occupied, ManyBody.Wire.occupied_injective, ManyBody.Wire.field_diagonal,
+        ManyBody.Wire.field_commutator_pow_apply, ManyBody.Wire.occupied_card_eq_of_commute,
+        ManyBody.Wire.cutMultiplicity_pos_of_response,
+        ManyBody.Wire.norm_hamiltonianResponse_le_of_cuts, ManyBody.Wire.exists_cut_of_response}
+    \leanok
+    \uses{thm:continuous_symmetry,thm:optimal_exchange,lem:masked_norm}
+    For arbitrary complex $z_i$ and $w_i=\lVert h_i-z_iI\rVert$,
+    \[
+       \left\lVert\operatorname{ad}_F^k H\right\rVert
+       \le\max_{\Gamma\subseteq V}
+          \sum_{i:\,u_\Gamma(T_i)>0}w_i M_{T_i}(f)^k ,
+       \qquad
+       u_\Gamma(S)=\min\{|S\cap\Gamma|,|S\setminus\Gamma|\}.
+    \]
+    This holds for any arity and without Hermiticity.
+\end{theorem}
+\begin{proof}\leanok
+    Average the terms over symmetries so each conserves number,
+    preserving the sum and all scalar distance bounds.
+    For a basis configuration $\sigma$, let $\Gamma_\sigma$ be its
+    occupied sites. The diagonal field value is
+    $F_\sigma=\sum_{x\in\Gamma_\sigma}f_x$. Each matrix entry
+    is multiplied by $(F_\sigma-F_\tau)^k$, so a surviving
+    entry has distinct configurations. The two occupied sets have
+    equal cardinality and agree outside the term's support.
+    There must be both a gain and a loss on that support.
+    Thus the row and column masks both consist of configurations
+    whose occupied sets cut the support. Apply Lemma~\ref{lem:masked_norm}
+    with the optimal local estimate.
+\end{proof}
+
+
+\begin{lemma}[Rounding the edge weights]
+    \label{lem:pair_rounding}
+    \lean{Incidence.Packing.exists_perm, Incidence.exists_crossing_matching,
+        Incidence.Packing.exists_matching, Incidence.Packing.sum_le_matchingValue}
+    \leanok
+    \uses{thm:birkhoff_doubly_stochastic,lem:matching_value}
+    Let $I$ consist of pairs of distinct sites in a packing with
+    common budget $B\ge0$. For any $p(x,y)$ with $p(x,x)=0$
+    there is a permutation $\sigma$, moving only along pairs in $I$,
+    for which
+    \[
+       \sum_{i\in I}w_i\sum_{x,y\in T_i}p(x,y)
+          \le B\sum_x p(x,\sigma x).
+    \]
+    If every pair crosses a given cut, then for any real edge reward
+    $d(T_i)$ there is a matching $J\subseteq I$ such that
+    $\sum_{i\in I}w_i d(T_i)\le B\sum_{i\in J}d(T_i)$.
+\end{lemma}
+\begin{proof}\leanok
+    For $B>0$ put $w_i/B$ in each orientation of the pair.
+    Add repeated contributions and fill the unused row budget on
+    the diagonal. The result is doubly stochastic by symmetry.
+    In its Birkhoff decomposition a permutation of positive coefficient
+    attains at least the mean reward and cannot use a zero entry.
+    For a cut, put the reward on the orientation leaving the cut
+    and zero elsewhere. The outgoing moves form a matching
+    because the permutation is injective and the two sides are
+    disjoint. Choose one label for each pair. For $B=0$ all
+    the participating weights vanish.
+\end{proof}
+
+\begin{theorem}[Exact field response on any pair graph]
+    \label{thm:full_pair_response}
+    \lean{ManyBody.Wire.norm_pairResponse_le, ManyBody.Wire.isGreatest_pair_response,
+        ManyBody.Wire.isGreatest_edge_response}
+    \leanok
+    \uses{thm:response_cut,lem:pair_rounding,thm:matching_lower,lem:response_positive}
+    For any family of pairs $\{x_i,y_i\}$, including parallel
+    edges, loops and odd cycles, and for all $k\ge1$,
+    \[
+       \max\mathcal R_k(B,f)=2\max\mathcal R_k^+(B,f)
+         =B\max_{J\ \mathrm{matching}}\sum_{i\in J}|f_{x_i}-f_{y_i}|^k .
+    \]
+    Empty supports are harmless. The upper bound for Hermitian terms
+    holds also for arbitrary terms with budget measured after scalar
+    centering.
+\end{theorem}
+\begin{proof}\leanok
+    The active pairs on any one occupation cut form a bipartite
+    family, so rounding bounds the cut sum by the right side.
+    Use disjoint exchanges to attain it.
+\end{proof}
+
+\begin{corollary}[An integral certificate for the current]
+    \label{cor:cut_matching}
+    \lean{ManyBody.IsCutMatching, ManyBody.exists_cutMatching,
+        ManyBody.exists_cutMatching_of_pairs, ManyBody.IsCutMatching.multiplicity,
+        ManyBody.IsCutMatching.matching, ManyBody.IsCutMatching.packing,
+        ManyBody.IsCutMatching.cutMoment_eq, ManyBody.IsCutMatching.cutCapacity_eq,
+        ManyBody.Wire.isGreatest_response_of_cutMatching,
+        ManyBody.Wire.isGreatest_cut_pair_response, ManyBody.Wire.isGreatest_cut_current}
+    \leanok
+    \uses{thm:sites_match_cover,thm:cut_capacity,thm:matching_lower,cor:median_step}
+    Suppose every pair of sites on opposite sides of $\Gamma$
+    belonging to a common support also occurs as a two-site support.
+    There is a matching $J$ of crossing pairs and a set $U$ meeting
+    every such pair, with
+    \[
+       |U|=|J|=\mathcal C_\Gamma(1),\qquad
+       \max\mathcal R_1(B,1_\Gamma)=B|J|.
+    \]
+    The same equality holds at every positive order when
+    $u_\Gamma(T_i)\le1$ for all $i$, in particular for every
+    pair graph. Again positive terms give half the value.
+\end{corollary}
+\begin{proof}\leanok
+    Use the finite matching and covering theorem across the cut,
+    then choose one label for each selected pair. Unit weights
+    on the matching give every positive cut moment equal to $|J|$.
+    The cover pays for the first moment of all supports.
+    The resulting bounds agree, and the higher moments agree
+    with the first when each multiplicity is zero or one.
+\end{proof}

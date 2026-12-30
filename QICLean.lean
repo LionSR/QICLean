@@ -501,6 +501,7 @@ public import QICLean.Analysis.Norm.KroneckerOperatorNorm
 public import QICLean.Analysis.Norm.L2OpNormReindex
 public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 public import QICLean.Analysis.Norm.MatrixL2Contraction
+public import QICLean.Analysis.Norm.MatrixMasks
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.MinimumGain
@@ -540,6 +541,7 @@ public import QICLean.Analysis.Optimization.CompactTraceTesterMinimax
 public import QICLean.Analysis.Optimization.ConicProgram
 public import QICLean.Analysis.Optimization.ConvexVarianceRadius
 public import QICLean.Analysis.Optimization.DensitySimplex
+public import QICLean.Analysis.Optimization.DisjointTerms
 public import QICLean.Analysis.Optimization.FiniteSpikeCenter
 public import QICLean.Analysis.Optimization.HermitianCongruence
 public import QICLean.Analysis.Optimization.HermitianMatrixCone
@@ -548,6 +550,7 @@ public import QICLean.Analysis.Optimization.IncidenceDuality
 public import QICLean.Analysis.Optimization.JungRadius
 public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 public import QICLean.Analysis.Optimization.MixedStrategyMinimax
+public import QICLean.Analysis.Optimization.PairPacking
 public import QICLean.Analysis.Optimization.ProbabilitySimplex
 public import QICLean.Analysis.Optimization.ProbabilityTripleCenter
 public import QICLean.Analysis.Optimization.ProbabilityVectorTraceRepair
@@ -558,6 +561,7 @@ public import QICLean.Analysis.Optimization.RadiusOfUnitPhaseHull
 public import QICLean.Analysis.Optimization.SemidefiniteDuality
 public import QICLean.Analysis.Optimization.SemidefiniteProgram
 public import QICLean.Analysis.Optimization.TraceEffectTesting
+public import QICLean.Analysis.Optimization.WeightedMatching
 public import QICLean.Analysis.Order.BootstrapTraceCounterexample
 public import QICLean.Analysis.Order.CommonCompressionEnergy
 public import QICLean.Analysis.Order.ComplexPhasePositivity
@@ -701,6 +705,7 @@ public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.MedianCost
+public import QICLean.Analysis.Real.MedianPairs
 public import QICLean.Analysis.Real.MedianReversal
 public import QICLean.Analysis.Real.ModulusLimits
 public import QICLean.Analysis.Real.OffsetRate
@@ -1907,6 +1912,8 @@ public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
 public import QICLean.ManyBody.ChargeTransport.AcousticBound
+public import QICLean.ManyBody.ChargeTransport.ActiveResponse
+public import QICLean.ManyBody.ChargeTransport.ActiveTerms
 public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.AreaLaw
 public import QICLean.ManyBody.ChargeTransport.Average.Current
@@ -1946,11 +1953,13 @@ public import QICLean.ManyBody.ChargeTransport.DimerChain
 public import QICLean.ManyBody.ChargeTransport.DimerGround
 public import QICLean.ManyBody.ChargeTransport.DimerModes
 public import QICLean.ManyBody.ChargeTransport.DimerSpin
+public import QICLean.ManyBody.ChargeTransport.DisjointResponse
 public import QICLean.ManyBody.ChargeTransport.ExchangeEigenvalue
 public import QICLean.ManyBody.ChargeTransport.ExchangePowers
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.FluxGenerator
 public import QICLean.ManyBody.ChargeTransport.GappedIndex
+public import QICLean.ManyBody.ChargeTransport.GlobalResponse
 public import QICLean.ManyBody.ChargeTransport.Hall
 public import QICLean.ManyBody.ChargeTransport.Index
 public import QICLean.ManyBody.ChargeTransport.IndexRates
@@ -1958,6 +1967,8 @@ public import QICLean.ManyBody.ChargeTransport.LatticeCollar
 public import QICLean.ManyBody.ChargeTransport.LatticeVariance
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
+public import QICLean.ManyBody.ChargeTransport.MatchingCurrent
+public import QICLean.ManyBody.ChargeTransport.MatchingResponse
 public import QICLean.ManyBody.ChargeTransport.MedianCurrent
 public import QICLean.ManyBody.ChargeTransport.Mode
 public import QICLean.ManyBody.ChargeTransport.ModeBound
@@ -1967,6 +1978,7 @@ public import QICLean.ManyBody.ChargeTransport.MomentEnvelope
 public import QICLean.ManyBody.ChargeTransport.OptimalCollar
 public import QICLean.ManyBody.ChargeTransport.OptimalMoment
 public import QICLean.ManyBody.ChargeTransport.OptimalProfile
+public import QICLean.ManyBody.ChargeTransport.PairResponse
 public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.PhaseDiameter
 public import QICLean.ManyBody.ChargeTransport.RapidTransport
@@ -2637,6 +2649,7 @@ public import QICLean.ManyBody.Sites.Lattice.IntegerBoxGraph
 public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Lattice.LabelPaths
 public import QICLean.ManyBody.Sites.Lattice.Line
+public import QICLean.ManyBody.Sites.Lattice.MatchingCut
 public import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
 public import QICLean.ManyBody.Sites.Lattice.NestedPatches
 public import QICLean.ManyBody.Sites.Lattice.Plane
