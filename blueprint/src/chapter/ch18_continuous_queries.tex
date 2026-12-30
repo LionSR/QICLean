@@ -97,3 +97,225 @@ uses arbitrary fixed unitaries and may require a large workspace.
 For $q\geq1$, $i=0$ and $m=\lceil2q/3\rceil$, this uses at most
 $(8q+2)d$ calls after amplification. The normalization of the input
 and the size of the window determine the factor two.
+
+\section{Positive encodings of the generator}
+\label{sec:query_positive}
+
+\begin{definition}[Signed positive sum]
+    \label{def:query_positive}
+    \lean{QuantumCircuit.Oracle.Encoding}
+    \leanok
+    \uses{def:query_passage}
+    A family $H_b$ has a degree $d$ encoding of budget $C\geq0$
+    if positive matrices $G_l$ on the system satisfy
+    \begin{align*}
+        \sum_l G_l=2C I,\qquad \sum_l \sigma_l(b)G_l=2H_b .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Norm and addition]
+    \label{lem:query_positive}
+    \lean{QuantumCircuit.Oracle.Encoding.hermitian, QuantumCircuit.Oracle.Encoding.norm_le,
+        QuantumCircuit.Oracle.encoding_sum}
+    \leanok
+    \uses{def:query_positive}
+    Each $H_b$ is Hermitian of norm at most $C$.
+    The budgets of a finite sum at common degree add.
+\end{lemma}
+\begin{proof}\leanok
+    Both $CI+H_b$ and $CI-H_b$ are sums of positive matrices.
+    Sum the defining equations over the summands.
+\end{proof}
+
+\begin{lemma}[Operator majorants]
+    \label{lem:query_majorants}
+    \lean{QuantumCircuit.Oracle.encoding_of_majorant, QuantumCircuit.Oracle.encoding_of_walsh}
+    \leanok
+    \uses{def:query_positive, def:walsh_mass}
+    Suppose $A_S=\widehat H_S=0$ for $|S|>d$.
+    If $-B_S\leq A_S\leq B_S$ and $\sum_S B_S\leq CI$ for $C\geq0$,
+    there is a degree $d$ encoding of budget $C$.
+    For Hermitian families one may take $C=M_1(H)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:walsh_mass}
+    All $B_S$ are positive. Discard those of degree above $d$ and
+    add the positive difference from $CI$ to $B_\varnothing$.
+    Set $G_{S,\pm}=B_S\pm A_S$ and use Walsh inversion.
+    For the last assertion take $B_S=\|A_S\|I$.
+\end{proof}
+
+\begin{theorem}[Cost of sparse dependence]
+    \label{thm:query_sparse}
+    \lean{QuantumCircuit.Oracle.walsh_squares_le, QuantumCircuit.Oracle.encoding_of_sparse,
+        QuantumCircuit.Oracle.encoding_of_pair}
+    \leanok
+    \uses{def:query_positive, def:walsh_mass}
+    Let $H_b$ be Hermitian with $\|H_b\|\leq C$. Then
+    $\sum_S A_S^2\leq C^2 I$. If at most $L^2$ coefficients are
+    nonzero, all of degree at most $d$, there is a degree $d$
+    encoding of budget $LC$ for $L>0$. In particular $d=L=2$
+    suffices for an arbitrary function of two bits.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:walsh_mass, lem:query_majorants}
+    The sum of squares equals the constant coefficient of $H^2$,
+    the average of the positive matrices $H_b^2$. The case $C=0$
+    is immediate. For $C>0$ put $u=2C/L$. On the support take
+    \begin{align*}
+        B_S=u^{-1}A_S^2+\tfrac14 u I,\qquad
+        B_S\pm A_S=u^{-1}(A_S\pm\tfrac12 u I)^2 .
+    \end{align*}
+    Set $B_S=0$ elsewhere. The sum is bounded above by
+    $(C^2/u+L^2u/4)I=LCI$. A function of two bits has at most
+    four coefficients. No two of them need commute.
+\end{proof}
+
+\section{Continuing through switches}
+\label{sec:query_continuation}
+
+\begin{definition}[Uniform estimates for the windows]
+    \label{def:query_continuation}
+    \lean{QuantumCircuit.Oracle.remainder, QuantumCircuit.Oracle.FilteredSimulation}
+    \leanok
+    \uses{def:query_passage, def:query_filter}
+    For $a\geq0$ put $R_q(a)=3(2a)^q/q!$. A unitary family $P_b$
+    has budget $a$ at degree $d$ if some $\mathbf 1\leadsto_d U$
+    satisfies, simultaneously for $m>0$ and $i+m+2q\leq4m$,
+    \begin{align*}
+       \|F_{q,i}(U(b))-P_b\|\leq R_q(a).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Adding a pulse]
+    \label{thm:query_continuation}
+    \lean{QuantumCircuit.Oracle.FilteredSimulation.one,
+        QuantumCircuit.Oracle.FilteredSimulation.mono,
+        QuantumCircuit.Oracle.FilteredSimulation.pulse}
+    \leanok
+    \uses{def:query_continuation, def:query_positive}
+    The identity has budget zero. Budgets may be increased.
+    Suppose $P_b$ has budget $a$ at degree $d\geq1$ and $H_b$
+    has a degree $d$ encoding of budget $C$. For $T\geq0$,
+    $e^{\mathrm i T H_b}P_b$ has budget $a+CT$ at the same degree.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_passage, thm:query_filter, lem:query_positive, lem:query_witness}
+    Constant windows prove the first assertion and $R_q$ is increasing.
+    Start the pulse with the sequence $U$ for $P$.
+    Write $\sigma_l=\sigma_l(b)$ and define $X_{0,l}=0$ and successively
+    \begin{align*}
+        Y_i(0)&=U_i,\qquad
+        Y_i'=-CY_i+\mathrm i\sum_l \sigma_l G_l X_{i,l},\\
+        X_{i+1,l}&=Y_i-\mathrm i\sigma_l X_{i,l}.
+    \end{align*}
+    Each differential equation has continuous forcing known from the
+    preceding step and integrating factor $e^{Ct}$.
+
+    Positivity of $G_l$ gives positive kernels
+    $K_{i,l}(b,c)=\int_0^T X_{i,l}(b)^\dagger G_l X_{i,l}(c)\,dt$.
+    Expand $X_{i+1,l}(b)^\dagger G_l X_{i+1,l}(c)$ and sum over $l$.
+    Since $\sum_l G_l=2CI$, the result is
+    \begin{align*}
+       \sum_l\sigma_l(b)\sigma_l(c)X_{i,l}(b)^\dagger G_l X_{i,l}(c)
+         -\frac{d}{dt}\big(Y_i(b)^\dagger Y_i(c)\big).
+    \end{align*}
+    Integration gives $U\leadsto_d Y(T)$ and composition gives
+    $\mathbf 1\leadsto_d Y(T)$.
+
+    For fixed $b$, expanding $X_{i+2,l}$ cancels $X_{i,l}$ from
+    the sum of two derivatives, giving
+    \begin{align*}
+      \tfrac12(Y_i+Y_{i+2})'
+         &=\tfrac C2(Y_i-Y_{i+2})+\mathrm i H_bY_{i+1}.
+    \end{align*}
+    Put $E_{q,i}=F_{q,i}(Y(t))-e^{\mathrm i tH_b}P_b$.
+    Averaging and subtracting the target equation gives
+    \begin{align*}
+        E_{q+1,i}'&=\tfrac C2(E_{q,i}-E_{q,i+2})+\mathrm i H_b E_{q,i+1}.
+    \end{align*}
+    The window condition holds for all three terms on the right.
+    At $q=0$ the norm is at most $2+1$ by Theorem~\ref{thm:query_filter}.
+    Inductively the derivative has norm at most $2C R_q(a+Ct)$,
+    the derivative of $R_{q+1}(a+Ct)$. Integrate from zero using
+    the assumed initial bounds.
+\end{proof}
+
+\begin{theorem}[Factorial accuracy]
+    \label{thm:query_factorial}
+    \lean{QuantumCircuit.Oracle.FilteredSimulation.query,
+        QuantumCircuit.Oracle.remainder_le}
+    \leanok
+    \uses{def:query_continuation, def:walsh_block}
+    For $q,d\geq1$, budget $a$ at degree $d$ gives a block with at most
+    $(8q+2)d$ calls and uniform error at most
+    \begin{align*}
+        2R_q(a)=6\frac{(2a)^q}{q!}
+           \leq6\left(\frac{2ea}{q}\right)^q .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:query_filter}
+    Apply Theorem~\ref{thm:query_filter} at $i=0$ and $m=\lceil2q/3\rceil$.
+    For the inequality, $q^q/q!\leq e^q$ by the exponential series.
+\end{proof}
+
+Chen et al.~\cite[Appendix~A, Proposition~12 and Eq.~(77)]{Chen2026TimeDependent}
+bound the private evolution and use a linear combination of lengths
+up to $4q$. Their amplified construction uses $12q$ calls to an oracle
+for time-indexed blocks. Here cancellation in the public outputs
+gives an estimate that composes across pulses. The cost of realizing
+those blocks from individual input bits depends on their encoding.
+The two query counts therefore refer to different primitives.
+
+\section{A bound for two-record interactions}
+\label{sec:query_factorial_local}
+
+\begin{theorem}[Accuracy at any duration]
+    \label{thm:query_factorial_local}
+    \lean{QuantumCircuit.slice_encoding, QuantumCircuit.program_filtered,
+        QuantumCircuit.program_query_factorial, QuantumCircuit.simulationCost_factorial}
+    \leanok
+    \uses{def:cylinder_program, def:query_internal, def:query_positive,
+        def:query_continuation, def:query_scale}
+    Each slice on $D$ has a degree two encoding of budget $2\Lambda(D)$.
+    The propagator of a program of duration $T$ has budget $2\Lambda(D)T$
+    at degree two. For a nonempty set of addresses, any initial state
+    and any Hermitian contraction, $16q+4$ bit queries suffice for
+    uniform error
+    \begin{align*}
+        \delta_q=12\frac{(4\Lambda(D)T)^q}{q!},\qquad q\geq1 .
+    \end{align*}
+    In particular $Q^*\leq16q+4$ for $D$ the full graph,
+    $m\geq1$ and $\delta\geq\delta_q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_positive, thm:query_sparse, thm:query_continuation,
+        thm:query_factorial, lem:walsh_read, lem:query_comparison}
+    Encode each internal edge with budget $2w_e$ and the other edges
+    with zero budget. Sum and apply Theorem~\ref{thm:query_continuation}
+    successively. The block error from Theorem~\ref{thm:query_factorial}
+    is at most $\delta_q/2$. Measuring the observable doubles it at most.
+\end{proof}
+
+\begin{corollary}[Spatial truncation and accuracy]
+    \label{cor:query_factorial_box}
+    \lean{QuantumCircuit.LocalMean.query_factorial}
+    \leanok
+    \uses{def:query_upper, def:parity_local, def:cylinder_lightbox}
+    In a box with $k$ transverse directions, $0<j\leq r$, a nonempty
+    set of addresses and at most $m$ records per site, let
+    $M=C(k,s)V(T)$ for $s\geq0$. A single-site mean can be simulated
+    to uniform error
+    \begin{align*}
+        e^{-s}+12\frac{(8(k+1)rMT)^q}{q!}
+    \end{align*}
+    in at most $\min(mM,16q+4)$ bit queries, for every $q\geq1$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:cylinder_simulate, lem:query_slice, thm:query_factorial_local,
+        thm:parity_readout, lem:query_comparison, thm:uniform_husimi}
+    Truncate to $R_*$ with error at most $e^{-s}$ in the mean.
+    Either read the retained bits or use
+    $\Lambda(R_*)\leq 2(k+1)rM$ in Theorem~\ref{thm:query_factorial_local}.
+\end{proof}

@@ -1831,6 +1831,7 @@ public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 public import QICLean.Circuit.Protocol.ZeroRegister.Projection
 public import QICLean.Circuit.Protocol.ZeroRegister.Reflection
 public import QICLean.Circuit.Protocol.ZeroRegister.Selected
+public import QICLean.Circuit.Simulation.ContinuousQueries
 public import QICLean.Circuit.Simulation.LocalExpansion
 public import QICLean.Circuit.Simulation.LocalQueries
 public import QICLean.Circuit.Simulation.ObservableProductFormula

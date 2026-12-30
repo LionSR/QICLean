@@ -90,9 +90,46 @@ scale is captured by moving-window light cones.
   uniform volume lower bounds. Overlapping reuse windows compress into a single
   query pass with factor-2 norm control.
 
+## 4. Factorial accuracy across switches
+
+Let $H_b$ be a pulse generator depending on the unknown bit string $b$.
+Suppose it has a positive encoding
+$2H_b=\sum_l \sigma_l(b)G_l$ with $G_l\geq0$, $\sum_l G_l=2CI$ and
+$\sigma_l$ signed parities of degree at most $d$. Sum $C$ times the
+duration of each pulse to obtain $a$. For integers $q,d\geq1$, at most
+$(8q+2)d$ bit queries give a simultaneous block for the propagator with
+operator error at most $6(2a)^q/q!$. The number of switches is arbitrary
+and finite. This counts queries only. The intervening gates, workspace,
+encoding and final measurement can be expensive.
+
+The construction uses the two-step averaging filter of
+[Chen, Gao, Wang and Zhou, Appendix A](https://arxiv.org/pdf/2608.06094#page=34).
+Their Eq. (77) bounds an approximation obtained by combining different
+reuse lengths, with a time-indexed block oracle. Here a differential
+identity cancels the private variables in a pair of public outputs.
+The resulting error bound composes by adding the pulse budgets.
+The different oracle assumptions preclude a direct gate-count comparison.
+
+For a Hermitian family of norm at most $C$ with at most $L^2$ nonzero
+Walsh coefficients $A_S$, the operator inequality
+$\sum_S A_S^2\leq C^2I$ gives a positive encoding of budget $LC$.
+Indeed $A_S^2/u+(u/4)I$ dominates both signs of $A_S$ for $u>0$.
+Taking $u=2C/L$ on the support proves the claim for $C,L>0$.
+Thus each two-record edge term of norm at most $w_e$ costs at most
+$2w_e$ even for noncommuting coefficients.
+
+On a retained region $D$ write $\Lambda(D)=\sum_{e\subseteq D}w_e$.
+For a nonempty input register, $16q+4$ ordinary bit calls suffice for
+mean error $12(4\Lambda(D)T)^q/q!$ on any input state and any Hermitian
+contraction. This applies at every duration $T$. For example,
+$\Lambda(D)T=1/4$ and $q=8$ give 132 calls and error at most $1/3360$.
+For a single-site output one can first truncate to the anisotropic
+box, adding its spatial error. At short times the earlier local Walsh
+bound can be smaller because it only uses the maximum incident strength.
+
 ## Verified statements
 
-From the repository root run `lake build QICLean.Circuit.Simulation.PrecisionQueries QICLean.ManyBody.Dynamics.RandomLadder QICLean.Circuit.Core.QueryFilter`.
+From the repository root run `lake build QICLean.Circuit.Simulation.PrecisionQueries QICLean.ManyBody.Dynamics.RandomLadder QICLean.Circuit.Simulation.ContinuousQueries`.
 The public import `QICLean` exposes all declarations below.
 
 | Subject | Declarations |
@@ -105,3 +142,4 @@ The public import `QICLean` exposes all declarations below.
 | Simulation volume, parity echo & weight growth | [`parity_program`](../../QICLean/ManyBody/Dynamics/BoxSimulation.lean), [`spreads`](../../QICLean/ManyBody/Dynamics/OperatorWeight.lean), [`spreads`](../../QICLean/ManyBody/Dynamics/OperatorGrowth.lean) |
 | Adaptive parity & catalyst-free block encodings | [`parity_le_queryCount`, `parity_le_expectedQueries`](../../QICLean/Circuit/Core/BitQueries.lean), [`reuse`](../../QICLean/Circuit/Core/QueryReuse.lean), [`block_encoding`](../../QICLean/Circuit/Core/PhaseOracle.lean) |
 | Local query saturation, short-time precision & reuse compression | [`simulationCost_box`](../../QICLean/Circuit/Simulation/LocalQueries.lean), [`mass_program`, `program_query_short`](../../QICLean/Circuit/Simulation/LocalExpansion.lean), [`amplify_error`, `walsh_query`](../../QICLean/Circuit/Core/WalshQuery.lean), [`simulationCost_precision`, `simulationCost_growth`, `simulationCost_cube`](../../QICLean/Circuit/Simulation/PrecisionQueries.lean), [`filter_block`, `filter_query`](../../QICLean/Circuit/Core/QueryFilter.lean) |
+| Factorial accuracy across switches | [`encoding_of_sparse`, `FilteredSimulation.pulse`, `FilteredSimulation.query`, `program_query_factorial`, `simulationCost_factorial`, `LocalMean.query_factorial`](../../QICLean/Circuit/Simulation/ContinuousQueries.lean) |
