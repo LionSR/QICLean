@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.CycleCost
+public import QICLean.Analysis.Optimization.Cycle.ParityCertificate
 public import QICLean.Analysis.Real.MedianPairs
 public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.Order.Interval.Finset.Fin
@@ -32,7 +33,7 @@ local notation "rot" => finRotate (4 * m + 1)
 
 /-- One edge per site in cyclic order. -/
 def edge (m : ℕ) (i : Fin (4 * m + 1)) : Finset (Fin (4 * m + 1)) :=
-  {i, finRotate _ i}
+  CyclicPairs.edge (4 * m) i
 
 /-- The upward slope is the unique one that balances the extra
 unit step in the descending part. -/
@@ -50,17 +51,8 @@ theorem mem_rising {i : Site} : i ∈ rising m ↔ i.val < 2 * m := mem_Iio
 
 theorem card_rising (m : ℕ) : (rising m).card = 2 * m := Fin.card_Iio _
 
-theorem rotate_ne (hm : 0 < m) (i : Site) : rot i ≠ i := by
-  by_cases hi : i = Fin.last _
-  · rw [hi, finRotate_last]
-    intro h
-    have := congrArg Fin.val h
-    simp at this
-    omega
-  intro h
-  have := coe_finRotate_of_ne_last hi
-  rw [h] at this
-  omega
+theorem rotate_ne (hm : 0 < m) (i : Site) : rot i ≠ i :=
+  CyclicPairs.rotate_ne (n := 4 * m) (by omega) i
 
 theorem edge_card (hm : 0 < m) (i : Site) : (edge m i).card = 2 :=
   card_pair (rotate_ne hm i).symm
@@ -101,7 +93,7 @@ theorem change (hm : 0 < m) (i : Site) :
 /-- Edge rewards at every positive order. -/
 theorem reward (hm : 0 < m) (i : Site) (k : ℕ) :
     (edge m i).medianCost (profile m) ^ k = if i ∈ rising m then slope m ^ k else 1 := by
-  rw [edge, medianCost_pair, abs_sub_comm, change hm]
+  rw [edge, CyclicPairs.edge, medianCost_pair, abs_sub_comm, change hm]
   split
   · rw [abs_of_nonneg (zero_le_one.trans (slope_ge_one m))]
   simp

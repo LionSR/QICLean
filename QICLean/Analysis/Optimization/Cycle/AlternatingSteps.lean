@@ -63,47 +63,16 @@ theorem sum_le_matched (hm : 0 < m) {J : Finset (Fin (4 * m + 1))}
   unfold matched
   ring
 
-private theorem parity_matching {J : Finset (Fin (4 * m + 1))}
-    (hn : ∀ i ∈ J, i ≠ Fin.last _) (hp : ∀ i ∈ J, ∀ j ∈ J, i.val % 2 = j.val % 2) :
-    IsMatching (edge m) J := by
-  have hs (i) (hi : i ∈ J) (j) (hj : j ∈ J) : rot i ≠ j := by
-    intro he
-    have hu := coe_finRotate_of_ne_last (hn i hi)
-    rw [he] at hu
-    have := hp i hi j hj
-    omega
-  refine ⟨by simp [edge], ?_⟩
-  intro x hx y hy hxy
-  simp [-finRotate_apply, edge, disjoint_left, (hs y hy x hx).symm, hs x hx y hy, hxy]
-
 /-- **Exact integral value** for every derivative order.
 Remove the final unit step. The two alternating matchings on the
 remaining path together exhaust twice the upper bound. -/
 theorem matchingValue_eq (hm : 0 < m) (k : ℕ) :
     matchingValue (edge m) (fun i ↦ (edge m i).medianCost (profile m) ^ k) = matched m k := by
   refine le_antisymm (matchingValue_le_iff.mpr fun J h ↦ sum_le_matched hm h k) ?_
-  let D := univ.erase (Fin.last (4 * m))
-  let w (i : Site) := (edge m i).medianCost (profile m) ^ k
-  let P (i : Site) := i.val % 2 = 0
-  have h₁ : IsMatching (edge m) (D.filter P) := by
-    refine parity_matching (fun _ hi ↦ (mem_erase.mp (mem_filter.mp hi).1).1) ?_
-    exact fun _ hi _ hj ↦ Eq.trans (mem_filter.mp hi).2 (Eq.symm (mem_filter.mp hj).2)
-  have h₂ : IsMatching (edge m) (D.filter fun i ↦ ¬P i) := by
-    refine parity_matching (fun _ hi ↦ (mem_erase.mp (mem_filter.mp hi).1).1) ?_
-    intro i hi j hj
-    have hi' := (mem_filter.mp hi).2
-    have hj' := (mem_filter.mp hj).2
-    unfold P at hi' hj'
-    omega
-  have h := add_le_add (h₁.sum_le w) (h₂.sum_le w)
-  rw [sum_filter_add_sum_filter_not] at h
-  have he : ∑ i ∈ D, w i = 2 * matched m k := by
-    unfold D
-    rw [sum_erase_eq_sub (mem_univ _)]
-    unfold w
-    rw [total_reward hm, reward hm]
-    simp [mem_rising, show ¬4 * m < 2 * m by omega]
-  rw [he, ← two_mul] at h
+  have h := CyclicPairs.cut_le (n := 4 * m) (fun i ↦ (edge m i).medianCost (profile m) ^ k)
+  rw [total_reward hm, reward hm] at h
+  simp only [mem_rising, Fin.val_last, ite_eq_right (show ¬4 * m < 2 * m by omega),
+    add_sub_cancel_right] at h
   exact le_of_mul_le_mul_left h zero_lt_two
 
 end Incidence.Staircase

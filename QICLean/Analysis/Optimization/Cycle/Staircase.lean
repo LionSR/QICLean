@@ -38,7 +38,7 @@ theorem price_nonneg (m k : ℕ) (i : Fin (4 * m + 1)) : 0 ≤ price m k i := by
 /-- Every edge is tight in the dual problem. -/
 theorem reward_eq_prices (hm : 0 < m) (i : Site) (k : ℕ) :
     (edge m i).medianCost (profile m) ^ k = ∑ x ∈ edge m i, price m k x := by
-  rw [reward hm, edge, sum_pair (rotate_ne hm i).symm]
+  rw [reward hm, edge, CyclicPairs.edge, sum_pair (rotate_ne hm i).symm]
   by_cases hi : i = Fin.last _
   · rw [hi, finRotate_last]
     norm_num [mem_rising, price, show ¬4 * m < 2 * m by omega]
@@ -53,14 +53,7 @@ theorem cover (hm : 0 < m) (k : ℕ) :
 /-- Uniform half weights saturate every site. -/
 theorem half_load (hm : 0 < m) (x : Site) :
     ∑ i with x ∈ edge m i, (1 / 2 : ℝ) = 1 := by
-  have he : univ.filter (fun i ↦ x ∈ edge m i) = {x, (rot).symm x} := by
-    ext i
-    simp only [edge, mem_filter, mem_univ, true_and, mem_insert, mem_singleton,
-      Equiv.eq_symm_apply]
-    simp [eq_comm]
-  have hn : x ≠ (rot).symm x := fun h ↦ rotate_ne hm x ((rot).eq_symm_apply.mp h)
-  rw [he, sum_pair hn]
-  norm_num
+  exact CyclicPairs.half_load (n := 4 * m) (by omega) x
 
 theorem half_packing (hm : 0 < m) :
     Packing (edge m) 1 (fun _ ↦ 1 / 2) :=

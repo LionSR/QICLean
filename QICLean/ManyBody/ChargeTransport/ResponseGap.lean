@@ -33,11 +33,9 @@ variable {S Γ : Finset V} {A : Matrix (Config fun _ : V ↦ Bool) (Config fun _
 variable {ι : Type*} [Fintype ι] {T : ι → Finset V} {w : ι → ℝ} {b c : V → ℝ} {k : ℕ}
 variable {B : ℝ} {I : Finset ι} {Φ : Interaction (fun _ : V ↦ Bool) T}
 
-/-- Compare the two optimized physical quantities. Local norms are
-summed under termwise symmetry. For the full norm only the sum is
-required to conserve number. -/
-theorem exists_pair_response_comparison (ht : ∀ i, (T i).card ≤ 2)
-    (hb : 0 ≤ B) (f : V → ℝ) (hk : 0 < k) {g : ℝ} (hg : Real.IsCycleBound k g) :
+/-- Compare the optimized quantities from an orbit certificate. -/
+theorem exists_pair_response_comparison_of_orbits (ht : ∀ i, (T i).card ≤ 2)
+    (hb : 0 ≤ B) (f : V → ℝ) (hk : 0 < k) {g : ℝ} (hg : Perm.OrbitBound (PairRelation T) k g) :
     ∃ M A : ℝ, 0 ≤ M ∧ M ≤ A ∧ A ≤ (1 + g) * M ∧
       IsGreatest (hamiltonianResponses T (fun _ ↦ B) f k IsHermitian) M ∧
       IsGreatest (hamiltonianResponses T (fun _ ↦ B) f k PosSemidef) (M / 2) ∧
@@ -53,7 +51,19 @@ theorem exists_pair_response_comparison (ht : ∀ i, (T i).card ≤ 2)
     rw [← he]
     simpa only [d, ite_mul, zero_mul, sum_ite_mem, univ_inter, Finset.mul_sum] using h
   rw [← he, mul_left_comm]
-  exact (hw.sum_power_le_matching hb ht f hk hg).trans_eq (mul_assoc _ _ _)
+  exact (hw.sum_power_le_matching_of_orbits hb ht f hk hg).trans_eq (mul_assoc _ _ _)
+
+/-- Compare the two optimized physical quantities. Local norms are
+summed under termwise symmetry. For the full norm only the sum is
+required to conserve number. -/
+theorem exists_pair_response_comparison (ht : ∀ i, (T i).card ≤ 2)
+    (hb : 0 ≤ B) (f : V → ℝ) (hk : 0 < k) {g : ℝ} (hg : Real.IsCycleBound k g) :
+    ∃ M A : ℝ, 0 ≤ M ∧ M ≤ A ∧ A ≤ (1 + g) * M ∧
+      IsGreatest (hamiltonianResponses T (fun _ ↦ B) f k IsHermitian) M ∧
+      IsGreatest (hamiltonianResponses T (fun _ ↦ B) f k PosSemidef) (M / 2) ∧
+      IsGreatest (fieldResponses T (fun _ ↦ B) f k IsHermitian) A ∧
+      IsGreatest (fieldResponses T (fun _ ↦ B) f k PosSemidef) (A / 2) :=
+  exists_pair_response_comparison_of_orbits ht hb f hk (Perm.OrbitBound.of_cycleBound hk hg)
 
 /-- The ratio for profiles with a positive total optimum. -/
 def HasResponseExcess (T : ι → Finset V) (f : V → ℝ) (k : ℕ) (g : ℝ) : Prop :=
@@ -62,14 +72,21 @@ def HasResponseExcess (T : ι → Finset V) (f : V → ℝ) (k : ℕ) (g : ℝ) 
 
 variable {g a : ℝ}
 
-theorem HasResponseExcess.bounds (h : HasResponseExcess T f k g)
-    (ht : ∀ i, (T i).card ≤ 2) (hk : 0 < k) (ha : Real.IsCycleBound k a) :
+/-- Any uniform bound for single orbits is valid for the response ratio. -/
+theorem HasResponseExcess.bounds_of_orbits (h : HasResponseExcess T f k g)
+    (ht : ∀ i, (T i).card ≤ 2) (hk : 0 < k) (ha : Perm.OrbitBound (PairRelation T) k a) :
     0 ≤ g ∧ g ≤ a := by
   obtain ⟨M, hM, hm, hl⟩ := h
-  obtain ⟨X, Y, _, h₁, h₂, hx, _, hy, _⟩ := exists_pair_response_comparison ht zero_le_one f hk ha
+  obtain ⟨X, Y, _, h₁, h₂, hx, _, hy, _⟩ := exists_pair_response_comparison_of_orbits
+    ht zero_le_one f hk ha
   rw [hx.unique hm, hy.unique hl] at h₁ h₂
   exact ⟨(mul_nonneg_iff_of_pos_right hM).mp (by linarith),
     le_of_mul_le_mul_right (by linarith) hM⟩
+
+theorem HasResponseExcess.bounds (h : HasResponseExcess T f k g)
+    (ht : ∀ i, (T i).card ≤ 2) (hk : 0 < k) (ha : Real.IsCycleBound k a) :
+    0 ≤ g ∧ g ≤ a :=
+  h.bounds_of_orbits ht hk (Perm.OrbitBound.of_cycleBound hk ha)
 
 theorem HasResponseExcess.le (h : HasResponseExcess T f k g)
     (ht : ∀ i, (T i).card ≤ 2) (hk : 0 < k) : g ≤ 1 / (k + 4 : ℝ) :=

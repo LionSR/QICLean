@@ -25,7 +25,9 @@ namespace Real
 
 variable {V : Type*} {s a b : Finset V} {f : V → ℝ} {k p : ℕ} {M c t : ℝ}
 
-private theorem split_signs (hs : s.card = 2 * p + 1) (hf : ∑ i ∈ s, f i = 0) :
+/-- Split the signed list into two equal sums of absolute values,
+placing the smaller cardinality first. -/
+theorem split_signs (hs : s.card = 2 * p + 1) (hf : ∑ i ∈ s, f i = 0) :
     ∃ a b : Finset V, a ⊆ s ∧ b ⊆ s ∧ a.card ≤ p ∧ p + 1 ≤ b.card ∧
       (∑ i ∈ a, |f i|) = ∑ i ∈ b, |f i| ∧
       ∀ g : V → ℝ, ∑ i ∈ s, g i = ∑ i ∈ a, g i + ∑ i ∈ b, g i := by

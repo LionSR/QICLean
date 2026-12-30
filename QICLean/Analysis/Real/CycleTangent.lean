@@ -61,7 +61,8 @@ theorem cycleConstant_max (x : ℝ) : x / (1 + exp x) ≤ cycleConstant := by
   rw [← mul_assoc, mul_comm cycleConstant, mul_assoc, cycleConstant_eq, mul_one] at h
   linarith
 
-private theorem tangent (hx : 0 ≤ x) (hb : 0 < b) (n : ℕ) :
+/-- The tangent to a positive integer power, written without division. -/
+theorem cycle_power_tangent (hx : 0 ≤ x) (hb : 0 < b) (n : ℕ) :
     (n + 1 : ℝ) * x * b ^ n ≤ x ^ (n + 1) + n * b ^ (n + 1) := by
   have h := one_add_mul_le_pow (a := x / b - 1) (by linarith [div_nonneg hx hb.le]) (n + 1)
   rw [add_sub_cancel, div_pow, le_div_iff₀ (by positivity), Nat.cast_add, Nat.cast_one] at h
@@ -88,7 +89,7 @@ theorem isCycleBound_of_tangent (hb : 0 < b) (h : (n * (b - 1) - 1) * b ^ n ≤ 
   have hp' : (0 : ℝ) < p := by exact_mod_cast (show 0 < p by omega)
   unfold cycleExcess
   refine one_div_le_one_div_of_le (by positivity) ?_
-  have he := tangent (by positivity : 0 ≤ 1 + 1 / (p : ℝ)) hb n
+  have he := cycle_power_tangent (by positivity : 0 ≤ 1 + 1 / (p : ℝ)) hb n
   have h₀ : ((n : ℝ) + 1) * b ^ n / p ≤ 1 + (1 + 1 / (p : ℝ)) ^ (n + 1) := by
     rw [pow_succ b] at he
     rw [div_eq_mul_one_div]

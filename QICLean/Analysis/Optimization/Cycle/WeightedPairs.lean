@@ -26,6 +26,10 @@ namespace Incidence
 variable {V ι : Type*} [DecidableEq V] [Fintype ι] {T : ι → Finset V}
   {I : Finset ι} {w : ι → ℝ} {B c : ℝ} {k : ℕ}
 
+/-- Two sites form a labelled pair. -/
+def PairRelation (T : ι → Finset V) (x y : V) : Prop :=
+  ∃ i, T i = {x, y}
+
 omit [Fintype ι] [DecidableEq V] in
 private theorem sum_pairs (s : Finset V) (h : s.card = 2) (f : V → ℝ) (hk : 0 < k) :
     ∑ x ∈ s, ∑ y ∈ s, |f x - f y| ^ k = 2 * s.medianCost f ^ k := by
@@ -49,17 +53,20 @@ private theorem lift_starts [Finite V] (σ : Perm V)
 
 variable [Finite V]
 
-/-- Any fractional packing of the given pairs admits an integral
-rounding with loss controlled only by the odd cycle constants. -/
-theorem Packing.exists_power_matching (hw : Packing T (fun _ ↦ B) w) (hb : 0 ≤ B)
-    (ht : ∀ i ∈ I, (T i).card = 2) (f : V → ℝ) (hk : 0 < k) (hc : IsCycleBound k c) :
+/-- Apply an arbitrary orbit certificate to a packing of pairs. -/
+theorem Packing.exists_power_matching_of_orbits (hw : Packing T (fun _ ↦ B) w) (hb : 0 ≤ B)
+    (ht : ∀ i ∈ I, (T i).card = 2) (f : V → ℝ) (hk : 0 < k)
+    (hc : Perm.OrbitBound (PairRelation T) k c) :
     ∃ K ⊆ I, IsMatching T K ∧
       ∑ i ∈ I, w i * (T i).medianCost f ^ k ≤ B * (1 + c) * ∑ i ∈ K, (T i).medianCost f ^ k := by
   classical
   let := Fintype.ofFinite V
   obtain ⟨σ, he, hu⟩ := hw.exists_perm hb ht (p := fun x y ↦ |f x - f y| ^ k)
     (fun x ↦ by simp [zero_pow hk.ne'])
-  obtain ⟨J, _, hj, hd⟩ := σ.exists_variation_matching (s := univ) (fun _ _ ↦ mem_univ _) f hk hc
+  obtain ⟨J, _, hj, hd⟩ := σ.exists_variation_matching_of_orbits (s := univ)
+    (fun _ _ ↦ mem_univ _) (fun x _ hx ↦ by
+      obtain ⟨i, _, hi⟩ := he x hx
+      exact ⟨i, hi⟩) f hc
   obtain ⟨K, hK, hm, hs⟩ := lift_starts σ he hj f k
   refine ⟨K, hK, hm, le_of_mul_le_mul_left ?_ zero_lt_two⟩
   refine le_trans ?_ ((hu.trans (mul_le_mul_of_nonneg_left hd hb)).trans_eq ?_)
@@ -70,14 +77,22 @@ theorem Packing.exists_power_matching (hw : Packing T (fun _ ↦ B) w) (hb : 0 �
   rw [hs]
   ring
 
-/-- Power profits on pair graphs have a smaller integrality gap
-than unconstrained edge profits. -/
-theorem Packing.sum_power_le_matching (hw : Packing T (fun _ ↦ B) w) (hb : 0 ≤ B)
-    (ht : ∀ i, (T i).card ≤ 2) (f : V → ℝ) (hk : 0 < k) (hc : IsCycleBound k c) :
+/-- Any fractional packing of the given pairs admits an integral
+rounding with loss controlled only by the odd cycle constants. -/
+theorem Packing.exists_power_matching (hw : Packing T (fun _ ↦ B) w) (hb : 0 ≤ B)
+    (ht : ∀ i ∈ I, (T i).card = 2) (f : V → ℝ) (hk : 0 < k) (hc : IsCycleBound k c) :
+    ∃ K ⊆ I, IsMatching T K ∧
+      ∑ i ∈ I, w i * (T i).medianCost f ^ k ≤ B * (1 + c) * ∑ i ∈ K, (T i).medianCost f ^ k :=
+  hw.exists_power_matching_of_orbits hb ht f hk (Perm.OrbitBound.of_cycleBound hk hc)
+
+/-- Compare on a graph of arity at most two using any orbit bound. -/
+theorem Packing.sum_power_le_matching_of_orbits (hw : Packing T (fun _ ↦ B) w) (hb : 0 ≤ B)
+    (ht : ∀ i, (T i).card ≤ 2) (f : V → ℝ) (hk : 0 < k)
+    (hc : Perm.OrbitBound (PairRelation T) k c) :
     ∑ i, w i * (T i).medianCost f ^ k ≤
       B * (1 + c) * matchingValue T (fun i ↦ (T i).medianCost f ^ k) := by
   let I := univ.filter fun i ↦ (T i).card = 2
-  obtain ⟨K, _, hm, hs⟩ := hw.exists_power_matching hb (I := I)
+  obtain ⟨K, _, hm, hs⟩ := hw.exists_power_matching_of_orbits hb (I := I)
     (fun _ hi ↦ (mem_filter.mp hi).2) f hk hc
   have h₀ := hc.1
   refine le_trans ?_ (hs.trans (mul_le_mul_of_nonneg_left (hm.sum_le _) (by positivity)))
@@ -90,6 +105,14 @@ theorem Packing.sum_power_le_matching (hw : Packing T (fun _ ↦ B) w) (hb : 0 �
     · exact ⟨0, by simp [h]⟩
     exact ⟨f x, fun y hy ↦ congrArg f (card_le_one_iff.mp h₁ hy hx)⟩
   rw [hz, zero_pow hk.ne', mul_zero]
+
+/-- Power profits on pair graphs have a smaller integrality gap
+than unconstrained edge profits. -/
+theorem Packing.sum_power_le_matching (hw : Packing T (fun _ ↦ B) w) (hb : 0 ≤ B)
+    (ht : ∀ i, (T i).card ≤ 2) (f : V → ℝ) (hk : 0 < k) (hc : IsCycleBound k c) :
+    ∑ i, w i * (T i).medianCost f ^ k ≤
+      B * (1 + c) * matchingValue T (fun i ↦ (T i).medianCost f ^ k) :=
+  hw.sum_power_le_matching_of_orbits hb ht f hk (Perm.OrbitBound.of_cycleBound hk hc)
 
 /-- Universal additive excess of at most `1/(k+4)` relative to
 the matching reward. For `k=1` this gives the factor `6/5`. -/
