@@ -78,7 +78,8 @@ theorem HasGrowth.norm_avg_le (hμ : μ.HasGrowth γ v) (hD : 0 ≤ D)
   rw [mul_sum]
   exact le_of_eq (sum_congr rfl fun i _ ↦ mul_left_comm _ _ _)
 
-private theorem growth_of_tilts (hT : 0 ≤ T)
+/-- Sampling the two opposite real frequencies controls growth on the whole rule. -/
+theorem growth_of_tilts (hT : 0 ≤ T)
     (hp : μ.laplace v = transform γ T v / ↑(cosh (T * γ)))
     (hn : μ.laplace ↑(-v) = transform γ T ↑(-v) / ↑(cosh (T * γ))) :
     μ.HasGrowth γ v := by

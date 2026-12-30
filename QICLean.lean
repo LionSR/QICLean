@@ -360,10 +360,16 @@ public import QICLean.Analysis.Exponential.Quadratic
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.RelativeExponential
+public import QICLean.Analysis.Exponential.Telegraph.Compression
 public import QICLean.Analysis.Exponential.Telegraph.Generator
 public import QICLean.Analysis.Exponential.Telegraph.LaplaceSum
 public import QICLean.Analysis.Exponential.Telegraph.PathSum
 public import QICLean.Analysis.Exponential.Telegraph.Quadrature
+public import QICLean.Analysis.Exponential.Telegraph.Reweight
+public import QICLean.Analysis.Exponential.Telegraph.ShortWindow
+public import QICLean.Analysis.Exponential.Telegraph.SineExpansion
+public import QICLean.Analysis.Exponential.Telegraph.SineKernel
+public import QICLean.Analysis.Exponential.Telegraph.SinePolynomial
 public import QICLean.Analysis.Exponential.Telegraph.Window
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
@@ -2370,6 +2376,7 @@ public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 public import QICLean.ManyBody.Hamiltonian.RotorNetwork
+public import QICLean.ManyBody.Hamiltonian.ShortFilter
 public import QICLean.ManyBody.Hamiltonian.SingletGap
 public import QICLean.ManyBody.Hamiltonian.SingletProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.CutFlow

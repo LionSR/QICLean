@@ -66,17 +66,17 @@ private theorem block_bound {a b : n → ℝ} {E : ℝ}
     (hPd : P = W * diagonal (fun j ↦ (b j : ℂ)) * Wᴴ) (hb : ∀ i, b i = 0 ∨ b i = 1)
     (he : ∀ i, H *ᵥ W.col i = (a i : ℂ) • W.col i)
     (hE : ∀ i, b i = 1 → a i = E)
-    (hm : ∀ i, b i = 0 → ‖μ.laplace (↑(a i - E) * Complex.I)‖ ≤ 1 / cosh (T * γ))
-    (A : M) : ‖(1 - P) * μ.evolve H A * P‖ ≤ ‖(1 - P) * A * P‖ / cosh (T * γ) := by
+    (hC : 0 ≤ C) (hm : ∀ i, b i = 0 → ‖μ.laplace (↑(a i - E) * Complex.I)‖ ≤ C)
+    (A : M) : ‖(1 - P) * μ.evolve H A * P‖ ≤ C * ‖(1 - P) * A * P‖ := by
   let d i := if b i = 0 then μ.laplace (↑(a i - E) * Complex.I) else 0
-  have hd : ‖diagonal d‖ ≤ 1 / cosh (T * γ) := by
-    rw [l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg (by positivity)]
+  have hd : ‖diagonal d‖ ≤ C := by
+    rw [l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg hC]
     intro i
     unfold d
     split
     next hi => exact hm i hi
     rw [norm_zero]
-    positivity
+    exact hC
   let D := diagonal (fun j ↦ (b j : ℂ))
   have hr : P * W = W * D := by rw [hPd, mul_assoc, hW, mul_one]
   have hl : Wᴴ * (1 - P) = diagonal (fun j ↦ 1 - (b j : ℂ)) * Wᴴ := by
@@ -95,10 +95,9 @@ private theorem block_bound {a b : n → ℝ} {E : ℝ}
     simp [hE j hj]
   rw [← l2_opNorm_unitaryCompression_eq hW hW', ← l2_opNorm_unitaryCompression_eq hW hW'
     ((1 - P) * A * P)]
-  change ‖block (μ.evolve H A)‖ ≤ ‖block A‖ / _
+  change ‖block (μ.evolve H A)‖ ≤ C * ‖block A‖
   rw [hmul]
-  exact (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_right hd (norm_nonneg _)).trans_eq
-    (by ring))
+  exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right hd (norm_nonneg _))
 
 end Telegraph.Window
 
@@ -108,11 +107,13 @@ variable {T γ v C : ℝ} {n : Type*} [Fintype n] [DecidableEq n]
   {H A B P W : Matrix n n ℂ} {μ : Window T}
 local notation "M" => Matrix n n ℂ
 
-/-- **Finite filter for a degenerate ground space.** A single rule works for
-all observables. The number of samples is linear in the Hilbert dimension. -/
-theorem exists_groundFilter (hP : IsLowEnergyPatch H P 0 γ) (hH : H.IsHermitian)
-    (hγ : 0 ≤ γ) (hT : 0 ≤ T) (v : ℝ) :
-    ∃ μ : Window T, μ.size ≤ 2 * Fintype.card n + 5 ∧ μ.IsGroundFilter H P γ v := by
+/-- Test only one frequency per row, even for an arbitrarily degenerate
+ground space. The same finite test works for every time rule and every
+observable. -/
+theorem exists_groundFrequencies (hP : IsLowEnergyPatch H P 0 γ) (hH : H.IsHermitian) :
+    ∃ ω : n → ℝ, ∀ {T C : ℝ} (μ : Window T), 0 ≤ C →
+      (∀ i, γ ≤ |ω i| → ‖μ.laplace (ω i * Complex.I)‖ ≤ C) →
+      ∀ A : M, ‖(1 - P) * μ.evolve H A * P‖ ≤ C * ‖(1 - P) * A * P‖ := by
   obtain ⟨W, a, b, hW, hW', hPd, hb, he, hg, hw⟩ := hP.exists_diagonalization hH
   obtain ⟨E, hE⟩ : ∃ E, ∀ i, b i = 1 → a i = E := by
     by_cases hx : ∃ j, b j = 1
@@ -121,13 +122,22 @@ theorem exists_groundFilter (hP : IsLowEnergyPatch H P 0 γ) (hH : H.IsHermitian
     exact ⟨0, fun i hi ↦ (hx ⟨i, hi⟩).elim⟩
   by_cases hx : ∃ j, b j = 1
   · obtain ⟨j, hj⟩ := hx
-    obtain ⟨μ, hs, hv, hm⟩ := exists_window_le hγ hT v (fun i ↦ a i - E)
-    refine ⟨μ, hs, hv, Window.block_bound hW hW' hPd hb he hE fun i hi ↦ hm i ?_⟩
+    refine ⟨fun i ↦ a i - E, fun _ hC hm ↦
+      Window.block_bound hW hW' hPd hb he hE hC fun i hi ↦ hm i ?_⟩
     exact le_trans (by linarith [hg j i hj hi, hE j hj]) (le_abs_self _)
   have hz : P = 0 := by
     have hb' i := (hb i).resolve_right (fun hi ↦ hx ⟨i, hi⟩)
     simp [hPd, hb']
-  obtain ⟨μ, hs, hv, _⟩ := exists_window_le hγ hT v a
-  exact ⟨μ, hs, hv, fun A ↦ by simp [hz]⟩
+  exact ⟨a, fun _ _ _ A ↦ by simp [hz]⟩
+
+/-- **Finite filter for a degenerate ground space.** A single rule works for
+all observables. The number of samples is linear in the Hilbert dimension. -/
+theorem exists_groundFilter (hP : IsLowEnergyPatch H P 0 γ) (hH : H.IsHermitian)
+    (hγ : 0 ≤ γ) (hT : 0 ≤ T) (v : ℝ) :
+    ∃ μ : Window T, μ.size ≤ 2 * Fintype.card n + 5 ∧ μ.IsGroundFilter H P γ v := by
+  obtain ⟨ω, hω⟩ := hP.exists_groundFrequencies hH
+  obtain ⟨μ, hs, hv, hm⟩ := exists_window_le hγ hT v ω
+  refine ⟨μ, hs, hv, fun A ↦ ?_⟩
+  exact (hω μ (one_div_nonneg.mpr (cosh_pos _).le) hm A).trans_eq (by ring)
 
 end ManyBody.IsLowEnergyPatch
