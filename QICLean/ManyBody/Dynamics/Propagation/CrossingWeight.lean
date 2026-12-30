@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Dynamics.Propagation.CrossingRate
 public import QICLean.ManyBody.Dynamics.Propagation.BoundaryWeight
+import QICLean.ManyBody.Dynamics.Propagation.RangeMoment
 
 /-!
 # Travel from one interaction boundary to the other
@@ -49,14 +50,9 @@ theorem IsRadialWeight.step_le_of_card (hW : IsRadialWeight W)
   have hp := hW.pos R
   refine (sum_le_sum_of_subset_of_nonneg (interactionBoundary_subset T (T i))
     (fun _ _ _ ↦ (hW.pos _).le)).trans ?_
-  rw [← sum_erase_add _ _ hx, SimpleGraph.edist_self, show capDistance N 0 = 0 by
-    simp [capDistance], hW.zero, add_mul, div_mul_cancel₀ _ hp.ne']
-  refine add_le_add_left ?_ _
-  refine (sum_le_sum fun y hy ↦ hW.mono (capDistance_le
-    (hR i x hx y (mem_of_mem_erase hy)))).trans ?_
-  rw [sum_const, nsmul_eq_mul, card_erase_of_mem hx, Nat.cast_sub (card_pos.mpr ⟨_, hx⟩),
-    Nat.cast_one]
-  exact mul_le_mul_of_nonneg_right (by gcongr; apply hk) hp.le
+  refine (hW.sum_dist_le hx (hR i x hx) N).trans ?_
+  rw [add_mul, div_mul_cancel₀ _ hp.ne', add_comm 1]
+  exact add_le_add_left (mul_le_mul_of_nonneg_right (sub_le_sub (hk i) le_rfl) hp.le) _
 
 /-- Uniform improvement for all spatial exponents at least the reciprocal range.
 For pair interactions this allows `1 + 1/e` in place of `2`. -/

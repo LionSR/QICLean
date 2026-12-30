@@ -1,0 +1,105 @@
+\subsection{Different costs for entering and leaving a site}
+\label{sec:range_rates}
+
+\begin{theorem}[An exponential speed with a constant term]
+    \label{thm:offset_rate}
+    \lean{SineStrip.exists_offsetTilt, SineStrip.offsetTilt, SineStrip.one_le_offsetTilt,
+        SineStrip.offsetTilt_pos, SineStrip.offsetTilt_eq, SineStrip.offsetTilt_optimal,
+        SineStrip.offsetRate, SineStrip.offsetRate_pos, SineStrip.offsetRate_max,
+        SineStrip.offsetRate_zero, SineStrip.stripPower_strictAnti, SineStrip.offsetRate_strict,
+        SineStrip.offsetTilt_zero_eq, SineStrip.offsetRate_le, SineStrip.tendsto_offsetRate_div,
+        SineStrip.stripPower_offset}
+    \leanok
+    \uses{lem:strip_tangent,lem:optimal_strip_rate}
+    Let $x>0$ and $p\ge0$. The optimum
+    \[
+       \lambda_p(x)=\max_{s\ge0}\frac{sx}{\sqrt{x^2+(e^s+p)^2}}
+    \]
+    occurs uniquely at $u=u(x,p)\ge1$ satisfying
+    $(e^u+p)((u-1)e^u-p)=x^2$. At $p=0$ this recovers
+    $\lambda_0=\lambda$ of Lemma~\ref{lem:optimal_strip_rate}.
+    For $p>0$,
+    \[
+       \lambda(x/(1+p/e))<\lambda_p(x)<\lambda(x).
+    \]
+    With $(u_0-1)e^{u_0}=p$, one has
+    $\lambda_p(x)\le x e^{-u_0}$ and $\lambda_p(x)/x\to e^{-u_0}$
+    as $x\downarrow0$. For speed $a e^s+b$ and spectral scale $\eta$,
+    take $x=\eta/a$, $p=b/a$.
+\end{theorem}
+\begin{proof}\leanok
+    The equation has a root between $1$ and $1+p+x^2$. Apply the
+    supporting line criterion with slope $e^u$. For the lower comparison,
+    test the optimum for speed $(1+p/e)e^s$. That tilt is strictly
+    greater than one, where $e^s+p$ is strictly smaller. The upper
+    comparison uses the optimizer for the shifted speed.
+    At zero gap the supporting line reads $s e^{u_0}\le e^s+p$.
+    This proves the upper slope bound. Testing $u_0$ gives the same limit.
+\end{proof}
+
+\begin{lemma}[Entry-site cost]
+    \label{lem:range_moment}
+    \lean{ManyBody.IsRadialWeight.sum_dist_le, ManyBody.HasSiteMoment.of_range_split,
+        ManyBody.HasSiteMoment.of_range, ManyBody.HasSiteMoment.of_arity, ManyBody.rangeTilt,
+        ManyBody.rangeWeight, ManyBody.rangeCost, ManyBody.rangeRate, ManyBody.rangeCost_pos,
+        ManyBody.rangeRate_pos, ManyBody.rangeRate_zero, ManyBody.rangeWeight_radial,
+        ManyBody.rangeWeight_self, ManyBody.rangeWeight_pow, ManyBody.rangeWeight_stripPower,
+        ManyBody.HasSiteMoment.range_split, ManyBody.HasSiteMoment.range_total,
+        ManyBody.HasSiteMoment.range_arity}
+    \leanok
+    \uses{def:rapid_moment,thm:offset_rate}
+    Let all supports have diameter at most $R>0$ and let $a_i\ge0$
+    have site budgets
+    \[
+      \sum_{i:x\in T_i} (|T_i|-1)a_i\le A,\qquad
+      \sum_{i:x\in T_i} a_i\le B .
+    \]
+    For any radial weight $W$ the site moment is at most $A W(R)+B$.
+    Arity at most $k$ gives $A=(k-1)B$. Alternatively a direct bound $J$
+    on the sum weighted by $|T_i|$ gives moment $J W(R)$.
+    At spectral scale $\delta>0$ and $A>0$ put
+    \[
+      u=u(\delta/(2A),B/A),\quad W(n)=e^{u n/R},\quad
+      M=Ae^u+B,\quad \Lambda(\delta,A,B)=\lambda_{B/A}(\delta/(2A)).
+    \]
+    Then $W(n)^{-\kappa\theta(\delta,2M)}
+       =e^{-\kappa\Lambda(\delta,A,B)n/R}$ for all real $\kappa$.
+    The single budget uses $(A,B)=(J,0)$ in these formulas.
+\end{lemma}
+\begin{proof}\leanok
+    At $x\in T_i$, separate the summand $y=x$ of weight one. The other
+    $|T_i|-1$ sites each cost at most $W(R)$. Sum with weights $a_i$.
+    Substitute the maximizing tilt of Theorem~\ref{thm:offset_rate}.
+\end{proof}
+
+\begin{theorem}[Optimizing the finite-distance bound]
+    \label{thm:finite_range_rate}
+    \lean{SineStrip.shifted_offsetRate, SineStrip.le_shifted_offsetRate,
+        ManyBody.exists_size_tilt, ManyBody.IsLowEnergyPatch.norm_excursion_le_range,
+        ManyBody.IsLowEnergyPatch.norm_connected_le_range}
+    \leanok
+    \uses{thm:offset_rate,lem:range_moment,thm:telegraph_excursion}
+    For $r,q\ge0$ and $V(s)=a e^s+b$ with $a>0$, $b\ge0$,
+    \[
+       \min_{s\ge0}\left(e^{qr}e^{-sr}\right)^{\theta(x,V(s))}
+         =\exp\left(-r\lambda_{b/(a e^q)}(x/(a e^q))\right)
+         \quad(x>0).
+    \]
+    For separated supports $S,Y$ with distance greater than $\ell$ set
+    $r=(\ell+1)/R$, $C=\min(|S|,|Y|)$ and $q=\log(\max(1,C))/r$.
+    Using the two site budgets for the multi-site interaction norms,
+    a flat band of gap $\gamma>0$ satisfies
+    \[
+       \lVert PF(1-P)GP\rVert\le16\lVert F\rVert\lVert G\rVert
+              e^{-r\Lambda(\gamma,Ae^q,B)}
+    \]
+    for observables on $S,Y$. For width $w<\gamma$ take the constant
+    $12$ and replace $\gamma$ in the exponent by $(\gamma-w)/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:analytic_clustering,thm:boundary_weight}
+    For $s<q$ the objective is at least one. Write $s=q+t$ in the
+    remaining range and apply Theorem~\ref{thm:offset_rate}. The size
+    bound $C\le e^{qr}$ enters by the distance-only estimate for the
+    smaller boundary sum, using $W(n)=e^{sn/R}$ before minimization.
+\end{proof}

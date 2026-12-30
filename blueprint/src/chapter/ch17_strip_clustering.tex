@@ -270,6 +270,8 @@ space, then apply it to the operator on a spectral band.
     in both cases. Counting all sites charges only $W(0)=1$ at $x$.
 \end{proof}
 
+\input{chapter/ch17_tangent_rate}
+
 \begin{lemma}[The optimal exponent for the family of spatial weights]
     \label{lem:optimal_strip_rate}
     \lean{SineStrip.spatialRate, SineStrip.stripPower_scale, SineStrip.exists_parameter,
@@ -296,10 +298,11 @@ space, then apply it to the operator on a spectral band.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Existence follows by continuity. Squaring and substituting for $x^2$
-    reduces optimality to $s^2\le t(1+t)+(1+t)e^{2(s-1-t)}$.
-    For $s\le t$ this is strict. For $s\ge t$ insert $e^{s-1-t}\ge s-t$,
-    leaving the slack $t(s-1-t)^2$. The upper estimate follows from
+    \uses{lem:strip_tangent}
+    Existence follows by continuity. For $V(s)=e^s$ the tangent
+    criterion of Lemma~\ref{lem:strip_tangent} at $u=1+t$ reads
+    $t e^{2(1+t)}=x^2$, giving uniqueness and the stated value by substitution.
+    The upper estimate follows from
     $s\le e^{s-1}$ and the lower one by testing $s=1+\frac12\log(1+x)$.
     For $x\ge e^2$ use $\log x=1+t+\frac12\log t$ and
     $t\le\sqrt{t(1+t)}\le t+1/2$.

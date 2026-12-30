@@ -5,8 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Calculus.AnalyticClustering
-import Mathlib.Analysis.Complex.ExponentialBounds
+public import QICLean.Analysis.Calculus.StripTangent
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -15,7 +14,7 @@ import Mathlib.Topology.Order.IntermediateValue
 In units of the interaction range, let `s` be the spatial exponent and `x` the
 separation divided by the growth coefficient before weighting. The strip argument
 gives `s x / √(x² + exp(2s))`. The unique optimum has `s = 1 + t` with
-`t exp(2+2t) = x²`. A quadratic comparison proves optimality without differentiation.
+`t exp(2+2t) = x²`. A supporting line proves optimality without differentiation.
 -/
 
 @[expose] public section
@@ -65,53 +64,28 @@ theorem optimalRate_pos (hx : 0 < x) : 0 < optimalRate x := by
   unfold optimalRate
   positivity
 
-private theorem parabola (ht : 0 < t) (hs : 0 ≤ s) :
-    s ^ 2 ≤ t * (1 + t) + (1 + t) * exp (s - (1 + t)) ^ 2 ∧
-      (s ^ 2 = t * (1 + t) + (1 + t) * exp (s - (1 + t)) ^ 2 → s = 1 + t) := by
-  rcases le_total s t with h | h
-  · have hlt : s ^ 2 < t * (1 + t) + (1 + t) * exp (s - (1 + t)) ^ 2 :=
-      lt_of_lt_of_le (by nlinarith [pow_le_pow_left₀ hs h 2] : s ^ 2 < t * (1 + t))
-        (le_add_of_nonneg_right (by positivity))
-    exact ⟨hlt.le, fun he ↦ (hlt.ne he).elim⟩
-  have he : s - t ≤ exp (s - (1 + t)) := by linarith [add_one_le_exp (s - (1 + t))]
-  have hb : s ^ 2 + t * (s - (1 + t)) ^ 2 ≤
-      t * (1 + t) + (1 + t) * exp (s - (1 + t)) ^ 2 := by
-    linarith [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sub_nonneg.mpr h) he 2)
-      (show 0 ≤ 1 + t by positivity)]
-  refine ⟨(le_add_of_nonneg_right (by positivity)).trans hb, fun heq ↦ ?_⟩
-  by_contra hn
-  linarith [mul_pos ht (sq_pos_of_ne_zero (sub_ne_zero.mpr hn))]
-
-private theorem rate_sq (hx : 0 < x) (s : ℝ) :
-    spatialRate x s ^ 2 = s ^ 2 * gapParameter x /
-      (gapParameter x + exp (s - (1 + gapParameter x)) ^ 2) := by
-  unfold spatialRate stripPower
-  rw [mul_pow, div_pow, sq_sqrt (by positivity), ← gapParameter_eq x, exp_sub, div_pow]
-  have := gapParameter_pos hx
-  field_simp
+theorem spatialRate_max (hx : 0 < x) :
+    spatialRate x (1 + gapParameter x) = optimalRate x := by
+  have ht := gapParameter_pos hx
+  have hp : 0 ≤ spatialRate x (1 + gapParameter x) :=
+    mul_nonneg (by positivity) (stripPower_pos hx _).le
+  rw [← sq_eq_sq₀ hp (optimalRate_pos hx).le, optimalRate, sq_sqrt (by positivity),
+    spatialRate, stripPower, mul_pow, div_pow, sq_sqrt (by positivity), ← gapParameter_eq x]
+  rw [← mul_div_assoc, div_eq_iff (by positivity)]
+  ring
 
 /-- **Exact variational principle**, including the unique maximizing exponent. -/
 theorem spatialRate_optimal (hx : 0 < x) (hs : 0 ≤ s) :
     spatialRate x s ≤ optimalRate x ∧
       (spatialRate x s = optimalRate x ↔ s = 1 + gapParameter x) := by
-  let t := gapParameter x
-  have ht : 0 < t := gapParameter_pos hx
-  have h₀ : 0 ≤ spatialRate x s := mul_nonneg hs (stripPower_pos hx _).le
-  have h₁ := (optimalRate_pos hx).le
-  rw [← sq_le_sq₀ h₀ h₁, ← sq_eq_sq₀ h₀ h₁, rate_sq hx]
-  have ho : optimalRate x ^ 2 = t * (1 + t) := sq_sqrt (by positivity : 0 ≤ t * (1 + t))
-  rw [ho, div_le_iff₀ (by positivity : 0 < t + exp (s - (1 + t)) ^ 2),
-    div_eq_iff (by positivity : t + exp (s - (1 + t)) ^ 2 ≠ 0)]
-  have he : t * (1 + t) * (t + exp (s - (1 + t)) ^ 2) =
-      (t * (1 + t) + (1 + t) * exp (s - (1 + t)) ^ 2) * t := by ring
-  change s ^ 2 * t ≤ t * (1 + t) * (t + exp (s - (1 + t)) ^ 2) ∧
-    (s ^ 2 * t = t * (1 + t) * (t + exp (s - (1 + t)) ^ 2) ↔ s = 1 + t)
-  rw [he, mul_le_mul_iff_left₀ ht, mul_left_inj' ht.ne']
-  obtain ⟨hb, hu⟩ := parabola ht hs
-  exact ⟨hb, hu, fun h ↦ by rw [h, sub_self, exp_zero]; ring⟩
-
-theorem spatialRate_max (hx : 0 < x) :
-    spatialRate x (1 + gapParameter x) = optimalRate x :=
-  ((spatialRate_optimal hx (add_nonneg zero_le_one (gapParameter_nonneg _))).2).mpr rfl
+  let u := 1 + gapParameter x
+  have hu : 0 ≤ u := add_nonneg zero_le_one (gapParameter_nonneg _)
+  rw [← spatialRate_max hx]
+  refine stripPower_optimal_of_tangent hx hs hu (exp_pos u) (exp_pos u) ?_ ?_
+    (fun h ↦ congrArg exp h)
+  · rw [← gapParameter_eq x]
+    unfold u
+    ring
+  simpa only [one_mul] using exp_tangent 1 s u
 
 end SineStrip

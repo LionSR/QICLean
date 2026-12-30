@@ -269,6 +269,7 @@ public import QICLean.Analysis.Calculus.MatrixLinearODE
 public import QICLean.Analysis.Calculus.NeumannInverse
 public import QICLean.Analysis.Calculus.PowerRemainder
 public import QICLean.Analysis.Calculus.PowerSeriesPropagator
+public import QICLean.Analysis.Calculus.ProfileRate
 public import QICLean.Analysis.Calculus.RectangleJump
 public import QICLean.Analysis.Calculus.RectangleSimplePoles
 public import QICLean.Analysis.Calculus.SineStrip
@@ -276,6 +277,7 @@ public import QICLean.Analysis.Calculus.SinhRatioDensity
 public import QICLean.Analysis.Calculus.SinhRatioFourier
 public import QICLean.Analysis.Calculus.SinhRatioShift
 public import QICLean.Analysis.Calculus.SpectralCornerRamp
+public import QICLean.Analysis.Calculus.StripTangent
 public import QICLean.Analysis.Calculus.UnitPulse
 public import QICLean.Analysis.Calculus.UpperRectangle
 public import QICLean.Analysis.Calculus.Volterra
@@ -697,6 +699,7 @@ public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.ModulusLimits
+public import QICLean.Analysis.Real.OffsetRate
 public import QICLean.Analysis.Real.OptimizedPureTraceError
 public import QICLean.Analysis.Real.OverlapAsymptotics
 public import QICLean.Analysis.Real.OverlapChord
@@ -2121,6 +2124,8 @@ public import QICLean.ManyBody.Dynamics.Propagation.Kernel
 public import QICLean.ManyBody.Dynamics.Propagation.KernelDifference
 public import QICLean.ManyBody.Dynamics.Propagation.KernelIncidence
 public import QICLean.ManyBody.Dynamics.Propagation.Moment
+public import QICLean.ManyBody.Dynamics.Propagation.RangeMoment
+public import QICLean.ManyBody.Dynamics.Propagation.RangeRate
 public import QICLean.ManyBody.Dynamics.Propagation.RapidCut
 public import QICLean.ManyBody.Dynamics.Propagation.RapidEnvelope
 public import QICLean.ManyBody.Dynamics.Propagation.RegionFlow
@@ -2382,6 +2387,7 @@ public import QICLean.ManyBody.Hamiltonian.PlaneLocality
 public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
 public import QICLean.ManyBody.Hamiltonian.PositiveTerm
 public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
+public import QICLean.ManyBody.Hamiltonian.RangeClustering
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 public import QICLean.ManyBody.Hamiltonian.RotorNetwork
