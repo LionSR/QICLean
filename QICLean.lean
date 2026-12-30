@@ -622,6 +622,7 @@ public import QICLean.Analysis.Real.IntervalSineThreshold
 public import QICLean.Analysis.Real.IntervalSineWeights
 public import QICLean.Analysis.Real.IsingInformation
 public import QICLean.Analysis.Real.IteratedPowerDepth
+public import QICLean.Analysis.Real.LatticeGrowth
 public import QICLean.Analysis.Real.LocalityIntegral
 public import QICLean.Analysis.Real.LocalizationModulus
 public import QICLean.Analysis.Real.LogClipping
@@ -630,6 +631,7 @@ public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
+public import QICLean.Analysis.Real.ModulusLimits
 public import QICLean.Analysis.Real.OptimizedPureTraceError
 public import QICLean.Analysis.Real.OverlapAsymptotics
 public import QICLean.Analysis.Real.OverlapChord
@@ -644,6 +646,7 @@ public import QICLean.Analysis.Real.PinskerRemainder
 public import QICLean.Analysis.Real.PolarizationBounds
 public import QICLean.Analysis.Real.PolynomialGrowth
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
+public import QICLean.Analysis.Real.PowerAsymptotics
 public import QICLean.Analysis.Real.PowerExponential
 public import QICLean.Analysis.Real.PowerMeanCosh
 public import QICLean.Analysis.Real.PowerTail
@@ -664,6 +667,7 @@ public import QICLean.Analysis.Real.Specht
 public import QICLean.Analysis.Real.SpechtComparison
 public import QICLean.Analysis.Real.SpechtDual
 public import QICLean.Analysis.Real.SpechtExpansion
+public import QICLean.Analysis.Real.SphereTail
 public import QICLean.Analysis.Real.SpinPair
 public import QICLean.Analysis.Real.StretchedBallKernel
 public import QICLean.Analysis.Real.StretchedExponential
@@ -1866,10 +1870,12 @@ public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.IsingLocalization
 public import QICLean.ManyBody.Dynamics.IsingStar
 public import QICLean.ManyBody.Dynamics.LatticeGrowth
+public import QICLean.ManyBody.Dynamics.LatticeLocalization
 public import QICLean.ManyBody.Dynamics.LocalInteraction
 public import QICLean.ManyBody.Dynamics.LocalInteractionOperations
 public import QICLean.ManyBody.Dynamics.LocalProductFormula
 public import QICLean.ManyBody.Dynamics.LocalProgram
+public import QICLean.ManyBody.Dynamics.LocalizationTime
 public import QICLean.ManyBody.Dynamics.LocalizedPath
 public import QICLean.ManyBody.Dynamics.MetricGraph
 public import QICLean.ManyBody.Dynamics.MissingBonds
@@ -1877,6 +1883,7 @@ public import QICLean.ManyBody.Dynamics.Multiscale.LengthDecay
 public import QICLean.ManyBody.Dynamics.Multiscale.Localizing
 public import QICLean.ManyBody.Dynamics.Multiscale.Step
 public import QICLean.ManyBody.Dynamics.MultiscalePropagation
+public import QICLean.ManyBody.Dynamics.NonsummableDecay
 public import QICLean.ManyBody.Dynamics.ObservableError.CommutatorGrowth
 public import QICLean.ManyBody.Dynamics.ObservableError.Cost
 public import QICLean.ManyBody.Dynamics.ObservableError.Cutoff
@@ -1890,6 +1897,7 @@ public import QICLean.ManyBody.Dynamics.ObservableError.UniformSweep
 public import QICLean.ManyBody.Dynamics.OneDimensionalImaginaryTime
 public import QICLean.ManyBody.Dynamics.OperatorGrowth
 public import QICLean.ManyBody.Dynamics.OperatorWeight
+public import QICLean.ManyBody.Dynamics.OptimalPowerDecay
 public import QICLean.ManyBody.Dynamics.OptimalSignal
 public import QICLean.ManyBody.Dynamics.OrderedLocality
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
@@ -1907,6 +1915,7 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.ProfileInteraction
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 public import QICLean.ManyBody.Dynamics.PolynomialPropagation
 public import QICLean.ManyBody.Dynamics.PolynomialStability
+public import QICLean.ManyBody.Dynamics.PowerBoxes
 public import QICLean.ManyBody.Dynamics.PowerDecay
 public import QICLean.ManyBody.Dynamics.PowerLocalization
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
@@ -2313,6 +2322,7 @@ public import QICLean.ManyBody.Sites.JointFluctuation
 public import QICLean.ManyBody.Sites.Lattice.ActiveAxes
 public import QICLean.ManyBody.Sites.Lattice.BoundarySmoothing
 public import QICLean.ManyBody.Sites.Lattice.BoxCrossing
+public import QICLean.ManyBody.Sites.Lattice.BoxSums
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
 public import QICLean.ManyBody.Sites.Lattice.ChainCut
@@ -2323,6 +2333,7 @@ public import QICLean.ManyBody.Sites.Lattice.CubeSupports
 public import QICLean.ManyBody.Sites.Lattice.CutSeparator
 public import QICLean.ManyBody.Sites.Lattice.Diamond
 public import QICLean.ManyBody.Sites.Lattice.Edge
+public import QICLean.ManyBody.Sites.Lattice.ExteriorSum
 public import QICLean.ManyBody.Sites.Lattice.IncidentCount
 public import QICLean.ManyBody.Sites.Lattice.IntegerBox
 public import QICLean.ManyBody.Sites.Lattice.IntegerBoxGraph
