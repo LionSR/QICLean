@@ -1,0 +1,189 @@
+\subsection{The gap between two optimized responses}
+\label{sec:odd_response}
+
+On a pair graph with common site budget let $A_k$ be the maximum
+of the sum of local derivative norms and $M_k$ the maximum norm
+of the derivative of the sum. Thus $A_k$ uses termwise conservation
+and $M_k$ uses global conservation. Assume $k\ge1$ and use
+Hermitian terms. Both optima are halved for positive terms.
+The quantity studied here is a comparison of optima.
+There is no claim that cancellations in a fixed interaction
+are bounded by this ratio.
+
+\begin{lemma}[Alternating starts in a permutation orbit]
+    \label{lem:orbit_alternation}
+    \lean{Equiv.Perm.IsOrbitBlock, Equiv.Perm.iterate_mem_of_closed, Equiv.Perm.exists_orbitBlock,
+        Equiv.Perm.IsOrbitBlock.starts, Equiv.Perm.IsOrbitBlock.starts_subset,
+        Equiv.Perm.IsOrbitBlock.starts_card, Equiv.Perm.IsOrbitBlock.starts_disjoint,
+        Equiv.Perm.IsOrbitBlock.starts_free, Equiv.Perm.IsOrbitBlock.split_even,
+        Equiv.Perm.IsOrbitBlock.split_odd}
+    \leanok
+    Every nonempty finite invariant set of a permutation $\sigma$
+    splits into an orbit and an invariant remainder. On an even
+    orbit, the starts of edges $x\to\sigma x$ are the disjoint
+    union of two sets, each containing no consecutive starts.
+    On an odd orbit the same holds after removing any one start.
+\end{lemma}
+\begin{proof}\leanok
+    Iterate from any point up to its least positive period.
+    The iterates before the return are distinct, whatever the
+    starting point in that orbit. Take every second iterate
+    and its one-step shift. In the odd case start just after
+    the omitted point. The two sets are disjoint by parity,
+    and counting gives the assertion.
+\end{proof}
+
+\begin{lemma}[A signed constraint on odd cycles]
+    \label{lem:odd_variation}
+    \lean{Real.odd_variation_le, Real.cycleExcess, Real.cycleExcess_nonneg,
+        Real.cycleExcess_le_iff, Real.cycleExcess_le, Real.IsCycleBound,
+        Real.isCycleBound_reciprocal}
+    \leanok
+    Suppose $2p+1$ real numbers $a_i$ sum to zero.
+    Let $w_i=|a_i|^k$, $S=\sum_i w_i$ and assume
+    $0\le w_i\le M$, $S-w_i\le2M$ for each $i$.
+    For $p\le1$ one has $S\le2M$. For $p\ge2$,
+    \[
+       S\le2(1+g_{p,k})M,\qquad
+       g_{p,k}=\frac1{p(1+(1+1/p)^k)}
+        \le\frac1{2p+k}\le\frac1{k+4}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Split by sign into a group of size at most $p$ and a group
+    of size at least $p+1$. Their total absolute lengths agree.
+    If the smaller group has at most one element, the larger
+    group's sum of powers is at most the power of its total length,
+    giving the first assertion. Otherwise let $t=\min_i |a_i|$.
+    The larger group pays at least $(p+1)t^k$.
+    By the power mean inequality the smaller group pays at least
+    $p(1+1/p)^k t^k$. Thus
+    \[
+       (1+1/g_{p,k})t^k\le S\le 2M+t^k .
+    \]
+    Eliminate $t$ and apply Bernoulli's inequality.
+\end{proof}
+
+\begin{theorem}[Rounding variation of the field]
+    \label{thm:cycle_rounding}
+    \lean{Equiv.Perm.IsOrbitBlock.exists_rounding, Equiv.Perm.exists_variation_matching,
+        Incidence.Packing.exists_power_matching, Incidence.Packing.sum_power_le_matching,
+        Incidence.Packing.sum_power_le_reciprocal, ManyBody.Wire.exists_pair_response_comparison,
+        ManyBody.Wire.HasResponseExcess, ManyBody.Wire.HasResponseExcess.bounds,
+        ManyBody.Wire.HasResponseExcess.le}
+    \leanok
+    \uses{lem:orbit_alternation,lem:odd_variation,lem:pair_rounding,
+        thm:full_pair_response,thm:profile_opt}
+    For every $g\ge0$ dominating $g_{p,k}$ for all $p\ge2$,
+    \[
+         M_k\le A_k\le(1+g)M_k .
+    \]
+    In particular one can take $g=1/(k+4)$, independently of the
+    graph, the number of sites, the budget, and the real field.
+    The result includes loops, parallel labels and empty supports.
+\end{theorem}
+\begin{proof}\leanok
+    On each permutation orbit maximize the matching weight $M$ on
+    nonconsecutive starts. The signed changes $f_x-f_{\sigma x}$
+    sum to zero. Two matchings cover the even case. On an odd
+    orbit the same cover after deleting any edge gives
+    $S-w_i\le2M$, so Lemma~\ref{lem:odd_variation} applies.
+    The chosen starts unite to a matching with reward at least the
+    total directed weight divided by $2(1+g)$.
+    In Lemma~\ref{lem:pair_rounding} give both orientations the
+    same weight $|f_x-f_y|^k$, doubling the fractional objective.
+    Relabel the matching by original terms. This proves the upper
+    bound. The maximizing integral matching gives the lower bound
+    by feasibility of its packing.
+\end{proof}
+
+\begin{theorem}[Sharp cycles and the five-site extremizer]
+    \label{thm:staircase_response}
+    \lean{Incidence.Staircase.edge, Incidence.Staircase.slope, Incidence.Staircase.profile,
+        Incidence.Staircase.rising, Incidence.Staircase.mem_rising,
+        Incidence.Staircase.card_rising, Incidence.Staircase.rotate_ne,
+        Incidence.Staircase.edge_card, Incidence.Staircase.slope_ge_one,
+        Incidence.Staircase.change, Incidence.Staircase.reward, Incidence.Staircase.matched,
+        Incidence.Staircase.matched_pos, Incidence.Staircase.sum_reward,
+        Incidence.Staircase.total_reward, Incidence.Staircase.cycleExcess_mul_matched,
+        Incidence.Staircase.sum_le_matched, Incidence.Staircase.matchingValue_eq,
+        Incidence.Staircase.price, Incidence.Staircase.price_nonneg,
+        Incidence.Staircase.reward_eq_prices, Incidence.Staircase.cover,
+        Incidence.Staircase.half_load, Incidence.Staircase.half_packing,
+        Incidence.Staircase.fractional_eq, ManyBody.Wire.staircase_excess,
+        ManyBody.Wire.five_cycle_optima, ManyBody.Wire.responseExcesses,
+        ManyBody.Wire.worstExcess, ManyBody.Wire.cycleExcess_mem,
+        ManyBody.Wire.responseExcesses_le, ManyBody.Wire.isLUB_worstExcess,
+        ManyBody.Wire.worstExcess_bounds, ManyBody.Wire.isGreatest_responseExcesses_one,
+        ManyBody.Wire.worstExcess_one}
+    \leanok
+    \uses{thm:cycle_rounding,lem:site_price,thm:full_pair_response}
+    On $4m+1$ sites, $m\ge1$, use a cyclic chain with unit site
+    budget. Starting at zero, let the field rise in $2m$ steps of
+    size $b=1+1/(2m)$ and fall in $2m+1$ steps of size one.
+    The exact optima are
+    \[
+      M_k=m(1+b^k),\qquad
+      A_k=M_k+\tfrac12=(1+g_{2m,k})M_k .
+    \]
+    Define $G_k$ as the supremum of $A_k/M_k-1$ over all finite
+    pair graphs and real fields with unit site budget and $M_k>0$.
+    Thus $g_{2m,k}\le G_k\le1/(k+4)$.
+    At $k=1$, the five-cycle gives $M_1=5/2$ and $A_1=3$, so
+    the exact maximum excess is $G_1=1/5$.
+\end{theorem}
+\begin{proof}\leanok
+    At most $2m$ edges fit. The rising edges use only $2m+1$
+    vertices, permitting at most $m$ of them. This gives the
+    stated upper bound on $M_k$. After removing the last falling
+    edge, the two alternating matchings have combined weight twice
+    this bound. Fractionally assign half weight to each edge.
+    Put price $b^k-1/2$ at odd sites on the rising arc and
+    $1/2$ elsewhere, numbering from zero. The prices on each
+    edge add to its exact reward. Every site is saturated, proving
+    optimality by duality.
+\end{proof}
+
+
+\begin{theorem}[Exact large-order coefficient]
+    \label{thm:cycle_limit}
+    \lean{Real.exists_cycle_constant, Real.cycleConstant, Real.cycleConstant_eq,
+        Real.cycleConstant_pos, Real.cycleConstant_unique, Real.cycleConstant_max,
+        Real.pow_one_add_div_le_exp, Real.isCycleBound_of_tangent, Real.cycleTangent,
+        Real.isCycleBound_tangent, Real.cycleSize, Real.cycleSize_pos, Real.cycleSize_bounds,
+        Real.cycleExcess_lower, Real.tendsto_cycleTangent, Real.tendsto_cycle_lower,
+        ManyBody.Wire.worstExcess_sandwich, ManyBody.Wire.tendsto_excess_of_between,
+        ManyBody.Wire.tendsto_worstExcess, ManyBody.Wire.tendsto_staircase_excess}
+    \leanok
+    \uses{thm:cycle_rounding,thm:staircase_response}
+    Let $c>0$ solve $c\exp(1+c)=1$, equivalently
+    $c=W(1/e)$, and put $a=1+c$.
+    This is the unique positive solution, and
+    $\max_x x/(1+\exp x)=c$. Then
+    \[
+       \lim_{k\to\infty}kG_k=c .
+    \]
+    More precisely, set $m_k=\lfloor k/(2a)\rfloor+1$ and $n=k-1$.
+    For $k>1$,
+    \[
+       \frac{c}{k+2a}\le g_{2m_k,k}\le G_k
+       \le\min\left\{\frac1{k+4},\frac1{k(1+a/n)^n}\right\}.
+    \]
+    The same scaled limit holds for every sequence between the
+    staircase lower examples and the supremum.
+\end{theorem}
+\begin{proof}\leanok
+    The scalar equation follows from continuity and strict
+    monotonicity on the positive axis. The tangent of the exponential
+    at $a$ gives the claimed maximum, attained at $a$.
+    For $b>0$ with $(n(b-1)-1)b^n\le1$, the power tangent gives
+    \[
+       1+(1+1/p)^{n+1}
+          \ge 1+(n+1)(1+1/p)b^n-nb^{n+1}
+          \ge (n+1)b^n/p .
+    \]
+    Take $b=1+a/n$, which qualifies since $cb^n\le c\exp a=1$.
+    Conversely $p=2m_k$ satisfies $k<pa\le k+2a$, giving
+    $(1+1/p)^k\le\exp a$. Substitute in $g_{p,k}$.
+    The two bounds after multiplication by $k$ tend to $c$.
+\end{proof}

@@ -37,6 +37,7 @@ public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 public import QICLean.Algebra.Cohomology.StabilizerTransition
 public import QICLean.Algebra.Cohomology.SymmetryParity
 public import QICLean.Algebra.Combinatorics.ActiveAxes
+public import QICLean.Algebra.Combinatorics.AlternatingOrbit
 public import QICLean.Algebra.Combinatorics.AxesCount
 public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 public import QICLean.Algebra.Combinatorics.BinaryRearrangement
@@ -542,6 +543,11 @@ public import QICLean.Analysis.Optimization.CompactSimplexAffineSaddle
 public import QICLean.Analysis.Optimization.CompactTraceTesterMinimax
 public import QICLean.Analysis.Optimization.ConicProgram
 public import QICLean.Analysis.Optimization.ConvexVarianceRadius
+public import QICLean.Analysis.Optimization.Cycle.AlternatingSteps
+public import QICLean.Analysis.Optimization.Cycle.Rounding
+public import QICLean.Analysis.Optimization.Cycle.Staircase
+public import QICLean.Analysis.Optimization.Cycle.StepWeights
+public import QICLean.Analysis.Optimization.Cycle.WeightedPairs
 public import QICLean.Analysis.Optimization.DensitySimplex
 public import QICLean.Analysis.Optimization.DisjointTerms
 public import QICLean.Analysis.Optimization.FiniteSpikeCenter
@@ -668,7 +674,9 @@ public import QICLean.Analysis.Real.ConeBaseNorm
 public import QICLean.Analysis.Real.ConeBaseNormContraction
 public import QICLean.Analysis.Real.ConeBaseNormSharpness
 public import QICLean.Analysis.Real.CubicExponential
+public import QICLean.Analysis.Real.CycleCost
 public import QICLean.Analysis.Real.CycleLaplacianFourier
+public import QICLean.Analysis.Real.CycleTangent
 public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.DistinguishabilityNorm
 public import QICLean.Analysis.Real.EffectiveField
@@ -714,6 +722,7 @@ public import QICLean.Analysis.Real.MedianCost
 public import QICLean.Analysis.Real.MedianPairs
 public import QICLean.Analysis.Real.MedianReversal
 public import QICLean.Analysis.Real.ModulusLimits
+public import QICLean.Analysis.Real.OddVariation
 public import QICLean.Analysis.Real.OffsetRate
 public import QICLean.Analysis.Real.OptimizedPureTraceError
 public import QICLean.Analysis.Real.OverlapAsymptotics
@@ -731,6 +740,7 @@ public import QICLean.Analysis.Real.PolynomialGrowth
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 public import QICLean.Analysis.Real.PositiveSpeed
 public import QICLean.Analysis.Real.PowerAsymptotics
+public import QICLean.Analysis.Real.PowerCostLimit
 public import QICLean.Analysis.Real.PowerExponential
 public import QICLean.Analysis.Real.PowerIncrement
 public import QICLean.Analysis.Real.PowerMeanCosh
@@ -1989,11 +1999,14 @@ public import QICLean.ManyBody.ChargeTransport.MovePacking
 public import QICLean.ManyBody.ChargeTransport.OptimalCollar
 public import QICLean.ManyBody.ChargeTransport.OptimalMoment
 public import QICLean.ManyBody.ChargeTransport.OptimalProfile
+public import QICLean.ManyBody.ChargeTransport.PairExcess
 public import QICLean.ManyBody.ChargeTransport.PairResponse
 public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.PhaseDiameter
 public import QICLean.ManyBody.ChargeTransport.RapidTransport
 public import QICLean.ManyBody.ChargeTransport.RegionalIndex
+public import QICLean.ManyBody.ChargeTransport.ResponseGap
+public import QICLean.ManyBody.ChargeTransport.ResponseGapLimit
 public import QICLean.ManyBody.ChargeTransport.SectorResponse
 public import QICLean.ManyBody.ChargeTransport.StripFlow
 public import QICLean.ManyBody.ChargeTransport.StructureFactor
