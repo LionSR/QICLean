@@ -1,0 +1,212 @@
+\section{Sharp thermal decoupling away from equilibrium}
+\label{sec:thermal_triangle}
+
+An error in the free energy has less influence on the worst allowed
+distance to independence at a large coupling budget. We first prove
+a three-state inequality, then show that its constants are necessary
+even for a pair of classical spins. Throughout this section $t,a\ge0$
+and trace norms are unhalved.
+
+\begin{definition}[Centered cost of increasing a field]
+    \label{def:triangle_cost}
+    \lean{Real.tiltPenalty, Real.tiltPenalty_zero}
+    \leanok
+    \uses{def:thermal_tilt_probability}
+    For $0\le q\le1$, write
+    \[
+       C(q,t,a)=\log Z(q,2(t+a))-\log Z(q,2t)-2qa .
+    \]
+    In particular $C(q,t,0)=0$.
+\end{definition}
+
+\begin{lemma}[Three states, one test]
+    \label{lem:triangle_test}
+    \lean{Real.binaryPartition_tilt, Real.binaryTilt_add, Real.one_sub_binaryTilt,
+        Real.monotone_binaryTilt, Real.le_binaryTilt, tiltPenalty_binary_lower,
+        Matrix.exists_tiltPenalty_traceNorm}
+    \leanok
+    \uses{def:triangle_cost, def:quantum_relative_entropy}
+    Let $\rho,\tau,\sigma$ be states with nested supports in that order.
+    Write $d=\|\rho-\tau\|_1$. Suppose
+    \[
+       D(\rho\|\sigma)\le E,\qquad
+       D(\rho\|\tau)+D(\tau\|\sigma)\le E+td .
+    \]
+    Then a single $q\in[0,1]$ satisfies $da-C(q,t,a)\le E$ for all $a\ge0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:vajda_test, lem:vajda_affine}
+    Measure the positive part of $\rho-\tau$ on all three states,
+    giving probabilities $p,q,z$ with $2(p-q)=d$. Use the binary bound
+    $D_2(x\|y)\ge wx-\log Z(y,w)$. If $z\le T_{2t}(q)$, apply it
+    to $(p,z)$ at $w=2a$. Increase $z$ to $T_{2t}(q)$ inside $Z$
+    and use $Z(T_u(q),v)=Z(q,u+v)/Z(q,u)$.
+    If $z\ge T_{2t}(q)$, test $(p,q)$ at $2(t+a)$ and $(q,z)$ at
+    $-2t$, then subtract $td$. Now $Z(z,-2t)\le 1/Z(q,2t)$.
+    Both calculations give the same expression. The formulas include
+    the endpoints by support inclusion. The tilt is increasing in
+    its field, has complement $(1-q)/Z(q,u)$, and composes by addition.
+\end{proof}
+
+\begin{definition}[Optimal prior and cost]
+    \label{def:triangle_max}
+    \lean{Real.partitionRoot, Real.tiltWeight, Real.tiltCost, Real.tiltCost_zero}
+    \leanok
+    \uses{def:triangle_cost, def:thermal_specht}
+    Set $x=e^{2t}-1$, $y=e^{2(t+a)}-1$, $m=e^{2t}m_0(2a)$,
+    where $m_0(w)=(e^w-1)/w$ with value $1$ at zero. For $a>0$ put
+    \[
+       q_*=\frac{2(m-1)}{x+y+\sqrt{(x-y)^2+4xym}},\qquad
+       C_*(t,a)=C(q_*,t,a).
+    \]
+    Set $C_*(t,0)=0$.
+\end{definition}
+
+\begin{theorem}[Exact affine cost]
+    \label{thm:triangle_max}
+    \lean{Real.expSecant_strict, Real.partitionRoot_spec, Real.tiltWeight_spec,
+        Real.tiltPenalty_add_le_tiltCost, Real.tiltPenalty_le_tiltCost,
+        Real.tiltCost_zero_field, Matrix.traceNorm_sub_mul_le_tiltCost}
+    \leanok
+    \uses{def:triangle_max, lem:triangle_test}
+    The states of Lemma~\ref{lem:triangle_test} satisfy $da-E\le C_*(t,a)$.
+    At zero field $C_*(0,a)=F(2a)$. For $a>0$ the prior is interior and
+    \[
+       C(q,t,a)+\frac{2ax(q-q_*)^2}{1+xq}\le C_*(t,a).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:vajda_optimal_tilt, thm:thermal_tilt}
+    The strict inequalities $1<m_0(2a)<e^{2a}$ put $m$ strictly
+    between $1$ and $(1+x)(1+y)$. The root solves
+    $(1+xq_*)(1+yq_*)=m$, also when $x=0$.
+    Apply $\log z\le z-1$ to the ratio of the two partition quotients
+    at $q$ and $q_*$. This gives
+    \[
+      C(q,t,a)-C(q_*,t,a)
+      \le(q-q_*)\left(\frac{y-x}{(1+xq)(1+yq_*)}-2a\right).
+    \]
+    Substitute $y-x=2am$ to obtain the remainder. At $t=0$
+    the maximizing partition function is precisely $m_0(2a)$.
+\end{proof}
+
+
+\begin{lemma}[Matching quadratic estimates]
+    \label{lem:triangle_curvature}
+    \lean{Real.tanh_half_eq_exp_sub_div, Real.tanh_sub_binaryTilt,
+        Real.binaryTilt_sub_le_tanh, Real.continuousAt_tiltPenalty,
+        Real.hasDerivAt_tiltPenalty, Real.tiltPenalty_le_log_cosh,
+        Real.one_sub_tanh_sq_eq_inv_cosh_sq, Real.binaryGibbsCost_le_of_ge,
+        Real.tiltPenalty_le_quadratic, Real.tiltPenalty_le_logSpecht,
+        Real.tiltCost_le_quadratic, Real.tiltPenalty_complementary,
+        Real.div_cosh_sq_le_binaryGibbsCost, Real.quadratic_le_tiltCost,
+        Real.tendsto_tiltCost_remainder, Real.tiltCost_le_quadratic_iff}
+    \leanok
+    \uses{def:triangle_max}
+    Write $u=t/2$ and $b_t=2\tanh u$. Then
+    \[
+       \frac{a^2}{2\cosh^2(u+a)}
+       \le C_*(t,a)-b_ta
+       \le \frac{a^2}{2\cosh^2 u}.
+    \]
+    The quotient by $a^2$ tends to $1/(2\cosh^2 u)$ as $a\downarrow0$.
+    Also $C(q,t,a)-b_ta\le F(2a)$, and $C$ is continuous in $q$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:triangle_max, thm:thermal_tilt}
+    Direct differentiation gives $\partial_a C=2(T_{2(t+a)}(q)-q)$.
+    The identity
+    \[
+      \tanh(t/2)-(T_{2t}(q)-q)=
+        \frac{(e^t-1)(1-(e^t+1)q)^2}{(e^t+1)Z(q,2t)}
+    \]
+    bounds this derivative by $2\tanh((t+a)/2)$. Integration yields
+    $C\le4(\log\cosh(u+a/2)-\log\cosh u)$. The second derivative
+    of $\log\cosh$ decreases on the positive half-line, giving the upper
+    estimate. The lower estimate uses $q=(e^t+1)^{-1}$, for which
+    $C-b_ta=\log\cosh(u+a)-\log\cosh u-a\tanh u$.
+    For the Specht comparison split the increment at the tilted prior
+    $T_{2t}(q)$ and apply the zero-field bound to that prior.
+\end{proof}
+
+\begin{definition}[Attainable pairs]
+    \label{def:triangle_pairs}
+    \lean{ManyBody.IsThermalPair}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:quantum_relative_entropy}
+    For a cut $A$, a state $\rho$ and $H=L+K+N$ with $L,N$ supported
+    in $A,A^c$, take any $t\ge|\beta|\|K-c1\|$. Write
+    $\sigma=\sigma_{\beta,H}$ and $\tau=\rho_A\otimes\rho_{A^c}$.
+    The pair $(d,E)=(\|\rho-\tau\|_1,D(\rho\|\sigma))$ is attainable
+    at budget $t$. We allow all finite spin systems.
+\end{definition}
+
+\begin{theorem}[Robust decoupling]
+    \label{thm:triangle_decoupling}
+    \lean{Real.le_tanh_add_sqrt_of_tiltPenalty, Matrix.traceNorm_sub_le_tanh_add_sqrt,
+        Matrix.vajda_sub_tanh_le, ManyBody.quantumRelativeEntropy_productOfMarginals_balance,
+        ManyBody.exists_tiltPenalty_productOfMarginals,
+        ManyBody.traceNorm_productOfMarginals_sub_le_tanh_add_sqrt,
+        ManyBody.vajda_productOfMarginals_sub_tanh_le,
+        ManyBody.IsThermalPair.bounds, ManyBody.IsThermalPair.affine,
+        ManyBody.IsThermalPair.distance}
+    \leanok
+    \uses{def:triangle_pairs, def:vajda, def:triangle_max}
+    Every attainable pair has $0\le d<2$, $E\ge0$, $da-E\le C_*(t,a)$ and
+    \[
+       d\le 2\tanh(t/2)+\frac{\sqrt{2E}}{\cosh(t/2)},\qquad
+       V\bigl(\max(0,d-2\tanh(t/2))\bigr)\le E .
+    \]
+    These conclusions also hold under the hypotheses of
+    Lemma~\ref{lem:triangle_test}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_decoupling, lem:triangle_test, thm:triangle_max,
+        lem:triangle_curvature, thm:vajda_sharp}
+    The free-energy identity gives the second premise of the
+    three-state test, since only the centered coupling contributes to
+    the energy difference. Optimize the quadratic cost at
+    $a=\max(0,d-2\tanh(t/2))\cosh^2(t/2)$. Optimize the Specht
+    comparison using the variational formula for $V$.
+\end{proof}
+
+\begin{lemma}[Two temperatures of one bond]
+    \label{lem:triangle_bond}
+    \lean{ManyBody.trace_gibbsState_mul_projection,
+        ManyBody.quantumRelativeEntropy_gibbsState_projection,
+        ManyBody.SumBond.thermalPair, ManyBody.SumBond.thermalPair_tilt}
+    \leanok
+    \uses{def:triangle_pairs, def:thermal_sum_bond, def:thermal_tilt_probability}
+    For $q=m/n$ and any $w\in\R$ the following pair is attainable
+    \begin{align*}
+      d&=2|T_w(q)-q|,\\
+      E&=(w-2t)T_w(q)-\log Z(q,w)+\log Z(q,2t).
+    \end{align*}
+    In particular $w=2(t+a)$ gives $da-E=C(q,t,a)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_bond_response, lem:thermal_reflection}
+    Use the same norm-one sum bond at inverse temperatures $w/2$ and
+    $t$. The occupation of its projection is $T_w(q)$ at the first
+    temperature. Evaluate the entropy difference with the two partition
+    functions. The input marginals remain uniform throughout.
+\end{proof}
+
+\begin{theorem}[Optimal constants at each field]
+    \label{thm:triangle_sharp}
+    \lean{Real.mul_sub_le_of_le_sqrt, ManyBody.thermalPair_affine_iff,
+        ManyBody.thermalPair_distance_iff}
+    \leanok
+    \uses{def:triangle_pairs, def:triangle_max}
+    A constant $c$ bounds $da-E$ for every attainable pair exactly when
+    $c\ge C_*(t,a)$. For $b\ge0$, the estimate $d\le2\tanh(t/2)+b\sqrt{2E}$
+    holds for every attainable pair exactly when $b\ge1/\cosh(t/2)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:triangle_decoupling, lem:triangle_bond, lem:triangle_curvature}
+    Approximate the optimal prior by rational degeneracies. This gives
+    necessity for the affine bound. Completing the square in $\sqrt{2E}$
+    shows that any admissible $b$ gives the affine bound with
+    $c=2a\tanh(t/2)+b^2a^2/2$. The small-slope limit gives necessity.
+    Sufficiency follows from robust decoupling.
+\end{proof}

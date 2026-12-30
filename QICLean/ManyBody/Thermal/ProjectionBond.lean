@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Thermal.IndependentBlocks
-public import QICLean.Analysis.Real.BinaryTilt
+public import QICLean.Analysis.Real.TiltResponse
 public import QICLean.ManyBody.Entropy.GibbsMarkov.MarginalExtension
 import QICLean.Analysis.Exponential.Involution
 import QICLean.ManyBody.Thermal.GeneralizedCovariance
@@ -53,21 +53,29 @@ theorem trace_exp_smul_projection (w : ℝ) :
 
 include hp
 
+/-- Thermal occupation of a projection as a binary tilt. -/
+theorem trace_gibbsState_mul_projection (w : ℝ) :
+    (gibbsState (-w) P * P).trace.re = Real.binaryTilt p w := by
+  have hd : (Fintype.card n : ℝ) ≠ 0 := by positivity
+  have hz := (Real.binaryPartition_pos hp w).ne'
+  unfold Real.binaryTilt
+  unfold gibbsState
+  dsimp only
+  rw [neg_neg, trace_exp_smul_projection hP hs ht, hP.exp_smul_of_idempotent hs,
+    Matrix.smul_mul, Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul, hs, trace_smul,
+    trace_add, trace_smul, Complex.smul_re, Complex.add_re, Complex.smul_re,
+    smul_eq_mul, smul_eq_mul, ht]
+  field_simp
+  ring
+
 /-- Entropy deficit for a thermal projection of any rank. -/
 theorem vonNeumannEntropy_gibbsState_projection (w : ℝ) :
     vonNeumannEntropy (gibbsState (-w) P) (gibbsState_isHermitian (-w) hP) =
       Real.log (Fintype.card n) - Real.binaryTiltInformation p w := by
   have hd : (Fintype.card n : ℝ) ≠ 0 := by positivity
   have hz := (Real.binaryPartition_pos hp w).ne'
-  have he : (gibbsState (-w) P * P).trace.re = p * Real.exp w / Real.binaryPartition p w := by
-    unfold gibbsState
-    dsimp only
-    rw [neg_neg, trace_exp_smul_projection hP hs ht, hP.exp_smul_of_idempotent hs,
-      Matrix.smul_mul, Matrix.add_mul, Matrix.one_mul, Matrix.smul_mul, hs, trace_smul,
-      trace_add, trace_smul, Complex.smul_re, Complex.add_re, Complex.smul_re,
-      smul_eq_mul, smul_eq_mul, ht]
-    field_simp
-    ring
+  have he := trace_gibbsState_mul_projection hP hs ht hp w
+  unfold Real.binaryTilt at he
   have h := freeEnergy_gibbsState_eq_neg_log (-w) hP
   rw [freeEnergy, he, neg_neg, trace_exp_smul_projection hP hs ht, Real.log_mul hd hz] at h
   rw [Real.binaryTiltInformation, mul_div_assoc]

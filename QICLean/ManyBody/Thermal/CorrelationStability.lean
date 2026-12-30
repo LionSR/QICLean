@@ -85,6 +85,27 @@ theorem quantumRelativeEntropy_productOfMarginals_le_logSpecht
     (hK.smul (IsSelfAdjoint.all β)) (β * c)
   rwa [mul_smul, ← smul_sub, norm_smul, Real.norm_eq_abs] at h
 
+/-- **Discounted entropy triangle across a cut.** The excess over
+the direct relative entropy is paid for only by the centered coupling. -/
+theorem quantumRelativeEntropy_productOfMarginals_balance
+    (hρ : ρ.PosSemidef) (ht : ρ.trace = 1) {c t : ℝ} (hK : |β| * ‖K - c • (1 : Op)‖ ≤ t) :
+    let σ := gibbsState β H
+    let τ := productOfMarginals ρ A Aᶜ
+    quantumRelativeEntropy ρ τ + quantumRelativeEntropy τ σ ≤
+      quantumRelativeEntropy ρ σ + t * traceNorm (ρ - τ) := by
+  have ht' := trace_productOfMarginals disjoint_compl_right (union_compl A) ht
+  have hi := stateMutualInformation_add_relativeEntropy_eq disjoint_compl_right
+    (union_compl A) hL hR hH he β hρ ht
+  rw [stateMutualInformation_eq_quantumRelativeEntropy hρ A] at hi
+  dsimp only
+  rw [traceNorm_sub_comm]
+  refine hi.trans_le (add_le_add le_rfl ((le_abs_self _).trans ?_))
+  rw [abs_mul]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right hK (traceNorm_nonneg _))
+  rw [mul_assoc]
+  exact mul_le_mul_of_nonneg_left (abs_re_trace_mul_sub_le (ht'.trans ht.symm) K c)
+    (abs_nonneg _)
+
 /-- A joint nonlinear constraint off equilibrium. The two distances
 measure the error of replacing the state by its product marginals
 and the error of replacing that product by thermal equilibrium. -/
@@ -99,12 +120,11 @@ theorem vajda_productOfMarginals_add_le (hρ : ρ.PosSemidef) (ht : ρ.trace = 1
     (productOfMarginals_posSemidef disjoint_compl_right (union_compl A) hρ)
     ht' hs.posSemidef (gibbsState_trace β hH) (hs.ker_le_any _)
   have hb := add_le_add (vajda_le_stateMutualInformation hρ ht A) h₂
-  have hi := stateMutualInformation_add_relativeEntropy_eq disjoint_compl_right
-    (union_compl A) hL hR hH he β hρ ht
-  refine hb.trans (hi.trans_le (add_le_add le_rfl ?_))
-  refine (le_abs_self _).trans ?_
-  rw [abs_mul, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (abs_re_trace_mul_sub_le (ht'.trans ht.symm) K c)
-    (abs_nonneg _)
+  rw [stateMutualInformation_eq_quantumRelativeEntropy hρ A] at hb
+  have hi := quantumRelativeEntropy_productOfMarginals_balance hL hR hH he β hρ ht
+    (c := c) le_rfl
+  dsimp only at hi
+  rw [traceNorm_sub_comm] at hi
+  exact hb.trans hi
 
 end ManyBody

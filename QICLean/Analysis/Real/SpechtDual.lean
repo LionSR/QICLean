@@ -35,7 +35,8 @@ noncomputable def spechtTilt (w : ℝ) : ℝ :=
 
 variable {w : ℝ}
 
-private theorem expSecant_strict (hw : 0 < w) :
+/-- The secant slope lies strictly between the endpoint derivatives. -/
+theorem expSecant_strict (hw : 0 < w) :
     1 < expSecant w ∧ expSecant w < exp w := by
   rw [expSecant, ite_eq_right hw.ne', lt_div_iff₀ hw, div_lt_iff₀ hw]
   have h := mul_lt_mul_of_pos_right (add_one_lt_exp (neg_ne_zero.mpr hw.ne')) (exp_pos w)

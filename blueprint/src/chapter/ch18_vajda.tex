@@ -42,7 +42,9 @@ curves have different optimizers.
 \begin{lemma}[Simultaneous binary test]
     \label{lem:vajda_test}
     \lean{binaryRelativeEntropy_le_quantumRelativeEntropy,
-        Matrix.exists_binary_relativeEntropy, Matrix.traceNorm_sub_lt_two_of_support}
+        Matrix.exists_traceNorm_effect, Matrix.effect_probability_mem,
+        Matrix.effect_relativeEntropy, Matrix.exists_binary_relativeEntropy,
+        Matrix.traceNorm_sub_lt_two_of_support}
     \leanok
     \uses{def:vajda_binary, def:trace_distance, def:quantum_relative_entropy}
     For every effect $P$ with $a=\tr(\rho P)$ and $b=\tr(\sigma P)$,
