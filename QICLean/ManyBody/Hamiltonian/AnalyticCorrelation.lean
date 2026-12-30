@@ -7,7 +7,7 @@ module
 
 public import QICLean.Analysis.Calculus.AnalyticClustering
 public import QICLean.ManyBody.Hamiltonian.ComplexBlocks
-import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.Spectral.Projection.ProjectionBounds
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.Abel
@@ -64,12 +64,6 @@ theorem correlationSignal_sub (μ : ℝ) (c : ℂ) (H P A B : M) (z : ℂ) :
     Matrix.mul_assoc, smul_sub]
   abel
 
-private theorem norm_left_le (hP : IsStarProjection P) (A : M) : ‖P * A‖ ≤ ‖A‖ :=
-  (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hP.norm_le)
-
-private theorem norm_right_le (hP : IsStarProjection P) (A : M) : ‖A * P‖ ≤ ‖A‖ :=
-  (norm_mul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hP.norm_le)
-
 theorem norm_correlationSignal_sub_le (hP : IsStarProjection P)
     (μ : ℝ) (c : ℂ) (H A B : M) (t : ℝ) :
     ‖correlationSignal μ c H P A B t - correlationSignal μ c H P A B (-↑t)‖ ≤
@@ -78,8 +72,8 @@ theorem norm_correlationSignal_sub_le (hP : IsStarProjection P)
   rw [correlationSignal_sub, ← Complex.ofReal_neg, complexTime_real, complexTime_real]
   refine (norm_sub_le _ _).trans ?_
   simp only [norm_smul, norm_complex_phase, Complex.ofReal_im, mul_zero, Real.exp_zero, one_mul]
-  exact add_le_add ((norm_right_le hP _).trans (norm_left_le hP _))
-    ((norm_right_le hP _).trans (norm_left_le hP _))
+  exact add_le_add ((norm_mul_projection_le _ hP).trans (norm_projection_mul_le _ hP))
+    ((norm_mul_projection_le _ hP).trans (norm_projection_mul_le _ hP))
 
 /-- Spectral decay of the analytic signal, down to half the difference between
 the gap and the width. Symmetrization in a flat band uses the whole gap. -/
@@ -94,7 +88,7 @@ theorem IsLowEnergyPatch.hasSpectralDecay_correlationSignal (hP : IsLowEnergyPat
   have ha : ‖Complex.exp (-z * μ * Complex.I) •
       (P * complexTime H A (-z) * (1 - P) * B * P)‖ ≤ D * Real.exp (-η * z.im) := by
     rw [norm_smul, norm_complex_phase, Complex.neg_im]
-    refine (mul_le_mul_of_nonneg_left ((norm_right_le hp _).trans
+    refine (mul_le_mul_of_nonneg_left ((norm_mul_projection_le _ hp).trans
       ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right
         (hP.norm_complexTime_in_le hH A hz) (norm_nonneg B)))) (Real.exp_pos _).le).trans ?_
     rw [← mul_assoc, ← mul_assoc, ← Real.exp_add]
@@ -106,9 +100,9 @@ theorem IsLowEnergyPatch.hasSpectralDecay_correlationSignal (hP : IsLowEnergyPat
   rcases hμ with ⟨rfl, hμ⟩ | ⟨rfl, rfl, rfl⟩
   · have hc := hP.norm_complexTime_mul_le hH (by linarith) A hz
     have h₁ := (norm_mul_le (P * B) (complexTime H A z * P)).trans
-      (mul_le_mul (norm_left_le hp B) hc (norm_nonneg _) (norm_nonneg _))
-    have h₂ := (norm_right_le hp _).trans ((norm_mul_le _ B).trans
-      (mul_le_mul_of_nonneg_right ((norm_left_le hp _).trans hc) (norm_nonneg B)))
+      (mul_le_mul (norm_projection_mul_le B hp) hc (norm_nonneg _) (norm_nonneg _))
+    have h₂ := (norm_mul_projection_le _ hp).trans ((norm_mul_le _ B).trans
+      (mul_le_mul_of_nonneg_right ((norm_projection_mul_le _ hp).trans hc) (norm_nonneg B)))
     have hb : ‖P * B * complexTime H A z * P - P * complexTime H A z * P * B * P‖ ≤
         2 * D * Real.exp (w * z.im) := by
       rw [mul_assoc (P * B), mul_assoc P (complexTime H A z) P]
@@ -123,7 +117,7 @@ theorem IsLowEnergyPatch.hasSpectralDecay_correlationSignal (hP : IsLowEnergyPat
     exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by
       linarith [mul_le_mul_of_nonneg_right hμ hz])) (by positivity)
   have hb : ‖P * B * ((1 - P) * complexTime H A z * P)‖ ≤ D * Real.exp (-η * z.im) := by
-    refine ((norm_mul_le _ _).trans (mul_le_mul (norm_left_le hp B)
+    refine ((norm_mul_le _ _).trans (mul_le_mul (norm_projection_mul_le B hp)
       (hP.norm_complexTime_out_le hH A hz) (norm_nonneg _) (norm_nonneg _))).trans ?_
     refine le_trans ?_ (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
       (show -γ * z.im ≤ -η * z.im by linarith [mul_le_mul_of_nonneg_right hγ hz])) hD)

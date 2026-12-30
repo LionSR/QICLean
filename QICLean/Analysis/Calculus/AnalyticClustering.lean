@@ -41,6 +41,42 @@ theorem stripPower_le_one (hη : 0 < η) (v : ℝ) : stripPower η v ≤ 1 := by
   unfold stripPower
   exact (div_le_one (by positivity)).mpr (le_sqrt_of_sq_le (by linarith [sq_nonneg v]))
 
+/-- At the balancing time the spectral damping equals the fractional power
+of the original amplitude. -/
+theorem balance_time (hη : 0 < η) (hC : 0 < C) (hC' : C ≤ 1) (v : ℝ) :
+    ∃ T : ℝ, 0 ≤ T ∧ C * exp (T * √(η ^ 2 + v ^ 2)) = 1 ∧
+      exp (-(T * η)) = C ^ stripPower η v := by
+  let ρ := √(η ^ 2 + v ^ 2)
+  have hp : 0 < ρ := by unfold ρ; positivity
+  refine ⟨-log C / ρ, div_nonneg (neg_nonneg.mpr (log_nonpos hC.le hC')) hp.le, ?_, ?_⟩
+  · change C * exp (-log C / ρ * ρ) = 1
+    rw [div_mul_cancel₀ _ hp.ne', exp_neg, exp_log hC, mul_inv_cancel₀ hC.ne']
+  rw [rpow_def_of_pos hC]
+  congr 1
+  unfold ρ stripPower
+  ring
+
+/-- Convert finite-window estimates into a power law. This also covers zero
+amplitude by continuity, and large amplitudes by the unweighted estimate. -/
+theorem le_stripPower_of_windows (hη : 0 < η) (hC : 0 ≤ C) (hD : 0 ≤ D) (h₀ : x ≤ D)
+    (h : ∀ T : ℝ, 0 < T → C * exp (T * √(η ^ 2 + v ^ 2)) ≤ 1 → x ≤ D * exp (-(T * η))) :
+    x ≤ D * C ^ stripPower η v := by
+  have hθ := stripPower_pos hη v
+  have hlim := (show Filter.Tendsto (fun x : ℝ ↦ x) (𝓝[>] C) (𝓝 C) from
+    nhdsWithin_le_nhds).rpow_const (Or.inr hθ.le)
+  refine ge_of_tendsto (hlim.const_mul D) ?_
+  filter_upwards [self_mem_nhdsWithin] with c hc
+  have hCc : C < c := hc
+  have hc' := hC.trans_lt hCc
+  rcases lt_or_ge c 1 with h1 | h1
+  · obtain ⟨T, hT, he, ht⟩ := balance_time hη hc' h1.le v
+    have hT' : 0 < T := hT.lt_of_ne (fun h0 ↦ by
+      rw [← h0, zero_mul, exp_zero, mul_one] at he
+      exact h1.ne he)
+    rw [← ht]
+    exact h T hT' ((mul_le_mul_of_nonneg_right hCc.le (exp_pos _).le).trans_eq he)
+  exact h₀.trans (le_mul_of_one_le_right hD (one_le_rpow h1 hθ.le))
+
 /-- An entire vector-valued function with upper half-plane decay at rate `η`. -/
 structure HasSpectralDecay (F : ℂ → E) (η D : ℝ) : Prop where
   diff : Differentiable ℂ F
@@ -100,38 +136,17 @@ theorem norm_le_rpow (hF : HasSpectralDecay F η D)
     (h : ∀ t : ℝ, 0 ≤ t → ‖F t - F (-↑t)‖ ≤ B * C * (exp (v * t) - 1)) :
     ‖F 0‖ ≤ (3 * D + 7.1 * B) * (2 / π) * C ^ stripPower η v := by
   have hD := hF.nonneg
-  have hθ := stripPower_pos hη v
-  have hlim := (show Filter.Tendsto (fun x : ℝ ↦ x) (𝓝[>] C) (𝓝 C) from
-    nhdsWithin_le_nhds).rpow_const (Or.inr hθ.le)
-  refine ge_of_tendsto (hlim.const_mul ((3 * D + 7.1 * B) * (2 / π))) ?_
-  filter_upwards [self_mem_nhdsWithin] with c hc
-  have hCc : C < c := hc
-  have hc' := hC.trans_lt hCc
-  rcases lt_or_ge c 1 with h1 | h1
-  · let ρ := √(η ^ 2 + v ^ 2)
-    let T := -log c / ρ
-    have hp : 0 < ρ := by unfold ρ; positivity
-    have hT : 0 < T := div_pos (neg_pos.mpr (log_neg hc' h1)) hp
-    have hJ (t : ℝ) (ht : t ∈ Icc 0 T) :
-        ‖F t - F (-↑t)‖ ≤ B * c * (exp (v * t) - 1) :=
-      (h t ht.1).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hCc.le hB)
-        (sub_nonneg.mpr (one_le_exp (mul_nonneg hv ht.1))))
-    refine (hF.norm_le_of_window hη hv (mul_nonneg hB hc'.le) hT hJ).trans_eq ?_
-    have he : ρ * T = -log c := by unfold T; field_simp
-    have hs : 7.1 * (B * c) * exp (ρ * T) = 7.1 * B := by
-      rw [he, exp_neg, exp_log hc']
-      field_simp
-    have hr : c ^ stripPower η v = exp (-(η * T)) := by
-      rw [rpow_def_of_pos hc']
-      congr 1
-      unfold T ρ stripPower
-      ring
-    rw [hs, hr]
   have hl : D ≤ (3 * D + 7.1 * B) * (2 / π) := by
     rw [← mul_div_assoc, le_div_iff₀ pi_pos]
     linarith [mul_le_mul_of_nonneg_left pi_lt_four.le hD]
-  exact (hF.norm_zero_le.trans hl).trans (le_mul_of_one_le_right
-    (by positivity) (one_le_rpow h1 hθ.le))
+  refine le_stripPower_of_windows hη hC (by positivity) (hF.norm_zero_le.trans hl) ?_
+  intro T hT hc
+  refine (hF.norm_le_of_window hη hv (mul_nonneg hB hC) hT (fun t ht ↦ h t ht.1)).trans ?_
+  have he : 7.1 * (B * C) * exp (√(η ^ 2 + v ^ 2) * T) ≤ 7.1 * B := by
+    rw [mul_comm T] at hc
+    linarith [mul_le_mul_of_nonneg_left hc (show 0 ≤ 7.1 * B by positivity)]
+  rw [mul_comm T]
+  gcongr
 
 end HasSpectralDecay
 

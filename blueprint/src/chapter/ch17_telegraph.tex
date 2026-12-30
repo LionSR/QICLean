@@ -1,0 +1,171 @@
+\subsection{A finite positive filter at the full gap}
+\label{sec:finite_telegraph_filter}
+
+The odd part of the analytic signal controls the symmetrized correlation.
+To recover the ordinary correlation for a degenerate ground space, we need
+a second estimate on the internal commutator. A two-state evolution produces
+a positive time average that achieves the same exponent. Its exact sampling
+rule requires only finitely many evaluations of the Heisenberg evolution.
+
+\begin{lemma}[Positive Laplace sums and exact quadrature]
+    \label{lem:laplace_quadrature}
+    \lean{Telegraph.IsLaplaceSum, Telegraph.IsLaplaceSum.atom, Telegraph.IsLaplaceSum.const,
+        Telegraph.IsLaplaceSum.mono, Telegraph.IsLaplaceSum.add, Telegraph.IsLaplaceSum.mul,
+        Telegraph.Window, Telegraph.Window.laplace, Telegraph.exists_window}
+    \leanok
+    A positive Laplace sum of radius $T$ has the form
+    $\sum_j w_j e^{zt_j}$ with $w_j\ge0$, $|t_j|\le T$.
+    Such sums are closed under addition and under multiplication with
+    addition of the radii. Let $F$ be a pointwise limit of positive
+    Laplace sums of a fixed radius $T$, with $F(0)\ne0$.
+    For any $m$ complex arguments $z_i$ there are probabilities $p_j$
+    and times $|t_j|\le T$, at most $2m+1$ in number, such that
+    \[
+         L(z_i)=\frac{F(z_i)}{F(0)}
+            \quad\text{for all }i,\qquad L(z)=\sum_j p_j e^{zt_j}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Use a disjoint union for a sum and the product set for multiplication.
+    After normalization by the value at zero, each approximating vector
+    eventually belongs to the convex hull of the compact curve
+    $t\mapsto(e^{z_i t})_{i=1}^m$. This hull is compact in real dimension
+    $2m$. Apply Carathéodory's theorem to the limit.
+\end{proof}
+
+\begin{theorem}[A two-state transform]
+    \label{thm:telegraph_transform}
+    \lean{Telegraph.generator, Telegraph.transform, Telegraph.generator_sq,
+        Telegraph.trace_generator, Telegraph.transform_eq, Telegraph.transform_real,
+        Telegraph.transform_zero, Telegraph.transform_imag, Telegraph.norm_transform_imag_le,
+        Telegraph.exists_transform_window}
+    \leanok
+    \uses{lem:laplace_quadrature}
+    For $\gamma,T\ge0$ put
+    \[
+       M(z)=\begin{pmatrix}z&\gamma\\\gamma&-z\end{pmatrix},
+       \qquad F(z)=\tfrac12\operatorname{Tr}e^{T M(z)} .
+    \]
+    If $r^2=z^2+\gamma^2$ then $F(z)=\cosh(Tr)$. In particular
+    $F(0)=\cosh(T\gamma)$, $F(\pm v)=\cosh(T\sqrt{\gamma^2+v^2})$
+    for real $v$, and $F(i\omega)=\cos(T\sqrt{\omega^2-\gamma^2})$
+    for real $|\omega|\ge\gamma$. The normalized transform has an exact
+    positive quadrature on any finite list as in Lemma~\ref{lem:laplace_quadrature}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_quadratic_exp}
+    Use $M^2=r^2 I$ and $\operatorname{Tr}M=0$ in the quadratic interpolation
+    formula, including its double-root case. To obtain positivity, write
+    $D=\operatorname{diag}(z,-z)$ and $G(s)=e^{sTD}+sTM(0)$.
+    Every entry of $G(1/n)$ is a positive Laplace sum of radius $T/n$.
+    A path either stays in its state and moves by $\pm T/n$, or switches
+    states without moving. The half trace of $G(1/n)^n$ therefore has
+    radius at most $T$. Since $G(0)=I$ and $G'(0)=TM(z)$ these powers
+    converge to $e^{TM(z)}$. Now use the quadrature lemma.
+\end{proof}
+
+\begin{lemma}[Growth on a bounded time interval]
+    \label{lem:telegraph_growth}
+    \lean{Telegraph.Window.avg, Telegraph.Window.avg_const, Telegraph.Window.avg_add,
+        Telegraph.Window.avg_sub, Telegraph.Window.norm_avg_le_avg, Telegraph.Window.norm_avg_le,
+        Telegraph.Window.laplace_zero, Telegraph.Window.laplace_real, Telegraph.Window.HasGrowth,
+        Telegraph.Window.HasGrowth.norm_avg_le, Telegraph.exists_window_le,
+        Telegraph.Window.evolve, Telegraph.Window.norm_evolve_le,
+        Telegraph.Window.evolve_conjTranspose, Telegraph.Window.isHermitian_evolve,
+        Telegraph.Window.evolve_sub, Telegraph.Window.evolve_apply,
+        Telegraph.Window.HasGrowth.norm_commutator_le}
+    \leanok
+    \uses{thm:telegraph_transform}
+    Denote the average with a probability rule by $[f]_\mu=\sum_j p_j f(t_j)$.
+    Given $m$ real frequencies $\omega_i$ and $v\in\R$, there is one rule
+    with at most $2m+5$ times in $[-T,T]$ satisfying
+    \begin{align*}
+        |L(i\omega_i)| &\le 1/\cosh(T\gamma)
+                       &&\text{if }|\omega_i|\ge\gamma,\\
+        [e^{v|t|}-1]_\mu &\le e^{T\rho}/\cosh(T\gamma),
+                       &&\rho=\sqrt{\gamma^2+v^2}.
+    \end{align*}
+    If $\lVert f(t)\rVert\le C(e^{v|t|}-1)$ on this interval, then
+    $\lVert[f]_\mu\rVert\le Ce^{T\rho}/\cosh(T\gamma)$ for $C\ge0$.
+    The average $\bar A=[A(t)]_\mu$ for Hermitian $H$ is contractive,
+    preserves adjoints and multiplies the energy matrix entry $ij$ by
+    $L(i(E_i-E_j))$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:complex_time_blocks}
+    Include both $v$ and $-v$ along with the imaginary frequencies.
+    The real-time growth is bounded on average by
+    $L(v)+L(-v)-1$ since $e^{v|t|}\le e^{vt}+e^{-vt}$.
+    The term $e^{-T\rho}$ is absorbed by $\cosh(T\gamma)$.
+    The remaining assertions follow by linearity, positivity and the
+    entrywise phase formula.
+\end{proof}
+
+\begin{theorem}[Simultaneous filtering of a flat band]
+    \label{thm:telegraph_blocks}
+    \lean{Telegraph.Window.IsGroundFilter, Telegraph.Window.IsGroundFilter.leakage_in,
+        Telegraph.Window.compression, Telegraph.Window.IsGroundFilter.norm_evolve_mul_sub_le,
+        ManyBody.IsLowEnergyPatch.exists_groundFilter}
+    \leanok
+    \uses{def:low_energy_patch,lem:telegraph_growth}
+    Suppose $P$ is a flat low-energy projection at gap $\gamma\ge0$
+    and $Q=1-P$. In dimension $n$ there is a single rule with at most
+    $2n+5$ nodes and the growth estimate of Lemma~\ref{lem:telegraph_growth}
+    for which, for every observable $A$,
+    \[
+      P\bar A P=PAP,\quad
+      \lVert Q\bar A P\rVert\le\frac{\lVert QAP\rVert}{\cosh(T\gamma)},\quad
+      \lVert P\bar A Q\rVert\le\frac{\lVert PAQ\rVert}{\cosh(T\gamma)} .
+    \]
+    In particular $\bar A P-PAP=Q\bar A P$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:complex_time_blocks}
+    All selected columns have the same energy $E$. Take the frequencies
+    $E_i-E$. In the outgoing block the multiplier is a single diagonal
+    matrix acting on the left, with norm at most $1/\cosh(T\gamma)$.
+    Apply the same argument to the adjoint. The compression is constant
+    before averaging, and a zero projection needs no frequencies.
+\end{proof}
+
+\begin{theorem}[The full analytic exponent for the ordinary excursion]
+    \label{thm:telegraph_excursion}
+    \lean{SineStrip.balance_time, SineStrip.le_stripPower_of_windows,
+        ManyBody.IsLowEnergyPatch.norm_compressed_commutator_le_of_filter,
+        ManyBody.IsLowEnergyPatch.norm_compressed_commutator_le_window,
+        ManyBody.IsLowEnergyPatch.norm_compressed_commutator_le_stripPower,
+        ManyBody.IsLowEnergyPatch.norm_excursion_le_stripPower,
+        ManyBody.IsLowEnergyPatch.norm_excursion_le_optimalRate,
+        ManyBody.IsLowEnergyPatch.ground_bounds_of_moment,
+        ManyBody.IsLowEnergyPatch.norm_connected_le_moment_stripPower}
+    \leanok
+    \uses{def:band_deviation,thm:strip_power,thm:telegraph_blocks}
+    For a flat band at gap $\gamma>0$ put $D=\lVert A\rVert\lVert B\rVert$,
+    $\theta=\gamma/\sqrt{\gamma^2+v^2}$ and $K=[PAP,PBP]$.
+    If $\lVert[A(t),B]\rVert\le2DC(e^{v|t|}-1)$ for all real $t$
+    with $v,C\ge0$, then
+    \[
+       \lVert K\rVert\le8DC^\theta,\qquad
+       \lVert PA(1-P)BP\rVert\le16DC^\theta .
+    \]
+    Both bounds hold with the smaller boundary sum of
+    Theorem~\ref{thm:boundary_weight} for $C$. For a band of width
+    $w<\gamma$ the same sum gives the ordinary estimate with constant $12$
+    and $\eta=(\gamma-w)/2$ in place of $\gamma$.
+    The optimized rate in Theorem~\ref{thm:optimal_strip_rate} holds for
+    the ordinary excursion of a flat band with $\eta=\gamma$ and constant $16$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:analytic_clustering,thm:two_boundaries,lem:optimal_strip_rate}
+    Insert $P+Q$ in $P[\bar A,B]P$. The error in recovering $K$ is at most
+    \[
+       \frac{\lVert PAQ\rVert\lVert QBP\rVert+
+             \lVert PBQ\rVert\lVert QAP\rVert}{\cosh(T\gamma)}.
+    \]
+    Thus even a commutator bound on $[-T,T]$ alone gives
+    $\lVert K\rVert\le 2D(1+Ce^{T\rho})/\cosh(T\gamma)$.
+    For $0<C<1$ choose $T=-\log C/\rho$, so $e^{-T\gamma}=C^\theta$.
+    For $C=0$ pass to the limit, and for $C\ge1$ use the direct norm bound.
+    Subtract $K/2$ from the symmetrized estimate. The spatial forms follow
+    by the same substitutions as for the symmetric product.
+\end{proof}

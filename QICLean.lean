@@ -356,6 +356,11 @@ public import QICLean.Analysis.Exponential.Quadratic
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.RelativeExponential
+public import QICLean.Analysis.Exponential.Telegraph.Generator
+public import QICLean.Analysis.Exponential.Telegraph.LaplaceSum
+public import QICLean.Analysis.Exponential.Telegraph.PathSum
+public import QICLean.Analysis.Exponential.Telegraph.Quadrature
+public import QICLean.Analysis.Exponential.Telegraph.Window
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.TraceProductPowers
@@ -2130,6 +2135,7 @@ public import QICLean.ManyBody.Dynamics.StretchedTime
 public import QICLean.ManyBody.Dynamics.SupportBudget
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Dynamics.TailPropagation
+public import QICLean.ManyBody.Dynamics.TimeWindow
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Dynamics.UniformlyLocalRange
@@ -2316,6 +2322,7 @@ public import QICLean.ManyBody.Hamiltonian.Motzkin.Words
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ZeroModes
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 public import QICLean.ManyBody.Hamiltonian.OptimalGapThreshold
+public import QICLean.ManyBody.Hamiltonian.OptimalGroundRate
 public import QICLean.ManyBody.Hamiltonian.OptimalRate
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Hamiltonian.PatchThreshold
@@ -2364,6 +2371,7 @@ public import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
 public import QICLean.ManyBody.Hamiltonian.StripClustering
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
+public import QICLean.ManyBody.Hamiltonian.TelegraphClustering
 public import QICLean.ManyBody.Hamiltonian.ToricCode.Basic
 public import QICLean.ManyBody.Hamiltonian.ToricCode.Homology
 public import QICLean.ManyBody.Hamiltonian.ToricCode.Lattice
@@ -2371,6 +2379,7 @@ public import QICLean.ManyBody.Hamiltonian.ToricCode.Stability
 public import QICLean.ManyBody.Hamiltonian.Translation
 public import QICLean.ManyBody.Hamiltonian.TranslationCommutator
 public import QICLean.ManyBody.Hamiltonian.VariationalBound
+public import QICLean.ManyBody.Hamiltonian.WindowFilter
 public import QICLean.ManyBody.Hamiltonian.ZeroModeStability
 public import QICLean.ManyBody.PoissonWord.LatticeOmission
 public import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
