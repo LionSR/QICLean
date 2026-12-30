@@ -305,6 +305,7 @@ public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
 public import QICLean.Analysis.Exponential.AlmostInvariantProjection
 public import QICLean.Analysis.Exponential.AnalyticTail
+public import QICLean.Analysis.Exponential.CommutatorSharp
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
@@ -341,6 +342,7 @@ public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.TraceProductPowers
 public import QICLean.Analysis.Exponential.TraceSplitting
 public import QICLean.Analysis.Exponential.TransportComposition
+public import QICLean.Analysis.Exponential.UnitaryCovariance
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.Analysis.Exponential.UnitarySpeed
@@ -549,6 +551,7 @@ public import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
 public import QICLean.Analysis.Parameter.ViableNodeParameters
 public import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 public import QICLean.Analysis.Parameter.ViableRefinementParameters
+public import QICLean.Analysis.Projection.CommonOverlap
 public import QICLean.Analysis.Projection.CommutingProjectionProduct
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.Analysis.Projection.DetectabilityLemma

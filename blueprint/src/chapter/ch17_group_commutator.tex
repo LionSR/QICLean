@@ -1,0 +1,103 @@
+\subsection{Sharp group commutator bound}
+\label{sec:transport_commutator}
+
+Write $\omega(A)=\langle\Omega,A\Omega\rangle$ and
+$v(A)=\operatorname{Var}_\Omega(A)$ for a unit vector $\Omega$.
+An estimate on the expectation of a group commutator can retain
+the full power of the variances, including the correlation error
+in Lemma~\ref{lem:vector_variance_factor}.
+
+\begin{lemma}[Complex overlaps with a common reference]
+    \label{lem:transport_disk}
+    \lean{norm_inner_sub_one_le_of_common, norm_inner_sub_one_le_of_disk}
+    \leanok
+    Let $z$ be a unit vector and $x,y$ lie in the unit ball.
+    If $|\langle z,x\rangle-1|\le1-s$ and
+    $|\langle z,y\rangle-1|\le1-t$, with $s,t\ge0$, then
+    \[
+      |\langle x,y\rangle-1|\le
+       1-st+\sqrt{1-s^2}\sqrt{1-t^2}.
+    \]
+    In particular if both overlaps lie in a disk of radius
+    $\delta$ around $c$, $|c|\le1$, use
+    $s=t=\max(0,|c|-\delta)$.
+\end{lemma}
+\begin{proof}\leanok
+    The residuals $x-sz$ and $y-tz$ have norms bounded by
+    $\sqrt{1-s^2}$ and $\sqrt{1-t^2}$. Expand their inner
+    product. The other terms in $\langle x,y\rangle-1$ cost
+    at most $s(1-t)+t(1-s)+(1-s)(1-t)=1-st$.
+    For the disk rotate $z$ by $c/|c|$ when $|c|>\delta$,
+    and otherwise use the bound two.
+\end{proof}
+
+\begin{lemma}[Matrix covariance]
+    \label{lem:transport_covariance}
+    \lean{Matrix.sqrt_vectorVariance, Matrix.vectorVariance_conjTranspose,
+        Matrix.vectorVariance_le_one, Matrix.norm_inner_mul_sub_le_variance}
+    \leanok
+    \uses{def:vector_variance}
+    For arbitrary matrices
+    \[
+      |\omega(AB)-\omega(A)\omega(B)|
+      \le\sqrt{v(A^\dagger)}\sqrt{v(B)}.
+    \]
+    For a unitary $U$, $v(U^\dagger)=v(U)\le1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:vector_variance_basic}
+    Subtract the projections onto $\Omega$ from $A^\dagger\Omega$
+    and $B\Omega$ and apply Cauchy--Schwarz.
+\end{proof}
+
+\begin{definition}[Commutator envelope]
+    \label{def:transport_commutator}
+    \lean{Matrix.unitaryCommutatorBound}
+    \leanok
+    For $0\le x,y\le1$ put
+    \[
+      D(x,y)=2\left(1-\max\{0,\sqrt{1-x}\sqrt{1-y}
+        -\sqrt{x}\sqrt{y}\}^{2}\right).
+    \]
+\end{definition}
+
+\begin{theorem}[Optimal expectation bound for two unitaries]
+    \label{thm:transport_commutator}
+    \lean{Matrix.norm_groupCommutator_sub_one_le, Matrix.unitaryCommutatorBound_le_sum,
+        Matrix.unitaryCommutatorBound_le_four_mul,
+        Matrix.norm_groupCommutator_sub_one_le_variance, Matrix.exists_unitaryCommutatorBound,
+        Matrix.unitaryCommutatorBound_self, Matrix.exists_groupCommutator_gt_mul}
+    \leanok
+    \uses{def:transport_commutator, def:vector_variance}
+    For unitary $U,W$ with $x=v(U)$ and $y=v(W)$,
+    \[
+        |\omega(U^\dagger W U W^\dagger)-1|
+        \le D(x,y)
+        \le 2\bigl(1-\max(0,1-x-y)^2\bigr)
+        \le 4(x+y).
+    \]
+    The first bound is attained for every $x,y$ by two
+    Hermitian qubit unitaries. The second is attained at equal
+    variances for every fixed sum. The coefficient four is
+    optimal even at arbitrarily small positive variances.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:transport_covariance, lem:transport_disk}
+    The overlaps of $W^\dagger U\Omega$ and $U W^\dagger\Omega$
+    with $\Omega$ lie in the disk of radius $\sqrt{xy}$ about
+    $\omega(W^\dagger)\omega(U)$. Apply
+    Lemma~\ref{lem:transport_disk}. For $a=\sqrt{1-x}$,
+    $b=\sqrt{1-y}$ and $u=\sqrt x$, use
+    $(ab-u\sqrt y)(ab+u\sqrt y)=1-x-y$ and $ab+u\sqrt y\le1$.
+
+    For equality take the first basis vector and the reflections
+    \[
+      U=\begin{pmatrix}a&u\\u&-a\end{pmatrix},\qquad
+      W=\begin{pmatrix}b&\bar z\\z&-b\end{pmatrix}.
+    \]
+    Choose $z=-\sqrt y$ if $ab\ge u\sqrt y$. Otherwise take
+    $|z|^2=y$ and $\Re z=-ab/u$. Then $UW+WU=2rI$ with
+    $r=\max(0,ab-u\sqrt y)$. Since $z$ is real or $r=0$,
+    $\omega((UW)^2)=2r^2-1$. At $x=y\le1/2$ the error is
+    $8x(1-x)$, proving sharpness of the linear coefficient.
+\end{proof}
