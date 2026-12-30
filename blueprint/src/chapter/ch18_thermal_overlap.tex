@@ -1,0 +1,35 @@
+\section{Thermal state discrimination}
+\label{sec:gibbs_overlap}
+
+\begin{theorem}[Changing a thermal preparation]
+    \label{thm:gibbs_overlap}
+    \lean{ManyBody.GlobalMarkov.gibbsState_log,
+        ManyBody.GlobalMarkov.logLikelihoodBound_gibbsState_iff,
+        ManyBody.GlobalMarkov.gibbsState_petzOverlap,
+        ManyBody.GlobalMarkov.gibbsState_rootFidelity,
+        ManyBody.GlobalMarkov.gibbsState_chernoff_information,
+        ManyBody.GlobalMarkov.traceNorm_gibbsState_prod_le,
+        ManyBody.GlobalMarkov.le_optimalHypothesisTestError_gibbsState_prod}
+    \leanok
+    \uses{def:gm_gibbs_and_med,def:likelihood_radius,def:overlap_exponent}
+    Let $\rho=\sigma_{\beta,H}$ and $\sigma=\sigma_{\gamma,K}$.
+    A log-likelihood bound of radius $r$ is equivalent to
+    $\|\gamma K-\beta H-c1\|\le r$ for some real $c$. Therefore
+    \[
+      \tr(\rho^s\sigma^{1-s})\ge e^{-J_s(r)},\qquad
+      F(\rho,\sigma)\ge1/\cosh(r/2),\qquad
+      -\log\inf_s\tr(\rho^s\sigma^{1-s})\le\log\cosh(r/2)
+    \]
+    for powers in $[0,1]$. For independent preparations with radii
+    $r_i$, the full trace norm of the difference is at most
+    $\sqrt{\sum_i r_i^2}$, and the testing error floor of
+    Theorem~\ref{thm:overlap_products} applies at any prior.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:overlap_width,thm:overlap_products,thm:optimal_overlap_width}
+    Subtract the logarithms of the thermal states. The log partition
+    functions shift the center by a scalar. Apply the single and
+    product overlap inequalities. Conversely every faithful state
+    $\omega$ equals $\sigma_{-1,\log\omega}$, so the optimal overlap
+    examples are thermal preparations.
+\end{proof}

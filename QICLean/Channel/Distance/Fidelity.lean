@@ -17,6 +17,7 @@ public import QICLean.Analysis.TraceNorm.TraceNormAbs
 public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.Channel.Schmidt.Rank
 public import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceInequality.WeightedFidelity
 
 /-!
 # Fidelity of finite-dimensional states
@@ -410,29 +411,6 @@ section States
 
 variable {A : Type*} [Fintype A] [DecidableEq A]
 
-/-- A vector with unit squared length in the dot-product form is a unit vector. -/
-private theorem norm_toLp_eq_one {ι : Type*} [Fintype ι] {w : ι → ℂ}
-    (hw : star w ⬝ᵥ w = 1) : ‖(WithLp.toLp 2 w : EuclideanSpace ℂ ι)‖ = 1 := by
-  have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (WithLp.toLp 2 w : EuclideanSpace ℂ ι)
-  rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h
-  change star w ⬝ᵥ w = _ at h
-  rw [hw] at h
-  change (1 : ℂ) = ((‖(WithLp.toLp 2 w : EuclideanSpace ℂ ι)‖ : ℝ) : ℂ) ^ 2 at h
-  have h' : ‖(WithLp.toLp 2 w : EuclideanSpace ℂ ι)‖ ^ 2 = 1 := by exact_mod_cast h.symm
-  nlinarith [norm_nonneg (WithLp.toLp 2 w : EuclideanSpace ℂ ι)]
-
-omit [DecidableEq A] in
-/-- A purification of a trace-one matrix is a unit vector. -/
-private theorem star_dotProduct_self_of_purification {R : Type*} [Fintype R]
-    {ρ : Matrix A A ℂ} {ψ : A × R → ℂ} (hψ : partialTraceRight (vecMulVec ψ (star ψ)) = ρ)
-    (hρ1 : ρ.trace = 1) : star ψ ⬝ᵥ ψ = 1 := by
-  rw [← hρ1, ← hψ, trace_partialTraceRight, trace_vecMulVec, dotProduct_comm]
-
-/-- The overlap `star φ ⬝ᵥ ψ` is the Euclidean inner product `⟪φ, ψ⟫`. -/
-private theorem inner_toLp {ι : Type*} [Fintype ι] (φ ψ : ι → ℂ) :
-    inner ℂ (WithLp.toLp 2 φ : EuclideanSpace ℂ ι) (WithLp.toLp 2 ψ) = star φ ⬝ᵥ ψ := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-
 /-- Two states have purifications on `A × A` whose overlap is exactly `F(ρ, σ)`. -/
 private theorem exists_purifications_star_dotProduct_eq_rootFidelity {ρ σ : Matrix A A ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
@@ -444,38 +422,35 @@ private theorem exists_purifications_star_dotProduct_eq_rootFidelity {ρ σ : Ma
   exact ⟨((1 : Matrix A A ℂ) ⊗ₖ V) *ᵥ ψ, φ,
     (partialTraceRight_one_kronecker_mulVec hV ψ).trans hψ, hφ, hov⟩
 
+/-- Squared trace distance and squared root fidelity sum to at most one. -/
+theorem traceDistance_sq_add_rootFidelity_sq_le {ρ σ : Matrix A A ℂ}
+    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
+    traceDistance ρ σ ^ 2 + rootFidelity ρ σ ^ 2 ≤ 1 := by
+  have h := traceNorm_sub_sq_add_four_mul_rootFidelity_sq_le hρ hσ
+  rw [hρ1, hσ1, Complex.one_re] at h
+  rw [traceDistance]
+  linarith only [h]
+
 /-- **Range of the fidelity** (property 2): $F(\rho,\sigma)\le1$ for states.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Theorem 1.9, item 2. -/
 theorem rootFidelity_le_one {ρ σ : Matrix A A ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
     (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) : rootFidelity ρ σ ≤ 1 := by
-  obtain ⟨ψ, φ, hψ, hφ, hov⟩ := exists_purifications_star_dotProduct_eq_rootFidelity hρ hσ
-  have h := norm_inner_le_norm (𝕜 := ℂ) (WithLp.toLp 2 φ : EuclideanSpace ℂ (A × A))
-    (WithLp.toLp 2 ψ)
-  rw [inner_toLp, hov, Complex.norm_real, Real.norm_of_nonneg (rootFidelity_nonneg _ _),
-    norm_toLp_eq_one (star_dotProduct_self_of_purification hφ hσ1),
-    norm_toLp_eq_one (star_dotProduct_self_of_purification hψ hρ1), mul_one] at h
-  exact h
+  have h := traceDistance_sq_add_rootFidelity_sq_le hρ hσ hρ1 hσ1
+  nlinarith only [h, sq_nonneg (traceDistance ρ σ), sq_nonneg (rootFidelity ρ σ - 1)]
 
 /-- **Fidelity one characterizes equality** (property 2): for states, `F(ρ, σ) = 1` if and
-only if `ρ = σ`. If the optimal purifications have overlap one, they coincide.
+only if `ρ = σ`. A root fidelity of one forces trace distance zero.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Theorem 1.9, item 2. -/
 theorem rootFidelity_eq_one_iff {ρ σ : Matrix A A ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
     (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) : rootFidelity ρ σ = 1 ↔ ρ = σ := by
   constructor
   · intro hF
-    obtain ⟨ψ, φ, hψ, hφ, hov⟩ := exists_purifications_star_dotProduct_eq_rootFidelity hρ hσ
-    rw [hF, Complex.ofReal_one] at hov
-    have hnψ := norm_toLp_eq_one (star_dotProduct_self_of_purification hψ hρ1)
-    have hnφ := norm_toLp_eq_one (star_dotProduct_self_of_purification hφ hσ1)
-    have hsq : ‖(WithLp.toLp 2 φ : EuclideanSpace ℂ (A × A)) - WithLp.toLp 2 ψ‖ ^ 2 = 0 := by
-      rw [@norm_sub_sq ℂ, hnψ, hnφ, inner_toLp, hov]
-      norm_num
-    have heq : (WithLp.toLp 2 φ : EuclideanSpace ℂ (A × A)) = WithLp.toLp 2 ψ :=
-      sub_eq_zero.mp (norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsq))
-    have hψφ : ψ = φ := (congrArg WithLp.ofLp heq).symm
-    rw [← hψ, ← hφ, hψφ]
+    have h := traceNorm_sub_sq_add_four_mul_rootFidelity_sq_le hρ hσ
+    rw [hρ1, hσ1, hF, Complex.one_re] at h
+    apply sub_eq_zero.mp
+    exact (traceNorm_eq_zero_iff _).mp (by nlinarith only [h])
   · rintro rfl
     rw [rootFidelity_self hρ, hρ1, Complex.one_re]
 
@@ -502,19 +477,8 @@ Source: Trivedi, NAT3045 (2026), Preliminaries, Eq. (1.3), right inequality. -/
 theorem traceDistance_le_sqrt_one_sub_rootFidelity_sq {ρ σ : Matrix A A ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
     traceDistance ρ σ ≤ Real.sqrt (1 - rootFidelity ρ σ ^ 2) := by
-  obtain ⟨ψ, φ, hψ, hφ, hov⟩ := exists_purifications_star_dotProduct_eq_rootFidelity hρ hσ
-  have hnψ := norm_toLp_eq_one (star_dotProduct_self_of_purification hψ hρ1)
-  have hnφ := norm_toLp_eq_one (star_dotProduct_self_of_purification hφ hσ1)
-  have hpure := traceDistance_vecMulVec_eq hnφ hnψ
-  rw [inner_toLp, hov, Complex.norm_real, Real.norm_of_nonneg (rootFidelity_nonneg _ _)]
-    at hpure
-  have htr : (vecMulVec ψ (star ψ)).trace = (vecMulVec φ (star φ)).trace := by
-    rw [trace_vecMulVec, trace_vecMulVec, dotProduct_comm, dotProduct_comm φ,
-      star_dotProduct_self_of_purification hψ hρ1, star_dotProduct_self_of_purification hφ hσ1]
-  have h := traceDistance_partialTraceRight_le (posSemidef_vecMulVec_self_star ψ).isHermitian
-    (posSemidef_vecMulVec_self_star φ).isHermitian htr
-  rw [hψ, hφ, traceDistance_comm (vecMulVec ψ (star ψ)), hpure] at h
-  exact h
+  exact Real.le_sqrt_of_sq_le
+    (le_sub_iff_add_le.mpr (traceDistance_sq_add_rootFidelity_sq_le hρ hσ hρ1 hσ1))
 
 end States
 

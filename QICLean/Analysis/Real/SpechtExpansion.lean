@@ -115,23 +115,45 @@ theorem langevin_bounds (ht : 0 < t) :
   field_simp
   linarith only [t_cosh_le ht.le]
 
-/-- **Global sixth-order remainder.** The quadratic estimate overstates
-the sharp information by `t⁴/36` to leading order. -/
-theorem logSpecht_remainder (ht : 0 ≤ t) :
-    0 ≤ logSpecht (2 * t) - t ^ 2 / 2 + t ^ 4 / 36 ∧
-      logSpecht (2 * t) - t ^ 2 / 2 + t ^ 4 / 36 ≤ t ^ 6 / 405 := by
+/-- Uniform quadratic increment bound, including intervals
+based away from the origin. -/
+theorem logSpecht_sub_le_sq {a : ℝ} (ha : 0 ≤ a) (ht : a ≤ t) :
+    logSpecht (2 * t) - logSpecht (2 * a) ≤ (t ^ 2 - a ^ 2) / 2 := by
+  let f (x : ℝ) := x ^ 2 / 2 - logSpecht (2 * x)
+  have hc : ContinuousOn f (Icc a t) := by
+    have hu : ContinuousOn (fun x : ℝ ↦ 2 * x) (Icc a t) := by fun_prop
+    refine ContinuousOn.sub (by fun_prop) (fun x hx ↦ ?_)
+    exact (continuousAt_logSpecht (mul_nonneg (by norm_num)
+      (ha.trans hx.1))).comp_continuousWithinAt (hu x hx)
+  have hd (x : ℝ) (hx : x ∈ interior (Icc a t)) :
+      HasDerivAt f (x * (cosh x / sinh x - 1 / x) ^ 2) x := by
+    rw [interior_Icc] at hx
+    convert (((hasDerivAt_id' x).fun_pow 2).div_const 2).fun_sub
+      (hasDerivAt_logSpecht_two_mul (ha.trans_lt hx.1)) using 1
+    ring
+  have h : MonotoneOn f (Icc a t) := monotoneOn_of_deriv_nonneg (convex_Icc _ _) hc
+    (fun x hx ↦ (hd x hx).differentiableAt.differentiableWithinAt)
+    (fun x hx ↦ (hd x hx).deriv.symm ▸ mul_nonneg (ha.trans (interior_subset hx).1) (sq_nonneg _))
+  have he := h (left_mem_Icc.mpr ht) (right_mem_Icc.mpr ht) ht
+  unfold f at he
+  linarith only [he]
+
+/-- A sixth-order remainder for increments, vanishing also on the diagonal. -/
+theorem logSpecht_remainder_sub {a : ℝ} (ha : 0 ≤ a) (ht : a ≤ t) :
+    logSpecht (2 * t) - t ^ 2 / 2 + t ^ 4 / 36 -
+      (logSpecht (2 * a) - a ^ 2 / 2 + a ^ 4 / 36) ∈ Icc 0 ((t ^ 6 - a ^ 6) / 405) := by
   rcases ht.eq_or_lt with rfl | ht
   · simp
   let f (x : ℝ) := logSpecht (2 * x) - x ^ 2 / 2 + x ^ 4 / 36
   let d (x : ℝ) := x * (x ^ 2 / 9 - (cosh x / sinh x - 1 / x) ^ 2)
-  have hc : ContinuousOn f (Icc 0 t) := by
-    have hu : ContinuousOn (fun x ↦ 2 * x) (Icc 0 t) := by fun_prop
-    have hv : ContinuousOn (fun x ↦ logSpecht (2 * x)) (Icc 0 t) :=
-      fun x hx ↦ (continuousAt_logSpecht (mul_nonneg (by norm_num) hx.1)).comp_continuousWithinAt
-        (hu x hx)
+  have hc : ContinuousOn f (Icc a t) := by
+    have hu : ContinuousOn (fun x ↦ 2 * x) (Icc a t) := by fun_prop
+    have hv : ContinuousOn (fun x ↦ logSpecht (2 * x)) (Icc a t) :=
+      fun x hx ↦ (continuousAt_logSpecht (mul_nonneg (by norm_num) (ha.trans hx.1)))
+        |>.comp_continuousWithinAt (hu x hx)
     exact (hv.sub (by fun_prop)).add (by fun_prop)
-  have hd (x : ℝ) (hx : x ∈ Ioo 0 t) : HasDerivAt f (d x) x := by
-    convert ((hasDerivAt_logSpecht_two_mul hx.1).fun_sub
+  have hd (x : ℝ) (hx : x ∈ Ioo a t) : HasDerivAt f (d x) x := by
+    convert ((hasDerivAt_logSpecht_two_mul (ha.trans_lt hx.1)).fun_sub
       (((hasDerivAt_id' x).fun_pow 2).div_const 2)).fun_add
         (((hasDerivAt_id' x).fun_pow 4).div_const 36) using 1
     unfold d
@@ -139,31 +161,38 @@ theorem logSpecht_remainder (ht : 0 ≤ t) :
   obtain ⟨x, hx, he⟩ := exists_ratio_hasDerivAt_eq_ratio_slope f d ht hc hd
     (fun x ↦ x ^ 6) (fun x ↦ 6 * x ^ 5) (by fun_prop)
     (fun x _ ↦ by simpa using (hasDerivAt_id' x).fun_pow 6)
-  have h0 : f 0 = 0 := by simp [f]
-  rw [h0, zero_pow (by decide : 6 ≠ 0), sub_zero, sub_zero] at he
+  have hx' := ha.trans_lt hx.1
   let L := cosh x / sinh x - 1 / x
-  obtain ⟨hl, hu⟩ := langevin_bounds hx.1
+  obtain ⟨hl, hu⟩ := langevin_bounds hx'
   obtain ⟨hn, hl'⟩ := max_le_iff.mp hl
   have hh : 0 ≤ d x := by
-    apply mul_nonneg hx.1.le
+    apply mul_nonneg hx'.le
     rw [sub_nonneg]
     convert pow_le_pow_left₀ hn hu 2 using 1
     ring
   have hg : d x ≤ (6 * x ^ 5) / 405 := by
     have hh' : x ^ 2 / 9 - L ^ 2 ≤ x ^ 3 / 45 * (2 * x / 3) := by
       have h₁ : x / 3 - L ≤ x ^ 3 / 45 := by unfold L; linarith only [hl']
-      have h₂ : 0 ≤ x / 3 + L := by unfold L; linarith only [hn, hx.1]
+      have h₂ : 0 ≤ x / 3 + L := by unfold L; linarith only [hn, hx']
       have h₃ : x / 3 + L ≤ 2 * x / 3 := by unfold L; linarith only [hu]
-      have := hx.1
+      have := hx'
       linarith only [mul_le_mul h₁ h₃ h₂ (show 0 ≤ x ^ 3 / 45 by positivity)]
-    exact (mul_le_mul_of_nonneg_left hh' hx.1.le).trans_eq (by ring)
-  have hp : 0 < 6 * x ^ 5 := by have := hx.1; positivity
-  change 0 ≤ f t ∧ f t ≤ _
+    exact (mul_le_mul_of_nonneg_left hh' hx'.le).trans_eq (by ring)
+  have hp : 0 < 6 * x ^ 5 := by have := hx'; positivity
+  have hdiff := sub_nonneg.mpr (pow_le_pow_left₀ ha ht.le 6)
+  change 0 ≤ f t - f a ∧ f t - f a ≤ _
   constructor
-  · exact nonneg_of_mul_nonneg_left (he ▸ mul_nonneg (pow_nonneg ht.le 6) hh) hp
+  · exact nonneg_of_mul_nonneg_left (he ▸ mul_nonneg hdiff hh) hp
   apply le_of_mul_le_mul_right _ hp
   rw [← he]
-  exact (mul_le_mul_of_nonneg_left hg (pow_nonneg ht.le 6)).trans_eq (by ring)
+  exact (mul_le_mul_of_nonneg_left hg hdiff).trans_eq (by ring)
+
+/-- **Global sixth-order remainder.** The quadratic estimate overstates
+the sharp information by `t⁴/36` to leading order. -/
+theorem logSpecht_remainder (ht : 0 ≤ t) :
+    0 ≤ logSpecht (2 * t) - t ^ 2 / 2 + t ^ 4 / 36 ∧
+      logSpecht (2 * t) - t ^ 2 / 2 + t ^ 4 / 36 ≤ t ^ 6 / 405 := by
+  simpa [mem_Icc] using logSpecht_remainder_sub le_rfl ht
 
 /-- Optimal fourth-order correction to the unit-strength area constant. -/
 theorem tendsto_logSpecht_deficit_div_fourth :
