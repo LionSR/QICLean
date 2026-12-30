@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
+public import QICLean.ManyBody.Sites.Lattice.BoxCrossing
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import QICLean.Analysis.Calculus.IntegralGronwall
 import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
@@ -89,15 +90,15 @@ private theorem orderedNorm_differenceOp_KR_le
   have hG_nn : 0 ≤ G_u := orderedLocalitySup_nonneg hcover r_H J β u
   let SR := Finset.univ.filter (fun Z : Finset (integerBox a b) ↦ Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B))
   -- one term of the Hamiltonian, seen from a site `y ∈ C` of its support
-  let c := localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
+  let c := localExpansionCost D d r_H * (localBallCard D r_H : ℝ) *
     G_u * (v * u) * Real.exp (v * u) * Real.exp (μ * (r_H : ℝ))
-  have hM := one_le_localExpansionFactor D d r_H
+  have hM := one_le_localExpansionCost D d r_H
   have hc : 0 ≤ c := by positivity
   let e (y : integerBox a b) : ℝ := Real.exp (-(μ * (siteRegionDist A y : ℝ)))
   have hterm (y : integerBox a b) (Z : Finset (integerBox a b)) (hy : y ∈ Z) (hZ : Z ⊆ B ∪ C) :
       orderedNorm A B C (differenceOp B C β P u (K.term Z)) ≤ c * (‖K.term Z‖ * e y) := by
     by_cases hdiam : ∀ y₁ ∈ Z, ∀ y₂ ∈ Z, l1Dist y₁.val y₂.val ≤ r_H
-    · refine (orderedNorm_differenceOp_le_locality hd hcover hA hr hJ hβ hβJ P hu hZ hdiam
+    · refine (orderedNorm_differenceOp_le_locality_cost hd hcover hA hr hJ hβ hβJ P hu hZ hdiam
         (K.mem Z)).trans ?_
       have hexp : Real.exp (-(μ * (regionDist A Z : ℝ))) ≤ Real.exp (μ * (r_H : ℝ)) * e y := by
         have hdist : (siteRegionDist A y : ℝ) ≤ (regionDist A Z : ℝ) + (r_H : ℝ) := by
@@ -105,9 +106,9 @@ private theorem orderedNorm_differenceOp_KR_le
         rw [← Real.exp_add]
         exact Real.exp_le_exp.mpr (by nlinarith only [hμ_nn, hdist])
       rw [sub_eq_add_neg, Real.exp_add]
-      calc _ = localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * G_u * (v * u) *
+      calc _ = localExpansionCost D d r_H * (localBallCard D r_H : ℝ) * G_u * (v * u) *
             Real.exp (v * u) * ‖K.term Z‖ * Real.exp (-(μ * (regionDist A Z : ℝ))) := by ring
-        _ ≤ localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * G_u * (v * u) *
+        _ ≤ localExpansionCost D d r_H * (localBallCard D r_H : ℝ) * G_u * (v * u) *
             Real.exp (v * u) * ‖K.term Z‖ * (Real.exp (μ * (r_H : ℝ)) * e y) := by gcongr
         _ = _ := by ring
     · simp [K.zero_of_not_diam Z hdiam, differenceOp, pieceHeisenberg, orderedNorm]
@@ -235,10 +236,11 @@ private theorem splitNorm_crossingHam_le
     (A : Finset (integerBox a b)) {r_H : ℕ} {J : ℝ} (hJ : 0 ≤ J)
     (K : LocalTermFamily X r_H J) :
     splitNorm A (K.hamOf (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A))) ≤
-      localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * J * (boxBoundary A).card := by
+      localExpansionCost D d r_H * (integerBoxGraph.crossingFactor D r_H : ℝ) * J *
+        (boxBoundary A).card := by
   -- the crossing terms have small diameter, so they are counted at the boundary of `A`
   have hsum : ∑ Z with (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A), ‖K.term Z‖ ≤
-      ((2 * r_H + 1) ^ D : ℝ) * J * (boxBoundary A).card := by
+      (integerBoxGraph.crossingFactor D r_H : ℝ) * J * (boxBoundary A).card := by
     classical
     let S (Z : Finset (integerBox a b)) : Finset (integerBox a b) :=
       if ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H then Z else ∅
@@ -246,8 +248,9 @@ private theorem splitNorm_crossingHam_le
     rw [← Finset.sum_filter_ne_zero]
     refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun Z hZ ↦ ?_)
       fun _ _ _ ↦ norm_nonneg _)
-      (sum_weight_crossing_le A S (fun Z ↦ ‖K.term Z‖) J r_H (fun _ ↦ norm_nonneg _) hJ
-        (fun Z ↦ ?_) fun x ↦ (Finset.sum_le_sum_of_subset_of_nonneg (fun Z hZ ↦ ?_)
+      (integerBoxGraph.sum_weight_crossing_le_crossingFactor A S (fun Z ↦ ‖K.term Z‖) J r_H
+        (fun _ ↦ norm_nonneg _) hJ (fun Z ↦ ?_) fun x ↦
+        (Finset.sum_le_sum_of_subset_of_nonneg (fun Z hZ ↦ ?_)
           fun _ _ _ ↦ norm_nonneg _).trans (K.site_bound x))
     · obtain ⟨hZ, h0⟩ := Finset.mem_filter.mp hZ
       have hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H := by
@@ -260,33 +263,34 @@ private theorem splitNorm_crossingHam_le
       · simp
     · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hS Z (Finset.mem_filter.mp hZ).2⟩
   have hterm (Z : Finset (integerBox a b)) :
-      splitNorm A (K.term Z) ≤ localExpansionFactor D d r_H * ‖K.term Z‖ := by
+      splitNorm A (K.term Z) ≤ localExpansionCost D d r_H * ‖K.term Z‖ := by
     by_cases hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H
-    · have h1 := orderedProductNorm_mul_left_le_of_supported (Finset.union_compl A) (K.mem Z) 1
+    · have h1 := orderedProductNorm_mul_left_le_of_supported_prod (Finset.union_compl A) (K.mem Z) 1
       rw [Matrix.mul_one] at h1
       refine h1.trans ((mul_le_of_le_one_right (by positivity)
         (orderedProductNorm_one_le _ _)).trans ?_)
       gcongr
-      exact prod_card_sq_le_localExpansionFactor hd hdiam
+      exact prod_card_le_localExpansionCost hd hdiam
     · simp [K.zero_of_not_diam Z hdiam, splitNorm]
-  have hM := one_le_localExpansionFactor D d r_H
+  have hM := one_le_localExpansionCost D d r_H
   refine (orderedProductNorm_sum_le (Finset.union_compl A) _ _).trans
     ((Finset.sum_le_sum fun Z _ ↦ hterm Z).trans ?_)
   rw [← Finset.mul_sum]
   refine (mul_le_mul_of_nonneg_left hsum (by linarith)).trans_eq ?_
-  unfold localBallCard; push_cast; ring
+  ring
 
-/-- **Large-time linear bound via `splitNorm`** (Kim, Section 4, lines 374–381):
-`log (‖U(t)‖_{A:C|B}) ≤ localityPrefactor D d r_H * |∂A| * (v * t)`. -/
-theorem log_orderedNorm_pieceEvolution_le_linear
-    [∀ v, Nonempty (X v)] (hd : ∀ v, Fintype.card (X v) ≤ d)
+/-- Linear growth for any common bound on the split norm of the active
+crossing Hamiltonian. The support, range and expansion costs are kept
+outside this estimate. -/
+theorem log_orderedNorm_pieceEvolution_le_of_crossing
+    [∀ v, Nonempty (X v)]
     {A B C : Finset (integerBox a b)} (hcover : A ∪ B ∪ C = Finset.univ)
     {r_H : ℕ} {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β)
-    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t) :
-    let v := localityVelocityFactor D d r_H * (1 + β * J)
-    Real.log (orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t)) ≤
-      localityPrefactor D d r_H * (boxBoundary A).card * (v * t) := by
-  intro v
+    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t)
+    {c : ℝ} (hc : 0 ≤ c)
+    (hcross : ∀ u, splitNorm A ((activeHam hJ P u).hamOf
+      (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A))) ≤ c) :
+    Real.log (orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t)) ≤ t * (β * c) := by
   let U := pieceEvolution (fun _ ↦ True) β P
   let UA := pieceEvolution (fun Z ↦ Z ⊆ A) β P
   let UAc := pieceEvolution (fun Z ↦ Z ⊆ Aᶜ ∧ Z.Nonempty) β P
@@ -294,9 +298,6 @@ theorem log_orderedNorm_pieceEvolution_le_linear
   let W : ℝ → Matrix (Config X) (Config X) ℂ := fun s ↦ (U0 s)ᴴ * U s
   let Kcross (K : LocalTermFamily X r_H J) : Matrix (Config X) (Config X) ℂ :=
     K.hamOf (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A))
-  let c : ℝ := localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * J * (boxBoundary A).card
-  have hM := one_le_localExpansionFactor D d r_H
-  have hc : 0 ≤ c := by positivity
   -- the evolution without the crossing terms preserves the norm
   have hU0_left (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
       splitNorm A (U0 s * M) = splitNorm A M := by
@@ -345,7 +346,7 @@ theorem log_orderedNorm_pieceEvolution_le_linear
             (orderedProductNorm_nonneg _ _ _))
           change splitNorm A ((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) ≤ c
           rw [hU0_right, hU0_star]
-          exact splitNorm_crossingHam_le hd A hJ (activeHam hJ P u)
+          exact hcross u
       _ = _ := by simp only [intervalIntegral.integral_const_mul]; ring
   have hgron := le_exp_integral_of_le_one_add_integral ht
     (continuousOn_const : ContinuousOn (fun _ ↦ β * c) _) (fun _ _ ↦ mul_nonneg hβ hc)
@@ -359,25 +360,48 @@ theorem log_orderedNorm_pieceEvolution_le_linear
     refine lt_of_lt_of_le ?_ (norm_le_orderedProductNorm (union_AB_BC_eq_univ hcover) _)
     rw [CStarRing.norm_of_mem_unitary (pieceEvolution_mem_unitaryGroup _ β P t)]
     exact one_pos
-  refine (Real.log_le_iff_le_exp hpos).mpr ((orderedNorm_le_splitNorm hAc_sub _).trans
-    (hgron.trans (Real.exp_le_exp.mpr ?_)))
-  have hMV : 0 ≤ (localBallCard D r_H : ℝ) * localExpansionFactor D d r_H := by positivity
+  exact (Real.log_le_iff_le_exp hpos).mpr ((orderedNorm_le_splitNorm hAc_sub _).trans hgron)
+
+/-- Linear bound with the better of the smoothing and collar estimates
+and without an exponential summability prefactor. -/
+theorem log_orderedNorm_pieceEvolution_le_crossingFactor
+    [∀ v, Nonempty (X v)] (hd : ∀ v, Fintype.card (X v) ≤ d)
+    {A B C : Finset (integerBox a b)} (hcover : A ∪ B ∪ C = Finset.univ)
+    {r_H : ℕ} {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β)
+    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t) :
+    Real.log (orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t)) ≤
+      t * (β * (localExpansionCost D d r_H *
+        (integerBoxGraph.crossingFactor D r_H : ℝ) * J * (boxBoundary A).card)) := by
+  have := one_le_localExpansionCost D d r_H
+  exact log_orderedNorm_pieceEvolution_le_of_crossing hcover hJ hβ P ht (by positivity)
+    fun u ↦ splitNorm_crossingHam_le hd A hJ (activeHam hJ P u)
+
+/-- **Large-time linear bound via `splitNorm`** (Kim, Section 4, lines 374–381):
+`log (‖U(t)‖_{A:C|B}) ≤ localityPrefactor D d r_H * |∂A| * (v * t)`. -/
+theorem log_orderedNorm_pieceEvolution_le_linear
+    [∀ v, Nonempty (X v)] (hd : ∀ v, Fintype.card (X v) ≤ d)
+    {A B C : Finset (integerBox a b)} (hcover : A ∪ B ∪ C = Finset.univ)
+    {r_H : ℕ} {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β)
+    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t) :
+    let v := localityVelocityFactor D d r_H * (1 + β * J)
+    Real.log (orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t)) ≤
+      localityPrefactor D d r_H * (boxBoundary A).card * (v * t) := by
+  intro v
+  refine (log_orderedNorm_pieceEvolution_le_crossingFactor hd hcover hJ hβ P ht).trans ?_
+  have hM := one_le_localExpansionCost D d r_H
+  have hc : (integerBoxGraph.crossingFactor D r_H : ℝ) ≤ 2 * (localBallCard D r_H : ℝ) := by
+    exact_mod_cast integerBoxGraph.crossingFactor_le_diameterBound D r_H
   have hβJ : 0 ≤ β * J := mul_nonneg hβ hJ
-  have hv : localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * (β * J) ≤ v :=
-    calc _ = 1 * ((localBallCard D r_H : ℝ) * localExpansionFactor D d r_H) * (β * J) := by ring
-      _ ≤ (2 * Real.exp 2) * ((localBallCard D r_H : ℝ) * localExpansionFactor D d r_H) *
-          (1 + β * J) := by
-        gcongr
-        · linarith [Real.one_le_exp (zero_le_two (α := ℝ))]
-        · linarith
-      _ = v := by simp only [v, localityVelocityFactor, localityStepFactor]; ring
-  have hC0 := one_le_localityPrefactor D d r_H
-  have hC0' : 0 ≤ localityPrefactor D d r_H := by linarith
-  calc t * (β * c) = 1 * (boxBoundary A).card *
-        (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * (β * J) * t) := by
-        simp only [c]; ring
-    _ ≤ _ := by
-        gcongr
+  calc _ = 1 * (boxBoundary A).card * (((integerBoxGraph.crossingFactor D r_H : ℝ) *
+          localExpansionCost D d r_H * 1) * (β * J) * t) := by ring
+    _ ≤ localityPrefactor D d r_H * (boxBoundary A).card *
+        (((2 * (localBallCard D r_H : ℝ)) * localExpansionCost D d r_H * Real.exp 2) *
+          (1 + β * J) * t) := by
+      have := one_le_localityPrefactor D d r_H
+      have := Real.one_le_exp (zero_le_two (α := ℝ))
+      gcongr
+      linarith
+    _ = _ := rfl
 
 /-- Rewrite relating `NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • H)` and
 `Matrix.hermitianUnitaryPath H (-(β * t))`. -/

@@ -61,6 +61,7 @@ public import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 public import QICLean.Algebra.Combinatorics.IndexInduction
 public import QICLean.Algebra.Combinatorics.IntegerHasseGraph
 public import QICLean.Algebra.Combinatorics.IntegerLattice
+public import QICLean.Algebra.Combinatorics.LatticeDiameter
 public import QICLean.Algebra.Combinatorics.NatPolynomialBound
 public import QICLean.Algebra.Combinatorics.OrderedSetFunction
 public import QICLean.Algebra.Combinatorics.OverlapGraph
@@ -440,6 +441,7 @@ public import QICLean.Analysis.Norm.SchwingerDysonGibbs
 public import QICLean.Analysis.Norm.SchwingerDysonLimit
 public import QICLean.Analysis.Norm.SchwingerDysonPositivity
 public import QICLean.Analysis.Norm.SchwingerDysonRate
+public import QICLean.Analysis.Norm.TraceOrthogonal
 public import QICLean.Analysis.Norm.UnitNormalizationDistance
 public import QICLean.Analysis.Norm.VectorPreparation
 public import QICLean.Analysis.OperatorMean.FiniteTree

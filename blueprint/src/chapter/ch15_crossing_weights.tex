@@ -182,3 +182,27 @@ quadratic temperature bound in Section~\ref{sec:thermal_quadratic}.
     edge for a nonzero jump. This is affordable since $r(r+1)/(2r+1)\ge1$.
     Distinct directions use disjoint edge sets, so the costs add.
 \end{proof}
+
+\begin{corollary}[Combining collar and edge bounds]
+    \label{cor:sites_crossing_factor}
+    \lean{ManyBody.integerBoxGraph.crossingFactor,
+        ManyBody.integerBoxGraph.crossingFactor_zero,
+        ManyBody.integerBoxGraph.crossingFactor_one,
+        ManyBody.integerBoxGraph.crossingFactor_le_diameterBound,
+        ManyBody.integerBoxGraph.sum_weight_crossing_le_crossingFactor}
+    \leanok
+    \uses{def:sites_diameter, thm:sites_open_cut}
+    In an open box the total crossing weight is at most
+    $F(d,r) J|\partial A|$, where
+    \[
+       F(d,r)=\min\{D(d,\max(r-1,0)),\,2dr\}\le 2V(d,r).
+    \]
+    In particular $F(d,0)=0$ and $F(d+1,1)=1$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{cor:sites_diameter_growth, thm:sites_open_cut, thm:sites_lattice_quotients}
+    Use the collar of radius $r-1$ on the inner side or the bound
+    $rJ$ per boundary edge. For $r\ge2$, $dr\le V(d,r)$.
+    At smaller radii use the displayed special values.
+\end{proof}

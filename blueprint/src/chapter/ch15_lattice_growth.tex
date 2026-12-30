@@ -169,3 +169,83 @@ recurrence.
     If every period exceeds $2r$, a vector of length at most $r$
     is recovered from its residue, giving the reverse injection.
 \end{proof}
+
+\subsection{Supports of bounded diameter}
+\label{subsec:sites_diameter}
+
+A support of diameter $r$ is contained in a ball of radius $r$ about
+each of its points. Using the pairwise distance constraints gives a
+smaller estimate. This matters when the support size occurs in an exponent.
+
+\begin{definition}[Diameter bound]
+    \label{def:sites_diameter}
+    \lean{IntegerLattice.diameterBound}
+    \leanok
+    \uses{def:sites_delannoy}
+    Write $s=\lfloor r/2\rfloor$ and put
+    \[
+      V(d,r)=\min\left\{\binom{d+r}{d},\,2^r D(d,s)\right\}.
+    \]
+\end{definition}
+
+\begin{theorem}[Counting interactions by their diameter]
+    \label{thm:sites_diameter}
+    \lean{IntegerLattice.length_sub_comm, IntegerLattice.length_sub_eq_zero,
+        IntegerLattice.card_le_choose_of_diam,
+        IntegerLattice.card_le_half_ball_of_diam, IntegerLattice.card_le_diameterBound,
+        ManyBody.card_subset_le_diameterBound_of_diam_le}
+    \leanok
+    \uses{def:sites_diameter}
+    Every finite $Z\subset\Z^d$ of $\ell^1$-diameter at most $r$ has
+    $|Z|\le V(d,r)$. This applies in particular to open boxes.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:sites_integer_sphere}
+    For the binomial bound, remove the lowest point of each occupied
+    fibre parallel to the first axis. The removed points project
+    injectively onto a subset in dimension $d-1$ of diameter at most $r$.
+    The remaining points have diameter at most $r-1$. Indeed, given
+    two of them, move the one with smaller first coordinate down to
+    the removed point of its fibre. This increases the distance by at
+    least one. Pascal's recurrence now gives the claim by induction
+    with initial bound one when $d=0$ or $r=0$.
+
+    For the other bound choose $p,q\in Z$ at maximum distance $R$,
+    handling the empty set separately. Clamp each coordinate of $x\in Z$
+    to the interval between those of $p$ and $q$, obtaining $z$. Then
+    \[
+      2\|x-z\|_1+R=\|p-x\|_1+\|x-q\|_1\le 2R.
+    \]
+    The displacement $x-z$ lies in the radius-$s$ ball. There are at
+    most $\prod_i(1+|p_i-q_i|)\le 2^R$ choices for $z$, and the pair
+    $(z,x-z)$ determines $x$.
+\end{proof}
+
+\begin{corollary}[Growth in the lattice dimension]
+    \label{cor:sites_diameter_growth}
+    \lean{IntegerLattice.half_ball_le_diameterBound,
+        IntegerLattice.one_le_diameterBound, IntegerLattice.diameterBound_zero,
+        IntegerLattice.diameterBound_one, IntegerLattice.diameterBound_one_dim,
+        IntegerLattice.diameterBound_le_delannoy,
+        IntegerLattice.mul_add_one_le_diameterBound, IntegerLattice.diameterBound_le_pow_half}
+    \leanok
+    \uses{def:sites_diameter}
+    We have $1\le D(d,s)\le V(d,r)\le D(d,r)$ and
+    $V(d,0)=1$, $V(d+1,1)=2$, $V(1,r)=r+1$. For $r\ge2$,
+    $dr+1\le V(d,r)$. For $d\ge1$,
+    \[
+       V(d,r)\le 2^r(2s+1)d^s .
+    \]
+    At fixed $r$, the power $s$ is optimal.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:sites_diameter, lem:sites_delannoy_formula, lem:sites_delannoy_dilation}
+    A ball of radius $s$ has diameter at most $r$ and cardinality
+    $D(d,s)$, a polynomial in $d$ of degree $s$. By symmetry and dilation,
+    $D(d,s)=D(s,d)\le d^s D(s,1)$. Pascal's recurrence and the Delannoy
+    recurrence give $dr+1\le\binom{d+r}{d}\le D(d,r)$ by induction.
+    For $r\ge2$ the second bound in the minimum is at least
+    $(r+1)D(d,1)=(r+1)(2d+1)$. The special values follow by substitution.
+\end{proof}

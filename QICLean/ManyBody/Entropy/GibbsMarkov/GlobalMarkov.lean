@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
-public import QICLean.ManyBody.Sites.Lattice.IntegerBox
+public import QICLean.ManyBody.Sites.Lattice.BoxCrossing
 public import QICLean.ManyBody.Sites.OrderedNorm
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 import QICLean.Analysis.Complex.StripPoisson
@@ -37,6 +37,8 @@ open MeasureTheory
 open scoped BigOperators Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder Kronecker
 
 namespace ManyBody.GlobalMarkov
+
+open integerBoxGraph (crossingFactor)
 
 /-! ### Proposition 1: Free-energy gap via the strip Poisson integral -/
 
@@ -99,7 +101,7 @@ noncomputable def globalMarkovDecayRate (D d r_H : ℕ) : ℝ :=
 /-- Explicit prefactor `M(D, d, r_H) > 0` in the global Markov theorems. -/
 noncomputable def globalMarkovPrefactor (D d r_H : ℕ) : ℝ :=
   max (22 * localityPrefactor D d r_H * localityVelocityFactor D d r_H)
-    (2 * ((2 * r_H + 1) ^ D : ℝ) * Real.exp (1 / 2))
+    (2 * (crossingFactor D r_H : ℝ) * Real.exp (1 / 2))
 
 theorem globalMarkovDecayRate_pos (D d r_H : ℕ) : 0 < globalMarkovDecayRate D d r_H := by
   unfold globalMarkovDecayRate
@@ -113,6 +115,44 @@ theorem globalMarkovPrefactor_pos (D d r_H : ℕ) : 0 < globalMarkovPrefactor D 
   have h2 : 0 < localityVelocityFactor D d r_H :=
     lt_of_lt_of_le zero_lt_one (one_le_localityVelocityFactor D d r_H)
   exact lt_of_lt_of_le (by positivity) (le_max_left _ _)
+
+/-- For nearest neighbours in every positive lattice dimension the
+decay rate has only a quadratic dependence on the on-site dimension. -/
+theorem globalMarkovDecayRate_one (D d : ℕ) :
+    globalMarkovDecayRate (D + 1) d 1 =
+      1 / (16 * Real.exp 2 * ((max d 1 : ℕ) : ℝ) ^ 2) := by
+  simp only [globalMarkovDecayRate, localityVelocityFactor, localityStepFactor, localBallCard,
+    localExpansionCost, IntegerLattice.diameterBound_one, max_self, Nat.cast_one, Nat.cast_ofNat]
+  ring
+
+/-- On a chain the exponent on the local dimension is `r_H + 1`. -/
+theorem globalMarkovDecayRate_chain (d r_H : ℕ) :
+    globalMarkovDecayRate 1 d r_H =
+      1 / (8 * (max r_H 1 : ℕ) * (r_H + 1 : ℝ) * Real.exp 2 *
+        ((max d 1 : ℕ) : ℝ) ^ (r_H + 1)) := by
+  simp only [globalMarkovDecayRate, localityVelocityFactor, localityStepFactor, localBallCard,
+    localExpansionCost, IntegerLattice.diameterBound_one_dim, Nat.cast_add, Nat.cast_one]
+  ring
+
+/-- Comparison with the cube estimate even if it uses the improved linear
+coefficient cost. The cube has volume `(2 r_H + 1)^D`. -/
+theorem cube_le_globalMarkovDecayRate (D d r_H : ℕ) :
+    let N := (2 * r_H + 1) ^ D
+    1 / (8 * (max r_H 1 : ℕ) * N * ((max d 1 : ℕ) : ℝ) ^ N * Real.exp 2) ≤
+      globalMarkovDecayRate D d r_H := by
+  intro N
+  have hN : localBallCard D r_H ≤ N :=
+    (IntegerLattice.diameterBound_le_delannoy D r_H).trans
+      (IntegerLattice.delannoy_le_pow D r_H)
+  have hd : (1 : ℝ) ≤ ((max d 1 : ℕ) : ℝ) := by exact_mod_cast le_max_right d 1
+  have hvel := one_le_localityVelocityFactor D d r_H
+  refine one_div_le_one_div_of_le (by positivity) ?_
+  calc _ = 8 * (max r_H 1 : ℕ) * (localBallCard D r_H : ℝ) *
+      ((max d 1 : ℕ) : ℝ) ^ localBallCard D r_H * Real.exp 2 := by
+        unfold localityVelocityFactor localityStepFactor localExpansionCost
+        ring
+    _ ≤ _ := by gcongr
+
 
 theorem globalMarkovDecayRate_mul_range_le_one (D d : ℕ) {r_H : ℕ} (hr : 1 ≤ r_H) :
     globalMarkovDecayRate D d r_H * (r_H : ℝ) ≤ 1 := by
@@ -238,14 +278,14 @@ private theorem crossing_term_bound
     (hBudget : ∀ x, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J) :
     2 * β * ∑ i ∈ Finset.univ.filter
         (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), ‖Φ.term i‖ ≤
-      2 * ((2 * r_H + 1) ^ D : ℝ) * (β * J) * (boxBoundary A).card := by
-  have hsum := sum_weight_crossing_le A S (fun i ↦ ‖Φ.term i‖) J r_H
+      2 * (crossingFactor D r_H : ℝ) * (β * J) * (boxBoundary A).card := by
+  have hsum := integerBoxGraph.sum_weight_crossing_le_crossingFactor A S (fun i ↦ ‖Φ.term i‖) J r_H
     (fun _ ↦ norm_nonneg _) hJ hDiam hBudget
   calc 2 * β * ∑ i ∈ Finset.univ.filter
           (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), ‖Φ.term i‖
-      ≤ 2 * β * (((2 * r_H + 1) ^ D : ℝ) * J * (boxBoundary A).card) :=
+      ≤ 2 * β * ((crossingFactor D r_H : ℝ) * J * (boxBoundary A).card) :=
         mul_le_mul_of_nonneg_left hsum (by positivity)
-    _ = 2 * ((2 * r_H + 1) ^ D : ℝ) * (β * J) * (boxBoundary A).card := by ring
+    _ = 2 * (crossingFactor D r_H : ℝ) * (β * J) * (boxBoundary A).card := by ring
 
 private theorem med_freeEnergy_gap_le_crossing_explicit [∀ x, Nonempty (X x)]
     {A B C : Finset (integerBox a b)} (hpart : IsTripartition A B C)
@@ -258,7 +298,7 @@ private theorem med_freeEnergy_gap_le_crossing_explicit [∀ x, Nonempty (X x)]
     let H_R := Φ.hamiltonian - H_L
     optimalFreeEnergy β Φ.hamiltonian -
         optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC ≤
-      2 * ((2 * r_H + 1) ^ D : ℝ) * (β * J) * (boxBoundary A).card := by
+      2 * (crossingFactor D r_H : ℝ) * (β * J) * (boxBoundary A).card := by
   intro H_L H_R
   have hsum : H_L + H_R = Φ.hamiltonian := add_sub_cancel H_L Φ.hamiltonian
   rw [← hsum, optimalFreeEnergy_sub_optimalMedFreeEnergy_le_iff, hsum]
@@ -441,19 +481,19 @@ theorem med_freeEnergy_gap_le_explicit [∀ x, Nonempty (X x)]
       have h1_le : (1 : ℝ) ≤ Real.exp (1 / 2) * Real.exp (-(T / 2)) := by
         rw [← Real.exp_add]
         exact Real.one_le_exp (by linarith)
-      have hM2 : 2 * ((2 * r_H + 1) ^ D : ℝ) * Real.exp (1 / 2) ≤ M := le_max_right _ _
+      have hM2 : 2 * (crossingFactor D r_H : ℝ) * Real.exp (1 / 2) ≤ M := le_max_right _ _
       calc optimalFreeEnergy β Φ.hamiltonian -
               optimalMedFreeEnergy β H_L H_R hpart.disjoint_AB hpart.disjoint_BC
-          ≤ 2 * ((2 * r_H + 1) ^ D : ℝ) * (β * J) * (boxBoundary A).card := hcross
-        _ ≤ 2 * ((2 * r_H + 1) ^ D : ℝ) * (1 + β * J) * (boxBoundary A).card := by
+          ≤ 2 * (crossingFactor D r_H : ℝ) * (β * J) * (boxBoundary A).card := hcross
+        _ ≤ 2 * (crossingFactor D r_H : ℝ) * (1 + β * J) * (boxBoundary A).card := by
             have : β * J ≤ 1 + β * J := by linarith
             gcongr
-        _ = (2 * ((2 * r_H + 1) ^ D : ℝ) * (1 + β * J) * (boxBoundary A).card) * 1 :=
+        _ = (2 * (crossingFactor D r_H : ℝ) * (1 + β * J) * (boxBoundary A).card) * 1 :=
             (mul_one _).symm
-        _ ≤ (2 * ((2 * r_H + 1) ^ D : ℝ) * (1 + β * J) * (boxBoundary A).card) *
+        _ ≤ (2 * (crossingFactor D r_H : ℝ) * (1 + β * J) * (boxBoundary A).card) *
               (Real.exp (1 / 2) * Real.exp (-(T / 2))) :=
             mul_le_mul_of_nonneg_left h1_le (by positivity)
-        _ = (2 * ((2 * r_H + 1) ^ D : ℝ) * Real.exp (1 / 2)) *
+        _ = (2 * (crossingFactor D r_H : ℝ) * Real.exp (1 / 2)) *
               ((1 + β * J) * (boxBoundary A).card * Real.exp (-(T / 2))) := by ring
         _ ≤ M * ((1 + β * J) * (boxBoundary A).card * Real.exp (-(T / 2))) :=
             mul_le_mul_of_nonneg_right hM2 (by positivity)
@@ -503,15 +543,15 @@ theorem conditionalMutualInformation_le_relativeEntropy_add_explicit [∀ x, Non
           (globalMarkovDecayRate_pos D d r_H).le).trans
           (globalMarkovDecayRate_mul_range_le_one D d hr)
       have hrpow := mul_le_add_one_mul_rpow hβJ hc_le
-      have hM_ge : 2 * ((2 * r_H + 1) ^ D : ℝ) ≤ M :=
+      have hM_ge : 2 * (crossingFactor D r_H : ℝ) ≤ M :=
         ((mul_one _).symm.trans_le
           (mul_le_mul_of_nonneg_left (Real.one_le_exp (by norm_num)) (by positivity))).trans
           (le_max_right _ _)
-      calc 2 * ((2 * r_H + 1) ^ D : ℝ) * (β * J) * (boxBoundary A).card
-          ≤ 2 * ((2 * r_H + 1) ^ D : ℝ) *
+      calc 2 * (crossingFactor D r_H : ℝ) * (β * J) * (boxBoundary A).card
+          ≤ 2 * (crossingFactor D r_H : ℝ) *
               ((1 + β * J) * (β * J / (1 + β * J)) ^ (c * (regionDist A C : ℝ))) *
               (boxBoundary A).card := by gcongr
-        _ = (2 * ((2 * r_H + 1) ^ D : ℝ)) *
+        _ = (2 * (crossingFactor D r_H : ℝ)) *
               ((1 + β * J) * (boxBoundary A).card *
                 (β * J / (1 + β * J)) ^ (c * (regionDist A C : ℝ))) := by ring
         _ ≤ M * ((1 + β * J) * (boxBoundary A).card *
@@ -519,6 +559,48 @@ theorem conditionalMutualInformation_le_relativeEntropy_add_explicit [∀ x, Non
             mul_le_mul_of_nonneg_right hM_ge (by positivity)
         _ = M * (1 + β * J) * (boxBoundary A).card *
               (β * J / (1 + β * J)) ^ (c * (regionDist A C : ℝ)) := by ring
+
+/-- Two-sided geometric refinement for a general state. The smaller
+of the two inner boundaries controls the distance-dependent term. -/
+theorem mixedCMI_le_relativeEntropy_add_min_boundary [∀ x, Nonempty (X x)]
+    (hdim : ∀ x, Fintype.card (X x) ≤ d)
+    {A B C : Finset (integerBox a b)} (hpart : IsTripartition A B C)
+    {r_H : ℕ} (hr : 1 ≤ r_H)
+    {ι : Type*} [Fintype ι] {S : ι → Finset (integerBox a b)}
+    (Φ : Interaction X S) {β J : ℝ} (hH : IsLocalHamiltonian r_H J Φ)
+    (hβ : 0 ≤ β) (hJ : 0 ≤ J)
+    (ρ : Matrix (Config X) (Config X) ℂ) (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
+    mixedCMI ρ hρ.isHermitian A B C ≤
+      quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian) +
+        globalMarkovPrefactor D d r_H * (1 + β * J) *
+          (min (boxBoundary A).card (boxBoundary C).card : ℕ) *
+          (β * J / (1 + β * J)) ^ (globalMarkovDecayRate D d r_H * (regionDist A C : ℝ)) := by
+  rcases le_total (boxBoundary A).card (boxBoundary C).card with h | h
+  · rw [min_eq_left h]
+    exact conditionalMutualInformation_le_relativeEntropy_add_explicit
+      hdim hpart hr Φ hH.hermitian hH.diam_le hβ hJ hH.budget_le ρ hρ hρ1
+  rw [min_eq_right h, mixedCMI_comm, regionDist_comm]
+  exact conditionalMutualInformation_le_relativeEntropy_add_explicit
+    hdim hpart.swap hr Φ hH.hermitian hH.diam_le hβ hJ hH.budget_le ρ hρ hρ1
+
+/-- Explicit Gibbs-state decay with the smaller inner boundary. -/
+theorem gibbsState_mixedCMI_le_min_boundary [∀ x, Nonempty (X x)]
+    (hdim : ∀ x, Fintype.card (X x) ≤ d)
+    {A B C : Finset (integerBox a b)} (hpart : IsTripartition A B C)
+    {r_H : ℕ} (hr : 1 ≤ r_H)
+    {ι : Type*} [Fintype ι] {S : ι → Finset (integerBox a b)}
+    (Φ : Interaction X S) {β J : ℝ} (hH : IsLocalHamiltonian r_H J Φ)
+    (hβ : 0 ≤ β) (hJ : 0 ≤ J) :
+    mixedCMI (gibbsState β Φ.hamiltonian)
+      (gibbsState_isHermitian β (Φ.isHermitian_hamiltonian hH.hermitian)) A B C ≤
+      globalMarkovPrefactor D d r_H * (1 + β * J) *
+        (min (boxBoundary A).card (boxBoundary C).card : ℕ) *
+        (β * J / (1 + β * J)) ^ (globalMarkovDecayRate D d r_H * (regionDist A C : ℝ)) := by
+  have hHam := Φ.isHermitian_hamiltonian hH.hermitian
+  have h := mixedCMI_le_relativeEntropy_add_min_boundary hdim hpart hr Φ hH hβ hJ
+    _ (gibbsState_posSemidef β hHam) (gibbsState_trace β hHam)
+  rwa [quantumRelativeEntropy_self, zero_add] at h
+
 
 end LatticeBounds
 

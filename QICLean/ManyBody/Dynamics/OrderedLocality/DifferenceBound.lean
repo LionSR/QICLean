@@ -147,8 +147,8 @@ private theorem orderedNorm_map_le_of_onsiteProd [∀ v, Nonempty (X v)]
       (∀ y, w y ∈ supportedOperators X {y}) → (∀ y, w y ∈ Matrix.unitaryGroup (Config X) ℂ) →
       orderedNorm A B C (T (Z.toList.map w).prod) ≤ c)
     {M : Matrix (Config X) (Config X) ℂ} (hM : M ∈ supportedOperators X Z) :
-    orderedNorm A B C (T M) ≤ localExpansionFactor D d r_H * ‖M‖ * c := by
-  obtain ⟨n, c', w, hw_s, hw_u, heq, hcsum⟩ := exists_onsite_unitary_expansion Z hM
+    orderedNorm A B C (T M) ≤ localExpansionCost D d r_H * ‖M‖ * c := by
+  obtain ⟨n, c', w, hw_s, hw_u, heq, hcsum⟩ := exists_onsite_unitary_expansion_le_prod Z hM
   calc orderedNorm A B C (T M) = orderedNorm A B C (∑ k, c' k • T (Z.toList.map (w k)).prod) := by
         conv_lhs => rw [heq]
         simp only [map_sum, map_smul]
@@ -159,7 +159,7 @@ private theorem orderedNorm_map_le_of_onsiteProd [∀ v, Nonempty (X v)]
     _ ≤ _ := by
         rw [← Finset.sum_mul]
         exact mul_le_mul_of_nonneg_right (hcsum.trans (mul_le_mul_of_nonneg_right
-          (prod_card_sq_le_localExpansionFactor hd hdiam) (norm_nonneg M))) hc0
+          (prod_card_le_localExpansionCost hd hdiam) (norm_nonneg M))) hc0
 
 /-- A bound `c` for `‖U(t, r) D_w(r)‖` at the on-site unitaries of `Z ⊆ B ∪ C` gives
 `M₀ ‖M‖ V₀ c` for the operators `M` on `Z`. -/
@@ -173,7 +173,7 @@ private theorem orderedNorm_propagator_mul_differenceOp_le [∀ v, Nonempty (X v
     (P : List (LocalStep X r_H J)) {M : Matrix (Config X) (Config X) ℂ}
     (hM : M ∈ supportedOperators X Z) :
     orderedNorm A B C (piecePropagator β P t r * differenceOp B C β P r M) ≤
-      localExpansionFactor D d r_H * ‖M‖ * (localBallCard D r_H * c) := by
+      localExpansionCost D d r_H * ‖M‖ * (localBallCard D r_H * c) := by
   let T : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config X) (Config X) ℂ :=
     { toFun M := piecePropagator β P t r * differenceOp B C β P r M
       map_add' _ _ := by rw [differenceOp_add, Matrix.mul_add]
@@ -185,7 +185,7 @@ private theorem orderedNorm_propagator_mul_differenceOp_le [∀ v, Nonempty (X v
     (fun P y hy ↦ hc P y (Finset.mem_toList.mp hy) _ (hw_s y) (hw_u y)) P).trans ?_
   rw [Finset.length_toList]
   gcongr
-  exact card_subset_le_of_diam_le hdiam
+  exact card_subset_le_diameterBound_of_diam_le hdiam
 
 /-- The case `N = 0` of the induction. -/
 private theorem orderedNorm_propagator_mul_differenceOp_onsite_base
@@ -230,7 +230,7 @@ private theorem orderedNorm_duhamel_term_le [∀ v, Nonempty (X v)]
     mul_nonneg (mul_nonneg (by linarith [two_le_localityStepFactor D d r_H]) hβ) hJ
   have hG : 0 ≤ orderedLocalitySup X A B C r_H J β t := orderedLocalitySup_nonneg hcover r_H J β t
   have hp := localityPartialPoly_nonneg r_H (siteRegionDist A x - r_H) hα hr0 N
-  have hM0 := one_le_localExpansionFactor D d r_H
+  have hM0 := one_le_localExpansionCost D d r_H
   have hV0 : (1 : ℝ) ≤ localBallCard D r_H := by exact_mod_cast one_le_localBallCard D r_H
   have hzero (h : matComm u (K.term Z) = 0) : orderedNorm A B C (piecePropagator β P t r *
       if Z ⊆ B ∪ C then differenceOp B C β P r (matComm u (K.term Z))
@@ -262,7 +262,7 @@ private theorem orderedNorm_duhamel_term_le [∀ v, Nonempty (X v)]
       have := siteRegionDist_triangle hA y x
       have := hdiam y hy x hxZ
       omega
-    · calc _ ≤ localExpansionFactor D d r_H * (2 * ‖K.term Z‖) * (localBallCard D r_H *
+    · calc _ ≤ localExpansionCost D d r_H * (2 * ‖K.term Z‖) * (localBallCard D r_H *
             (orderedLocalitySup X A B C r_H J β t *
               ((if siteRegionDist A x ≤ r_H then (1 : ℝ) else 0) + localityPartialPoly r_H
                 (siteRegionDist A x - r_H) (localityStepFactor D d r_H * β * J) N r))) := by
@@ -285,10 +285,10 @@ private theorem orderedNorm_duhamel_term_le [∀ v, Nonempty (X v)]
     refine (orderedNorm_map_le_of_onsiteProd hd hcover hdiam T hG (fun w hw_s hw_u ↦
       orderedNorm_propagator_mul_onsiteProd_le hcover P hr0 hrt hw_s hw_u _) hs).trans ?_
     rw [ite_eq_left hx]
-    calc _ ≤ localExpansionFactor D d r_H * (2 * ‖K.term Z‖) * (1 *
+    calc _ ≤ localExpansionCost D d r_H * (2 * ‖K.term Z‖) * (1 *
             (orderedLocalitySup X A B C r_H J β t * 1)) := by
           rw [one_mul, mul_one]; gcongr
-      _ ≤ localExpansionFactor D d r_H * (2 * ‖K.term Z‖) * (localBallCard D r_H *
+      _ ≤ localExpansionCost D d r_H * (2 * ‖K.term Z‖) * (localBallCard D r_H *
             (orderedLocalitySup X A B C r_H J β t * (1 +
               localityPartialPoly r_H (siteRegionDist A x - r_H)
                 (localityStepFactor D d r_H * β * J) N r))) := by
@@ -436,7 +436,7 @@ for any operator `M` supported on `Z ⊆ B ∪ C` of diameter at most `r_H`, `t 
 `1 ≤ r_H`, and `0 < β * J`, with `μ = (2 + log (1 + 1 / (β * J))) / r_H` and
 `v = localityVelocityFactor D d r_H * (1 + β * J)`,
 `‖D_M(t)‖_{A:C|B} ≤ M₀ · V₀ · ‖M‖ · G_{A:C|B}(t) · (v t) · exp (v t - μ dist(A, Z))`. -/
-theorem orderedNorm_differenceOp_le_locality
+theorem orderedNorm_differenceOp_le_locality_cost
     [∀ v, Nonempty (X v)] (hd : ∀ v, Fintype.card (X v) ≤ d)
     {A B C : Finset (integerBox a b)} (hcover : A ∪ B ∪ C = Finset.univ) (hA : A.Nonempty)
     {r_H : ℕ} (hr : 1 ≤ r_H) {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β) (hβJ : 0 < β * J)
@@ -447,7 +447,7 @@ theorem orderedNorm_differenceOp_le_locality
     let μ := (2 + Real.log (1 + 1 / (β * J))) / (r_H : ℝ)
     let v := localityVelocityFactor D d r_H * (1 + β * J)
     orderedNorm A B C (differenceOp B C β P t M) ≤
-      localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * ‖M‖ *
+      localExpansionCost D d r_H * (localBallCard D r_H : ℝ) * ‖M‖ *
         orderedLocalitySup X A B C r_H J β t *
         (v * t) * Real.exp (v * t - μ * (regionDist A Z : ℝ)) := by
   intro μ v
@@ -482,6 +482,34 @@ theorem orderedNorm_differenceOp_le_locality
       exact_mod_cast regionDist_le_siteRegionDist hy
     have : 0 ≤ Real.exp (v * t) - 1 := sub_nonneg.mpr (Real.one_le_exp (mul_nonneg hv_nn ht))
     gcongr
+
+/-- **Lemma 1 (`lem:local`)** of Kim (`hexagon:2612.03328v1`, Section 4):
+for any operator `M` supported on `Z ⊆ B ∪ C` of diameter at most `r_H`, `t ≥ 0`,
+`1 ≤ r_H`, and `0 < β * J`, with `μ = (2 + log (1 + 1 / (β * J))) / r_H` and
+`v = localityVelocityFactor D d r_H * (1 + β * J)`,
+`‖D_M(t)‖_{A:C|B} ≤ M₀ · V₀ · ‖M‖ · G_{A:C|B}(t) · (v t) · exp (v t - μ dist(A, Z))`. -/
+theorem orderedNorm_differenceOp_le_locality
+    [∀ v, Nonempty (X v)] (hd : ∀ v, Fintype.card (X v) ≤ d)
+    {A B C : Finset (integerBox a b)} (hcover : A ∪ B ∪ C = Finset.univ) (hA : A.Nonempty)
+    {r_H : ℕ} (hr : 1 ≤ r_H) {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β) (hβJ : 0 < β * J)
+    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t)
+    {Z : Finset (integerBox a b)} (hZBC : Z ⊆ B ∪ C)
+    (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H)
+    {M : Matrix (Config X) (Config X) ℂ} (hM : M ∈ supportedOperators X Z) :
+    let μ := (2 + Real.log (1 + 1 / (β * J))) / (r_H : ℝ)
+    let v := localityVelocityFactor D d r_H * (1 + β * J)
+    orderedNorm A B C (differenceOp B C β P t M) ≤
+      localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * ‖M‖ *
+        orderedLocalitySup X A B C r_H J β t *
+        (v * t) * Real.exp (v * t - μ * (regionDist A Z : ℝ)) := by
+  intro μ v
+  have hv : 0 ≤ v := mul_nonneg (by linarith [one_le_localityVelocityFactor D d r_H])
+    (by linarith)
+  have hG := orderedLocalitySup_nonneg (X := X) hcover r_H J β t
+  refine (orderedNorm_differenceOp_le_locality_cost hd hcover hA hr hJ hβ hβJ P ht hZBC
+    hdiam hM).trans ?_
+  gcongr
+  exact localExpansionCost_le_factor D d r_H
 
 end LemmaLocal
 

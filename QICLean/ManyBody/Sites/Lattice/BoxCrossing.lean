@@ -199,6 +199,31 @@ theorem card_edgeBoundary_le (A : Finset (integerBox a b)) :
     rw [Nat.cast_one]
     exact edist_eq_one_iff_adj.mpr ((mem_neighborFinset _ _ _).mp hy)⟩
 
+/-- Best of the collar estimate and the smoothing estimate per inner
+boundary site. In particular the cost is one at range one in any
+positive dimension, and grows at most linearly in range. -/
+def crossingFactor (D r : ℕ) : ℕ := min (Nat.delannoy D (r - 1)) (2 * D * r)
+
+@[simp] theorem crossingFactor_zero (D : ℕ) : crossingFactor D 0 = 0 := by
+  simp [crossingFactor]
+
+@[simp] theorem crossingFactor_one (D : ℕ) : crossingFactor (D + 1) 1 = 1 := by
+  simp [crossingFactor]
+  omega
+
+theorem crossingFactor_le_diameterBound (D r : ℕ) :
+    crossingFactor D r ≤ 2 * IntegerLattice.diameterBound D r := by
+  rcases le_or_gt 2 r with hr | hr
+  · have := IntegerLattice.mul_add_one_le_diameterBound D hr
+    unfold crossingFactor
+    rw [mul_assoc]
+    omega
+  have he : r - 1 = 0 := by omega
+  rw [crossingFactor, he, Nat.delannoy_zero_right]
+  have := IntegerLattice.one_le_diameterBound D r
+  omega
+
+
 variable {ι : Type*} [Fintype ι] (A : Finset (integerBox a b))
   (S : ι → Finset (integerBox a b)) (w : ι → ℝ) (J : ℝ) (r : ℕ)
   (hw : ∀ i, 0 ≤ w i) (hJ : 0 ≤ J)
@@ -238,6 +263,18 @@ theorem sum_weight_crossing_le_linear :
     (by positivity : 0 ≤ (r : ℝ) * J)).trans_eq ?_
   push_cast
   ring
+
+/-- Use the cheaper of the two estimates on a given lattice. -/
+theorem sum_weight_crossing_le_crossingFactor :
+    ∑ i ∈ univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), w i ≤
+      (crossingFactor D r : ℝ) * J * (boxBoundary A).card := by
+  unfold crossingFactor
+  rcases le_total (Nat.delannoy D (r - 1)) (2 * D * r) with h | h
+  · rw [min_eq_left h]
+    exact sum_weight_crossing_le_delannoy A S w J r hw hJ hdiam hlocal
+  rw [min_eq_right h]
+  push_cast
+  exact sum_weight_crossing_le_linear A S w J r hw hJ hdiam hlocal
 
 end integerBoxGraph
 

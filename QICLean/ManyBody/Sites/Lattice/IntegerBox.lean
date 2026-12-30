@@ -11,7 +11,7 @@ public import Mathlib.Data.Int.Interval
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.Complex.Exponential
-public import QICLean.Algebra.Combinatorics.IntegerLattice
+public import QICLean.Algebra.Combinatorics.LatticeDiameter
 import QICLean.Algebra.Combinatorics.GateIncidence
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Order.Ring.Star
@@ -191,6 +191,21 @@ theorem nonempty_of_regionDist_pos {D : ℕ} {a b : Fin D → ℤ}
     exact ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
   · simp [regionDist, hAC] at h
 
+/-- Exchange the two ends of a separation estimate. -/
+theorem regionDist_comm {D : ℕ} {a b : Fin D → ℤ}
+    (A C : Finset (integerBox a b)) : regionDist A C = regionDist C A := by
+  suffices ∀ U V : Finset (integerBox a b), regionDist U V ≤ regionDist V U from
+    le_antisymm (this A C) (this C A)
+  intro U V
+  rcases Nat.eq_zero_or_pos (regionDist U V) with he | hp
+  · exact he.le.trans (Nat.zero_le _)
+  obtain ⟨hU, hV⟩ := nonempty_of_regionDist_pos hp
+  conv_rhs => rw [regionDist, dite_eq_left (hV.product hU)]
+  refine Finset.le_inf' (hV.product hU) _ fun p hp ↦ ?_
+  rw [l1Dist_comm]
+  exact regionDist_le (Finset.mem_product.mp hp).2 (Finset.mem_product.mp hp).1
+
+
 /-- A set of diameter strictly smaller than `regionDist A C` is disjoint from `A` or from `C`. -/
 theorem disjoint_of_diam_lt_regionDist {D : ℕ} {a b : Fin D → ℤ}
     {A C Z : Finset (integerBox a b)} {r_H : ℕ}
@@ -344,16 +359,27 @@ theorem card_l1Ball_le {D : ℕ} {a b : Fin D → ℤ}
       (2 * r + 1) ^ D :=
   (card_l1Ball_le_delannoy x r).trans (IntegerLattice.delannoy_le_pow D r)
 
+/-- A dimension-sensitive diameter bound for an arbitrary interaction
+support in an open lattice box. -/
+theorem card_subset_le_diameterBound_of_diam_le {D : ℕ} {a b : Fin D → ℤ}
+    {Z : Finset (integerBox a b)} {r_H : ℕ}
+    (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
+    Z.card ≤ IntegerLattice.diameterBound D r_H := by
+  rw [← Finset.card_image_of_injective Z Subtype.val_injective]
+  refine IntegerLattice.card_le_diameterBound _ fun x hx y hy ↦ ?_
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
+  exact hdiam u hu v hv
+
+
 /-- A set of diameter at most `r_H` is no larger than a lattice ball. -/
 theorem card_subset_le_delannoy_of_diam_le {D : ℕ} {a b : Fin D → ℤ}
     {Z : Finset (integerBox a b)} {r_H : ℕ}
     (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
-    Z.card ≤ Nat.delannoy D r_H := by
-  rcases Z.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
-  · simp
-  exact (Finset.card_le_card fun y hy ↦
-    Finset.mem_filter.mpr ⟨Finset.mem_univ y, hdiam x hx y hy⟩).trans
-      (card_l1Ball_le_delannoy x r_H)
+    Z.card ≤ Nat.delannoy D r_H :=
+  (card_subset_le_diameterBound_of_diam_le hdiam).trans
+    (IntegerLattice.diameterBound_le_delannoy D r_H)
+
 
 /-- Any subset `Z` of `ℓ¹` diameter at most `r_H` has cardinality at most `(2 r_H + 1)^D`. -/
 theorem card_subset_le_of_diam_le {D : ℕ} {a b : Fin D → ℤ}
