@@ -344,6 +344,7 @@ public import QICLean.Analysis.Exponential.TransportComposition
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.Analysis.Exponential.UnitarySpeed
+public import QICLean.Analysis.Exponential.UnitarySpeedInterval
 public import QICLean.Analysis.Exponential.VectorVariance
 public import QICLean.Analysis.FilterFunction.Cutoff
 public import QICLean.Analysis.FilterFunction.Decay
@@ -470,6 +471,7 @@ public import QICLean.Analysis.Norm.SwapExpansion
 public import QICLean.Analysis.Norm.TraceOrthogonal
 public import QICLean.Analysis.Norm.UnitNormalizationDistance
 public import QICLean.Analysis.Norm.UnitaryArc
+public import QICLean.Analysis.Norm.UnitaryArcInterval
 public import QICLean.Analysis.Norm.UnitaryChord
 public import QICLean.Analysis.Norm.VectorPreparation
 public import QICLean.Analysis.Norm.WeylBasis
@@ -2008,14 +2010,21 @@ public import QICLean.ManyBody.Dynamics.PowerLocalization
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.Propagation.Commutator
 public import QICLean.ManyBody.Dynamics.Propagation.Cut
+public import QICLean.ManyBody.Dynamics.Propagation.DiameterCut
+public import QICLean.ManyBody.Dynamics.Propagation.DiameterLocality
 public import QICLean.ManyBody.Dynamics.Propagation.Geometry
 public import QICLean.ManyBody.Dynamics.Propagation.Hamiltonian
 public import QICLean.ManyBody.Dynamics.Propagation.Interval
+public import QICLean.ManyBody.Dynamics.Propagation.Kernel
+public import QICLean.ManyBody.Dynamics.Propagation.KernelDifference
+public import QICLean.ManyBody.Dynamics.Propagation.KernelIncidence
 public import QICLean.ManyBody.Dynamics.Propagation.Moment
 public import QICLean.ManyBody.Dynamics.Propagation.RapidCut
 public import QICLean.ManyBody.Dynamics.Propagation.RapidEnvelope
+public import QICLean.ManyBody.Dynamics.Propagation.RegionFlow
 public import QICLean.ManyBody.Dynamics.Propagation.SiteRecursion
 public import QICLean.ManyBody.Dynamics.Propagation.Sphere
+public import QICLean.ManyBody.Dynamics.Propagation.TorusKernel
 public import QICLean.ManyBody.Dynamics.Propagation.Weight
 public import QICLean.ManyBody.Dynamics.Propagation.Weighted
 public import QICLean.ManyBody.Dynamics.PropagatorDifference
@@ -2459,7 +2468,9 @@ public import QICLean.ManyBody.Sites.Lattice.CubeSupports
 public import QICLean.ManyBody.Sites.Lattice.CutSeparator
 public import QICLean.ManyBody.Sites.Lattice.Diamond
 public import QICLean.ManyBody.Sites.Lattice.Edge
+public import QICLean.ManyBody.Sites.Lattice.ExponentialSum
 public import QICLean.ManyBody.Sites.Lattice.ExteriorSum
+public import QICLean.ManyBody.Sites.Lattice.GeometricSum
 public import QICLean.ManyBody.Sites.Lattice.IncidentCount
 public import QICLean.ManyBody.Sites.Lattice.IntegerBox
 public import QICLean.ManyBody.Sites.Lattice.IntegerBoxGraph

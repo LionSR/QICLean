@@ -10,37 +10,6 @@ would be an additional assumption. The example leaves the index
 theorem and the finite-range proposition intact.
 See also \cite{gap:bbdf_averaged_tail}.
 
-\begin{definition}[Diameter tail and truncated strength]
-    \label{def:transport_diameter}
-    \lean{ManyBody.supportDiameter, ManyBody.diameterTail, ManyBody.truncatedStrength}
-    \leanok
-    For a finite support $T$ let $\delta(T)=\max_{x,y\in T}d(x,y)$
-    with the empty maximum equal to zero. For weights $a_i$ define
-    \[
-      B_R=\sum_{i:\delta(T_i)\ge R}a_i,\qquad
-      M_R(x)=\sum_{i:x\in T_i,\ \delta(T_i)<R} a_i|T_i|.
-    \]
-\end{definition}
-
-\begin{lemma}[Monotonicity and support radius]
-    \label{lem:transport_diameter}
-    \lean{ManyBody.supportDiameter_le_iff, ManyBody.edist_le_supportDiameter,
-        ManyBody.supportDiameter_mono, ManyBody.supportDiameter_eq_zero_iff,
-        ManyBody.subset_graphBall_of_supportDiameter_le, ManyBody.diameterTail_mono,
-        ManyBody.diameterTail_antitone, ManyBody.diameterTail_le_sum,
-        ManyBody.diameterTail_eq_zero, ManyBody.truncatedStrength_mono}
-    \leanok
-    \uses{def:transport_diameter}
-    Diameter is monotone under inclusion, vanishes precisely at
-    cardinality at most one, and bounds the radius around any member.
-    Both sums are monotone in the weights. For nonnegative weights
-    $B_R$ decreases from the total to zero once $R$ exceeds all diameters.
-\end{lemma}
-\begin{proof}\leanok
-    Take successive finite suprema of the pair distances and compare
-    the index sets in the two sums.
-\end{proof}
-
 \begin{lemma}[Number transport by a permutation]
     \label{lem:transport_permutation}
     \lean{ManyBody.Wire.occupation, ManyBody.Wire.onSite, ManyBody.Wire.norm_occupation,

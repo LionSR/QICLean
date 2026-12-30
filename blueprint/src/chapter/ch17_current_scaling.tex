@@ -9,10 +9,10 @@ rapid pair kernels.
 
 \begin{definition}[Pair cover and regional flows]
     \label{def:transport_cover}
-    \lean{ManyBody.IsCutCover, ManyBody.IsChargeDrive, ManyBody.IsRegionalFlow,
+    \lean{ManyBody.IsCutCover, ManyBody.IsChargeDrive,
         ManyBody.chargeIncrement, ManyBody.regionalCurrent, ManyBody.termMoment}
     \leanok
-    \uses{def:charge_current, def:rapid_moment}
+    \uses{def:charge_current, def:rapid_moment, def:cutoff_flow}
     Two disjoint regions $D,E$ cover the cut $\Gamma$ up to $R$ if
     each pair on opposite sides at distance strictly below $R$ lies
     together in $D$ or together in $E$. Take a continuous Hermitian

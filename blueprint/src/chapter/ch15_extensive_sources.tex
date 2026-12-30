@@ -1,0 +1,276 @@
+\section{Extensive sources and long interactions}
+\label{sec:extensive_sources}
+
+A small total perturbation controls conjugation of any one matrix.
+For a sum of local observables, its total norm can cost another
+factor of the volume. We show how to replace that factor by the
+mass of a single row of a propagation kernel.
+
+\begin{theorem}[Unitary arcs on a closed interval]
+    \label{thm:closed_chord}
+    \lean{CStarRing.norm_sub_le_chord_of_control_Icc, CStarRing.norm_sub_le_chord_of_deriv_Icc,
+        MatrixEvolution.norm_segment_sub_le_chord, MatrixEvolution.norm_sub_le_chord_Icc,
+        MatrixEvolution.norm_conj_sub_le_sin_Icc, MatrixEvolution.norm_conj_sub_cos_smul_le_Icc}
+    \leanok
+    \uses{thm:decaying_unitary_evolution}
+    A unitary path $P$ on $[a,b]$ has
+    $\lVert P(b)-P(a)\rVert\le2\sin(r/2)$ if
+    $\lVert P'(s)\rVert\le\phi(s)$ with one-sided endpoint
+    derivatives, $\phi$ continuous and $\int_a^b\phi\le r\le\pi$.
+    For two evolutions $U,V$ on $[0,T]$ with Hermitian generators
+    $G,H$, the same bound applies to the difference between
+    $U(b)U(a)^*$ and $V(b)V(a)^*$ if $\lVert G-H\rVert\le\phi$
+    on $[a,b]$. For a constant bound $\varepsilon$ from $0$ to $t$
+    put $u=\varepsilon t$ and $\theta=\min(2u,\pi/2)$. Then
+    \begin{align*}
+       \lVert U^*AU-V^*AV\rVert
+         &\le 2\sin(\min(u,\pi/2))\lVert A\rVert,\\
+       \lVert U^*AU-\cos\theta\,V^*AV\rVert
+         &\le \sin\theta\,\lVert A\rVert .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_chord, thm:decaying_chord_scale}
+    Constant continuation of a control and its path at both
+    endpoints preserves the increment bound. The primitive of
+    $\phi$ is such a control by the mean value inequality on
+    every subinterval. Apply the arc estimate to $P=U^*V$.
+    The product rule gives $\lVert P'\rVert=\lVert H-G\rVert$.
+    Multiplication by unitaries identifies the endpoint discrepancy
+    with the segment discrepancy. Apply the two conjugation estimates
+    up to the stated thresholds and use the triangle inequality above
+    them.
+\end{proof}
+
+\begin{definition}[Saturated pair bound]
+    \label{def:pair_kernel}
+    \lean{ManyBody.pairKernel}
+    \leanok
+    \uses{def:rapid_moment}
+    On a connected graph with radial weight $W$ and uniform
+    site moment $b$, put
+    \[
+         k_t(x,y)=\min\{1,e^{2bt}/W(d(x,y))\}.
+    \]
+\end{definition}
+
+\begin{lemma}[Two finite supports]
+    \label{lem:pair_kernel}
+    \lean{ManyBody.HasSiteMoment.test_dist_le, ManyBody.pairKernel_nonneg,
+        ManyBody.pairKernel_comm, ManyBody.pairKernel_mono, ManyBody.pairKernel_exp_le,
+        ManyBody.norm_commutator_propagator_mul_le_of_pairKernel}
+    \leanok
+    \uses{def:pair_kernel}
+    The kernel is symmetric, nonnegative and increasing in time.
+    For $W(r)=e^{ar}$ and $0\le\lambda\le1$ it is at most
+    $e^{2\lambda bt}e^{-\lambda a d(x,y)}$.
+    Write $\tau_{s,t}$ for conjugation by $U(t)U(s)^*$.
+    For $A$ on $S$, $B$ on $D$ and $0\le s\le t\le1$,
+    \[
+        \lVert[\tau_{s,t}(A),B]\rVert
+        \le 2\lVert B\rVert\lVert A\rVert
+           \sum_{x\in S}\sum_{y\in D} k_{t-s}(x,y).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:rapid_test, thm:rapid_moment}
+    If one summand reaches one, the unitary bound suffices.
+    Otherwise test the site comparison with
+    $w(x)=2\lVert B\rVert\sum_{y\in D}1/W(d(x,y))$.
+    This gives the required initial bound by disjointness or a
+    site in the intersection. Each summand at $z$ is at most
+    $W(d(x,z))$ times its value at $x$, by the triangle inequality
+    and submultiplicativity. The moment therefore gives
+    $L_a w\le bw$, taking the distance cap larger than all distances
+    to the finitely many active sites. Interpolate the minimum using
+    $\min(1,e^v)\le e^{\lambda v}$.
+\end{proof}
+
+\begin{theorem}[Extensive observables at one row of cost]
+    \label{thm:extensive_difference}
+    \lean{ManyBody.sum_mul_sum_le_of_incidence, ManyBody.sum_pairKernel_le,
+        ManyBody.norm_commutator_sum_propagator_mul_le,
+        ManyBody.norm_sum_propagator_sub_le_integral_of_pairKernel,
+        ManyBody.norm_sum_propagator_sub_le_of_pairKernel}
+    \leanok
+    \uses{def:pair_kernel, def:dynamics_interaction}
+    Let $A=\sum_j A_j$ with $A_j$ on $Z_j$ and
+    $\sum_{j:x\in Z_j}\lVert A_j\rVert\le m$ at every site.
+    Use two drives on the same supports $T_i$. Suppose only the
+    reference drive has site moment $b$, and let
+    $C\ge\max_x\sum_y k_t(x,y)$. If $f$ is continuous on $[0,t]$
+    and bounds $\sum_i\lVert\Delta H_i(s)\rVert |T_i|$, then
+    \[
+      \lVert\widetilde\tau_t(A)-\tau_t(A)\rVert
+          \le 2mC\int_0^t f(s)\,ds.
+    \]
+    A constant density bound $f=\varepsilon |V|$ costs
+    $2mCt\varepsilon |V|$ for any number of source terms.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pair_kernel, thm:decaying_evolution_comparison}
+    For one perturbation $B$ on $D$, sum the pair estimate over
+    $j$ and group all occurrences of the same site $x$. They
+    cost at most $m$. Sum in $x$ first for each $y\in D$ to get
+    $2m C\lVert B\rVert |D|$ on every subinterval.
+    Apply this to each term of the generator discrepancy and
+    integrate by Duhamel's formula.
+\end{proof}
+
+\begin{definition}[Cycle enumerator and cone volume]
+    \label{def:cone_mass}
+    \lean{ManyBody.cycleSum, ManyBody.coneMass}
+    \leanok
+    For a period $n$ define $P_n(q)=\sum_{i=0}^{n-1}q^{\min(i,n-i)}$.
+    For dimension $d$, length $K$, moment $b$ and time $t$ put
+    \[
+       C_d(K,b,t)=e\bigl(1+2K(1+2bt)\bigr)^d .
+    \]
+\end{definition}
+
+\begin{theorem}[Exact distance mass and polynomial row bound]
+    \label{thm:cone_mass}
+    \lean{ManyBody.cycleSum_zero, ManyBody.cycleSum_one, ManyBody.cycleSum_add_two,
+        ManyBody.cycleSum_even, ManyBody.cycleSum_odd, ManyBody.cycleSum_zmod,
+        ManyBody.rectangularTorusGraph.sum_prod_eq, ManyBody.rectangularTorusGraph.sum_pow_edist,
+        ManyBody.cycleSum_even_eq, ManyBody.cycleSum_le, ManyBody.tendsto_cycleSum_pow,
+        ManyBody.cycleSum_exp_le, ManyBody.rectangularTorusGraph.sum_exp_neg_dist,
+        ManyBody.rectangularTorusGraph.sum_exp_neg_dist_le,
+        ManyBody.rectangularTorusGraph.sum_exp_neg_dist_le_pow, ManyBody.coneMass_pos,
+        ManyBody.coneMass_mono, ManyBody.rectangularTorusGraph.sum_pairKernel_le_prod,
+        ManyBody.rectangularTorusGraph.sum_pairKernel_le_pow,
+        ManyBody.rectangularTorusGraph.sum_pairKernel_le_coneMass}
+    \leanok
+    \uses{def:cone_mass, def:pair_kernel}
+    On a rectangular torus with periods $L_i$, write $\delta_i$
+    for the distance on axis $i$. Over any commutative semiring,
+    \[
+       \sum_y\prod_i q_i^{\delta_i(x,y)}=\prod_i P_{L_i}(q_i).
+    \]
+    For $a>0$ the uniform upper bound for
+    $\sum_y e^{-a d(x,y)}$ is $(1+2/(e^a-1))^d$.
+    Even cubes approach this value. For $W(r)=e^{ar}$ and
+    $0<\lambda\le1$ it follows that
+    \[
+        \sum_y k_t(x,y)
+          \le e^{2\lambda bt}\prod_i P_{L_i}(e^{-\lambda a})
+          \le e^{2\lambda bt}(1+2/(\lambda a))^d .
+    \]
+    At $a=1/K$ take $\lambda=1/(1+2bt)$ for the bound
+    $C_d(K,b,t)$, positive and increasing in $b,t\ge0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pair_kernel, lem:rectangular_torus_geometry}
+    Translate in each coordinate and factor the finite sum.
+    The recurrence $P_{n+2}=1+q+qP_n$ starts at $0,1$.
+    Hence $P_{2j}=(1+q)\sum_{i<j}q^i$ and
+    $P_{2j+1}=P_{2j}+q^j$. For $0\le q<1$ these are bounded
+    by $(1+q)/(1-q)$, with equality in the limit. Substitute
+    $q=e^{-a}$ and use $e^a-1\ge a$. Apply the exponential
+    interpolation in Lemma~\ref{lem:pair_kernel}.
+\end{proof}
+
+\begin{definition}[Diameter tail and truncated strength]
+    \label{def:transport_diameter}
+    \lean{ManyBody.supportDiameter, ManyBody.diameterTail, ManyBody.truncatedStrength}
+    \leanok
+    For a finite support $T$ let $\delta(T)=\max_{x,y\in T}d(x,y)$
+    with the empty maximum equal to zero. For weights $a_i$ define
+    \[
+      B_R=\sum_{i:\delta(T_i)\ge R}a_i,\qquad
+      M_R(x)=\sum_{i:x\in T_i,\ \delta(T_i)<R} a_i|T_i|.
+    \]
+\end{definition}
+
+\begin{lemma}[Monotonicity and support radius]
+    \label{lem:transport_diameter}
+    \lean{ManyBody.supportDiameter_le_iff, ManyBody.edist_le_supportDiameter,
+        ManyBody.supportDiameter_mono, ManyBody.supportDiameter_eq_zero_iff,
+        ManyBody.subset_graphBall_of_supportDiameter_le, ManyBody.diameterTail_mono,
+        ManyBody.diameterTail_antitone, ManyBody.diameterTail_le_sum,
+        ManyBody.diameterTail_eq_zero, ManyBody.truncatedStrength_mono}
+    \leanok
+    \uses{def:transport_diameter}
+    Diameter is monotone under inclusion, vanishes precisely at
+    cardinality at most one, and bounds the radius around any member.
+    Both sums are monotone in the weights. For nonnegative weights
+    $B_R$ decreases from the total to zero once $R$ exceeds all diameters.
+\end{lemma}
+\begin{proof}\leanok
+    Take successive finite suprema of the pair distances and compare
+    the index sets in the two sums.
+\end{proof}
+
+\begin{definition}[Diameter cutoff and regional flow]
+    \label{def:cutoff_flow}
+    \lean{ManyBody.IsRegionalFlow, ManyBody.Interaction.below, ManyBody.siteTail,
+        ManyBody.cutoffPropagation}
+    \leanok
+    \uses{def:transport_diameter, def:dynamics_interaction}
+    Write $\Phi_{<K}$ for the interaction retaining the terms of
+    diameter strictly below $K$, with $K\ge1$, and $Y_D$ for the
+    propagator retaining only terms inside $D$ of a specified drive.
+    Put
+    \[
+       H_K=\sum_{i:\delta(T_i)\ge K}a_i |T_i|,\qquad
+       P(K,M,t,R)=(e^{2eMt}-1)e^{-R/K}.
+    \]
+\end{definition}
+
+\begin{lemma}[Cost and moment of the cutoff]
+    \label{lem:cutoff_moment}
+    \lean{ManyBody.siteTail_nonneg, ManyBody.siteTail_mono,
+        ManyBody.Interaction.multiWeight_below, ManyBody.Interaction.multiWeight_restrict_le,
+        ManyBody.Interaction.below_restrict, ManyBody.Interaction.norm_sub_below,
+        ManyBody.Interaction.sum_norm_sub_below, ManyBody.Interaction.sum_norm_sub_below_mul_card,
+        ManyBody.Interaction.sum_below_card, ManyBody.Interaction.hasSiteMoment_below,
+        ManyBody.Interaction.hasSiteMoment_below_exp, ManyBody.cutoffPropagation_nonneg,
+        ManyBody.cutoffPropagation_le_exp, ManyBody.Interaction.norm_hamiltonian_sub_below,
+        ManyBody.exists_isRegionalFlow, ManyBody.IsRegionalFlow.unitary_of_hermitian,
+        ManyBody.IsRegionalFlow.mem_of_continuous, ManyBody.IsRegionalFlow.conj_mem_of_continuous}
+    \leanok
+    \uses{def:cutoff_flow, def:rapid_moment}
+    With $a_i$ the norm of a multi-site term and zero otherwise,
+    the sum of norms of removed terms is $B_K$, bounding the
+    Hamiltonian discrepancy. Including a support size costs $H_K$.
+    If $\sup_x M_K(x)\le M$ the truncated interaction has site
+    moment $W(K-1)M$ for any radial weight. In particular it has
+    moment $eM$ for $W(r)=e^{r/K}$. Both cuts commute.
+    The regional flow exists for continuous Hermitian terms,
+    is unitary and belongs to the algebra on $D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_diameter, thm:decaying_unitary_evolution, lem:decaying_support_symmetry}
+    The two indicators multiply. Each discarded support has at
+    least two sites. On a retained support every distance costs
+    at most $W(K-1)$. Sum over its sites, then over incident terms.
+    The restricted generator is a continuous sum in the regional
+    algebra. Solve its initial value problem there.
+\end{proof}
+
+\begin{theorem}[Locality with a global tail]
+    \label{thm:cutoff_locality}
+    \lean{ManyBody.IsRegionalFlow.norm_conj_sub_cos_smul_le_of_diameterTail,
+        ManyBody.norm_propagator_sub_regionExpectation_le_of_diameterTail}
+    \leanok
+    \uses{def:cutoff_flow}
+    Suppose $M_K(x)\le M$ throughout the unit interval and
+    $B_K\le\eta$ up to time $t$. Take $Y_D$ for $\Phi_{<K}$
+    inside $D\supseteq N_l(S)$, $A$ on $S$ and
+    $\theta=\min(2\eta t,\pi/2)$. Then
+    \[
+       \lVert \tau_t(A)-\cos\theta\,Y_D(t)^*AY_D(t)\rVert
+       \le\lVert A\rVert\bigl(\sin\theta+
+         \cos\theta\,|S|P(K,M,t,l+1)\bigr).
+    \]
+    The error of conditional expectation on $N_l(S)$ is at most
+    $2\lVert A\rVert |S|\bigl(2\eta t+P(K,M,t,l+1)\bigr)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cutoff_moment, thm:closed_chord, thm:rapid_moment}
+    Use the scaled chord to remove the long terms. Compare the
+    remaining drive with its restriction by the site moment.
+    For the second estimate choose $D=N_l(S)$, use contractivity
+    and $\sin\theta\le 2\eta t$. An observable on the empty set
+    commutes with the entire evolution.
+\end{proof}

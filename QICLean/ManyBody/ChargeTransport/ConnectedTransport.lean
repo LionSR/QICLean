@@ -9,6 +9,7 @@ public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.Transport
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Dynamics.Propagation.RegionFlow
 import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Exponential.CommutingTransport
 import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
@@ -86,12 +87,6 @@ theorem isHermitian_regionTransport (hΨ : ∀ k, (Ψ.term k).IsHermitian) (hq :
   (isHermitian_heisenbergEvolution (Interaction.isHermitian_hamiltonian fun k ↦
     LocalInteraction.isHermitian_restrict_term (hΨ k)) (hq.isHermitian_regionCharge Γ) t).sub
     (hq.isHermitian_regionCharge Γ)
-
-theorem hamiltonian_restrict_mem_supportedOperators (Ψ : Interaction X T) (W : Finset V) :
-    (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian ∈ supportedOperators X W := by
-  rw [LocalInteraction.hamiltonian_restrict]
-  exact Interaction.partialHamiltonian_mem_supportedOperators _ fun k hk ↦
-    (Finset.mem_filter.mp hk).2
 
 /-- The transported charge is supported on the region that contains the terms. -/
 theorem regionTransport_mem (hΨ : ∀ k, (Ψ.term k).IsHermitian) (hq : IsOnSiteCharge q)

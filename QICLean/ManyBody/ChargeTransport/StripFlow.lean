@@ -6,9 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
-public import QICLean.ManyBody.Dynamics.Propagation.Cut
 import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
-import QICLean.ManyBody.Dynamics.DecayPropagation
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 
 /-!
@@ -47,12 +45,6 @@ structure IsChargeDrive (Φ : ℝ → Interaction X T) (q : V → Op) (U : ℝ �
   deriv : ∀ s ∈ Icc (0 : ℝ) 1,
     HasDerivWithinAt U (Complex.I • ((Φ s).hamiltonian * U s)) (Icc 0 1) s
 
-/-- Flow of the terms contained in a specified region. -/
-structure IsRegionalFlow (Φ : ℝ → Interaction X T) (D : Finset V) (Y : ℝ → Op) : Prop where
-  zero : Y 0 = 1
-  deriv : ∀ s ∈ Icc (0 : ℝ) 1, HasDerivWithinAt Y
-    (Complex.I • (((Φ s).restrict fun k ↦ T k ⊆ D).hamiltonian * Y s)) (Icc 0 1) s
-
 /-- The change of the charge of `Γ` under `M`. -/
 noncomputable def chargeIncrement (q : V → Op) (Γ : Finset V) (M : Op) : Op :=
   Mᴴ * regionCharge q Γ * M - regionCharge q Γ
@@ -69,32 +61,16 @@ theorem IsChargeDrive.unitary (hΦ : IsChargeDrive Φ q U) (ht : t ∈ Icc (0 : 
     hΦ.zero hΦ.deriv ht
 
 theorem IsChargeDrive.exists_regionalFlow (hΦ : IsChargeDrive Φ q U) (D : Finset V) :
-    ∃ Y : ℝ → Op, IsRegionalFlow Φ D Y := by
-  let p (k : ι) := T k ⊆ D
-  obtain ⟨Y, hY, hY', -⟩ := MatrixEvolution.exists_unitary_solution_Icc
-    (G := fun s ↦ ((Φ s).restrict p).hamiltonian) zero_le_one
-    (LocalInteraction.continuousOn_hamiltonian (Φ := fun s ↦ (Φ s).restrict p)
-      (Interaction.continuousOn_restrict_term hΦ.continuous p))
-    (fun _ hs ↦ Interaction.isHermitian_hamiltonian fun k ↦
-      LocalInteraction.isHermitian_restrict_term (hΦ.hermitian _ hs k))
-  exact ⟨Y, hY, hY'⟩
+    ∃ Y : ℝ → Op, IsRegionalFlow Φ D Y :=
+  exists_isRegionalFlow hΦ.hermitian hΦ.continuous D
 
 theorem IsRegionalFlow.unitary (hY : IsRegionalFlow Φ D Y) (hΦ : IsChargeDrive Φ q U)
     (ht : t ∈ Icc (0 : ℝ) 1) : Y t ∈ unitaryGroup (Config X) ℂ :=
-  MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc
-    (G := fun s ↦ ((Φ s).restrict fun k ↦ T k ⊆ D).hamiltonian)
-    (fun _ hs ↦ Interaction.isHermitian_hamiltonian fun k ↦
-      LocalInteraction.isHermitian_restrict_term (hΦ.hermitian _ hs k))
-    hY.zero hY.deriv ht
+  hY.unitary_of_hermitian hΦ.hermitian ht
 
 theorem IsRegionalFlow.mem (hY : IsRegionalFlow Φ D Y) (hΦ : IsChargeDrive Φ q U)
-    (ht : t ∈ Icc (0 : ℝ) 1) : Y t ∈ supportedOperators X D := by
-  let p (k : ι) := T k ⊆ D
-  exact MatrixEvolution.mem_of_hasDerivWithinAt_Icc (supportedOperators X D).toSubalgebra
-    (G := fun s ↦ ((Φ s).restrict p).hamiltonian)
-    (LocalInteraction.continuousOn_hamiltonian (Φ := fun s ↦ (Φ s).restrict p)
-      (Interaction.continuousOn_restrict_term hΦ.continuous p))
-    (fun s _ ↦ hamiltonian_restrict_mem_supportedOperators (Φ s) D) hY.zero hY.deriv ht
+    (ht : t ∈ Icc (0 : ℝ) 1) : Y t ∈ supportedOperators X D :=
+  hY.mem_of_continuous hΦ.continuous ht
 
 theorem IsRegionalFlow.deriv_charge (hY : IsRegionalFlow Φ D Y) (hΦ : IsChargeDrive Φ q U)
     (Γ : Finset V) (ht : t ∈ Icc (0 : ℝ) 1) :
