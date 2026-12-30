@@ -22,6 +22,20 @@ $0\le\langle v,Mv\rangle\le\langle v,\rho v\rangle=0$, so
 $Mv=0$ by positivity. Hence $M(I-P_\rho)=0$, and taking adjoints gives left absorption.
 \end{proof}
 
+\begin{theorem}[Relative density on the support]
+\label{thm:support_inverse_reconstruct}
+\lean{Matrix.PosSemidef.supportInvSqrt_normalization}
+\leanok
+Suppose $\ker\rho\subseteq\ker M$. Then
+$X=(\rho^+)^{1/2}M(\rho^+)^{1/2}$ is positive semidefinite and
+$\rho^{1/2}X\rho^{1/2}=M$.
+\end{theorem}
+\begin{proof}\leanok
+Positivity follows by congruence, and
+$\rho^{1/2}X\rho^{1/2}=P_\rho M P_\rho=M$ by the kernel inclusion.
+\end{proof}
+
+
 \begin{theorem}[Normalization below the support projection]
 \label{thm:support_inverse_normalization}
 \lean{Matrix.PosSemidef.supportInvSqrt_mul_mul_supportInvSqrt_le_supportProj}

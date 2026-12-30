@@ -170,16 +170,7 @@ theorem exists_sqrt_mul_log_eq_operatorRelativeEntropy (hA : A.PosSemidef)
       CFC.sqrt B * (X * CFC.log X) * CFC.sqrt B = operatorRelativeEntropy A hB := by
   let R := hB.supportInvSqrt
   let X := R * A * R
-  let S := CFC.sqrt B
-  have hR : R.IsHermitian := hB.supportInvSqrt_isHermitian
-  have hX : X.PosSemidef := by
-    have h := hA.conjTranspose_mul_mul_same R
-    rwa [hR.eq] at h
-  have hSX : S * X * S = A := by
-    rw [show X = R * A * R from rfl, ← Matrix.mul_assoc S _ R, ← Matrix.mul_assoc S R,
-      Matrix.mul_assoc _ R, show S * R = hB.supportProj from hB.sqrt_mul_supportInvSqrt,
-      show R * S = hB.supportProj from hB.supportInvSqrt_mul_sqrt]
-    exact hB.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le hA.isHermitian hker
+  obtain ⟨hX, hSX⟩ := hA.supportInvSqrt_normalization hB hker
   exact ⟨X, hX, hSX, (operatorRelativeEntropy_eq_sqrt_mul hA hB hker).symm⟩
 
 /-- A positive map preserves the support condition and satisfies the

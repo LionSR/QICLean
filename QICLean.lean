@@ -1920,6 +1920,7 @@ public import QICLean.Entropy.Recovery.WeylSupportRelativeEntropyEquality
 public import QICLean.Entropy.Relative.BinaryLikelihood
 public import QICLean.Entropy.Relative.BinaryPinsker
 public import QICLean.Entropy.Relative.EffectRelativeEntropy
+public import QICLean.Entropy.Relative.EnergyEntropyVariational
 public import QICLean.Entropy.Relative.EntropyResponse
 public import QICLean.Entropy.Relative.EntropyTriangle
 public import QICLean.Entropy.Relative.GoldenThompson

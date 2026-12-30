@@ -70,6 +70,22 @@ theorem supportProj_absorb_of_le_smul (hM : M.PosSemidef) (hρ : ρ.PosSemidef) 
   exact ⟨hρ.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hM.isHermitian hker,
     hρ.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker⟩
 
+/-- The relative density of a positive matrix on the support of `ρ` is
+positive, and conjugation by the square root of `ρ` recovers the matrix.
+This is the support normalization in arXiv:2311.18706, (35). -/
+theorem supportInvSqrt_normalization (hM : M.PosSemidef) (hρ : ρ.PosSemidef)
+    (hker : ∀ v : n → ℂ, ρ *ᵥ v = 0 → M *ᵥ v = 0) :
+    let X := hρ.supportInvSqrt * M * hρ.supportInvSqrt
+    X.PosSemidef ∧ CFC.sqrt ρ * X * CFC.sqrt ρ = M := by
+  constructor
+  · have h := hM.conjTranspose_mul_mul_same hρ.supportInvSqrt
+    rwa [hρ.supportInvSqrt_isHermitian.eq] at h
+  · rw [← Matrix.mul_assoc (CFC.sqrt ρ) _ hρ.supportInvSqrt,
+      ← Matrix.mul_assoc (CFC.sqrt ρ) hρ.supportInvSqrt, Matrix.mul_assoc _ hρ.supportInvSqrt,
+      hρ.sqrt_mul_supportInvSqrt, hρ.supportInvSqrt_mul_sqrt]
+    exact hρ.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le hM.isHermitian hker
+
+
 /-- Normalization by the support inverse square root sends `0 ≤ M ≤ ρ`
 below the support projection of `ρ` (`09-amplification.tex`, lines 417–446). -/
 theorem supportInvSqrt_mul_mul_supportInvSqrt_le_supportProj

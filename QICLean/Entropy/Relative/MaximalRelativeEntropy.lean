@@ -13,6 +13,7 @@ import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Support.InverseSandwich
 import QICLean.Entropy.Relative.SupportRelativeEntropyGap
 import QICLean.Entropy.Relative.SupportRelativeModular
 
@@ -126,15 +127,8 @@ theorem exists_operatorRelativeEntropy_decomposition (hA : A.PosSemidef)
   let X := R * A * R
   have hS : S.IsHermitian := (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg B)).isHermitian
   have hSS : S * S = B := CFC.sqrt_mul_sqrt_self B hB.nonneg
-  have hR : R.IsHermitian := hB.supportInvSqrt_isHermitian
-  have hX : X.PosSemidef := by
-    have h := hA.conjTranspose_mul_mul_same R
-    rwa [hR.eq] at h
-  have hAX : S * X * S = A := by
-    rw [show X = R * A * R from rfl, ← Matrix.mul_assoc S _ R, ← Matrix.mul_assoc S R,
-      Matrix.mul_assoc _ R, show S * R = hB.supportProj from hB.sqrt_mul_supportInvSqrt,
-      show R * S = hB.supportProj from hB.supportInvSqrt_mul_sqrt]
-    exact hB.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le hA.isHermitian hker
+  obtain ⟨hX, hAX⟩ : X.PosSemidef ∧ S * X * S = A :=
+    hA.supportInvSqrt_normalization hB hker
   let s := hX.isHermitian.eigenvalueSet
   let P (i : s) := hX.isHermitian.spectralProj i
   have hp : IsOrthogonalResolution P := hX.isHermitian.isOrthogonalResolution_spectralProj

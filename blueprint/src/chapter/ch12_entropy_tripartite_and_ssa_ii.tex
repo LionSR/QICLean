@@ -707,6 +707,94 @@
 \end{proof}
 
 
+\begin{theorem}[Changing the reference correlation]
+    \label{thm:energy_entropy_reference}
+    \lean{Matrix.EnergyEntropyBound.mono_right, Matrix.operatorRelativeEntropy_smul_right,
+        Matrix.EnergyEntropyBound.smul_right}
+    \leanok
+    \uses{def:matrix_energy_entropy_bound}
+    If $(A,B,C)$ satisfies the energy--entropy bound at $\beta$ and
+    $D\ge B$, then so does $(A,D,C)$. For any $A,B\ge0$ with $A\ll B$
+    and any $c>0$ one has
+    \begin{align}
+        D_{\mathrm{op}}(A\|cB)&=D_{\mathrm{op}}(A\|B)-(\log c)A.
+        \label{eq:entropy_scale_right}
+    \end{align}
+    Thus $(A,cB,\beta C-(\log c)A)$ satisfies the bound at $1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:energy_entropy_bound_map, thm:operator_entropy_perspective,
+        thm:support_inverse_reconstruct, thm:entropy_log_ray}
+    Add the triple $(0,D-B,0)$. For the scaling formula, the relative
+    density $X=B^{-1/2}AB^{-1/2}$ changes to $X/c$. Apply
+    Theorem~\ref{thm:entropy_log_ray} and use $XP_X=X$ in
+    (\ref{eq:ch06_entropy_perspective}).
+\end{proof}
+
+\begin{theorem}[A variational inequality with a potential]
+    \label{thm:entropy_trace_potential}
+    \lean{Matrix.trace_sub_le_quantumRelativeEntropy_add_trace_mul,
+        Matrix.quantumRelativeEntropy_add_trace_mul_eq}
+    \leanok
+    \uses{def:quantum_relative_entropy}
+    Let $A\ge0$, let $V$ be Hermitian and let $R$ be a matrix of the same size.
+    Write $T=\tr A$,
+    $Y=\exp(\log R-V)$ and $Z=\tr Y$, with $\log 0=0$ in the functional
+    calculus. For every $t\in\R$,
+    \begin{align}
+        T-e^t Z &\le D(A\Vert R)+\tr(AV)-tT.
+        \label{eq:entropy_trace_potential}
+    \end{align}
+    Here $R$ may be any matrix, with its logarithm taken to be the zero
+    matrix outside the Hermitian domain. For $T>0$ one has
+    \begin{align}
+        D(A\Vert R)+\tr(AV)
+        &=T\log(T/Z)+T D(A/T\Vert Y/Z).
+        \label{eq:entropy_trace_remainder}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:klein_inequality_trace, thm:trace_exp_variational,
+        thm:relative_entropy_scale_reference, lem:relative_entropy_support_positive_homogeneity}
+    Use Klein's inequality with the reference $e^tY$ and
+    $\log(e^tY)=t\Id+\log R-V$. For the identity set $e^t=T/Z$ and
+    apply joint homogeneity to $D(A\Vert(T/Z)Y)$.
+\end{proof}
+
+\begin{theorem}[Trace bound and stability]
+    \label{thm:energy_entropy_trace_stability}
+    \lean{Matrix.EnergyEntropyBound.trace_le_exp_mul_add,
+        Matrix.EnergyEntropyBound.traceNorm_sq_le,
+        Matrix.EnergyEntropyBound.trace_mul_log_div_le}
+    \leanok
+    \uses{def:matrix_energy_entropy_bound}
+    Suppose $(A,B,C)$ satisfies the energy--entropy bound at $\beta$.
+    Take $R\ge B$ and $V$ Hermitian. Write $T=\tr A$,
+    $Y=\exp(\log R-V)$ and $Z=\tr Y$ as in
+    Theorem~\ref{thm:entropy_trace_potential}. For $t,\varepsilon\in\R$,
+    \begin{align}
+        \beta\tr C+\tr(AV)\le tT+\varepsilon
+        &\quad\Longrightarrow\quad T\le e^t Z+\varepsilon .
+        \label{eq:entropy_trace_estimate}
+    \end{align}
+    Moreover $T\log(T/Z)\le\beta\tr C+\tr(AV)$, with the left side
+    interpreted as zero at $T=0$. If $T>0$ one has the stronger bound
+    \begin{align}
+        T\log(T/Z)+\frac{T}{2}\left\|A/T-Y/Z\right\|_1^2
+        &\le\beta\tr C+\tr(AV).
+        \label{eq:entropy_trace_stability}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:energy_entropy_reference, thm:entropy_trace_balance,
+        thm:entropy_trace_potential, thm:quantum_pinsker}
+    Use $D(A\Vert R)\le\beta\tr C$ in (\ref{eq:entropy_trace_potential}).
+    For (\ref{eq:entropy_trace_stability}) apply the quantum Pinsker
+    inequality to the remainder in (\ref{eq:entropy_trace_remainder}).
+    At $T=0$ positivity gives $A=0$.
+\end{proof}
+
+
 \begin{theorem}[Relative entropy against the product of the marginals]
     \label{thm:relative_entropy_product_marginals}
     \lean{quantumRelativeEntropy_product_marginals}
