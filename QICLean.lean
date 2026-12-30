@@ -1146,6 +1146,10 @@ public import QICLean.Channel.Entanglement.ExteriorMaps
 public import QICLean.Channel.Entanglement.FilteredPhase
 public import QICLean.Channel.Entanglement.FilteredPower
 public import QICLean.Channel.Entanglement.FilteredPowers
+public import QICLean.Channel.Entanglement.Filtering.OptimalFilter
+public import QICLean.Channel.Entanglement.Filtering.Protocol
+public import QICLean.Channel.Entanglement.Filtering.TradeoffBound
+public import QICLean.Channel.Entanglement.Filtering.XState
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
 public import QICLean.Channel.Entanglement.FullDimension
 public import QICLean.Channel.Entanglement.GeneralCoherence
