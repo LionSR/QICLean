@@ -1,0 +1,163 @@
+\section{Twenty singular directions for PPT maps}\label{sec:ppt_twenty}
+
+The dimension-ten construction of \cite{OpenAI2026DimensionTen}
+uses a $6$ by $4$ matrix pencil and twenty of its singular directions.
+The key requirement concerns the ten quadratic coordinates of each
+direction. Every choice of ten such vectors must be independent.
+There are $\binom{20}{10}=184756$ choices. We reduce the calculation
+to one rank test by showing that every permutation of the twenty
+parameters is induced by a field automorphism.
+
+\subsection{A two-prime symmetry certificate}
+
+\begin{lemma}[Scaling the parameter]\label{lem:ppt_parameter_scale}
+    \lean{Polynomial.IntHorner.value, Polynomial.IntHorner.map_value,
+        Polynomial.IntHorner.eval_value_X, Polynomial.IntHorner.map_value_X,
+        Polynomial.IntHorner.degree_value_lt, Polynomial.IntHorner.residues,
+        Polynomial.IntHorner.length_residues, Polynomial.IntHorner.value_residues,
+        Polynomial.IntHorner.scale, Polynomial.IntHorner.length_scale,
+        Polynomial.IntHorner.monicPolynomial, Polynomial.IntHorner.monic_monicPolynomial,
+        Polynomial.IntHorner.natDegree_monicPolynomial, Polynomial.IntHorner.value_scale,
+        Polynomial.IntHorner.map_monicPolynomial, Polynomial.IntHorner.relation_of_root}
+    \leanok
+    Let $H(t)=\sum_{i<m}h_i t^i$ with integer coefficients and
+    $d\in\mathbb{Z}\setminus\{0\}$. The polynomial
+    \[
+        F(z)=z^m-\sum_{i<m}h_i d^{m-1-i}z^i
+    \]
+    is monic of degree $m$. Over a field of characteristic zero,
+    each root $z$ yields $t=z/d$ satisfying $dt^m=H(t)$.
+    Evaluation by Horner's rule commutes with reduction of all
+    integer coefficients modulo a prime.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Substitution gives $d F(dt)=d^m(dt^m-H(t))$.
+    Both identities for evaluation follow by induction on the
+    coefficient list, including trailing zeros.
+\end{proof}
+
+\begin{lemma}[Computing Frobenius on a power basis]\label{lem:ppt_horner}
+    \lean{Polynomial.NatHorner.value, Polynomial.NatHorner.addMultiple,
+        Polynomial.NatHorner.shift, Polynomial.NatHorner.map_value,
+        Polynomial.NatHorner.value_append, Polynomial.NatHorner.value_replicate_zero,
+        Polynomial.NatHorner.length_addMultiple, Polynomial.NatHorner.length_shift,
+        Polynomial.NatHorner.value_addMultiple, Polynomial.NatHorner.value_shift,
+        Polynomial.NatHorner.iterate_shift, Polynomial.NatHorner.combine,
+        Polynomial.NatHorner.columns, Polynomial.NatHorner.frobeniusColumns,
+        Polynomial.NatHorner.frobeniusStep, Polynomial.NatHorner.variablePower,
+        Polynomial.NatHorner.frobeniusStep_correct, Polynomial.NatHorner.frobeniusStep_iterate,
+        Polynomial.NatHorner.value_variablePower, Polynomial.NatHorner.relation,
+        Polynomial.NatHorner.degree_value_lt, Polynomial.NatHorner.eval_value_X,
+        Polynomial.NatHorner.eval_relation_eq_zero, Polynomial.NatHorner.map_relation,
+        Polynomial.NatHorner.relation_dvd_of_return,
+        Polynomial.NatHorner.separable_relation_of_return}
+    \leanok
+    In characteristic $p$, let $u$ be a list of $m\ge2$ coefficients
+    and $G(X)=X^m-\sum_{i<m}u_iX^i$. The matrix whose column $j$ is
+    the reduced coefficient vector of $X^{pj}$ takes a vector for
+    $w$ with prime-field coefficients to one for $w^p$ modulo $G$.
+    If its $n$th power fixes the vector for $X$, where $n>0$, then
+    $G$ divides $X^{p^n}-X$ and is separable.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Multiplication by $X$ shifts the entries up and adds the displaced
+    top entry times $u$. Applying this update $p$ times gives the
+    next column. Frobenius is additive and fixes the coefficients.
+    Apply the resulting identity to the class of $X$ in the quotient
+    by $G$. The derivative of $X^{p^n}-X$ is $-1$.
+\end{proof}
+
+\begin{lemma}[Lifting good reductions]\label{lem:ppt_reduction}
+    \lean{Polynomial.Monic.resultant_map, Polynomial.Monic.separable_of_reduction,
+        Polynomial.RootAction.card_rootSet_int, Polynomial.RootAction.exists_frobenius_reduction}
+    \leanok
+    For monic $F\in\mathbb{Z}[X]$, a separable reduction modulo $p$
+    implies separability over $\mathbb{Q}$. In a Galois splitting
+    field there are $\deg F$ distinct roots, an injective reduction
+    of them to roots in a residue field, and a Galois element acting
+    on the reduced roots by $x\mapsto x^p$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The resultant of a monic polynomial with any second polynomial
+    commutes with reduction. A degree drop in the second argument
+    costs only a power of the leading coefficient of the first.
+    Apply this to $F$ and its derivative. The nonzero resultant in
+    the residue field gives a nonzero integer. Next factor $F$ over
+    the ring of integers of the splitting field and reduce at a prime
+    above $p$. Separability prevents any two factors from coinciding.
+    The Frobenius element at that prime has the asserted action.
+\end{proof}
+
+\begin{lemma}[Cycle tests on reduced roots]\label{lem:ppt_cycle_tests}
+    \lean{Polynomial.RootAction.perm_pow_apply, Polynomial.RootAction.perm_ne_one,
+        Polynomial.RootAction.isCycle_of_return, Polynomial.RootAction.ne_one_of_displacement,
+        Polynomial.RootAction.isSwap_of_quadratic,
+        Polynomial.RootAction.fixedPointFree_of_no_prime_root,
+        Equiv.Perm.eq_top_of_cycle_derangement_swap,
+        Equiv.Perm.surjective_of_cycle_and_power_swap}
+    \leanok
+    Let $\pi$ act by Frobenius on $N$ distinct elements in
+    characteristic $p$. If $p<N<2q$, $q$ is prime and $\pi^q=1$,
+    then $\pi$ is a $q$-cycle. If the defining equation has no root
+    in the prime field, $\pi$ moves every point. A nonzero polynomial
+    of degree below $N$ representing the displacement of a power
+    of $\pi$ certifies that power is nontrivial. If a nonzero
+    quadratic annihilates this displacement pointwise, the power
+    is a transposition.
+
+    A subgroup containing an $(N-1)$-cycle, a fixed-point-free
+    permutation and a transposition is the entire symmetric group.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The first Frobenius has at most $p$ fixed points. A nontrivial
+    permutation of prime order $q$ moves at least $q$ points in
+    disjoint $q$-cycles. For the displacement assertions use the
+    polynomial root bound twice. For the subgroup assertion move
+    the exceptional fixed point into the long cycle. This gives
+    transitivity, and the stabilizer of that point acts transitively
+    on the others. Double transitivity conjugates the transposition
+    to every transposition.
+\end{proof}
+
+\begin{theorem}[The twenty parameters]\label{thm:ppt_parameters}
+    \lean{MatrixPencil.leading, MatrixPencil.lowerTerms, MatrixPencil.eliminant,
+        MatrixPencil.eliminant_monic, MatrixPencil.eliminant_degree, MatrixPencil.eliminant_mod13,
+        MatrixPencil.eliminant_mod19, MatrixPencil.eliminant_separable,
+        MatrixPencil.equation_of_root, MatrixPencil.residue13, MatrixPencil.separable_residue13,
+        MatrixPencil.pow_residue13, MatrixPencil.cycle_residue13, MatrixPencil.residue19,
+        MatrixPencil.separable_residue19, MatrixPencil.quadratic_residue19,
+        MatrixPencil.no_fixed_residue19, MatrixPencil.swap_residue19,
+        MatrixPencil.eliminant_full_symmetric, MatrixPencil.exists_symmetric_parameters}
+    \leanok
+    \uses{lem:ppt_parameter_scale, lem:ppt_horner, lem:ppt_reduction, lem:ppt_cycle_tests}
+    Take $m=20$, $d=1368744124433736235929751611421$ and the integer
+    list in \texttt{MatrixPencil.lowerTerms}. The equation
+    $dt^{20}=H(t)$ has twenty distinct solutions in a number field
+    and every permutation of these solutions is realized by a field
+    automorphism.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Apply Lemma~\ref{lem:ppt_parameter_scale}. For the scaled polynomial
+    the kernel checks the following two computations of
+    Lemma~\ref{lem:ppt_horner}.
+    \begin{enumerate}
+        \item Modulo $13$ the nineteenth iterate fixes $X$. This gives
+        a $19$-cycle by Lemma~\ref{lem:ppt_cycle_tests}.
+        \item Modulo $19$ the thirtieth iterate fixes $X$. None of the
+        nineteen prime-field elements is a root. Write $U$ for the
+        reduced fifteenth iterate. Its constant term is $9$, and
+        \[
+            (X^2+16X+18)(U-X)=0\pmod{F}.
+        \]
+        The fifteenth power is therefore a transposition, while the
+        first Frobenius has no fixed points.
+    \end{enumerate}
+    Both permutations lift by Lemma~\ref{lem:ppt_reduction}. They
+    generate the full symmetric group by Lemma~\ref{lem:ppt_cycle_tests}.
+    Scaling all roots by the same rational number preserves this action.
+\end{proof}
