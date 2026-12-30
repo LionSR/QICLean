@@ -1,0 +1,761 @@
+\documentclass[11pt]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{../paper-gaps/command}
+
+\title{The Spectrum and Bond Response at the Spin-Wave Threshold}
+\author{}
+\date{2026-12-29}
+
+\begin{document}
+\maketitle
+
+\section{What happens at the spin-wave threshold?}
+
+Let $h_i$ be positive contractions on one finite-dimensional complex Hilbert
+space, indexed by $i\in\mathbb Z/N\mathbb Z$. Terms at cyclic distance at least
+two commute. Fix $k\ge2$, $N\ge2k$, and write
+\begin{align}
+    H=\sum_i h_i,\qquad A_{s,k}=\sum_{j=0}^{k-1}h_{s+j},\qquad
+    n=k+1,\qquad g=1-\cos(\pi/n).
+    \label{eq:gm16_data}
+\end{align}
+In a nearest-neighbor chain the window has $k$ bonds and $n$ sites. For
+$A\ge0$ we say that $A$ has gap at least $\gamma$ above zero if
+$A^2\ge\gamma A$. This bounds every positive eigenvalue. It gives the
+usual excitation gap when the ground energy is zero. No choice of tensor
+factors, common ground state or translation symmetry enters our assumptions.
+
+The sharp interval criterion gives $H^2\ge(\gamma-g)H/2$ if all
+the window gaps are at least $\gamma$.\footnote{See \ghpr{1740}
+and \doclink{QICLean/Spectral/Gap/IntervalGap} for the full bound.}
+At $\gamma=g$ this test allows arbitrarily low positive energies.
+What do such energies force elsewhere in the spectrum?
+
+\paragraph{Spectrum at the threshold.}
+Suppose $0<\mu\le\eta\le g/8$ with $\mu\in\operatorname{spec}H$,
+and every window has gap at least $g-\eta$. Write $r=\eta/g$.
+For every integer $j$ and every $\nu\in[0,2]$,
+\begin{align}
+    \operatorname{dist}(1-\cos(2\pi j/N),\operatorname{spec}H)
+        &< 6400\sqrt r, \notag\\
+    \operatorname{dist}(\nu,\operatorname{spec}H)
+        &< 6400\sqrt r+\pi/N .
+    \label{eq:gm16_band}
+\end{align}
+The same constant works for all window lengths. In particular, consider
+a sequence with $N\to\infty$, possibly with growing $k$. If the positive
+gap of $H$ and the shortfall in the window gaps are both $o(g)$, the
+entire interval $[0,2]$ lies in the limit of the finite-volume spectra.
+This is one-sided spectral inclusion. It assigns no crystal momentum to
+the eigenvectors.\footnote{See
+\leanid{ProjectionGeometry.SpinWave.Chain.cycle_spectrum},
+\leanid{ProjectionGeometry.SpinWave.Chain.spectral_band} and
+\leanid{ProjectionGeometry.SpinWave.spectral_band_of_critical_windows}
+in \doclink{QICLean/Spectral/Gap/SpinWave/Band}.}
+
+\paragraph{Spectral weight.}
+The same assumptions determine the response to a local bond. For an
+eigenvector $\psi$ at energy $\mu$ with $\langle H\psi,\psi\rangle=1$,
+the energy transfers of the vectors $h_i\psi$, summed over all sites,
+follow the spin-wave dispersion with weight $1-\cos q$ per frequency.
+Section~\ref{sec:gm16_response} gives finite estimates for the intensities,
+their spread and the time-dependent autocorrelation.
+
+The constants are conservative. Both orders $\sqrt r$ and $1/N$ are
+necessary. On arbitrarily long rings, the $\sqrt r$ term is necessary
+even for frustration-free rank-one projectors, separately for a relative
+shortfall $r$ in the local gaps and for a global gap of $rg/2$ with
+all local gaps at least $g$. We prove this for every odd $k\ge3$ on
+one-particle spaces.
+
+\paragraph{How the proof works.}
+The spin wave in the ferromagnet gives the obstruction to a smaller
+threshold, as in~\cite[after Theorem~3]{GossetMozgunov2016LocalGap}.
+We retain the positive remainder in a comparison at this threshold.
+We vary the projection onto the excited space of a growing interval.
+The successive differences are orthogonal, while locality makes the
+energy cost of changing a coefficient depend on just two boundary
+bonds. Near equality those same differences determine how neighboring
+bonds act on a low-energy vector.
+
+\section{An eigenvector and a sequence of intervals}
+
+Fix $\mu>0$ in the spectrum of $H$ and scale its eigenvector $\psi$ so that
+$\langle H\psi,\psi\rangle=1$. Take the direct sum of all cyclic translates,
+with $h_i$ acting as the original $h_{s+i}$ in summand $s$, and take $x$
+equal to $\psi$ in every summand. The norm of any fixed expression in
+the bonds acting on $x$ is invariant under translating all its indices. We retain the names $h_i,H$.
+Every window inequality is preserved and the enlarged Hamiltonian has the
+same spectrum. Use $(u,v)=\operatorname{Re}\langle u,v\rangle$. Then
+\begin{align}
+    Hx=\mu x,\qquad (h_i x,x)=1,\qquad
+    (h_i x,h_{i+d}x)=F_d,\qquad \sum_d F_d=\mu .
+    \label{eq:gm16_moments}
+\end{align}
+Here $F_{-d}=F_d$, $F_0\le1$, and $F_d\ge0$ for nonadjacent distinct
+bonds by positivity of commuting products.
+
+Inside $A_{0,k}$ consider the concentric windows $A_m$ of lengths
+$m=k,k-2,\ldots$ down to $1$ or $2$. The first bond of $A_m$ is
+$(k-m)/2$. Put $S_m=1+(m-1)\mu-\|A_m x\|^2$. Then
+\begin{align}
+    \|A_m x\|^2
+      &=m F_0+2\sum_{d=1}^{k-1}(m-d)_+F_d, \notag\\
+    S_m&\ge 1-F_0+
+       2\sum_{d=2}^{k-1}\bigl(m-1-(m-d)_+\bigr)F_d\ge0 .
+    \label{eq:gm16_second}
+\end{align}
+Here $u_+=\max(u,0)$. The unused offsets in the sum in
+(\ref{eq:gm16_moments}) have nonnegative correlations since $2k\le N$.
+The same calculation with an upper limit $K-1$ holds for $k\le K\le N/2$.
+In particular, for $m<k$,
+\begin{align}
+    S_m+S_{m+2}\ge (4m-2)F_{m+1}.
+    \label{eq:gm16_retained}
+\end{align}
+
+Let $P_m$ be the projection onto $(\ker A_m)^\perp$, with $P_{-1}=P_0=0$.
+Write $d_m=(P_m-P_{m-2})x$, $B_m=\|P_m x\|^2$ and $D_m=\|d_m\|^2$.
+Positivity makes the $P_m$ nested, so $B_m=B_{m-2}+D_m$.
+The local gap gives $\gamma B_k\le k$. For $i<j$ in the sequence,
+$P_i$ commutes with $H-A_j$. Thus $(P_i x,A_jx)\le\mu B_i$.
+In particular,
+\begin{align}
+    (d_m,A_m x)&\ge m-\mu B_{m-2}, &
+    (d_m,A_{m+2}x)&\le\mu D_m .
+    \label{eq:gm16_shell}
+\end{align}
+The right inequality applies for $m<k$ and follows by commuting
+$P_m-P_{m-2}$ with $H-A_{m+2}$.
+
+\section{The final projection increment}
+
+The spin-wave comparison will use the regime
+\begin{align}
+    4\mu\le\gamma,\qquad n^2\mu\le 5/2.
+    \label{eq:gm16_small}
+\end{align}
+With $t=\pi/(2n)$ we have $g=2\sin^2 t$ and
+$9/2\le n^2g<5$ by $3/(2n)\le\sin t\le t$. The lower sine bound follows
+from concavity on $[0,\pi/6]$. For $\gamma=g-\eta$, both conditions
+follow from $0<\mu\le\eta\le g/8$.
+
+Under~(\ref{eq:gm16_small}), $\mu B_{k-2}\le k/4$ and the first inequality
+of~(\ref{eq:gm16_shell}) implies
+\begin{align}
+    D_k\ge \frac{9k^2}{16(1+(k-1)\mu)}\ge \frac{k(k-1)}2 .
+    \label{eq:gm16_terminal}
+\end{align}
+The first step is Cauchy--Schwarz. For the second,
+$(k-1)(1+5(k-1)/(2(k+1)^2))\le9k/8$ reduces to
+$k((k-5)^2+32)\ge12$.
+
+\section{The cost of two boundary bonds}
+
+Define the correction $X_m$ and the excess $Y_m$ by
+\begin{align}
+    X_m&=2B_{m-2}/m+m-1, &
+    Y_m&=D_m/m^2-1+\mu X_m .
+    \label{eq:gm16_excess}
+\end{align}
+Expanding a squared distance and using~(\ref{eq:gm16_shell}) gives
+\begin{align}
+    \|d_m/m-A_m x\|^2+S_m\le Y_m .
+    \label{eq:gm16_distance}
+\end{align}
+This is where equality will constrain the local vectors.
+
+For $m<k$ let $L,R$ be the two new bonds,
+$T=A_{m+2}-A_m=L+R$, $Z=LR$ and $F=(Zx,x)=F_{m+1}$.
+$L$ and $R$ commute, so $0\le Z\le I$, $T\le I+Z$ and $TZT\le4Z$.
+Set $u=d_m/m$, $v=d_{m+2}/(m+2)$, $r=v-u$ and $Y=Y_m+Y_{m+2}$.
+Equations~(\ref{eq:gm16_retained}) and~(\ref{eq:gm16_distance})
+give $Y\ge(4m-2)F$. Orthogonality and~(\ref{eq:gm16_shell}) give
+\begin{align}
+    \|r\|^2&=2+Y-\mu(X_m+X_{m+2}), \notag\\
+    (u,Tx)&\le-1+\mu B_m/m,\qquad
+    (v,Tx)\ge1-\mu B_m/(m+2), \notag\\
+    \|r-Tx\|^2&\le Y+2F+2\mu D_m/m .
+    \label{eq:gm16_difference}
+\end{align}
+For the last line use $\|Tx\|^2\le2+2F$ and $B_m-B_{m-2}=D_m$.
+
+To see why the second bond does not double the leading cost, retain
+the positive product $Z$. For $0<a\le1$, positivity of $T$ and
+Young's inequality in the seminorm induced by $Z$ give
+\begin{align}
+    -4(Tu,v)&\le(Tr,r)\le\|r\|^2+(Zr,r), \notag\\
+    (Zr,r)&\le(1+a)\|r-Tx\|^2+4(1+1/a)F .
+    \label{eq:gm16_young}
+\end{align}
+Use~(\ref{eq:gm16_difference}) with $a=1$ and $a=1/4$, and
+$F\le Y/(4m-2)$. With $c_m=m(m+2)/2$ this yields
+\begin{align}
+    \tau_m&=\min\{9,9(m+2)/(4m-2)\}, \notag\\
+    E_m&=\tfrac12 c_m(X_m+X_{m+2}-4D_m/m), \notag\\
+    C_m&=-(T d_m,d_{m+2})
+       \le c_m+\tfrac12 c_m\tau_m(Y_m+Y_{m+2})-\mu E_m .
+    \label{eq:gm16_boundary}
+\end{align}
+Indeed the coefficient of $Y$ before multiplication by $c_m/2$ is
+at most $3+12/(4m-2)$ for $a=1$ and $9/4+(45/2)/(4m-2)$
+for $a=1/4$.
+
+\section{The sine profile}
+
+Let $a_m=\sin(mt)/m$, $b_m=a_m-a_{m+2}$ for $m<k$ and
+$b_k=a_k$. The $a_m$ are positive and decreasing. Summation by parts gives two expressions for the same trial vector.
+\begin{align}
+    y=\sum_m a_m d_m=\sum_m b_m P_m x,\qquad
+    U=\|y\|^2=\sum_m a_m^2D_m>0 .
+    \label{eq:gm16_trial}
+\end{align}
+Here and below sums run over the chosen parity of window lengths.
+Positivity follows from~(\ref{eq:gm16_terminal}).
+
+For $i<j$, $(P_i x,(A_k-\mu I)P_j x)\le0$. Indeed $H P_i x$
+belongs to the range of $P_j$, since $A_j$ has that range and
+$H-A_j$ commutes with $P_i$. Replacing $H$ by $A_k$ subtracts
+$(P_i x,(H-A_k)P_i x)\ge0$. On the diagonal $m<k$ the form is at
+most $(P_m x,(H-\mu I)P_m x)=C_m$. To see the equality, use
+$Hx=\mu x$ and $H P_m x\in\operatorname{ran} P_{m+2}$ to obtain
+$-(H P_m x,d_{m+2})$. The $A_m$ and $H-A_{m+2}$ terms vanish, and
+$T$ commutes with $P_{m-2}$. At $m=k$ the form is $k-\mu B_k$.
+Since $y\perp\ker A_k$ and $b_m\ge0$,
+\begin{align}
+    (\gamma-\mu)U\le a_k^2(k-\mu B_k)+\sum_{m<k}b_m^2 C_m .
+    \label{eq:gm16_variational}
+\end{align}
+
+\paragraph{The unperturbed energy.}
+Define $J_m=c_m b_m$ for $m<k$, $J_k=k a_k$ and put the incoming
+value at the smallest length equal to zero. The sine addition law gives
+\begin{align}
+    J_m-J_{m-2}&=g m^2 a_m, &
+    k a_k^2+\sum_{m<k}c_m b_m^2&=g\sum_m m^2 a_m^2 .
+    \label{eq:gm16_flux}
+\end{align}
+In the first identity $J_m=((m+2)\sin(mt)-m\sin((m+2)t))/2$,
+including $m=k$ because $\sin((k+2)t)=\sin(kt)$. The second
+identity is the first multiplied by $a_m$ and summed.
+
+\paragraph{Excess mass.}
+Put $p_m=c_m\tau_m b_m^2/2$ on each edge, with $p_m=0$ at missing
+edges. A strict estimate, proved in Section~\ref{sec:gm16_scalar}, is
+\begin{align}
+    p_{m-2}+p_m+\frac{g m^2}{36n^2}\le g m^2 a_m^2 .
+    \label{eq:gm16_row}
+\end{align}
+Thus the charge for $Y_m$ from both incident edges is covered by
+its contribution on the right of~(\ref{eq:gm16_flux}), with a positive
+remainder at every length.
+
+\paragraph{Eigenvalue correction.}
+Let $\Delta_m=a_m^2-a_{m+2}^2$ for $m<k$. Since
+$a_m\le3a_{m+2}$, one has $2 b_m^2\le\Delta_m$. Direct expansion gives
+\begin{align}
+    &J_m(a_m X_m-a_{m+2}X_{m+2})-b_m^2 E_m \notag\\
+    &\quad=\Delta_m\left(B_{m-2}-\tfrac m2 D_m-\tfrac12 m(m+2)\right)
+        +(m+2)b_m^2D_m
+        \le\Delta_m B_m .
+    \label{eq:gm16_edge}
+\end{align}
+By~(\ref{eq:gm16_terminal}), $k X_k\le2B_k$. Sum
+(\ref{eq:gm16_edge}) using~(\ref{eq:gm16_flux}) and
+$\sum_{m<k}\Delta_m B_m=U-a_k^2 B_k$ to get
+\begin{align}
+    g\sum_m m^2a_m^2 X_m-\sum_{m<k}b_m^2 E_m
+       \le U+a_k^2 B_k .
+    \label{eq:gm16_correction}
+\end{align}
+Now insert~(\ref{eq:gm16_boundary}) into~(\ref{eq:gm16_variational}).
+Equations~(\ref{eq:gm16_flux}) and~(\ref{eq:gm16_row}) bound the
+terms independent of the explicit factor $\mu$ by
+$g\sum_m m^2a_m^2(1+Y_m)-[g/(36n^2)]\sum_m m^2Y_m$.
+Use $m^2(1+Y_m)=D_m+\mu m^2 X_m$ and
+(\ref{eq:gm16_correction}). The final term $\mu a_k^2 B_k$ cancels.
+We obtain the main estimate
+\begin{align}
+    \frac{g}{36n^2}\sum_m m^2Y_m\le (g+2\mu-\gamma)U .
+    \label{eq:gm16_remainder}
+\end{align}
+We will use the sum on the left to find two consecutive increments
+with a small error.\footnote{The two summations are
+\leanid{ProjectionGeometry.SpinWave.weighted_energy_le} and
+\leanid{ProjectionGeometry.SpinWave.weighted_correction_le} in
+\doclink{QICLean/Analysis/Real/SpinWaveWeights}. The remainder is
+\leanid{ProjectionGeometry.SpinWave.CenteredEstimate.trial_remainder}
+in \doclink{QICLean/Spectral/Gap/SpinWave/CenteredEstimate}.}
+
+\section{The scalar estimate}
+\label{sec:gm16_scalar}
+
+We give the details of~(\ref{eq:gm16_row}) because a bound with a larger
+leading constant would lose the threshold. On $0<x\le\pi/2$ one has
+\begin{align}
+    0\le\frac{\sin x-x\cos x}{x^2\sin x}\le\frac4{\pi^2}.
+    \label{eq:gm16_sinc}
+\end{align}
+The numerator is increasing from zero. The derivative of the quotient
+has the sign of $f(x)=x^2+x\sin x\cos x-2\sin^2 x$.
+Here $f(0)=f'(0)=0$ and $f''(x)=4\sin x(\sin x-x\cos x)\ge0$.
+Evaluating the quotient at $\pi/2$ proves~(\ref{eq:gm16_sinc}).
+
+As a function of $t$, $b_m$ has derivative $2\sin((m+1)t)\sin t$.
+For $0\le u\le t$, bound $\sin u$ by $u$ and $\sin((m+1)u)$ by
+$c\sin(ru)$, with either $(r,c)=(m,(m+1)/m)$ or $(m+2,1)$.
+These follow from monotonicity of $\sin x/x$ and of $\sin x$ on
+the relevant interval. Integration and~(\ref{eq:gm16_sinc}) give
+$b_m\le 8ct^2\sin(rt)/\pi^2$. Whenever such a step occurs, $n\ge4$.
+Concavity gives $n\sin t\ge4\sin(\pi/8)>32/21$, the last inequality
+following from $\sin x\ge x-x^3/6$ and $3.14<\pi<3.15$. Hence
+\begin{align}
+    b_m&\le\frac{21\sin t}{16n}
+        \min\{(m+1)a_m,(m+2)a_{m+2}\}.
+    \label{eq:gm16_step}
+\end{align}
+
+Put $V_m=g m a_m^2/n^2$ and $\alpha=(63/64)^2<35/36$.
+For $m\ge2$, (\ref{eq:gm16_step}) and the second choice in $\tau_m$
+give $p_{m-2}\le\alpha L_m V_m$, $p_m\le\alpha R_m' V_m$, where
+\begin{align}
+    L_m=\frac{(m-2)m^3}{2m-5},\qquad
+    R_m'=\frac{(m+2)^2(m+1)^2}{2m-1}.
+    \label{eq:gm16_prices}
+\end{align}
+For $m<k$ we have $n\ge m+3$ and use
+$L_m+R_m'+1\le m(m+3)^2$. At $m=k$ we use
+$L_m+1\le m(m+1)^2$. Both hold at $m=2$. For $m=3+z$, $z\ge0$,
+the differences between right and left sides are respectively
+\begin{align}
+    \frac{10z^4+91z^3+238z^2+160z}{(2z+1)(2z+5)},\qquad
+    \frac{z^4+13z^3+55z^2+80z+20}{2z+1}.
+    \label{eq:gm16_polynomials}
+\end{align}
+Thus $p_{m-2}+p_m\le(35/36)gm^2a_m^2$. Since $a_m\ge1/n$
+by concavity of sine, this proves~(\ref{eq:gm16_row}) for $m\ge2$.
+At $m=1$, $n\ge4$ and $b_1=4\sin^3 t/3$, so
+$p_1=12\sin^6 t$. Now $p_1/(g a_1^2)=6\sin^2 t\le6(\pi/8)^2<15/16$. This proves~(\ref{eq:gm16_row}) also at $m=1$.
+
+\section{The emergent one-particle equation}
+
+\paragraph{Two good intervals.}
+Take $\gamma=g-\eta$ with $0<\mu\le\eta\le g/8$.
+Then~(\ref{eq:gm16_small}) holds. Since $t=\pi/(2n)\le(6/5)\sin t$,
+we have $a_m^2\le t^2\le7g/8\le\gamma$.
+Thus $U\le\gamma B_k\le k$. Put $\varepsilon=256\sqrt{\eta/g}$.
+Equation~(\ref{eq:gm16_remainder}) gives
+\begin{align}
+    \sum_m m^2Y_m\le108kn^2\eta/g
+       \le243k^3\eta/g\le k^3\varepsilon^2/256 .
+    \label{eq:gm16_averaging}
+\end{align}
+Consider $m=k-2q$ for $0\le q\le\lfloor k/8\rfloor$ and add
+$m^2Y_m+(m-2)^2Y_{m-2}$ over these choices, omitting a missing
+predecessor. Every summand occurs at most twice, and there are more
+than $k/8$ choices. Some pair has sum at most $k^2\varepsilon^2/16$.
+For it $m\ge3k/4$ and $m\ge2$. Every positive length in the pair is
+at least $k/4$, so $Y_m,Y_{m-2}\le\varepsilon^2$ whenever defined.
+In particular, by~(\ref{eq:gm16_distance}),
+\begin{align}
+    S_m\le\varepsilon^2,\qquad
+    \|d_j-jA_jx\|\le j\varepsilon\quad(j=m,m-2;\ j>0).
+    \label{eq:gm16_pair}
+\end{align}
+
+\paragraph{The distant bonds.}
+Set $w_i=h_i x$ and $R_{ij}=(w_i,w_j)$ when the cyclic distance is
+at least two, with $R_{ij}=0$ otherwise. The entries are nonnegative.
+Equations~(\ref{eq:gm16_moments}) and~(\ref{eq:gm16_second}) give
+\begin{align}
+    \Theta&=\sum_j R_{ij}=\mu-F_0-2F_1, &
+    1-F_0+\Theta&\le S_m\le\varepsilon^2, \notag\\
+    2\sum_{d=2}^{m-1}(d-1)F_d&\le S_m, &
+    \|h_iw_i-w_i\|&\le\varepsilon .
+    \label{eq:gm16_far}
+\end{align}
+For the first bound on $S_m$, the coefficient of $2F_d$ in $\|A_m x\|^2$
+for $2\le d<m$ is at most $m-2$. Thus
+$\|A_m x\|^2\le2F_0+2F_1+(m-2)\mu$. The final bound uses
+$0\le h_i(I-h_i)\le I$ and $(h_i(I-h_i)x,x)=1-F_0$.
+
+At the left endpoint $q$ put $v_d=h_q w_{q+d}=h_{q+d}w_q$ for
+$2\le d<m$. Any sum starting at the first such bond satisfies
+\begin{align}
+    \left\|\sum_{d=2}^{u-1}v_d\right\|^2
+       \le 2\sum_{d=2}^{u-1}(d-1)F_d\le\varepsilon^2
+       \qquad(2\le u\le m).
+    \label{eq:gm16_prefix}
+\end{align}
+Indeed $\|v_d\|^2\le(h_{q+d}w_q,w_q)\le F_d$.
+For $2\le j\le d-2$ the commuting contractions give $(v_j,v_d)\le F_d$
+by $h_{q+j}h_{q+d}\le h_{q+d}$. For consecutive indices use
+$2(v_{d-1},v_d)\le F_{d-1}+F_d$. In the squared norm, $F_d$ pays
+once for the diagonal, at most twice for neighbors, and $2(d-3)$ times
+for earlier non-neighbors if $d\ge3$. At $d=2$ only the diagonal and
+one neighbor occur. These costs are covered by $2(d-1)F_d$.
+
+\paragraph{The interior.}
+When $m\ge5$, the bonds of $A_{m-4}$ lie in $B=A_{q+2,k}$ and
+commute with $h_q$. Since $k+3\le N$, every bond of $B$ is distant
+from $q$. With $P_B$ its excitation projection,
+\begin{align}
+    \gamma\|h_qP_{m-4}x\|^2
+      =\gamma\|P_{m-4}w_q\|^2
+      \le\gamma\|P_B w_q\|^2\le(Bw_q,w_q)\le\Theta .
+    \notag
+\end{align}
+Here we used $P_{m-4}\le P_B$ and $(h_j w_q,w_q)\le R_{qj}$
+for every bond $j$ of $B$. As $n^2\gamma\ge1$, the norm is at most
+$n\varepsilon\le(2m-3)\varepsilon$ by $3k\le4m$ and $m\ge5$.
+When $m\le4$ the interior is empty.
+
+\paragraph{The two end terms.}
+Write $b=h_qw_{q+1}$. Apply $h_q$ to the two differences in
+(\ref{eq:gm16_pair}) and use~(\ref{eq:gm16_prefix}) with $u=m$ and
+$u=m-1$. The first window also incurs $\|h_qw_q-w_q\|\le\varepsilon$.
+Thus
+\begin{align}
+    \|h_qd_m-m(w_q+b)\|&\le3m\varepsilon,\notag\\
+    \|h_qd_{m-2}-(m-2)b\|&\le2(m-2)\varepsilon .
+    \notag
+\end{align}
+For $m=2$ take the second term to be zero. As $h_qP_m x=w_q$,
+adding these estimates and the interior bound gives
+\begin{align}
+    (m-1)\|w_q+2h_qw_{q+1}\|
+      \le (3m+2(m-2)+2m-3)\varepsilon=7(m-1)\varepsilon .
+    \label{eq:gm16_endpoint}
+\end{align}
+The norm on the left after division is invariant under translation in
+the direct sum. Repeating the argument with the ring reversed gives
+$\|w_i+2h_i w_{i\pm1}\|\le7\varepsilon$ for all $i$.
+Only two commutators can contribute to $[H,h_i]$. This yields the
+normalized discrete Laplacian on bond excitations.%
+\footnote{The pair selection, distant sum, endpoint relation and dynamics are
+\leanid{ProjectionGeometry.SpinWave.CenteredEstimate.good_pair},
+\leanid{ProjectionGeometry.SpinWave.Moments.distant_prefix},
+\leanid{ProjectionGeometry.SpinWave.Moments.endpoint} and
+\leanid{ProjectionGeometry.SpinWave.Moments.approximateMode} with
+\leanid{ProjectionGeometry.SpinWave.ApproximateMode.laplacian} in
+\doclink{QICLean/Spectral/Gap/SpinWave/Stability},
+\doclink{QICLean/Spectral/Gap/SpinWave/Prefix},
+\doclink{QICLean/Spectral/Gap/SpinWave/Endpoint} and
+\doclink{QICLean/Spectral/Gap/SpinWave/Dynamics}.}
+\begin{align}
+    H w_i&=\mu w_i+\sum_{j=i\pm1}(h_jw_i-h_iw_j),\notag\\
+    \left\|H w_i-w_i+\tfrac12(w_{i-1}+w_{i+1})\right\|
+       &\le\mu+14\varepsilon\le15\varepsilon .
+    \label{eq:gm16_laplacian}
+\end{align}
+
+\section{From local vectors to the entire band}
+\label{sec:gm16_band}
+
+Two issues arise when adding the vectors $w_i$ with oscillating
+coefficients. Cancellations can make the sum small, and the errors
+in~(\ref{eq:gm16_laplacian}) might add coherently.
+The same correlation estimate settles both issues. We have
+$\mu\le\eta\le\min\{\varepsilon,\varepsilon^2\}$ and
+$25\varepsilon=6400\sqrt{\eta/g}$.
+Take $\nu=1-\cos(2\pi j/N)$ and any nonzero real mode $a$ satisfying
+$a_{i-1}+a_{i+1}=2(1-\nu)a_i$.
+Write $A=\sum_i a_i^2>0$ and $v=\sum_i a_i w_i$.
+
+\paragraph{Size of a mode.}
+By $2|a_i a_j|\le a_i^2+a_j^2$,
+\begin{align}
+    \|v\|^2&=(F_0+2(1-\nu)F_1)A+\sum_{i,j}a_i a_jR_{ij},\notag\\
+    \left|\|v\|^2-\nu A\right|&\le(4\varepsilon^2+\mu)A .
+    \label{eq:gm16_gram}
+\end{align}
+Indeed the distant sum has modulus at most $\Theta A$, and
+$F_0+2(1-\nu)F_1-\nu=\nu(F_0-1)+(1-\nu)(\mu-\Theta)$.
+Apply~(\ref{eq:gm16_far}) and use $0\le\nu\le2$.
+
+\paragraph{Size of the error.}
+For each $i$, choose either neighbor $r_i$ and put
+$y_i=w_{r_i}+x/2$, $D_i'=h_i y_i$. By~(\ref{eq:gm16_endpoint}),
+$\|D_i'\|\le7\varepsilon/2$. For any real $b_i$ we claim
+\begin{align}
+    \left\|\sum_i b_i D_i'\right\|^2\le 65\varepsilon^2\sum_i b_i^2 .
+    \label{eq:gm16_bessel}
+\end{align}
+At distance at most two, bound $2b_i b_j(D_i',D_j')$ by
+$(7\varepsilon/2)^2(b_i^2+b_j^2)$. There are at most five such $j$ per $i$.
+Otherwise let
+$T=h_i h_j$. Positivity gives
+\begin{align}
+    2b_i b_j(D_i',D_j')&\le b_i^2(Ty_i,y_i)+b_j^2(Ty_j,y_j), \notag\\
+    (Ty_i,y_i)&\le 2(Tw_{r_i},w_{r_i})+(Tx,x)/2
+       \le 2R_{r_i j}+R_{ij}.
+    \notag
+\end{align}
+Here $T\le h_j$ and $h_j$ commutes with $h_{r_i}$.
+The contribution to a row from distant $j$ is at most $3\Theta$.
+Since $5(7/2)^2+3\le65$, this proves~(\ref{eq:gm16_bessel}).
+
+\paragraph{Discrete divergence.}
+Write $D_i^\pm=h_i(w_{i\pm1}+x/2)$. In the commutator in
+(\ref{eq:gm16_laplacian}) each oriented edge occurs with opposite signs
+at its two ends. Thus
+\begin{align}
+    (H-(\mu+\nu)I)v
+      &=\sum_i(a_{i+1}-a_i)D_i^++\sum_i(a_{i-1}-a_i)D_i^- ,\notag\\
+    \sum_i\bigl((a_{i+1}-a_i)^2+(a_{i-1}-a_i)^2\bigr)&=4\nu A .
+    \notag
+\end{align}
+By~(\ref{eq:gm16_bessel}) the squared residual satisfies
+\begin{align}
+    \|(H-(\mu+\nu)I)v\|^2\le520\varepsilon^2\nu A .
+    \label{eq:gm16_residual}
+\end{align}
+If $\nu\le24\varepsilon$, use the eigenvalue $\mu$. Otherwise
+$\varepsilon\le1/8$, so $16(4\varepsilon^2+\mu)\le\nu$.
+By~(\ref{eq:gm16_gram}), $\|v\|^2\ge15\nu A/16$.
+The factor $\nu$ from the differences cancels the small norm in
+(\ref{eq:gm16_gram}). Spectral expansion gives an eigenvalue within
+$24\varepsilon$ of $\mu+\nu$, hence within $25\varepsilon$ of $\nu$.
+The direct sum over translates introduces no new eigenvalues.
+For any target $u\in[0,2]$, round $N\arccos(1-u)/(2\pi)$ to a nearest
+integer. The cosine is $1$-Lipschitz, proving~(\ref{eq:gm16_band}).%
+\footnote{The two uniform estimates are
+\leanid{ProjectionGeometry.SpinWave.Moments.wave_mass} in
+\doclink{QICLean/Spectral/Gap/SpinWave/Gram} and
+\leanid{ProjectionGeometry.SpinWave.ApproximateMode.current_bound} in
+\doclink{QICLean/Spectral/Gap/SpinWave/Current}. The cancellation is
+\leanid{ProjectionGeometry.SpinWave.Chain.wave_action} in
+\doclink{QICLean/Spectral/Gap/SpinWave/ModeResidual}.}
+
+For a prescribed accuracy $\delta>0$ take
+$\eta=g\min\{1/8,(\delta/12800)^2\}$ and $N\ge\max\{2k,2\pi/\delta\}$.
+If $H^2\ge\eta H$ fails, a positive eigenvalue below $\eta$ exists.
+Under the window hypothesis, every energy of $[0,2]$ then lies within
+$\delta$ of the spectrum.
+
+\section{Spectral weight and the time-dependent response}
+\label{sec:gm16_response}
+
+A spectral inclusion alone gives no lower bound on how much of an
+excitation reaches the band. We return to the original Hilbert space,
+with $H\psi=\mu\psi$, $\langle H\psi,\psi\rangle=1$ and an arbitrary
+orthonormal eigenbasis $H e_\alpha=\lambda_\alpha e_\alpha$.
+Write $E_\alpha=\lambda_\alpha-\mu$ for the energy transfer. Set
+$q_j=2\pi j/N$, $\nu_j=1-\cos q_j$ and
+$a_{ji}=\cos(q_j i)+\sin(q_j i)$, with $i,j$ modulo $N$.
+These real modes have squared norm $N$. Indeed
+\begin{align}
+    \sum_j a_{ji}a_{jl}
+    &=\sum_j\bigl(\cos(q_j(i-l))+\sin(q_j(i+l))\bigr)
+      =N\delta_{il}.
+    \notag
+\end{align}
+Both directions of propagation are included. This real choice avoids
+a separate convention for $j=0$ and $j=N/2$.
+
+\paragraph{At each frequency.}
+Measure the energy of the excitation created by this mode, averaging
+the squared amplitudes over the origin $s$. Define
+\begin{align}
+    v_{js}&=\sum_i a_{ji}h_{s+i}\psi, &
+    S_{j\alpha}&=\frac1N\sum_s|\langle e_\alpha,v_{js}\rangle|^2, \notag\\
+    W_\alpha&=\sum_i|\langle e_\alpha,h_i\psi\rangle|^2,&
+    \frac1N\sum_j S_{j\alpha}&=W_\alpha .
+    \label{eq:gm16_weight}
+\end{align}
+The last identity is Parseval. In the direct sum, $v=(v_{js})_s$ for
+fixed $j$ is precisely the vector of Section~\ref{sec:gm16_band}.
+Equations~(\ref{eq:gm16_gram}) and~(\ref{eq:gm16_residual}) therefore give
+\begin{align}
+    \left|\sum_\alpha S_{j\alpha}-\nu_j\right|&\le5\varepsilon^2, &
+    \sum_\alpha(E_\alpha-\nu_j)^2 S_{j\alpha}
+       &\le520\varepsilon^2\nu_j.
+    \label{eq:gm16_response}
+\end{align}
+In particular, the total weight outside $|E_\alpha-\nu_j|<d$ is
+at most $520\varepsilon^2\nu_j/d^2$. This estimate is simultaneous
+for all $j$ and for each choice of the initial eigenstate.%
+\footnote{The real orthogonality identity is \leanid{ZMod.hartley_orthogonal}
+in \doclink{QICLean/Analysis/Real/CycleHartley}. The intensity estimates are
+\leanid{ProjectionGeometry.SpinWave.sum_structureFactor} and
+\leanid{ProjectionGeometry.SpinWave.Chain.structure_factor} in
+\doclink{QICLean/Spectral/Gap/SpinWave/Response}.}
+
+\paragraph{Single-bond response.}
+For a complex-valued $L$-Lipschitz function $f$ on the real line with
+$|f|\le B$ on $[0,2]$,
+\begin{align}
+    \left|\sum_\alpha W_\alpha f(E_\alpha)
+          -\frac1N\sum_j \nu_j f(\nu_j)\right|
+       \le23\varepsilon L+5\varepsilon^2 B.
+    \label{eq:gm16_probe}
+\end{align}
+Indeed $\sum_\alpha W_\alpha=\sum_i\|h_i\psi\|^2\le1$ and
+$\sum_j\nu_j=N$. Cauchy--Schwarz and~(\ref{eq:gm16_response}) give
+$N^{-1}\sum_{j,\alpha}|E_\alpha-\nu_j|S_{j\alpha}
+\le\sqrt{520}\,\varepsilon$. Apply the Lipschitz bound and use
+the first inequality in~(\ref{eq:gm16_response}) for the remaining
+intensity error.
+
+With $f(u)=e^{\mathrm{i}tu}$, the first term inside the modulus in
+(\ref{eq:gm16_probe}) is the autocorrelation
+$\sum_i\langle h_i\psi,e^{\mathrm{i}t(H-\mu I)}h_i\psi\rangle$,
+with the inner product linear on the right. Thus the error is at most
+$23\varepsilon |t|+5\varepsilon^2$. The finite-ring prediction holds
+even for times $|t|=o(r^{-1/2})$ as $r\to0$.%
+\footnote{See \leanid{ProjectionGeometry.SpinWave.Chain.bond_response}
+and \leanid{ProjectionGeometry.SpinWave.Chain.bond_autocorrelation}
+in \doclink{QICLean/Spectral/Gap/SpinWave/Autocorrelation}.}
+For fixed $f$ the Riemann sums on the right converge as $N\to\infty$
+to the probability measure
+\begin{align}
+    \frac{1}{2\pi}\int_0^{2\pi}(1-\cos q)f(1-\cos q)\,dq
+       =\int_0^2 f(u)\,\frac1\pi\sqrt{\frac{u}{2-u}}\,du .
+    \notag
+\end{align}
+The finite inequalities are the formal statements. This last integral
+is their elementary continuum interpretation. The observable is the
+response of the bonds in the specified state, with the normalization of
+(\ref{eq:gm16_weight}). It does not count the eigenvalues of $H$.
+
+\section{Why the relative square root is necessary}
+\label{sec:gm16_lift}
+
+We isolate the two contributions to $r$ by taking one very small and
+keeping the other fixed. The examples use rank-one projections on
+one-particle spaces of dimensions $N$ and $2N$. In both cases the
+projections have a common zero. Take $4\mid N$ so that $1$ is itself
+a discrete spin-wave energy, and take $k=2m+1\ge3$, $N\ge2k$.
+
+\paragraph{An alternating cycle.}
+Let $\sigma_i=(-1)^i$, $J=\operatorname{diag}(\sigma_i)$ and
+$D=(I+aJ)^{1/2}$ for $0\le a<1$. On $\C^N$ project onto
+$u_i=D(e_i-e_{i+1})$. These vectors have squared norm two, disjoint
+edges give orthogonal vectors, and $\langle u_i,u_{i+1}\rangle
+=-(1+a\sigma_{i+1})$. The sum is $H_a=D H_0 D$, where $H_0$ is
+the ordinary cycle Laplacian divided by two. The constant vector pulled
+back by $D^{-1}$ is a common zero. If $H_0 y=\lambda y$ and $\lambda>0$,
+then $x=D^{-1}y$ gives
+\begin{align}
+    \frac{\|H_a x\|^2}{(H_a x,x)}
+      =\lambda\,\frac{\|Dy\|^2}{\|y\|^2}\le 2\lambda .
+    \notag
+\end{align}
+Taking $\lambda=1-\cos(2\pi/N)$ permits an arbitrarily small positive gap.
+Meanwhile $J$ anticommutes with the two shifts, so
+\begin{align}
+    J(H_a-I)+(H_a-I)J=2a I .
+    \label{eq:gm16_anti}
+\end{align}
+An eigenvector of energy $\xi$ therefore satisfies
+$a\|x\|^2=(\xi-1)(Jx,x)$, giving $|\xi-1|\ge a$.
+
+\paragraph{A path comparison for projections.}
+For a window $A$ put $u_j=\|h_{s+j-1}x\|$ for $1\le j\le k$.
+Suppose $2(h_i x,h_{i+1}x)\ge-\|h_i x\|\,\|h_{i+1}x\|$ within the
+window. Distant pairs contribute nonnegatively, so
+\begin{align}
+    \|Ax\|^2\ge\sum_{j=1}^k u_j^2-\sum_{j=1}^{k-1}u_j u_{j+1}
+       \ge g\sum_{j=1}^k u_j^2=g(Ax,x).
+    \label{eq:gm16_open_lower}
+\end{align}
+For the second inequality use $v_j=\sin(\pi j/n)$, bound
+$2u_j u_{j+1}$ by $u_j^2v_{j+1}/v_j+u_{j+1}^2v_j/v_{j+1}$,
+and sum using $v_0=v_{k+1}=0$.
+
+\paragraph{The open path.}
+For any window let $z_i$ be the norms of the projected vectors,
+$i=0,\ldots,2m$. As in~(\ref{eq:gm16_open_lower}), its square is bounded
+below by $\sum z_i^2$ minus the sum of neighboring products with
+alternating weights $A=1+a$ and $B=1-a$, or the reverse. The sharp
+scalar eigenvalues are a special case of Gover's formula for a tridiagonal
+$2$-Toeplitz matrix~\cite[Theorem~2.3]{Gover1994Toeplitz}.
+The needed comparison follows directly by eliminating the even indices.
+
+Put $X_j=z_{2j}$, $Y_j=z_{2j+1}$, $Y_{-1}=Y_m=0$, and
+$(TY)_j=A Y_j+B Y_{j-1}$ for $0\le j\le m$. The sum of weighted
+neighboring products is $(X,TY)$. By the sine path inequality on
+$m$ vertices, proved after~(\ref{eq:gm16_open_lower}),
+\begin{align}
+    \|TY\|^2&\le\left(A^2+B^2+2AB\cos\frac{\pi}{m+1}\right)\|Y\|^2\notag\\
+    &=4\bigl(c^2+a^2(1-c^2)\bigr)\|Y\|^2,\qquad
+       c=\cos(\pi/(k+1)) .
+    \notag
+\end{align}
+For $c\ge1/2$, the square root of $c^2+a^2(1-c^2)$ is at most
+$c+2a^2(1-c)$. Hence $(X,TY)\le(c+2a^2(1-c))\sum z_i^2$.
+Every local gap is at least $(1-2a^2)g$.
+Choosing $a=\sqrt{r/2}$, $0<r\le1/8$, produces a hole of radius
+$\sqrt{r/2}$ at $1$, even as the global gap tends to zero with $k,r$
+fixed.\footnote{See
+\leanid{ProjectionGeometry.SpinWave.alternating_path_le} in
+\doclink{QICLean/Analysis/Real/AlternatingPath} and
+\leanid{ProjectionGeometry.SpinWave.AlternatingCycle.relative_obstruction}
+in \doclink{QICLean/Spectral/Gap/SpinWave/AlternatingHole}.}
+
+\paragraph{Raising the local gaps.}
+Now let $0<t<1$ and project onto
+$v_i=\sqrt{1-t}\,u_i\oplus\sqrt{2t}\,e_i$ in $\C^N\oplus\C^N$.
+The new vectors still have squared norm two. A common zero extends by
+zero in the second component. Off-diagonal overlaps shrink by $1-t$.
+The normalized Gram matrix $G_{ij}=\langle u_i,u_j\rangle/2$ becomes
+$(1-t)G+t I$. The nonzero spectra of a Gram matrix and the corresponding
+sum of line projections agree, by mapping an eigenvector with the synthesis
+map or its adjoint. Thus every positive energy is either $t$ or
+$t+(1-t)\xi$ with $\xi$ an energy of $H_a$. As $\sum_i u_i=0$,
+the eigenvalue $t$ occurs. The positive gap is exactly $t$, and the hole
+at $1$ has radius at least $(1-t)a$. Each window gap is at least
+\begin{align}
+    1-(1-t)\bigl(1-(1-2a^2)g\bigr) .
+    \label{eq:gm16_lift}
+\end{align}
+Set $a=\sqrt r/3$, $t=rg/2$, $0<r\le1/8$. The gain
+$t(1-g)\ge rg/4$ covers the loss $2a^2(1-t)g\le2rg/9$.
+All window gaps are therefore at least $g$ and the spectral distance
+from $1$ is at least $\sqrt r/4$, on every such ring. The square-root
+order is necessary even in the absence of any local shortfall.%
+\footnote{See \leanid{ProjectionGeometry.FrameLift.eigenvalue_transfer} in
+\doclink{QICLean/Analysis/Projection/FrameLift} and
+\leanid{ProjectionGeometry.SpinWave.LiftedCycle.critical_obstruction} in
+\doclink{QICLean/Spectral/Gap/SpinWave/LiftedCycle}.}
+
+\section{The finite-size term and fixed window lengths}
+
+On the one-particle space $\C^N$ choose $N=2L\ge2k$ and
+$z=e^{\mathrm{i}\theta}$ with $0<N\theta\le\pi/2$. Take $h_i$ to be
+the projection onto $e_i-z e_{i+1}$. This gives the normalized magnetic
+Laplacian~\cite[equation~(2.5)]{FabilaCarrasco2023Magnetic} on the cycle,
+\begin{align}
+    (Hf)_i=f_i-(z f_{i-1}+\bar z f_{i+1})/2 .
+    \notag
+\end{align}
+Nonadjacent edge vectors are orthogonal. Consecutive unit edge vectors
+have inner product of modulus $1/2$, so the path estimate in
+(\ref{eq:gm16_open_lower}) gives the window bound $g$.
+The constant vector has energy $\mu=1-\cos\theta>0$. Set
+$\eta=2\mu\le\theta^2$, which can be arbitrarily small at fixed $N$.
+
+For $Hf=\xi f$ choose $i$ maximizing $|f_i|>0$. The equation gives
+$f_{j+2}+z^2 f_j=2(1-\xi)z f_{j+1}$. Iterate $L$ times from $i$ and
+divide by $|f_i|$ to obtain
+\begin{align}
+    |1-(-1)^L e^{\mathrm{i}N\theta}|\le N|\xi-1| .
+    \notag
+\end{align}
+The imaginary part has modulus $\sin(N\theta)\ge2N\theta/\pi$.
+Every eigenvalue therefore satisfies $|\xi-1|\ge\sqrt{\eta}/2$.
+If $L$ is even, $1$ is a discrete spin-wave energy. This proves the
+necessity of the square-root order. If $L$ is odd, the real part is
+$1+\cos(N\theta)\ge1$, so $|\xi-1|\ge1/N$ even as $\eta\downarrow0$.
+These obstructions concern the class of projection families, with no
+requirement of a common kernel.\footnote{See
+\leanid{ProjectionGeometry.SpinWave.MagneticCycle.rate_obstruction} in
+\doclink{QICLean/Spectral/Gap/SpinWave/MagneticTwist}.}
+
+\bibliographystyle{alpha}
+\bibliography{../../blueprint/src/references}
+\end{document}
