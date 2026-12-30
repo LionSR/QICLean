@@ -161,3 +161,158 @@ parameters is induced by a field automorphism.
     generate the full symmetric group by Lemma~\ref{lem:ppt_cycle_tests}.
     Scaling all roots by the same rational number preserves this action.
 \end{proof}
+
+\subsection{Real representatives and both sets of quadratic lifts}
+
+\begin{lemma}[Isolating intervals]\label{lem:ppt_isolate}
+    \lean{MatrixPencil.IsParameter, MatrixPencil.IsParameter.root, MatrixPencil.IsParameter.map,
+        MatrixPencil.parameter_iff_mem_range, MatrixPencil.parameterCuts,
+        MatrixPencil.exists_parameter_between, MatrixPencil.exists_real_parameters,
+        MatrixPencil.IsParameter.conj_eq}
+    \leanok
+    \uses{lem:ppt_parameter_scale, thm:ppt_parameters}
+    All twenty parameters are real. Each open interval between
+    successive entries of the following list, divided by one hundred,
+    contains precisely one solution.
+    \[
+      \begin{gathered}
+        -600,-300,-100,-10,-5,0,7,14,21,27,38,49,\\
+        70,93,97,100,104,115,200,450,500.
+      \end{gathered}
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    Evaluate $100^{20}(d t^{20}-H(t))$ at these rational points.
+    The kernel verifies that the product of each successive pair
+    of integer values is negative. The intermediate value theorem
+    gives twenty distinct real roots. The root count for the monic
+    equation excludes further solutions over any extension field.
+\end{proof}
+
+\begin{definition}[The pencil and its two parametrizations]\label{def:ppt_pencil}
+    \lean{MatrixPencil.blocksZ, MatrixPencil.blocks, MatrixPencil.pencil,
+        MatrixPencil.inputCoeffs, MatrixPencil.kernelCoeffs, MatrixPencil.inputPoint,
+        MatrixPencil.kernelPoint, MatrixPencil.map_inputPoint, MatrixPencil.map_kernelPoint}
+    \leanok
+    Use the four integer blocks $M_0,\ldots,M_3$ of size $6$ by $4$
+    from \cite{OpenAI2026DimensionTen}, recorded as
+    \texttt{MatrixPencil.blocksZ}, and put $M(x)=\sum_i x_iM_i$.
+    Let $x(t)$ and $y(t)$ denote the four-component vectors with
+    integer polynomial entries recorded as \texttt{inputCoeffs} and
+    \texttt{kernelCoeffs}. Their respective degree bounds are $14$
+    and $15$. These are homogeneous representatives, so no division
+    by a coordinate is required.
+\end{definition}
+
+\begin{lemma}[Division-free elimination]\label{lem:ppt_horner_product}
+    \lean{Polynomial.IntHorner.plus, Polynomial.IntHorner.times, Polynomial.IntHorner.product,
+        Polynomial.IntHorner.total, Polynomial.IntHorner.value_plus,
+        Polynomial.IntHorner.value_times, Polynomial.IntHorner.value_product,
+        Polynomial.IntHorner.value_total, Polynomial.IntHorner.value_eq_sum,
+        Polynomial.IntHorner.raiseBy, Polynomial.IntHorner.reduce,
+        Polynomial.IntHorner.length_plus, Polynomial.IntHorner.value_raiseBy,
+        Polynomial.IntHorner.reduce_spec, Polynomial.IntHorner.value_eq_zero_of_reduce}
+    \leanok
+    For a relation $d t^m=H(t)$ with $\deg H<m$, reduce a polynomial
+    $A$ of degree below $m+k$ by $k$ coefficient eliminations. The result
+    $B$ has degree below $m$ and $B(t)=d^k A(t)$ at every solution.
+    Input polynomials may be formed by integer sums and convolutions.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Replace the term $a t^{m+k-1}$ of $A$ by $a t^{k-1}H(t)$,
+    multiplying each lower coefficient of $A$ by $d$ in the same
+    step. This lowers the degree bound by one. Induct on $k$.
+    The convolution identity follows by distributing a product
+    one coefficient at a time.
+\end{proof}
+
+\begin{lemma}[The kernel equations]\label{lem:ppt_bilinear}
+    \lean{MatrixPencil.kernelEquation, MatrixPencil.value_kernelEquation,
+        MatrixPencil.pencil_mulVec_kernelPoint}
+    \leanok
+    \uses{def:ppt_pencil, lem:ppt_horner_product, thm:ppt_parameters}
+    At each parameter $t$, $M(x(t))y(t)=0$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Form the six coordinate polynomials by convolution. They have
+    degree at most $29$. The kernel checks that ten eliminations
+    give the zero list in every row. Cancel $d^{10}$.
+\end{proof}
+
+\begin{lemma}[Four rank certificates]\label{lem:ppt_lifted_span}
+    \lean{Polynomial.IntHorner.surjective_of_mod_rightInverse,
+        Polynomial.IntHorner.coefficientMatrix, Polynomial.IntHorner.evaluation_eq_mul,
+        Polynomial.IntHorner.surjective_evaluation, MatrixPencil.symmetricPairs,
+        MatrixPencil.quadratic, MatrixPencil.quadraticRemainders, MatrixPencil.input_surjective,
+        MatrixPencil.inputQuadratic_surjective, MatrixPencil.kernel_surjective,
+        MatrixPencil.kernelQuadratic_surjective}
+    \leanok
+    \uses{def:ppt_pencil, lem:ppt_horner_product, thm:ppt_parameters}
+    Write $\nu(x)=(x_i x_j)_{0\le i\le j<4}$ in lexicographic order.
+    For any enumeration $(t_i)$ of the parameters the families
+    $x(t_i),y(t_i),\nu(x(t_i)),\nu(y(t_i))$ span spaces of
+    dimensions $4,4,10,10$ respectively.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Reduce the two sets of quadratic coordinates with $9$ and $11$
+    eliminations. Each of the four resulting matrices of coefficients,
+    with twenty columns in increasing degree order, has a right
+    inverse modulo $13$. The kernel checks the four products. Their
+    determinants after multiplication are nonzero modulo $13$, so
+    the products are invertible in characteristic zero. Evaluating
+    the rows multiplies on the right by the transpose of a Vandermonde
+    matrix on distinct points. The powers of $d$ are common factors
+    for each family.
+\end{proof}
+
+\begin{lemma}[Full spark by symmetry]\label{lem:ppt_spark}
+    \lean{Matrix.exists_nonsingular_columns, Matrix.det_ne_zero_of_conjugate_columns,
+        Matrix.det_ne_zero_of_symmetric_columns, Matrix.linearIndependent_of_map_det,
+        Matrix.FullSpark, Matrix.fullSpark_of_maximal, Matrix.FullSpark.ne_zero,
+        Matrix.FullSpark.reindex, Matrix.FullSpark.card_annihilated_lt,
+        Matrix.fullSpark_of_symmetric_columns}
+    \leanok
+    A family in dimension $m$ has \emph{full spark} if every
+    selection of at most $m$ members is linearly independent.
+    Suppose a matrix with $m$ rows has full row rank and that
+    any two ordered selections of $m$ distinct columns are
+    conjugate by a field automorphism. Then the columns have full
+    spark, also after a field embedding. In particular each nonzero
+    linear map kills at most $m-1$ members.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Choose a basis among the columns and transport its nonzero
+    determinant by an automorphism. Any smaller selection extends
+    to one of size $m$. A linear map vanishing on a basis is zero.
+\end{proof}
+
+\begin{theorem}[Simultaneous general position]\label{thm:ppt_directions}
+    \lean{MatrixPencil.GeneralPosition, MatrixPencil.GeneralPosition.reindex,
+        MatrixPencil.generalPosition_of_parameters, MatrixPencil.exists_singular_directions,
+        MatrixPencil.exists_real_singular_directions}
+    \leanok
+    \uses{lem:ppt_isolate, lem:ppt_bilinear, lem:ppt_lifted_span, lem:ppt_spark,
+        thm:ppt_parameters}
+    There are twenty pairs of real vectors $x_i,y_i$ such that
+    $M(x_i)y_i=0$ and all four families
+    \[
+       (x_i),\quad (y_i),\quad (\nu(x_i)),\quad(\nu(y_i))
+    \]
+    have full spark over $\mathbb{C}$. The independence conclusion
+    holds for every enumeration of the parameters over any algebraically
+    closed field of characteristic zero.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Polynomial evaluation commutes with field embeddings. Apply
+    Theorem~\ref{thm:ppt_parameters} to permute the columns in each
+    of the four rank certificates. Then apply Lemma~\ref{lem:ppt_spark}
+    and embed the number field in the target field. The enumeration
+    matches up to permutation by the degree bound. For the real
+    representatives use Lemma~\ref{lem:ppt_isolate}.
+\end{proof}
