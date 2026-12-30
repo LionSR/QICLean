@@ -1,0 +1,136 @@
+/-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
+-/
+module
+
+public import QICLean.Circuit.Simulation.LocalQueries
+public import Mathlib.Algebra.Group.ForwardDiff
+import QICLean.Analysis.Exponential.UnitaryEvolution
+import QICLean.Analysis.Isometry.FramePerturbation
+
+/-!
+# Extrapolation from short quantum evolutions
+-/
+
+@[expose] public section
+
+open Matrix ManyBody ManyBody.WeakLink
+open scoped Matrix.Norms.L2Operator ComplexOrder fwdDiff
+
+namespace QuantumCircuit
+
+variable {A : Type*} [NormedRing A]
+  {M n q k j : ℕ} {a b c s t δ : ℝ}
+
+/-- A sequence for which the norm of the kth difference is bounded
+by a fixed prefactor times the kth power of a step size. -/
+private def Controlled {B : Type*} [NormedAddCommGroup B]
+    (f : ℕ → B) (c a : ℝ) : Prop :=
+  ∀ k i, ‖Δ_[1]^[k] f i‖ ≤ c * a ^ k
+
+variable {f g : ℕ → A} {u v : ℝ}
+
+private theorem Controlled.shift (h : Controlled f u a) (m : ℕ) :
+    Controlled (fun j ↦ f (j + m)) u a := by
+  intro k j
+  rw [fwdDiff_iter_comp_add]
+  exact h _ _
+
+private theorem Controlled.step (h : Controlled f u a) :
+    Controlled (Δ_[1] f) (u * a) a := by
+  intro k j
+  simpa only [Function.iterate_succ_apply, pow_succ', mul_assoc] using h (k + 1) j
+
+private theorem controlled_mul
+    (hf : Controlled f u a) (hg : Controlled g v b) (k j : ℕ) :
+    ‖Δ_[1]^[k] (f * g) j‖ ≤ u * v * (a + b) ^ k := by
+  induction k generalizing f g u v with
+  | zero =>
+    have hu := hf 0 j
+    have hv := hg 0 j
+    simp only [Function.iterate_zero_apply, pow_zero, mul_one, Pi.mul_apply] at hu hv ⊢
+    exact (norm_mul_le _ _).trans (mul_le_mul hu hv (norm_nonneg _) ((norm_nonneg _).trans hu))
+  | succ k ih =>
+    have he : Δ_[1] (f * g) = (Δ_[1] f) * (fun i ↦ g (i + 1)) + f * Δ_[1] g := by
+      funext i
+      simp only [fwdDiff, Pi.mul_apply, Pi.add_apply, sub_mul, mul_sub]
+      abel
+    rw [Function.iterate_succ_apply, he, fwdDiff_iter_add, Pi.add_apply]
+    refine (norm_add_le _ _).trans ((add_le_add (ih hf.step (hg.shift 1))
+        (ih hf hg.step)).trans_eq ?_)
+    rw [pow_succ]
+    ring
+
+private theorem Controlled.mul (hf : Controlled f 1 a) (hg : Controlled g 1 b) :
+    Controlled (f * g) 1 (a + b) := by
+  simpa only [Controlled, one_mul] using controlled_mul hf hg
+
+private theorem controlled_const (B : A) (hB : ‖B‖ ≤ 1) :
+    Controlled (fun _ ↦ B) 1 0 := by
+  intro k
+  induction k with
+  | zero => simpa only [Function.iterate_zero_apply, pow_zero, mul_one] using fun _ : ℕ ↦ hB
+  | succ k ih =>
+    intro i
+    rw [Function.iterate_succ_apply, fwdDiff_const]
+    have hz (k : ℕ) : Δ_[1]^[k] (fun _ : ℕ ↦ (0 : A)) = fun _ ↦ 0 := by
+      induction k with
+      | zero => rfl
+      | succ k ih => rw [Function.iterate_succ_apply, fwdDiff_const, ih]
+    rw [hz, norm_zero]
+    positivity
+
+private theorem controlled_step_mul (hf : ∀ i, ‖f i‖ ≤ 1) {B : A}
+    (hd : ∀ i, Δ_[1] f i = f i * B) (hb : ‖B‖ ≤ a) :
+    Controlled f 1 a := by
+  have h (k i : ℕ) : Δ_[1]^[k] f i = f i * B ^ k := by
+    induction k generalizing i with
+    | zero => simp
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', fwdDiff, ih, ih, ← sub_mul, ← show f i * B =
+        f (i + 1) - f i from (hd i).symm, mul_assoc, pow_succ']
+  intro k i
+  rw [h]
+  induction k with
+  | zero => simpa using hf i
+  | succ k ih =>
+    rw [pow_succ, ← mul_assoc, pow_succ a, ← mul_assoc]
+    exact (norm_mul_le _ _).trans (mul_le_mul ih hb (norm_nonneg _) ((norm_nonneg _).trans ih))
+
+variable {α : Type} [Fintype α] [DecidableEq α]
+
+local notation "Op" => Matrix α α ℂ
+
+private theorem controlled_pulse {H : Op} (hH : H.IsHermitian) (hs : 0 ≤ s) (hc : ‖H‖ ≤ c) :
+    Controlled (fun i : ℕ ↦ H.hermitianUnitaryPath (s * i)) 1 (c * s) := by
+  refine controlled_step_mul (B := H.hermitianUnitaryPath s - 1) ?_ ?_ ?_
+  · intro i
+    have h : H.hermitianUnitaryPath (s * i) ∈ unitary _ :=
+      mem_unitaryGroup_iff.mpr (hermitianUnitaryPath_mul_conjTranspose _ hH _)
+    exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one h.1
+  · intro i
+    simp only [fwdDiff, Nat.cast_add, Nat.cast_one, mul_add, mul_one,
+      hermitianUnitaryPath_add, Matrix.mul_sub]
+  have h := norm_hermitianUnitaryPath_sub_le hH Matrix.isHermitian_zero s
+  have he : (0 : Op).hermitianUnitaryPath s = 1 := by simp [hermitianUnitaryPath]
+  rw [he, sub_zero, abs_of_nonneg hs] at h
+  exact h.trans (mul_le_mul_of_nonneg_right hc hs)
+
+private theorem Controlled.adjoint {F : ℕ → Op} (hf : Controlled F 1 a) :
+    Controlled (fun i ↦ (F i)ᴴ) 1 a := by
+  have he (k i : ℕ) : Δ_[1]^[k] (fun j ↦ (F j)ᴴ) i = (Δ_[1]^[k] F i)ᴴ := by
+    induction k generalizing i with
+    | zero => rfl
+    | succ k ih =>
+      simp only [Function.iterate_succ_apply', fwdDiff, ih, conjTranspose_sub]
+  intro k i
+  rw [he, l2_opNorm_conjTranspose]
+  exact hf _ _
+
+#check l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
+#check Matrix.norm_hermitianUnitaryPath_sub_le
+#check norm_pow_le
+#check Matrix.PosSemidef.norm_trace_mul_le
+end QuantumCircuit
