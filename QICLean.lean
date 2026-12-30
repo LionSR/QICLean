@@ -339,6 +339,8 @@ public import QICLean.Analysis.Exponential.InvariantExponentialComparison
 public import QICLean.Analysis.Exponential.Involution
 public import QICLean.Analysis.Exponential.KroneckerExponential
 public import QICLean.Analysis.Exponential.LayeredConjugation
+public import QICLean.Analysis.Exponential.LeakageAngle
+public import QICLean.Analysis.Exponential.LeakageRotation
 public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 public import QICLean.Analysis.Exponential.MatrixCommutator
 public import QICLean.Analysis.Exponential.MatrixFilter
@@ -489,6 +491,7 @@ public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.MinimumGain
 public import QICLean.Analysis.Norm.NormedRingTelescoping
+public import QICLean.Analysis.Norm.OrthogonalPart
 public import QICLean.Analysis.Norm.PiKroneckerNorm
 public import QICLean.Analysis.Norm.ReflectionPositivityBound
 public import QICLean.Analysis.Norm.ReflectionPositivityMonomial
@@ -600,6 +603,7 @@ public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Analysis.Projection.PositiveContractionDetectability
 public import QICLean.Analysis.Projection.ProductOverlapReplacement
 public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+public import QICLean.Analysis.Projection.ProjectionAngle
 public import QICLean.Analysis.Projection.ProjectionProductDefect
 public import QICLean.Analysis.Projection.ProjectorSumConvergence
 public import QICLean.Analysis.Projection.RegionalEnergyCalibration
@@ -2252,6 +2256,7 @@ public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
 public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.ManyBody.Hamiltonian.ExcitationGap
 public import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 public import QICLean.ManyBody.Hamiltonian.Fragmented.BubbleEigenstates
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
@@ -2261,11 +2266,15 @@ public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 public import QICLean.ManyBody.Hamiltonian.GroundCompression
+public import QICLean.ManyBody.Hamiltonian.GroundFluctuation
 public import QICLean.ManyBody.Hamiltonian.GroundLocality
 public import QICLean.ManyBody.Hamiltonian.GroundPatch
 public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
+public import QICLean.ManyBody.Hamiltonian.GroundProjectionSharp
+public import QICLean.ManyBody.Hamiltonian.GroundRotation
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.GroundSpaceLimit
+public import QICLean.ManyBody.Hamiltonian.GroundVariance
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreSectorGap
 public import QICLean.ManyBody.Hamiltonian.HardCore.NumberSectors

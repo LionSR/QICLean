@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.GroundRotation
+import QICLean.Analysis.Projection.ProjectionAngle
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 public import QICLean.Spectral.Projection.KernelCompletion
 import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Spectral.Projection.ProjectionBounds
 import QICLean.Spectral.Projection.KernelProjection
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
@@ -18,7 +18,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 Let `H` and `K` be Hermitian matrices with ground energies `E` and `F` and gap at least `δ` above
 them, with ground spaces of any dimension. The ground energies differ by at most `‖H - K‖` and the
-projections onto the ground spaces by at most `4 ‖H - K‖ / δ`. Hence along a continuous path of
+projections onto the ground spaces by at most `2 ‖H - K‖ / δ`. Hence along a continuous path of
 matrices with a uniform gap the ground projections form a continuous family of spectral patches with
 separation `δ`, as the spectral flow requires. The projection onto the ground space of `H` is the
 kernel projection of `H - E`.
@@ -26,7 +26,8 @@ kernel projection of `H - E`.
 ## Main results
 
 * `ManyBody.abs_sub_le_of_isGapped`: the ground energies.
-* `ManyBody.norm_groundProjection_sub_le`: the ground projections.
+* `ManyBody.norm_groundProjection_sub_le_two`: the sharp estimate for arbitrary ranks.
+* `ManyBody.ground_rank_eq_of_norm_lt`: the equal-rank regime below half the gap.
 * `ManyBody.isSpectralPatch_groundProjection`, `ManyBody.continuousOn_groundProjection`.
 
 ## References
@@ -113,77 +114,48 @@ theorem abs_sub_le_of_isGapped (hH : H.IsHermitian) (hK : K.IsHermitian) (hδ : 
   rw [norm_sub_rev] at h2
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-/-- Off the ground space `H - E` is bounded below by the gap. -/
-private theorem norm_one_sub_groundProjection_mul_le (hH : H.IsHermitian) (hδ : 0 < δ)
-    (h : IsGapped H E δ) (X : Matrix n n ℂ) :
-    ‖(1 - kernelProjection (H - (E : ℂ) • 1)) * X‖ ≤ ‖(H - (E : ℂ) • 1) * X‖ / δ := by
-  have hA := hH.sub_smul_one (Complex.conj_ofReal E)
-  have hinv : ‖cfc (fun t : ℝ ↦ t⁻¹) (H - (E : ℂ) • (1 : Matrix n n ℂ))‖ ≤ δ⁻¹ := by
-    refine norm_cfc_le (by positivity) fun x hx ↦ ?_
-    rw [hA.spectrum_real_eq_range_eigenvalues] at hx
-    obtain ⟨i, rfl⟩ := hx
-    set v : n → ℂ := WithLp.ofLp (hA.eigenvectorBasis i) with hvdef
-    have hv0 : v ≠ 0 := fun h0 ↦ (hA.eigenvectorBasis.orthonormal.ne_zero i)
-      ((WithLp.ofLp_eq_zero 2).mp h0)
-    have h1 := hA.mulVec_eigenvectorBasis i
-    have h2 : H *ᵥ v = ((E + hA.eigenvalues i : ℝ) : ℂ) • v := by
-      rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_iff_eq_add] at h1
-      rw [h1, Complex.ofReal_add, add_smul, add_comm]
-      rfl
-    rcases h.eq_or_le_of_mulVec_eq hv0 h2 with h3 | h3
-    · have h0 : hA.eigenvalues i = 0 := by linarith
-      rw [h0, _root_.inv_zero, norm_zero]
-      positivity
-    · have h0 : δ ≤ hA.eigenvalues i := by linarith
-      rw [Real.norm_of_nonneg (inv_nonneg.mpr (hδ.le.trans h0))]
-      exact inv_anti₀ hδ h0
-  rw [one_sub_kernelProjection_eq hA, mul_assoc, div_eq_inv_mul]
-  exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right hinv (norm_nonneg _))
+local notation "P₀" => kernelProjection (H - (E : ℂ) • 1)
+local notation "Q₀" => kernelProjection (K - (F : ℂ) • 1)
 
-private theorem norm_one_sub_groundProjection_mul_groundProjection_le (hH : H.IsHermitian)
-    (hK : K.IsHermitian) (hδ : 0 < δ) (hHg : IsGapped H E δ) (hKg : IsGapped K F δ) :
-    ‖(1 - kernelProjection (H - (E : ℂ) • 1)) * kernelProjection (K - (F : ℂ) • 1)‖ ≤
-      2 * ‖H - K‖ / δ := by
-  refine (norm_one_sub_groundProjection_mul_le hH hδ hHg _).trans ?_
-  gcongr
-  set Q := kernelProjection (K - (F : ℂ) • 1)
-  have h1 : (H - (E : ℂ) • 1) * Q = ((H - K) - ((E - F : ℝ) : ℂ) • 1) * Q := by
-    have h2 : (K - (F : ℂ) • 1) * Q = 0 :=
-      mul_kernelProjection_self (hK.sub_smul_one (Complex.conj_ofReal F))
-    rw [← sub_zero ((H - (E : ℂ) • 1) * Q), ← h2, ← sub_mul, Complex.ofReal_sub, sub_smul]
-    congr 1
-    abel
-  rw [h1]
-  refine (norm_mul_projection_le _ (isStarProjection_kernelProjection _)).trans ?_
-  refine (norm_sub_le _ _).trans ?_
-  have h3 : ‖((E - F : ℝ) : ℂ) • (1 : Matrix n n ℂ)‖ ≤ ‖H - K‖ := by
-    rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
-    exact (mul_le_of_le_one_right (abs_nonneg _) (IsStarProjection.one _).norm_le).trans
-      (abs_sub_le_of_isGapped hH hK hδ.le hHg hKg)
-  linarith
+/-- A jump in the dimension of the ground space requires perturbing by at
+least half the gap. -/
+theorem ground_rank_eq_of_norm_lt
+    (hH : H.IsHermitian) (hK : K.IsHermitian)
+    (hHg : IsGapped H E δ) (hKg : IsGapped K F δ) (h : 2 * ‖H - K‖ < δ) :
+    (P₀).rank = (Q₀).rank := by
+  have hδ : 0 < δ := lt_of_le_of_lt (by positivity) h
+  by_contra hn
+  linarith [gap_le_norm_add_of_ground_rank_ne hH hK hHg hKg hn,
+    abs_sub_le_of_isGapped hH hK hδ.le hHg hKg]
 
-/-- **Ground projections are Lipschitz.** The projections onto the ground spaces of two Hermitian
-matrices with gap at least `δ` above their ground energies differ by at most `4 ‖H - K‖ / δ`. -/
+/-- **Sharp stability below half the gap.** The denominator even includes
+the shift of the ground energy. -/
+theorem norm_groundProjection_sub_le_of_norm_lt
+    (hH : H.IsHermitian) (hK : K.IsHermitian)
+    (hHg : IsGapped H E δ) (hKg : IsGapped K F δ) (h : 2 * ‖H - K‖ < δ) :
+    ‖P₀ - Q₀‖ ≤ ‖H - K‖ / (δ + |E - F|) :=
+  norm_groundProjection_sub_le_of_rank_eq hH hK hHg hKg
+    (lt_of_le_of_lt (by positivity) h) (ground_rank_eq_of_norm_lt hH hK hHg hKg h)
+
+/-- **Sharp ground projection stability at arbitrary ranks.** At half the gap
+or above, the distance of two projections is always at most one. -/
+theorem norm_groundProjection_sub_le_two (hH : H.IsHermitian) (hK : K.IsHermitian)
+    (hδ : 0 < δ) (hHg : IsGapped H E δ) (hKg : IsGapped K F δ) :
+    ‖P₀ - Q₀‖ ≤ 2 * ‖H - K‖ / δ := by
+  rcases lt_or_ge (2 * ‖H - K‖) δ with h | h
+  · refine (norm_groundProjection_sub_le_of_norm_lt hH hK hHg hKg h).trans ?_
+    gcongr
+    · linarith [norm_nonneg (H - K)]
+    · exact le_add_of_nonneg_right (abs_nonneg _)
+  exact (norm_projection_sub_le_one (isStarProjection_kernelProjection _)
+    (isStarProjection_kernelProjection _)).trans ((one_le_div hδ).mpr h)
+
+/-- The original Lipschitz bound follows from the sharp constant two. -/
 theorem norm_groundProjection_sub_le (hH : H.IsHermitian) (hK : K.IsHermitian) (hδ : 0 < δ)
     (hHg : IsGapped H E δ) (hKg : IsGapped K F δ) :
     ‖kernelProjection (H - (E : ℂ) • 1) - kernelProjection (K - (F : ℂ) • 1)‖ ≤
-      4 * ‖H - K‖ / δ := by
-  have h1 := norm_one_sub_groundProjection_mul_groundProjection_le hH hK hδ hHg hKg
-  have h2 := norm_one_sub_groundProjection_mul_groundProjection_le hK hH hδ hKg hHg
-  have hP := isStarProjection_kernelProjection (H - (E : ℂ) • (1 : Matrix n n ℂ))
-  have hQ := isStarProjection_kernelProjection (K - (F : ℂ) • (1 : Matrix n n ℂ))
-  set P := kernelProjection (H - (E : ℂ) • 1)
-  set Q := kernelProjection (K - (F : ℂ) • 1)
-  have h3 : ‖P * (1 - Q)‖ = ‖(1 - Q) * P‖ := by
-    rw [← norm_star (P * (1 - Q)), star_mul, hP.isSelfAdjoint.star_eq,
-      hQ.one_sub.isSelfAdjoint.star_eq]
-  have h4 : P - Q = P * (1 - Q) - (1 - P) * Q := by noncomm_ring
-  rw [h4]
-  refine (norm_sub_le _ _).trans ?_
-  rw [h3]
-  rw [norm_sub_rev K H] at h2
-  calc _ ≤ 2 * ‖H - K‖ / δ + 2 * ‖H - K‖ / δ := add_le_add h2 h1
-    _ = _ := by ring
+      4 * ‖H - K‖ / δ :=
+  (norm_groundProjection_sub_le_two hH hK hδ hHg hKg).trans (by gcongr; norm_num)
 
 /-- **Ground projections along a gapped path are continuous.** Nothing is assumed about the ground
 energies or about the dimension of the ground spaces. -/
@@ -193,10 +165,10 @@ theorem continuousOn_groundProjection {Y : Type*} [TopologicalSpace Y] {I : Set 
     ContinuousOn (fun s ↦ kernelProjection (H s - (E s : ℂ) • 1)) I := by
   intro s hs
   rw [ContinuousWithinAt, tendsto_iff_norm_sub_tendsto_zero]
-  have h1 : Filter.Tendsto (fun r ↦ 4 * ‖H r - H s‖ / δ) (nhdsWithin s I) (nhds 0) := by
-    simpa using ((tendsto_iff_norm_sub_tendsto_zero.mp (hc s hs)).const_mul 4).div_const δ
+  have h1 : Filter.Tendsto (fun r ↦ 2 * ‖H r - H s‖ / δ) (nhdsWithin s I) (nhds 0) := by
+    simpa using ((tendsto_iff_norm_sub_tendsto_zero.mp (hc s hs)).const_mul 2).div_const δ
   refine squeeze_zero' (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ h1
   filter_upwards [self_mem_nhdsWithin] with r hr
-  exact norm_groundProjection_sub_le (hH r hr) (hH s hs) hδ (h r hr) (h s hs)
+  exact norm_groundProjection_sub_le_two (hH r hr) (hH s hs) hδ (h r hr) (h s hs)
 
 end ManyBody

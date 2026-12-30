@@ -1099,6 +1099,11 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     \end{tnmath}
 \end{definition}
 
+\input{chapter/ch17_leakage_angle}
+
+\subsection{Local charge comparisons}
+\label{sec:local_charge_comparisons}
+
 \begin{lemma}[Almost invariant projections and commutators]
     \label{lem:almost_invariant_projection}
     \lean{Matrix.norm_trace_projection_mul_le, Matrix.norm_trace_mul_commutator_le,
@@ -1127,12 +1132,12 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:compression_leakage}
+    \uses{thm:sharp_flux_angle, lem:projection_transition_block}
     With $C=[A,P]$, $\Tr(P[B,A])=\Tr(PCB)+\Tr(PBC)$. For Hermitian $A$ and $R=1-2P$,
     $[e^{itA},R]=R(e^{itRAR}-e^{itA})$ and $\lVert RAR-A\rVert=2\lVert[A,P]\rVert$; the last bound in (1)
     is the second for $Be^{-itA}$ and $e^{itA}$. For (2), $[G_1,Q]=[G_1,A]+[G_1,K]$ and
-    $[G_1,K]=[Q_2,K]-[K_2,K]-[G_2,K]$ with $[Q_2,K]=-[Q_2,A]$. For (3), $e^{itG'}e^{itG}=e^{itA}$ at
-    $t=\pm2\pi$; use Lemma~\ref{lem:compression_leakage}(3).
+    $[G_1,K]=[Q_2,K]-[K_2,K]-[G_2,K]$ with $[Q_2,K]=-[Q_2,A]$. For (3), use Theorem~\ref{thm:sharp_flux_angle}
+    at $t=-2\pi$ and $2m(2\pi\kappa)\le m^2+(2\pi\kappa)^2$.
 \end{proof}
 
 \begin{lemma}[Expectations preserve the conserved charge]
@@ -1274,9 +1279,10 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The first two claims are identities and triangle inequalities. For the third use
-    $\ell(A)^\dagger\ell(A)=1-(V^\dagger AV)^\dagger V^\dagger AV$ and $\lVert V^\dagger BV\rVert\le1$. The
-    last is the product rule in the Leibniz formula.
+    \uses{thm:leakage_angle}
+    The first two claims are identities and triangle inequalities. The third follows
+    from $m^2\le\zeta+\eta m$ and $2\eta m\le\eta^2+m^2$.
+    The last uses the product rule in the Leibniz formula.
 \end{proof}
 
 \begin{theorem}[Integrality of the trace]
@@ -1506,12 +1512,38 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     low-energy patch of width zero below the gap $\delta$, and its rank is the dimension of the ground
     space. If this space is the line through a unit vector $\Omega$ and $P$ is the projection onto it,
     then $P=\lvert\Omega\rangle\langle\Omega\rvert$ and $\Tr(PA)=\langle\Omega,A\Omega\rangle$, and
-    $\lVert[U,P]\rVert\le2\sqrt{\operatorname{Var}_\Omega(U)}$ for unitary $U$.
+    $\lVert[U,P]\rVert=\sqrt{\operatorname{Var}_\Omega(U)}$ for unitary $U$.
 \end{lemma}
 \begin{proof}\leanok
-    The first claims restate the gap. With $z=\langle\Omega,U\Omega\rangle$,
-    $\lVert(U-z)P\rVert=\lVert(U-z)\Omega\rVert$, and $U^\dagger$ has the same variance as $U$.
+    \uses{lem:projection_transition_block}
+    The first claims restate the gap. Since $\lVert XP\rVert=\lVert X\Omega\rVert$,
+    the norm of $(1-P)UP$ is precisely the standard deviation.
 \end{proof}
+
+\begin{corollary}[Variance from excitation energy]
+    \label{cor:ground_variance_energy}
+    \lean{Matrix.norm_mul_vecMulVec_eq, Matrix.vectorVariance_eq_norm_block,
+        Matrix.norm_commutator_vecMulVec_eq, ManyBody.IsGapped.variance_le_mean_doubleCommutator,
+        ManyBody.IsGapped.variance_le_doubleCommutator}
+    \leanok
+    \uses{def:vector_variance, def:hamiltonians_gap}
+    With $P=\lvert\Omega\rangle\langle\Omega\rvert$ for a unique normalized
+    ground state of $H$ of gap $\delta>0$, one has
+    $\operatorname{Var}_\Omega(A)=\lVert(1-P)AP\rVert^2$.
+    For Hermitian $A$ this gives
+    \[
+        2\delta\operatorname{Var}_\Omega(A)
+        \le\langle\Omega,[A,[H,A]]\Omega\rangle
+        \le\lVert[A,[H,A]]\rVert .
+    \]
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:ground_state_patch, thm:ground_excitation_sum}
+    The identity follows by applying the transition block to $\Omega$.
+    The positive compression of the double commutator now has rank
+    at most one, so its norm is its trace.
+\end{proof}
+
 
 \begin{theorem}[Rational index on the torus]
     \label{thm:rational_index_torus}
