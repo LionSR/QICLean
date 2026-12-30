@@ -484,6 +484,7 @@ public import QICLean.Analysis.Norm.ChordTangent
 public import QICLean.Analysis.Norm.Commutator
 public import QICLean.Analysis.Norm.ComplexGruss
 public import QICLean.Analysis.Norm.ContractionChain
+public import QICLean.Analysis.Norm.DiagonalWeights
 public import QICLean.Analysis.Norm.ExpectationOverlap
 public import QICLean.Analysis.Norm.FrequencySelection
 public import QICLean.Analysis.Norm.FrobeniusHilbert
@@ -520,6 +521,7 @@ public import QICLean.Analysis.Norm.SchwingerDysonGibbs
 public import QICLean.Analysis.Norm.SchwingerDysonLimit
 public import QICLean.Analysis.Norm.SchwingerDysonPositivity
 public import QICLean.Analysis.Norm.SchwingerDysonRate
+public import QICLean.Analysis.Norm.SkewMultiplier
 public import QICLean.Analysis.Norm.SwapExpansion
 public import QICLean.Analysis.Norm.TailMultiplier
 public import QICLean.Analysis.Norm.TraceOrthogonal
@@ -550,6 +552,7 @@ public import QICLean.Analysis.Optimization.IncidenceDuality
 public import QICLean.Analysis.Optimization.JungRadius
 public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 public import QICLean.Analysis.Optimization.MixedStrategyMinimax
+public import QICLean.Analysis.Optimization.PackingRefinement
 public import QICLean.Analysis.Optimization.PairPacking
 public import QICLean.Analysis.Optimization.ProbabilitySimplex
 public import QICLean.Analysis.Optimization.ProbabilityTripleCenter
@@ -560,6 +563,7 @@ public import QICLean.Analysis.Optimization.QuantumNeymanPearson
 public import QICLean.Analysis.Optimization.RadiusOfUnitPhaseHull
 public import QICLean.Analysis.Optimization.SemidefiniteDuality
 public import QICLean.Analysis.Optimization.SemidefiniteProgram
+public import QICLean.Analysis.Optimization.SupportProfile
 public import QICLean.Analysis.Optimization.TraceEffectTesting
 public import QICLean.Analysis.Optimization.WeightedMatching
 public import QICLean.Analysis.Order.BootstrapTraceCounterexample
@@ -674,6 +678,7 @@ public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import QICLean.Analysis.Real.FactorialCutoff
 public import QICLean.Analysis.Real.FalkBruchFunction
+public import QICLean.Analysis.Real.FinitePower
 public import QICLean.Analysis.Real.GammaRatio
 public import QICLean.Analysis.Real.GapRate
 public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
@@ -686,6 +691,7 @@ public import QICLean.Analysis.Real.HopfProjectiveSpectrum
 public import QICLean.Analysis.Real.IndependentSums
 public import QICLean.Analysis.Real.InformationResetScalar
 public import QICLean.Analysis.Real.IntervalCosineWeights
+public import QICLean.Analysis.Real.IntervalFactors
 public import QICLean.Analysis.Real.IntervalSineThreshold
 public import QICLean.Analysis.Real.IntervalSineWeights
 public import QICLean.Analysis.Real.IsingInformation
@@ -1939,6 +1945,8 @@ public import QICLean.ManyBody.ChargeTransport.CircleLayer
 public import QICLean.ManyBody.ChargeTransport.CollarBound
 public import QICLean.ManyBody.ChargeTransport.CollarFluctuation
 public import QICLean.ManyBody.ChargeTransport.CollarVariance
+public import QICLean.ManyBody.ChargeTransport.CollectiveExample
+public import QICLean.ManyBody.ChargeTransport.CompleteResponse
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
 public import QICLean.ManyBody.ChargeTransport.ConservedShells
 public import QICLean.ManyBody.ChargeTransport.ContinuousSymmetry
@@ -1954,6 +1962,7 @@ public import QICLean.ManyBody.ChargeTransport.DimerGround
 public import QICLean.ManyBody.ChargeTransport.DimerModes
 public import QICLean.ManyBody.ChargeTransport.DimerSpin
 public import QICLean.ManyBody.ChargeTransport.DisjointResponse
+public import QICLean.ManyBody.ChargeTransport.ExactResponse
 public import QICLean.ManyBody.ChargeTransport.ExchangeEigenvalue
 public import QICLean.ManyBody.ChargeTransport.ExchangePowers
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
@@ -1961,6 +1970,7 @@ public import QICLean.ManyBody.ChargeTransport.FluxGenerator
 public import QICLean.ManyBody.ChargeTransport.GappedIndex
 public import QICLean.ManyBody.ChargeTransport.GlobalResponse
 public import QICLean.ManyBody.ChargeTransport.Hall
+public import QICLean.ManyBody.ChargeTransport.HypergraphResponse
 public import QICLean.ManyBody.ChargeTransport.Index
 public import QICLean.ManyBody.ChargeTransport.IndexRates
 public import QICLean.ManyBody.ChargeTransport.LatticeCollar
@@ -1975,6 +1985,7 @@ public import QICLean.ManyBody.ChargeTransport.ModeBound
 public import QICLean.ManyBody.ChargeTransport.ModeDiameter
 public import QICLean.ManyBody.ChargeTransport.ModePowers
 public import QICLean.ManyBody.ChargeTransport.MomentEnvelope
+public import QICLean.ManyBody.ChargeTransport.MovePacking
 public import QICLean.ManyBody.ChargeTransport.OptimalCollar
 public import QICLean.ManyBody.ChargeTransport.OptimalMoment
 public import QICLean.ManyBody.ChargeTransport.OptimalProfile
@@ -1983,6 +1994,7 @@ public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.PhaseDiameter
 public import QICLean.ManyBody.ChargeTransport.RapidTransport
 public import QICLean.ManyBody.ChargeTransport.RegionalIndex
+public import QICLean.ManyBody.ChargeTransport.SectorResponse
 public import QICLean.ManyBody.ChargeTransport.StripFlow
 public import QICLean.ManyBody.ChargeTransport.StructureFactor
 public import QICLean.ManyBody.ChargeTransport.SurfaceCollar
@@ -2652,6 +2664,7 @@ public import QICLean.ManyBody.Sites.Lattice.Line
 public import QICLean.ManyBody.Sites.Lattice.MatchingCut
 public import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
 public import QICLean.ManyBody.Sites.Lattice.NestedPatches
+public import QICLean.ManyBody.Sites.Lattice.PairClosure
 public import QICLean.ManyBody.Sites.Lattice.Plane
 public import QICLean.ManyBody.Sites.Lattice.RangeNestedPatches
 public import QICLean.ManyBody.Sites.Lattice.Rectangle
@@ -2664,6 +2677,7 @@ public import QICLean.ManyBody.Sites.Lattice.RingDistance
 public import QICLean.ManyBody.Sites.Lattice.SecondMoment
 public import QICLean.ManyBody.Sites.Lattice.SharpAxes
 public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
+public import QICLean.ManyBody.Sites.Lattice.SplitMoves
 public import QICLean.ManyBody.Sites.Lattice.Square
 public import QICLean.ManyBody.Sites.Lattice.SupDistance
 public import QICLean.ManyBody.Sites.Lattice.SupportChainSeries
@@ -3023,6 +3037,7 @@ public import QICLean.Spectral.Eigenvalue.CompactSVD
 public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 public import QICLean.Spectral.Eigenvalue.ConstantTracePowers
 public import QICLean.Spectral.Eigenvalue.DiagonalExpectation
+public import QICLean.Spectral.Eigenvalue.DiagonalResponse
 public import QICLean.Spectral.Eigenvalue.Diamagnetic
 public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 public import QICLean.Spectral.Eigenvalue.EigenspaceMap

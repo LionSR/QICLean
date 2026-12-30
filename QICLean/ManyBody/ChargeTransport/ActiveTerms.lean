@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.ChargeTransport.ExchangePowers
 public import QICLean.ManyBody.Sites.Lattice.BoundarySmoothing
+import QICLean.Spectral.Eigenvalue.DiagonalResponse
 
 /-!
 # Active supports in a number sector
@@ -51,13 +52,7 @@ theorem field_diagonal (f : V → ℝ) :
 theorem field_commutator_pow_apply (f : V → ℝ) (A : Op) (k : ℕ) (σ τ : V → Bool) :
     (commutatorCLM (field f) ^ k) A σ τ =
       (((∑ x ∈ occupied σ, f x : ℝ) : ℂ) - (∑ x ∈ occupied τ, f x : ℝ)) ^ k * A σ τ := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [commutatorCLM_pow_succ_apply, Matrix.sub_apply]
-    rw [field_diagonal] at ih ⊢
-    rw [diagonal_mul, mul_diagonal, ih, pow_succ']
-    ring
+  rw [field_diagonal, commutatorCLM_pow_diagonal_apply]
 
 theorem occupied_card_eq_of_commute
     (hc : Commute A (regionCharge occupation Finset.univ)) {σ τ : V → Bool}
