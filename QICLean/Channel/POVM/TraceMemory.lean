@@ -10,7 +10,7 @@ public import QICLean.Channel.Positive.TraceMemoryCoefficient
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Channel.Positive.MeasurePrepareBinary
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Diagonal
 
 /-!
 # Trace memory of finite measurement readout
@@ -67,25 +67,8 @@ namespace Matrix
 /-- The trace norm of a diagonal matrix with real coordinates is their absolute sum. -/
 theorem traceNorm_diagonal_ofReal (x : Fin n → ℝ) :
     traceNorm (diagonal (fun i ↦ (x i : ℂ))) = ∑ i, |x i| := by
-  let A : Mat n := diagonal (fun i ↦ (x i : ℂ))
-  let B : Mat n := diagonal (fun i ↦ ((|x i| : ℝ) : ℂ))
-  have hA : star A = A := by
-    simp [A, Matrix.star_eq_conjTranspose, diagonal_conjTranspose]
-  have hBp : B.PosSemidef := by
-    apply PosSemidef.diagonal
-    intro i
-    exact Complex.nonneg_iff.mpr ⟨abs_nonneg (x i), Complex.ofReal_im (|x i|)⟩
-  have hB : 0 ≤ B := hBp.nonneg
-  have hsq : B * B = star A * A := by
-    rw [hA]
-    simp only [A, B, diagonal_mul_diagonal, ← Complex.ofReal_mul]
-    congr 1
-    funext i
-    rw [← sq, sq_abs, sq]
-  have habs : CFC.abs A = B := CFC.sqrt_unique hsq hB
-  change traceNorm A = _
-  rw [traceNorm_eq_re_trace_abs, habs]
-  simp [B, trace_diagonal, Complex.re_sum]
+  simpa only [Complex.norm_real, Real.norm_eq_abs] using
+    traceNorm_diagonal fun i ↦ (x i : ℂ)
 
 /-- Embedding nonnegative real coordinates of unit sum gives a diagonal density matrix. -/
 theorem diagonal_ofReal_mem_densityMatrices {p : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i)

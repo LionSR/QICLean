@@ -626,6 +626,8 @@ public import QICLean.Analysis.Real.OptimizedPureTraceError
 public import QICLean.Analysis.Real.PathEstimate
 public import QICLean.Analysis.Real.PathPower
 public import QICLean.Analysis.Real.PermutationSmoothing
+public import QICLean.Analysis.Real.PinskerCurve
+public import QICLean.Analysis.Real.PinskerRemainder
 public import QICLean.Analysis.Real.PolarizationBounds
 public import QICLean.Analysis.Real.PolynomialGrowth
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
@@ -645,6 +647,8 @@ public import QICLean.Analysis.Real.SinhIntegral
 public import QICLean.Analysis.Real.SinhMoment
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.Analysis.Real.Specht
+public import QICLean.Analysis.Real.SpechtComparison
+public import QICLean.Analysis.Real.SpechtDual
 public import QICLean.Analysis.Real.SpechtExpansion
 public import QICLean.Analysis.Real.SpinPair
 public import QICLean.Analysis.Real.StretchedBallKernel
@@ -653,6 +657,9 @@ public import QICLean.Analysis.Real.StretchedExponentialSummability
 public import QICLean.Analysis.Real.Tanh
 public import QICLean.Analysis.Real.TypicalTailScales
 public import QICLean.Analysis.Real.UnitModulusPowerSum
+public import QICLean.Analysis.Real.Vajda
+public import QICLean.Analysis.Real.VajdaConvexity
+public import QICLean.Analysis.Real.VajdaEndpoint
 public import QICLean.Analysis.Real.WeightedCesaroMean
 public import QICLean.Analysis.Resolvent.Defect
 public import QICLean.Analysis.Resolvent.DefectIntegral
@@ -724,6 +731,7 @@ public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
 public import QICLean.Analysis.TraceNorm.BlockDiagonal
 public import QICLean.Analysis.TraceNorm.ColumnSelection
 public import QICLean.Analysis.TraceNorm.CoordinateBlockPinching
+public import QICLean.Analysis.TraceNorm.Diagonal
 public import QICLean.Analysis.TraceNorm.JordanSupport
 public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 public import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
@@ -1565,6 +1573,7 @@ public import QICLean.Entropy.Recovery.SSAEqualityDPI
 public import QICLean.Entropy.Recovery.SSAEqualityPetzRecovery
 public import QICLean.Entropy.Recovery.WeylSupportPetzRecovery
 public import QICLean.Entropy.Recovery.WeylSupportRelativeEntropyEquality
+public import QICLean.Entropy.Relative.BinaryPinsker
 public import QICLean.Entropy.Relative.EffectRelativeEntropy
 public import QICLean.Entropy.Relative.GoldenThompson
 public import QICLean.Entropy.Relative.GoldenThompsonGap
@@ -1572,8 +1581,10 @@ public import QICLean.Entropy.Relative.HiaiPetz
 public import QICLean.Entropy.Relative.KleinInequality
 public import QICLean.Entropy.Relative.LiebTraceExponential
 public import QICLean.Entropy.Relative.MarginalPhaseSupport
+public import QICLean.Entropy.Relative.OptimalPinsker
 public import QICLean.Entropy.Relative.PauliDissipation
 public import QICLean.Entropy.Relative.Pinsker
+public import QICLean.Entropy.Relative.PinskerCurve
 public import QICLean.Entropy.Relative.QuantumStein
 public import QICLean.Entropy.Relative.QuantumSteinConverse
 public import QICLean.Entropy.Relative.Relations
@@ -1590,6 +1601,7 @@ public import QICLean.Entropy.Relative.SupportLeftRightRelativeModular
 public import QICLean.Entropy.Relative.SupportRelativeEntropyGap
 public import QICLean.Entropy.Relative.SupportRelativeModular
 public import QICLean.Entropy.Relative.SupportSourceDefect
+public import QICLean.Entropy.Relative.SymmetricPinsker
 public import QICLean.Entropy.Relative.TensorAdditivity
 public import QICLean.Entropy.Renyi.CappedTrace
 public import QICLean.Entropy.Renyi.FlatDensityEntropy
