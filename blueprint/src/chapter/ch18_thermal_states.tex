@@ -2535,3 +2535,119 @@ eigenvalues.
     leaving the interval fixed. Test the first estimate with $P$ and
     insert the mean energy bound.
 \end{proof}
+
+\subsection{The optimal comparison at prescribed exterior mass}
+
+\begin{definition}[Comparison function for a symmetric window]
+    \label{def:thermal_optimal_window}
+    \lean{Real.expWindowBalance, Real.expWindowShift, Real.expWindowBound}
+    \leanok
+    \uses{lem:thermal_scalar_costs}
+    Fix $r>0$ and $0\le p\le1$. Put
+    \begin{align}
+        k&=\log(\sinh(r)/r),&
+        z&=\begin{cases}
+          pr/(1-p)& pr<(1-p)k,\\
+          k& pr\ge(1-p)k,
+        \end{cases}\\
+        \Phi_r(p)&=e^z(1-z+pF(r+z)).
+    \end{align}
+    Thus $-z$ is the displacement of the point of comparison and
+    $p$ will be the fraction of forward weight outside the window.
+\end{definition}
+
+\begin{lemma}[Extremizing weights]
+    \label{lem:thermal_extremizer}
+    \lean{Real.expWindowBalance_mem, Real.expWindowShift_spec,
+        Real.expForwardCost_endpoint_sub, Real.expForwardCost_endpoint_le,
+        Real.expWindowBound_eq, Real.expWindowBound_of_le,
+        Real.expWindowBound_of_ge, Real.exists_expWindowBound_weights}
+    \leanok
+    \uses{def:thermal_optimal_window}
+    One has $0\le z\le k<r$. There is a probability distribution
+    supported on $-r,-z,r$ of mean zero and exterior mass $p$ with
+    negative exponential moment $\Phi_r(p)$. In particular
+    \begin{align}
+       \Phi_r(p)=
+       \begin{cases}
+          pe^{-r}+(1-p)e^{pr/(1-p)}&p\le k/(r+k),\\
+          pe^{-r}+e^k\big((1-p)(1-k)+pr\big)&p\ge k/(r+k).
+       \end{cases}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    The inequalities $r<\sinh r<re^r$ give $0<k<r$.
+    For any real $v$,
+    \begin{align}
+      e^v\big(F(-r+v)-F(r+v)\big)=2(\sinh r-re^v).
+    \end{align}
+    The smaller cost for $v\le k$ is $F(r+v)$.
+    Put $a=(pr-(1-p)z)/(2r)$. The weights $a,1-p,p-a$
+    are nonnegative, sum to one and have mean zero. When $z<k$
+    we have $a=0$. Otherwise the two endpoint costs agree.
+    In both cases the moment is $pe^{-r}+e^z((1-p)(1-z)+pr)$,
+    which gives the formula.
+\end{proof}
+
+\begin{lemma}[Supporting lines]
+    \label{lem:thermal_window_support}
+    \lean{Real.expWindow_minorant, Real.expWindow_support,
+        Real.strictMonoOn_expWindowBound}
+    \leanok
+    \uses{def:thermal_optimal_window}
+    For $0\le v\le k$,
+    \begin{align}
+       e^{-y}&\ge e^v\left(1-v-y+
+          F(r+v)\mathbf{1}_{\{|y|\ge r\}}\right),\\
+       \Phi_r(p)&\ge e^v(1-v+pF(r+v)).
+    \end{align}
+    The function $\Phi_r$ is strictly increasing on $[0,1]$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_scalar_costs, lem:thermal_extremizer}
+    The first assertion follows by comparing $F(y+v)$ with zero
+    inside the interval and with the smaller endpoint cost outside.
+    Take expectations in the extremizer of Lemma~\ref{lem:thermal_extremizer}
+    for the second assertion. The line touches at $v=z$ and has
+    positive slope. Apply the line at the smaller of two masses.
+\end{proof}
+
+\begin{theorem}[Sharp comparison from exterior mass]
+    \label{thm:thermal_optimal_window}
+    \lean{ManyBody.expWindowBound_mul_trace_le_gibbsPartition_ratio,
+        ManyBody.filterTransition_diagonal_outside,
+        ManyBody.exists_gibbsTransition_of_weights,
+        ManyBody.exists_gibbsTransition_expWindowBound,
+        ManyBody.expWindowBound_le_iff_exists}
+    \leanok
+    \uses{def:thermal_filter, def:thermal_optimal_window, thm:thermal_outside}
+    Let $b$ retain the components of $a$ outside $(t-r,t+r)$,
+    including both endpoints. Let $P\ge0$. If
+    \begin{align}
+        \beta\tr(PC(a))&\le t\tr(PA(a)),&
+        \tr(PA(b))&\ge p\tr(PA(a)),
+    \end{align}
+    then
+    \begin{align}
+        \Phi_r(p)\tr(PA(a))\le c\tr(PB(a)).
+    \end{align}
+    For every $t,r,p$ as above there is equality in all three
+    inequalities for a single transition, with $\beta=1$,
+    $P=1$ and $\tr A(a)=1$. In particular a scaled backward weight
+    at most $u$ is possible at this normalization precisely when
+    $\Phi_r(p)\le u$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_outside, lem:thermal_extremizer}
+    In (\ref{eq:thermal_shifted_window}) use $s=-z$ and the smaller
+    cost $F(r+z)$. Multiply by $e^z$ and use the exterior mass bound.
+
+    For the converse use a one-dimensional source with energy zero
+    and a diagonal target with energies $E_j$. For any finite family
+    of nonnegative weights $w_j$, take the column $a_j=\sqrt{w_j}$.
+    Its forward weight is $\sum_j w_j$, its mean energy numerator
+    is $\sum_j w_j E_j$, and its backward weight times $Z_K/Z_H$
+    is $\sum_j w_j e^{-E_j}$. The exterior filter keeps exactly the
+    indicated components. Take $E_j=t+y_j$ with the three atoms and
+    weights of Lemma~\ref{lem:thermal_extremizer}.
+\end{proof}

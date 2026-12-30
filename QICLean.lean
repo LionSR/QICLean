@@ -764,6 +764,7 @@ public import QICLean.Analysis.Real.ExplicitThresholds
 public import QICLean.Analysis.Real.ExponentialCost
 public import QICLean.Analysis.Real.ExponentialPhase
 public import QICLean.Analysis.Real.ExponentialTangent
+public import QICLean.Analysis.Real.ExponentialWindow
 public import QICLean.Analysis.Real.FactorialCutoff
 public import QICLean.Analysis.Real.FalkBruchFunction
 public import QICLean.Analysis.Real.FiniteCycles
@@ -3048,6 +3049,7 @@ public import QICLean.ManyBody.Thermal.NoncommutingAreaLaw
 public import QICLean.ManyBody.Thermal.OptimalAreaLaw
 public import QICLean.ManyBody.Thermal.OptimalFreeEnergy
 public import QICLean.ManyBody.Thermal.OptimalStability
+public import QICLean.ManyBody.Thermal.OptimalWindow
 public import QICLean.ManyBody.Thermal.PairedAreaLaw
 public import QICLean.ManyBody.Thermal.PairedCuts
 public import QICLean.ManyBody.Thermal.PerturbationFormula
