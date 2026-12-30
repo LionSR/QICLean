@@ -31,7 +31,8 @@ theorem finiteWorst_small (hs : N ≤ 4) (hk : 0 < k) : finiteWorst N k = 0 := b
   · rw [finiteExcesses_small h hs hk, csSup_singleton]
   rw [finiteExcesses_trivial (by omega) hk, Real.sSup_empty]
 
-private theorem finite_index_large (hN : 5 ≤ N) (hk : 0 < k) :
+/-- An attaining ring near the clipped critical length, with its size constraint. -/
+theorem finite_index_large (hN : 5 ≤ N) (hk : 0 < k) :
     ∃ p, 2 ≤ p ∧ 2 * p + 1 ≤ N ∧ finiteWorst N k = cycleLoss p k ∧
       |(p : ℝ) - min (N / 2 : ℝ) (k / cycleRate)| ≤ 5 := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'

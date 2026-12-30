@@ -1,0 +1,192 @@
+\subsection{Second-order law and the critical site window}
+\label{sec:response_boundary}
+
+We refine the unrestricted asymptotic by one full order and
+determine when a size budget preserves the second term. Continue
+to write $c\exp(1+c)=1$, $a=1+c$, $h_p=1+1/p$ and
+$D_k(p)=p(1+h_p^k)$. Thus $g_{p,k}=1/D_k(p)$.
+
+\begin{lemma}[The reciprocal expansion]
+    \label{lem:cycle_denom_expansion}
+    \lean{Real.log_one_add_two_sided, Real.exp_shifted_minorant, Real.exp_quadratic_small,
+        Real.cycleConstant_le_third, Real.cycleRate_le_four_thirds, Real.cycleShift,
+        Real.cyclePhase, Real.cyclePhase_eq, Real.cycleShift_bounds, Real.cycleDenom_eq}
+    \leanok
+    \uses{thm:cycle_limit,lem:compare_ring_lengths}
+    We have $c\le1/3$. For $p\ge1$ put
+    \[
+       b=k(1-p\log h_p),\qquad y=k\log h_p-a,\qquad x=k/p .
+    \]
+    Then
+    \[
+       \frac{x}{2}-\frac{x}{3p}\le b\le\frac{x}{2},\qquad
+       py=k-ap-b,\qquad
+       cD_k(p)=k-b+p(\exp y-1-y).
+    \]
+    For $t\ge0$ the exponential obeys
+    $\exp y\ge1+y+ty-t^2$. For $|y|\le3/20$ it satisfies
+    $\exp y\le1+y+(8/15)y^2$.
+\end{lemma}
+\begin{proof}\leanok
+    Use $\exp(4/3)\ge(1+4/9)^3>3$. On $z\ge0$ compare
+    $\log(1+z)$ with $z-z^2/2$ and $z-z^2/2+z^3/3$.
+    The differences in the indicated directions vanish at
+    zero and have derivatives $z^2/(1+z)$ and $z^3/(1+z)$.
+    Take $z=1/p$ and use $ch_p^k=\exp y$.
+    For the affine minorant take the exponential tangent at
+    $\log(1+t)$ and use $\log(1+t)\le t$. The quadratic upper
+    bound follows from the absolute Taylor remainder
+    $(2/9)|y|^3$ on $|y|\le1$.
+\end{proof}
+
+\begin{lemma}[Rounding the shifted center]
+    \label{lem:cycle_round_center}
+    \lean{Real.NearCycle, Real.shiftedCycle, Real.shiftedCycle_near, Real.NearCycle.length,
+        Real.NearCycle.pos, Real.NearCycle.rate, Real.NearCycle.shift, Real.NearCycle.phase,
+        Real.cycleDenom_lower, Real.NearCycle.denom_upper, Real.responseExpansion,
+        Real.NearCycle.excess_lower, Real.cycleExcess_upper, Real.cycleLoss_upper_of_dominates}
+    \leanok
+    \uses{lem:cycle_denom_expansion,lem:cycle_critical}
+    For $k\ge16$ choose
+    $m=\lfloor k/(2a)+1/4\rfloor$ and $p=2m$. Then
+    \[
+       cD_k(p)\le k-a/2+3/k.
+    \]
+    For every $q\ge k/2$ one has
+    $cD_k(q)\ge k-a/2-3/(2k)$.
+    Every maximizing ring has half-length at least $k/2$.
+\end{lemma}
+\begin{proof}\leanok
+    Rounding gives $-a/2\le k-ap\le 3a/2$. Since $a\le4/3$,
+    we have $p\ge21k/32$, $p\ge10$, $x\le8/5$.
+    Lemma~\ref{lem:cycle_denom_expansion} gives
+    \[
+       a/2-13/(15p)\le b\le a/2+1/p,\qquad
+       |py|\le43/30,\qquad |y|\le3/20.
+    \]
+    It follows that
+    $p(cD_k(p)-k+a/2)\le13/15+(8/15)(43/30)^2\le3p/k$.
+
+    Now evaluate $b,y$ at $q$ instead of $p$.
+    Use $t=1/(2q)$ in the exponential minorant. Then
+    \[
+       q(cD_k(q)-k+a/2)\ge k/2-qb-b/2-1/4\ge-3/4 ,
+    \]
+    since $qb\le k/2$ and $b\le1$. The location of a maximizing
+    length follows from $q>k/a-4$ in Lemma~\ref{lem:cycle_critical}.
+\end{proof}
+
+\begin{theorem}[A two-term estimate with explicit cubic error]
+    \label{thm:response_two_terms}
+    \lean{ManyBody.Wire.responseExpansion_sandwich, ManyBody.Wire.responseExpansion_error,
+        ManyBody.Wire.worstExcess_error, ManyBody.Wire.finiteWorst_error,
+        ManyBody.Wire.shiftedCycle_beats_leading, ManyBody.Wire.tendsto_response_second,
+        ManyBody.Wire.tendsto_worstExcess_second, ManyBody.Wire.tendsto_shiftedCycle_second,
+        ManyBody.Wire.tendsto_finiteWorst_second}
+    \leanok
+    \uses{lem:cycle_round_center,thm:cycle_critical_sites,thm:sharp_ring_response}
+    For $k\ge16$ and $m=\lfloor k/(2a)+1/4\rfloor$ put
+    \[
+       E_k=\frac{c}{k}+\frac{ac}{2k^2}.
+    \]
+    Then
+    \[
+       E_k-\frac{3c}{k^3}\le g_{2m,k}\le G_k
+       \le E_k+\frac{3c}{k^3}.
+    \]
+    In particular $g_{2m,k}>c/k$ and
+    $k(kG_k-c)\to ac/2$. The same cubic error and limit
+    hold for the explicit staircase and for $G_k(N(k))$
+    whenever $N(k)\ge4m+1$ eventually.
+\end{theorem}
+\begin{proof}\leanok
+    For the trial ring set $T=cD_k(2m)$. From
+    $T\le k-a/2+3/k$ and $(k-T)^2\ge0$ one gets
+    $T(k+a/2-3/k)\le k^2$. For a maximizing half-length $q$,
+    use $L_{q,k}\le g_{q,k}$ and the lower bound on $cD_k(q)$.
+    With $b_0=a/2\le2/3$,
+    \[
+       (k-b_0-3/(2k))(k+b_0+3/k)
+       =k^2+3/2-(b_0+3/(2k))(b_0+3/k)\ge k^2 .
+    \]
+    This proves the sandwich. Multiplying the remainder by
+    $k^2$ leaves a bound $3c/k$.
+\end{proof}
+
+\begin{lemma}[The cost of a square-root displacement]
+    \label{lem:cycle_squared_offset}
+    \lean{Real.tendsto_div_of_sq_div, Real.tendsto_sq_div_of_offset,
+        Real.tendsto_scaled_exp_remainder, Real.tendsto_cycleShift, Real.tendsto_second_of_denom,
+        Real.cycleSecond, Real.cycleSecond_anti, Real.tendsto_cycle_critical_ratio,
+        Real.tendsto_cycleExcess_second}
+    \leanok
+    \uses{lem:cycle_denom_expansion,thm:response_sublinear}
+    Suppose $(k-ap_k)^2/k\to d$ for a sequence of half-lengths.
+    Then
+    \[
+        k(kg_{p_k,k}-c)\longrightarrow H(d),
+        \qquad H(d)=\frac{ac}{2}(1-d).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    If $u_k^2/k$ has a finite limit then $u_k/k\to0$.
+    Adding a bounded sequence to $u_k$ preserves the squared
+    limit by expanding the square. Thus $p_k/k\to1/a$ and
+    $b\to a/2$ by the logarithm estimate. Since $py=k-ap-b$,
+    we have $(py)^2/k\to d$, $y\to0$ and $py^2\to ad$.
+    The cubic remainder multiplied by $p$ tends to zero.
+    The exact identity for $D_k(p)$ gives
+    $k-cD_k(p)\to a(1-d)/2$. Use $cD_k(p)/k\to1$
+    to pass to the reciprocal.
+\end{proof}
+
+\begin{theorem}[Necessary and sufficient site counts at second order]
+    \label{thm:response_boundary}
+    \lean{ManyBody.Wire.finite_index_large, ManyBody.Wire.siteShortfall,
+        ManyBody.Wire.siteShortfall_eq, ManyBody.Wire.finiteWorst_between,
+        ManyBody.Wire.tendsto_finiteWorst_boundary, ManyBody.Wire.responseCorrection,
+        ManyBody.Wire.shortfallCost, ManyBody.Wire.shortfallCost_nonneg,
+        ManyBody.Wire.shortfallCost_anti, ManyBody.Wire.finiteWorst_mono,
+        ManyBody.Wire.responseCorrection_mono, ManyBody.Wire.boundaryCap,
+        ManyBody.Wire.tendsto_boundaryCap, ManyBody.Wire.tendsto_boundaryCap_correction,
+        ManyBody.Wire.tendsto_responseCorrection_iff,
+        ManyBody.Wire.tendsto_optimal_correction_iff,
+        ManyBody.Wire.tendsto_responseCorrection_atBot_iff}
+    \leanok
+    \uses{lem:cycle_squared_offset,lem:cycle_critical,thm:response_crossover,
+        thm:three_cycle_response}
+    For arbitrary site budgets $N(k)$ put
+    \[
+       D_k^+=\max\{0,k-aN(k)/2\},\qquad
+       Y_k=k\bigl(kG_k(N(k))-c\bigr).
+    \]
+    For every $d\ge0$,
+    \[
+       Y_k\to H(d)\quad\Longleftrightarrow\quad (D_k^+)^2/k\to d.
+    \]
+    Also $Y_k\to-\infty$ exactly when $(D_k^+)^2/k\to\infty$.
+    In particular the unrestricted second coefficient survives
+    exactly when $D_k^+=o(\sqrt{k})$.
+\end{theorem}
+\begin{proof}\leanok
+    The exact maximizing half-length $j$ for the cap differs
+    from $\min\{N/2,k/a\}$ by at most five. Its rounding down
+    to an even integer $i$ differs by at most six. Thus both
+    $k-ai$ and $k-aj$ are within twelve of $D_k^+$.
+    We have $g_{i,k}\le G_k(N)\le g_{j,k}$, with zero used for
+    trivial caps. The forward estimate for given squared
+    shortfall follows from Lemma~\ref{lem:cycle_squared_offset}.
+
+    For the converse, at each $e\ge0$ use the test budget
+    $\lfloor 2(k-\sqrt{ek})/a\rfloor$ for sufficiently large $k$.
+    Rounding changes the shortfall by at most one, so the
+    normalized square tends to $e$ and the response to $H(e)$.
+    Increasing the budget increases the optimal response weakly
+    and decreases the shortfall weakly. For $e>d$ the test
+    response is eventually smaller than a response converging
+    to $H(d)$, giving an upper comparison on the shortfall.
+    For $0\le e<d$ the reverse comparison supplies a lower bound.
+    Let $e$ approach $d$ and use nonnegativity at zero.
+    Taking arbitrarily large $e$ gives both directions of
+    the divergent case.
+\end{proof}

@@ -683,13 +683,17 @@ public import QICLean.Analysis.Real.ConeBaseNormContraction
 public import QICLean.Analysis.Real.ConeBaseNormSharpness
 public import QICLean.Analysis.Real.CriticalWidth
 public import QICLean.Analysis.Real.CubicExponential
+public import QICLean.Analysis.Real.CycleBoundary
 public import QICLean.Analysis.Real.CycleComparison
 public import QICLean.Analysis.Real.CycleCost
 public import QICLean.Analysis.Real.CycleDecay
+public import QICLean.Analysis.Real.CycleDenom
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import QICLean.Analysis.Real.CycleLoss
+public import QICLean.Analysis.Real.CycleRemainder
 public import QICLean.Analysis.Real.CycleScaling
 public import QICLean.Analysis.Real.CycleTangent
+public import QICLean.Analysis.Real.DenomEstimate
 public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.DistinguishabilityNorm
 public import QICLean.Analysis.Real.EffectiveField
@@ -704,6 +708,7 @@ public import QICLean.Analysis.Real.FinitePower
 public import QICLean.Analysis.Real.FixedCycle
 public import QICLean.Analysis.Real.GammaRatio
 public import QICLean.Analysis.Real.GapRate
+public import QICLean.Analysis.Real.GapReciprocal
 public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 public import QICLean.Analysis.Real.HarmonicWeights
 public import QICLean.Analysis.Real.HilbertMetricCounterexamples
@@ -730,6 +735,7 @@ public import QICLean.Analysis.Real.LogClipping
 public import QICLean.Analysis.Real.LogCycleCorrection
 public import QICLean.Analysis.Real.LogGapRate
 public import QICLean.Analysis.Real.LogMoments
+public import QICLean.Analysis.Real.LogOneCorrection
 public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.LogarithmicWeight
@@ -738,6 +744,7 @@ public import QICLean.Analysis.Real.MedianCost
 public import QICLean.Analysis.Real.MedianPairs
 public import QICLean.Analysis.Real.MedianReversal
 public import QICLean.Analysis.Real.ModulusLimits
+public import QICLean.Analysis.Real.NearCycle
 public import QICLean.Analysis.Real.OddSlopes
 public import QICLean.Analysis.Real.OddVariation
 public import QICLean.Analysis.Real.OffsetRate
@@ -786,6 +793,7 @@ public import QICLean.Analysis.Real.SpechtDual
 public import QICLean.Analysis.Real.SpechtExpansion
 public import QICLean.Analysis.Real.SphereTail
 public import QICLean.Analysis.Real.SpinPair
+public import QICLean.Analysis.Real.SquaredOffset
 public import QICLean.Analysis.Real.StretchDefect
 public import QICLean.Analysis.Real.StretchedBallKernel
 public import QICLean.Analysis.Real.StretchedExponential
@@ -2034,9 +2042,14 @@ public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.PhaseDiameter
 public import QICLean.ManyBody.ChargeTransport.RapidTransport
 public import QICLean.ManyBody.ChargeTransport.RegionalIndex
+public import QICLean.ManyBody.ChargeTransport.ResponseCriterion
 public import QICLean.ManyBody.ChargeTransport.ResponseCrossover
+public import QICLean.ManyBody.ChargeTransport.ResponseExpansion
 public import QICLean.ManyBody.ChargeTransport.ResponseGap
 public import QICLean.ManyBody.ChargeTransport.ResponseGapLimit
+public import QICLean.ManyBody.ChargeTransport.ResponseSecondOrder
+public import QICLean.ManyBody.ChargeTransport.ResponseThreshold
+public import QICLean.ManyBody.ChargeTransport.ResponseWidth
 public import QICLean.ManyBody.ChargeTransport.RestrictedResponse
 public import QICLean.ManyBody.ChargeTransport.SectorResponse
 public import QICLean.ManyBody.ChargeTransport.SevenSites
