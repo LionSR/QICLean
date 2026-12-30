@@ -97,7 +97,8 @@ theorem depth_strangCircuitInside_le (t : ℝ) (n : ℕ) :
   depth_strangCircuit_le (colouringInside c L) (fun k ↦ h k.val) t n
 
 omit [DecidableEq κ] in
-private theorem budget_inside {b : ℝ}
+/-- Restricting the interaction to a region cannot increase the per-site norm budget. -/
+theorem budget_inside {b : ℝ}
     (hb : ∀ x, ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ T k), ‖place (T k) (h k)‖ ≤ b)
     (x : S) :
     ∑ k ∈ Finset.univ.filter (fun k : {k // T k ⊆ L} ↦ x ∈ T k.val),
@@ -186,7 +187,8 @@ noncomputable def simulationBuffer (v s : ℕ) (b a t ε : ℝ) : ℕ :=
 noncomputable def strangStepCount (v w : ℕ) (b a t ε : ℝ) : ℕ :=
   max 1 ⌈Real.sqrt (2 * a * ((2 * v - 1 : ℕ) : ℝ) * w * |b| ^ 3 * |t| ^ 3 / (3 * ε))⌉₊
 
-private theorem spatial_error_le_half (v s : ℕ) (b a t : ℝ) (ha : 0 ≤ a)
+/-- The explicit buffer makes the truncation error at most half the prescribed tolerance. -/
+theorem spatial_error_le_half (v s : ℕ) (b a t : ℝ) (ha : 0 ≤ a)
     {ε : ℝ} (hε : 0 < ε) :
     let q := simulationBuffer v s b a t ε
     2 * a * (|b| * s * (|b| * v) ^ q) *

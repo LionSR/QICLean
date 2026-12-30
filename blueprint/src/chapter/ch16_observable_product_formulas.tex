@@ -1,0 +1,307 @@
+\subsection{Volume-independent error on local observables}
+\label{sec:dynamics_observable_product}
+
+Let each interaction term meet at most $v$ sites and assume the norm
+budget at every site is at most $b\geq0$. We now estimate the action of
+the \emph{full} product formulas on $A\in\mathcal A_S$. We will obtain
+a prefactor proportional to $|S|$, even when the circuit applies gates
+on an arbitrarily large system. No geometry or coloring is required.
+The key is to bound the commutator of the generator error with a test
+observable before taking a norm.
+
+\begin{lemma}[Power remainder and Heisenberg product rule]
+    \label{lem:dynamics_observable_calculus}
+    \lean{norm_sub_le_integral_of_hasDerivWithinAt_Icc,
+        norm_sub_le_of_hasDerivAt_segment_pow, ManyBody.heisenbergEvolution_zero,
+        ManyBody.heisenbergEvolution_time_add, ManyBody.heisenbergEvolution_mul,
+        ManyBody.heisenbergEvolution_add, ManyBody.heisenbergEvolution_sub,
+        ManyBody.heisenbergEvolution_smul_right, ManyBody.heisenbergEvolution_of_commute,
+        ManyBody.hasDerivAt_heisenbergEvolution_variable,
+        ManyBody.norm_heisenbergEvolution_sub_self_le}
+    \leanok
+    \uses{def:dynamics_heisenberg}
+    If $\lVert f'(s)\rVert\leq C|s|^p$ on the segment from $0$ to $t$, then
+    $\lVert f(t)-f(0)\rVert\leq C|t|^{p+1}/(p+1)$.
+    Write $\tau^H_s(B)=e^{isH}Be^{-isH}$. These maps form a group of
+    algebra automorphisms fixing every matrix commuting with $H$, and
+    \[
+        \frac{d}{ds}\tau_s^H(B(s))=
+        \tau_s^H\bigl(B'(s)+i[H,B(s)]\bigr).
+    \]
+    For Hermitian $H$, $\lVert\tau_t^H(B)-B\rVert\leq |t|\lVert[H,B]\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    Compare the displacement along $u\mapsto f(tu)$ with the primitive
+    of the derivative bound on $[0,1]$. Differentiate the three factors
+    in $\tau^H_s(B(s))$. For constant $B$ the derivative has constant
+    norm when $H$ is Hermitian.
+\end{proof}
+
+\begin{definition}[Cost at a region]
+    \label{def:dynamics_sweep_cost}
+    \lean{ManyBody.LocalTerm, ManyBody.LocalTerm.total, ManyBody.LocalTerm.total_nil,
+        ManyBody.LocalTerm.total_cons, ManyBody.LocalTerm.total_append,
+        ManyBody.LocalTerm.total_reverse, ManyBody.LocalTerm.incidence,
+        ManyBody.LocalTerm.incidence_nonneg, ManyBody.LocalTerm.cost,
+        ManyBody.LocalTerm.cost_nil, ManyBody.LocalTerm.cost_cons,
+        ManyBody.LocalTerm.cost_append, ManyBody.LocalTerm.cost_reverse,
+        ManyBody.LocalTerm.cost_nonneg, ManyBody.LocalTerm.bracket,
+        ManyBody.LocalTerm.total_map_bracket, ManyBody.LocalTerm.pairs,
+        ManyBody.LocalTerm.triples}
+    \leanok
+    \uses{def:sites_local_net}
+    A local term $p$ consists of an operator in $\mathcal A_{T_p}$ and
+    its specified support $T_p$. For a list $l$ put $H_l=\sum_{p\in l}p$ and
+    \[
+        W_l(Z)=\sum_{p\in l:\,T_p\cap Z\ne\emptyset}\lVert p\rVert .
+    \]
+    Both sums count repetitions, are additive under concatenation and are
+    unchanged by reversal. A commutator carries the union of the two supports.
+    Let $P_l$ list $[p_i,p_j]$ for $i<j$ and $Q_l$ list $[p_i,[p_j,p_k]]$
+    for $i\leq j<k$.
+\end{definition}
+
+\begin{lemma}[Ordered commutator costs]
+    \label{lem:dynamics_pair_triple_cost}
+    \lean{ManyBody.LocalTerm.total_pairs_reverse,
+        ManyBody.LocalTerm.total_pairs_eq_zero_of_reverse, ManyBody.LocalTerm.cost_pairs_le,
+        ManyBody.LocalTerm.cost_triples_le}
+    \leanok
+    \uses{def:dynamics_sweep_cost}
+    Suppose $|T_p|\leq v$ and $W_l(Z)\leq b|Z|$ for every $Z$. Then
+    \[
+        W_{P_l}(Z)\leq 2vb^2|Z|,\qquad
+        W_{Q_l}(Z)\leq 12v^2b^3|Z|.
+    \]
+    Reversal negates $H_{P_l}$, so $H_{P_l}=0$ for a symmetric list.
+\end{lemma}
+\begin{proof}\leanok
+    For lists with support sizes at most $v,w$ and budgets $a,b$, the
+    cost at $Z$ of all cross commutators is at most $2(v+w)ab|Z|$.
+    Indeed a contributing pair must meet, and at least one member must
+    meet $Z$. If it is the first member $p$, the second contributes
+    norm at most $b|T_p|\leq bv$. The other case costs $aw$ for each
+    fixed second member. Apply this to two copies of $l$ and divide
+    by two, since the diagonal commutators are zero and the two orders
+    have equal cost. Apply it again to $l,P_l$ and retain just the ordered
+    triples. Reversal exchanges the two entries of every ordered pair.
+\end{proof}
+
+\begin{definition}[Local commutator bound]
+    \label{def:dynamics_comm_bound}
+    \lean{ManyBody.CommBound, ManyBody.CommBound.zero, ManyBody.CommBound.mono,
+        ManyBody.CommBound.add, ManyBody.CommBound.smul}
+    \leanok
+    \uses{def:sites_local_net}
+    Write $M\preceq W$ if
+    $\lVert[M,C]\rVert\leq2\lVert C\rVert W(Z)$ for every $Z$ and
+    $C\in\mathcal A_Z$. The zero operator has weight zero. Bounds
+    increase with the weight, add under sums and scale by absolute values.
+\end{definition}
+
+\begin{lemma}[Transport of a local commutator bound]
+    \label{lem:dynamics_comm_bound_transport}
+    \lean{ManyBody.CommBound.sub_of_deriv, ManyBody.CommBound.evolve,
+        ManyBody.CommBound.against_evolution, ManyBody.LocalTerm.commBound_against_total,
+        ManyBody.LocalTerm.commBound_total, ManyBody.LocalTerm.commBound_displacement,
+        ManyBody.LocalTerm.commBound_remainder}
+    \leanok
+    \uses{def:dynamics_comm_bound, def:dynamics_sweep_cost, def:dynamics_heisenberg}
+    One has $H_l\preceq W_l$. For a Hermitian term $p$, if $M\preceq W$ then
+    \[
+        \tau_t^p M\preceq
+        \bigl(Z\mapsto W(Z)+2|t|\lVert p\rVert
+            {\bf 1}_{T_p\cap Z\ne\emptyset}W(T_p)\bigr).
+    \]
+    Write $[p,l]$ for the list of commutators with $p$. Then
+    \begin{align*}
+        (\tau_t^p-I)H_l &\preceq |t|W_{[p,l]},\\
+        (\tau_t^p-I)H_l-it[p,H_l] &\preceq \tfrac12t^2 W_{[p,[p,l]]}.
+    \end{align*}
+    Finally suppose $M\preceq(Z\mapsto w|Z|)$ and
+    $\sum_{j:\,x\in T_j}\lVert h_j\rVert |T_j|\leq r$ for every $x$.
+    For $A\in\mathcal A_S$,
+    \[
+        \lVert[M,\tau_t(A)]\rVert\leq 2\lVert A\rVert w|S|e^{2r|t|}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dynamics_observable_calculus, lem:dynamics_weighted_growth}
+    Terms missing $Z$ commute with $C\in\mathcal A_Z$. When $p$ misses $Z$,
+    conjugate $C$ backwards. Otherwise use
+    $\lVert\tau_t^p M-M\rVert\leq |t|\lVert[p,M]\rVert$.
+    Every term of $[p,l]$ is assigned a support containing $T_p$, so
+    $W_{[p,l]}$ bounds the derivative of $\tau_t^p H_l$ in the commutator
+    estimate at every time. Apply Lemma~\ref{lem:dynamics_observable_calculus}
+    to the commutator with $C$ and repeat after subtracting the linear
+    term. For the last bound apply Lemma~\ref{lem:dynamics_weighted_growth}
+    with weights $|Z|$. The weighted row sum is at most $r|Z|$.
+\end{proof}
+
+\begin{definition}[Ordered sweep and its generator]
+    \label{def:dynamics_sweep}
+    \lean{ManyBody.LocalTerm.unitaryStep, ManyBody.LocalTerm.sweep,
+        ManyBody.LocalTerm.sweep_zero, ManyBody.LocalTerm.sweep_sub,
+        ManyBody.LocalTerm.generator}
+    \leanok
+    \uses{def:dynamics_sweep_cost, def:dynamics_heisenberg}
+    List terms in the order in which their conjugations act on the observable.
+    For the empty list take $U=I$, $F$ the identity and $G=0$. Prepending
+    a term $p$ gives
+    \[
+      U_{p:l}=e^{-isp}U_l,\qquad F_{p:l}=F_l\circ\tau_s^p,\qquad
+      G_{p:l}=p+\tau_{-s}^p G_l .
+    \]
+    Here all three functions are evaluated at $s$. The sweep $F_l$ is
+    linear and starts at the identity.
+\end{definition}
+
+\begin{lemma}[The error in the generator]
+    \label{lem:dynamics_generator_error}
+    \lean{ManyBody.LocalTerm.commBound_generator,
+        ManyBody.LocalTerm.commBound_generator_symmetric}
+    \leanok
+    \uses{def:dynamics_sweep, def:dynamics_comm_bound}
+    Let $l$ contain Hermitian terms with the size and budget bounds above.
+    Set $y=2vb|s|$. For $w\geq0$,
+    \[
+        G_l(s)-H_l\preceq(Z\mapsto w|Z|)
+    \]
+    provided $by+yw\leq w$. For a symmetric list it suffices that
+    $3by^2+yw\leq w$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dynamics_pair_triple_cost, lem:dynamics_comm_bound_transport}
+    Write $E_l=G_l-H_l$, $R_l=E_l+isH_{P_l}$ and $D=\tau^p_{-s}-I$.
+    Direct subtraction gives
+    \begin{align*}
+      E_{p:l}&=\tau_{-s}^p E_l+D H_l,\\
+      R_{p:l}&=\tau_{-s}^p R_l+D H_l+is[p,H_l]-isD H_{P_l}.
+    \end{align*}
+    By Lemma~\ref{lem:dynamics_comm_bound_transport} the added errors have
+    weights bounded by the increments of $D_l=|s|W_{P_l}$ and
+    $D_l=s^2W_{Q_l}$ respectively. In either case induction gives the
+    stronger weight
+    \[
+        D_l(Z)+2|s|W_l(Z)wv.
+    \]
+    Indeed the inductive bound at $T_p$ is at most $wv$, and the cost of
+    transporting it is exactly covered by the increment in the second
+    term. Lemma~\ref{lem:dynamics_pair_triple_cost} and the scalar hypotheses
+    bound the displayed weight by $w|Z|$. In the symmetric case $R_l=E_l$.
+\end{proof}
+
+\begin{lemma}[One exact step replaced by a sweep]
+    \label{lem:dynamics_sweep_derivative}
+    \lean{ManyBody.LocalTerm.sweep_eq_conj, ManyBody.LocalTerm.norm_sweep,
+        ManyBody.LocalTerm.hasDerivAt_sweep, ManyBody.LocalTerm.hasDerivAt_sweep_comparison,
+        ManyBody.LocalTerm.norm_sweep_sub_self_le}
+    \leanok
+    \uses{def:dynamics_sweep}
+    For Hermitian terms $F_l(s,A)=U_l(s)^*AU_l(s)$ is isometric, and
+    $\lVert F_l(s,A)-A\rVert\leq2\lVert A\rVert |s| W_l(S)$ for $A\in\mathcal A_S$.
+    For a differentiable $B$ one has
+    \[
+        \frac{d}{ds}F_l(s,B(s))=F_l(s,B'(s)+i[G_l(s),B(s)]).
+    \]
+    In particular, taking $B(s)=\tau^{H_l}_{T-s}(A)$ gives
+    $F_l(s,i[G_l(s)-H_l,B(s)])$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dynamics_observable_calculus}
+    Induct on the list and use the product rule. Moving the tail
+    generator back through the first conjugation gives $\tau_{-s}^pG_l$.
+    The displacement bound follows by telescoping, comparing each gate
+    with the identity on the fixed observable $A$.
+\end{proof}
+
+\begin{lemma}[Summing the local error]
+    \label{lem:dynamics_sweep_sum}
+    \lean{ManyBody.LocalTerm.norm_pow_step_sub_le_linear,
+        ManyBody.LocalTerm.norm_pow_step_sub_le_of_commBound,
+        ManyBody.LocalTerm.norm_pow_step_sub_le_of_cutoff}
+    \leanok
+    \uses{def:dynamics_sweep, def:dynamics_comm_bound}
+    Write $x=2vb|\delta|$ and $E_n=\lVert F_l(\delta)^n(A)-\tau^{H_l}_{n\delta}(A)\rVert$.
+    Then $E_n\leq4\lVert A\rVert|S|bn|\delta|$. Suppose, for $|s|\leq|\delta|$,
+    \[
+        G_l(s)-H_l\preceq \bigl(Z\mapsto d|s|^p e^{2vb|s|}|Z|\bigr).
+    \]
+    For any $C$ with $2d|\delta|^{p+1}e^x\leq(p+1)C(e^x-1)$ we have
+    \[
+        E_n\leq\lVert A\rVert|S|C(e^{nx}-1).
+    \]
+    In particular, suppose the sufficient scalar condition on the weight $w$
+    in Lemma~\ref{lem:dynamics_generator_error} is
+    $\kappa b y^{q+1}+yw\leq w$, with $\kappa\geq0$. Choose $0<a<1$ and
+    $c\geq0$ such that
+    \[
+        2\kappa a\leq(q+2)c(1-a)(e^a-1),\qquad
+        x\leq a\quad\text{or}\quad 4\leq ca^q(e^a-1).
+    \]
+    Then one may take $C=cb|\delta|x^q$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dynamics_sweep_derivative, lem:dynamics_comm_bound_transport,
+        lem:dynamics_observable_calculus}
+    For the linear bound add the displacements from the identity.
+    For the sharper estimate replace one step at a time, taking $T=(k+1)\delta$
+    in Lemma~\ref{lem:dynamics_sweep_derivative}. Since $|s|+|T-s|=|T|$
+    on the segment, the two exponential factors multiply to $e^{(k+1)x}$.
+    The $k$th error is at most
+    \[
+      \frac{2\lVert A\rVert |S|d|\delta|^{p+1}}{p+1}e^{(k+1)x}
+        \leq \lVert A\rVert |S|C\bigl(e^{(k+1)x}-e^{kx}\bigr).
+    \]
+    Sum over $0\leq k<n$. If $x\leq a$, take $p=q+1$ and
+    $d=\kappa b(2vb)^p/((1-a)e^a)$. The weight $d|s|^pe^y$
+    suffices because $(1-y)e^y\geq(1-a)e^a$ for $y\leq a$.
+    Convexity of $e^{-x}$ on $[0,a]$ gives
+    $xe^x(e^a-1)\leq ae^a(e^x-1)$, proving the scalar comparison.
+    If $x>a$, use $e^{nx}-1\geq n(e^a-1)$ and the linear bound.
+\end{proof}
+
+\begin{definition}[Local error constants]
+    \label{def:dynamics_sweep_factors}
+    \lean{ManyBody.LocalTerm.lieFactor, ManyBody.LocalTerm.symmetricFactor}
+    \leanok
+    Set $a_1=4/5$, $a_2=\sqrt{3}-1$ and
+    \[
+        C_1=\frac{4}{e^{a_1}-1},\qquad
+        C_2=\frac{8}{a_2(e^{a_2}-1)}.
+    \]
+\end{definition}
+
+\begin{theorem}[Full simulation of a local observable]
+    \label{thm:dynamics_sweep_local}
+    \lean{ManyBody.LocalTerm.lieFactor_pos, ManyBody.LocalTerm.symmetricFactor_pos,
+        ManyBody.LocalTerm.lieFactor_lt, ManyBody.LocalTerm.symmetricFactor_lt,
+        ManyBody.LocalTerm.norm_pow_step_sub_le, ManyBody.LocalTerm.norm_pow_step_sub_le_symmetric,
+        ManyBody.LocalInteraction.norm_lieEvolution_conj_sub_le_local,
+        ManyBody.LocalInteraction.norm_strangEvolution_conj_sub_le_local}
+    \leanok
+    \uses{def:dynamics_sweep, def:dynamics_sweep_factors, def:dynamics_trotter}
+    Take any order of the Hermitian terms, $n\geq1$, $t\in\R$ and $A\in\mathcal A_S$.
+    With $D=\lVert A\rVert |S|(e^{2vb|t|}-1)$, the Lie and Strang formulas satisfy
+    \begin{align*}
+        \lVert U_1(t)^* A U_1(t)-\tau_t(A)\rVert
+            &\leq C_1 D\, b|t|/n,\\
+        \lVert U_2(t)^* A U_2(t)-\tau_t(A)\rVert
+            &\leq C_2 D\, v b^2t^2/n^2 .
+    \end{align*}
+    Here $0<C_1<49/15$ and $0<C_2<81/8$. The first estimate also holds
+    for any sweep with budget $b$, and the second for any symmetric sweep
+    with that budget, including repeated entries.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dynamics_sweep_sum, lem:dynamics_generator_error, thm:dynamics_local_comm}
+    Apply Lemma~\ref{lem:dynamics_sweep_sum} with
+    $(q,\kappa,a,c)=(0,1,a_1,C_1)$ or $(1,3,a_2,C_2/2)$.
+    In both cases the two scalar conditions hold with equality at the
+    crossover, using $a_2^2=2(1-a_2)$. The site budget implies
+    $W_l(Z)\leq b|Z|$ by summing over $Z$. For Lie use the reverse of
+    the circuit order. For Strang take the order followed by its reverse,
+    with budget $2b$, total generator $2H$ and time step $t/(2n)$.
+    These factors cancel in the stated bound. The numerical bounds follow
+    from the exponential series, using $\sqrt{3}-1\geq0.73205$.
+\end{proof}

@@ -251,6 +251,7 @@ public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import QICLean.Analysis.Calculus.MatrixLinearODE
 public import QICLean.Analysis.Calculus.NeumannInverse
+public import QICLean.Analysis.Calculus.PowerRemainder
 public import QICLean.Analysis.Calculus.PowerSeriesPropagator
 public import QICLean.Analysis.Calculus.RectangleSimplePoles
 public import QICLean.Analysis.Calculus.SinhRatioDensity
@@ -1446,6 +1447,7 @@ public import QICLean.Circuit.Protocol.ZeroRegister.Reflection
 public import QICLean.Circuit.Protocol.ZeroRegister.Selected
 public import QICLean.Circuit.Simulation.LocalExpansion
 public import QICLean.Circuit.Simulation.LocalQueries
+public import QICLean.Circuit.Simulation.ObservableProductFormula
 public import QICLean.Circuit.Simulation.PrecisionQueries
 public import QICLean.Circuit.Simulation.RegionalProductFormula
 public import QICLean.Circuit.Simulation.StrangCircuit
@@ -1765,6 +1767,13 @@ public import QICLean.ManyBody.Dynamics.Multiscale.LengthDecay
 public import QICLean.ManyBody.Dynamics.Multiscale.Localizing
 public import QICLean.ManyBody.Dynamics.Multiscale.Step
 public import QICLean.ManyBody.Dynamics.MultiscalePropagation
+public import QICLean.ManyBody.Dynamics.ObservableError.CommutatorGrowth
+public import QICLean.ManyBody.Dynamics.ObservableError.Cost
+public import QICLean.ManyBody.Dynamics.ObservableError.Cutoff
+public import QICLean.ManyBody.Dynamics.ObservableError.Evolution
+public import QICLean.ManyBody.Dynamics.ObservableError.Generator
+public import QICLean.ManyBody.Dynamics.ObservableError.ProductFormula
+public import QICLean.ManyBody.Dynamics.ObservableError.Step
 public import QICLean.ManyBody.Dynamics.OneDimensionalImaginaryTime
 public import QICLean.ManyBody.Dynamics.OperatorGrowth
 public import QICLean.ManyBody.Dynamics.OperatorWeight

@@ -9,6 +9,7 @@ public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import QICLean.Analysis.Calculus.PowerRemainder
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -107,25 +108,81 @@ theorem norm_heisenbergEvolution {H : Matrix n n ℂ} (hH : H.IsHermitian) (t : 
     CStarRing.norm_mem_unitary_mul _
       (Matrix.mem_unitaryGroup_iff.mpr (Matrix.hermitianUnitaryPath_mul_conjTranspose H hH t))]
 
+open Matrix
+
+theorem heisenbergEvolution_zero (H A : Matrix n n ℂ) :
+    heisenbergEvolution H 0 A = A := by simp [heisenbergEvolution]
+
+theorem heisenbergEvolution_time_add (H : Matrix n n ℂ) (s t : ℝ) (A : Matrix n n ℂ) :
+    heisenbergEvolution H (s + t) A =
+      heisenbergEvolution H s (heisenbergEvolution H t A) := by
+  rw [heisenbergEvolution, neg_add_rev, hermitianUnitaryPath_add, hermitianUnitaryPath_add]
+  simp only [heisenbergEvolution, mul_assoc]
+
+theorem heisenbergEvolution_mul (H : Matrix n n ℂ) (t : ℝ) (A B : Matrix n n ℂ) :
+    heisenbergEvolution H t (A * B) = heisenbergEvolution H t A * heisenbergEvolution H t B := by
+  simp only [heisenbergEvolution, mul_assoc]
+  rw [← mul_assoc (hermitianUnitaryPath H (-t)), ← hermitianUnitaryPath_add, neg_add_cancel,
+    hermitianUnitaryPath_zero, one_mul]
+
+theorem heisenbergEvolution_add (H : Matrix n n ℂ) (t : ℝ) (A B : Matrix n n ℂ) :
+    heisenbergEvolution H t (A + B) = heisenbergEvolution H t A + heisenbergEvolution H t B := by
+  simp only [heisenbergEvolution, mul_add, add_mul]
+
+theorem heisenbergEvolution_sub (H : Matrix n n ℂ) (t : ℝ) (A B : Matrix n n ℂ) :
+    heisenbergEvolution H t (A - B) = heisenbergEvolution H t A - heisenbergEvolution H t B := by
+  simp only [heisenbergEvolution, mul_sub, sub_mul]
+
+theorem heisenbergEvolution_smul_right (H : Matrix n n ℂ) (t : ℝ) (c : ℂ)
+    (A : Matrix n n ℂ) :
+    heisenbergEvolution H t (c • A) = c • heisenbergEvolution H t A := by
+  simp only [heisenbergEvolution, mul_smul_comm, smul_mul_assoc]
+
+/-- A matrix commuting with the generator is fixed by the evolution. -/
+theorem heisenbergEvolution_of_commute {H A : Matrix n n ℂ} (h : Commute A H) (t : ℝ) :
+    heisenbergEvolution H t A = A := by
+  have he : Commute (hermitianUnitaryPath H t) A :=
+    ((h.symm.smul_left Complex.I).smul_left t).exp_left
+  rw [heisenbergEvolution, he.eq, mul_assoc, ← hermitianUnitaryPath_add, add_neg_cancel,
+    hermitianUnitaryPath_zero, mul_one]
+
+open scoped Matrix.Norms.L2Operator in
+/-- Differentiate an evolving observable that itself depends on time. -/
+theorem hasDerivAt_heisenbergEvolution_variable (H : Matrix n n ℂ)
+    {A : ℝ → Matrix n n ℂ} {A' : Matrix n n ℂ} {t : ℝ} (hA : HasDerivAt A A' t) :
+    HasDerivAt (fun s ↦ heisenbergEvolution H s (A s))
+      (heisenbergEvolution H t (A' + Complex.I • (H * A t - A t * H))) t := by
+  have hl : HasDerivAt (hermitianUnitaryPath H)
+      (hermitianUnitaryPath H t * (Complex.I • H)) t :=
+    hasDerivAt_exp_smul_const (𝕂 := ℝ) (Complex.I • H) t
+  have hr : HasDerivAt (fun s : ℝ ↦ hermitianUnitaryPath H (-s))
+      (-(Complex.I • H) * hermitianUnitaryPath H (-t)) t := by
+    simpa only [hermitianUnitaryPath, Function.comp_def, neg_one_smul, neg_mul] using
+      (hasDerivAt_exp_smul_const' (𝕂 := ℝ) (Complex.I • H) (-t)).scomp t
+        (hasDerivAt_neg t)
+  refine ((hl.mul hA).mul hr).congr_deriv ?_
+  simp only [heisenbergEvolution, Pi.mul_apply, smul_mul_assoc, mul_smul_comm, mul_add, add_mul,
+    mul_sub, sub_mul, neg_mul, mul_neg, mul_assoc, smul_sub]
+  abel
+
 open scoped Matrix.Norms.L2Operator in
 /-- The derivative transports the initial commutator. No Hermiticity is needed. -/
 theorem hasDerivAt_heisenbergEvolution_commutator (H A : Matrix n n ℂ) (x : ℝ) :
     HasDerivAt (fun s ↦ heisenbergEvolution H s A)
       (heisenbergEvolution H x (Complex.I • (H * A - A * H))) x := by
-  simp only [heisenbergEvolution]
-  have hleft : HasDerivAt (Matrix.hermitianUnitaryPath H)
-      (Matrix.hermitianUnitaryPath H x * (Complex.I • H)) x :=
-    hasDerivAt_exp_smul_const (𝕂 := ℝ) (Complex.I • H) x
-  have hright : HasDerivAt (fun s : ℝ => Matrix.hermitianUnitaryPath H (-s))
-      (-(Complex.I • H) * Matrix.hermitianUnitaryPath H (-x)) x := by
-    simpa only [Matrix.hermitianUnitaryPath, Function.comp_def, neg_one_smul, neg_mul] using
-      (hasDerivAt_exp_smul_const' (𝕂 := ℝ) (Complex.I • H) (-x)).scomp x
-        (hasDerivAt_neg x)
-  have h := (hleft.mul_const A).mul hright
-  convert h using 1
-  simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub, Matrix.sub_mul, neg_mul,
-    Matrix.mul_neg, Matrix.mul_assoc, smul_sub]
-  abel
+  simpa only [zero_add] using hasDerivAt_heisenbergEvolution_variable H (hasDerivAt_const x A)
+
+open scoped Matrix.Norms.L2Operator in
+/-- Linear displacement at every real time, with a commutator in place of
+the product of the norms. -/
+theorem norm_heisenbergEvolution_sub_self_le {H : Matrix n n ℂ} (hH : H.IsHermitian)
+    (A : Matrix n n ℂ) (t : ℝ) :
+    ‖heisenbergEvolution H t A - A‖ ≤ |t| * ‖H * A - A * H‖ := by
+  have h := norm_sub_le_of_hasDerivAt_segment_pow
+    (hasDerivAt_heisenbergEvolution_commutator H A) 0 t (C := ‖H * A - A * H‖)
+    (fun _ _ ↦ by rw [norm_heisenbergEvolution hH, norm_smul, Complex.norm_I, one_mul,
+      pow_zero, mul_one])
+  simpa [heisenbergEvolution_zero, mul_comm] using h
 
 open scoped Matrix.Norms.L2Operator in
 /-- The evolution is continuous in time. -/

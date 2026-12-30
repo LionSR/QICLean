@@ -76,18 +76,12 @@ theorem chainWeight_succ_le (Φ : LocalInteraction 𝓡 T) (v : ℕ) (hv : ∀ j
 
 end LocalInteraction
 
-private theorem heisenberg_mul (H A B : Matrix n n ℂ) (t : ℝ) :
-    heisenbergEvolution H t (A * B) = heisenbergEvolution H t A * heisenbergEvolution H t B := by
-  simp only [heisenbergEvolution, mul_assoc]
-  rw [← mul_assoc (hermitianUnitaryPath H (-t)), SpectralFilter.hermitianUnitaryPath_neg_mul,
-    one_mul]
-
 private theorem hasDerivAt_of_local_generator {H A J : Matrix n n ℂ}
     (hJ : H * A - A * H = J * A - A * J) (s : ℝ) :
     HasDerivAt (fun t ↦ heisenbergEvolution H t A)
       (Complex.I • (heisenbergEvolution H s J * heisenbergEvolution H s A -
         heisenbergEvolution H s A * heisenbergEvolution H s J)) s := by
-  rw [← heisenberg_mul, ← heisenberg_mul]
+  rw [← heisenbergEvolution_mul, ← heisenbergEvolution_mul]
   refine (hasDerivAt_heisenbergEvolution_commutator H A s).congr_deriv ?_
   rw [hJ]
   simp only [heisenbergEvolution, mul_smul_comm, smul_mul_assoc, mul_sub, sub_mul]

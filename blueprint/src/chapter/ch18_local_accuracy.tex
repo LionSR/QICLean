@@ -1,0 +1,82 @@
+\subsection{Step counts independent of the simulated volume}
+\label{sec:circuits_observable_accuracy}
+
+\begin{definition}[Step count for a local observable]
+    \label{def:circuits_observable_steps}
+    \lean{QuantumCircuit.observableStrangSteps}
+    \leanok
+    \uses{def:dynamics_sweep_factors}
+    For a norm bound $a$ on an observable supported on $s$ sites,
+    set $D(a,s)=as(e^{2vb|t|}-1)$. For tolerance $\eta>0$ put
+    \[
+        N(a,s,\eta)=\max\left\{1,\left\lceil
+        \sqrt{C_2D(a,s)vb^2t^2/\eta}\right\rceil\right\}.
+    \]
+\end{definition}
+
+\begin{theorem}[Local errors of the full circuits]
+    \label{thm:circuits_observable_steps}
+    \lean{QuantumCircuit.norm_dual_trotterCircuit_sub_le_local,
+        QuantumCircuit.norm_dual_strangCircuit_sub_le_local,
+        QuantumCircuit.norm_dual_strangCircuit_sub_le_eps}
+    \leanok
+    \uses{def:circuits_trotter, def:circuits_strang, def:circuits_observable_steps}
+    Let $A$ be supported on $R$ and let the supports and site budgets
+    be bounded by $v$ and $b$ as above. With $D=D(\lVert A\rVert,|R|)$,
+    the full Trotter and fused Strang circuits with $n$ steps satisfy
+    \begin{align*}
+        \lVert U_1^*AU_1-\tau_t^H(A)\rVert &\leq C_1 D b |t|/n,\\
+        \lVert U_2^*AU_2-\tau_t^H(A)\rVert &\leq C_2 D v b^2t^2/n^2.
+    \end{align*}
+    Thus $N(\lVert A\rVert,|R|,\varepsilon)$ symmetric steps suffice for
+    accuracy $\varepsilon$. These assertions require no metric on the sites.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_sweep_local, thm:circuits_trotter, thm:circuits_strang}
+    The color order enumerates every term once. Substitute the exact
+    circuit conjugations into Theorem~\ref{thm:dynamics_sweep_local}
+    and solve the symmetric estimate for $n$.
+\end{proof}
+
+\begin{theorem}[Local error and cost on a growing region]
+    \label{thm:circuits_observable_regional}
+    \lean{QuantumCircuit.budget_inside, QuantumCircuit.spatial_error_le_half,
+        QuantumCircuit.norm_dual_strangCircuitInside_sub_le_local,
+        QuantumCircuit.strangCircuitInside_accuracy_and_cost}
+    \leanok
+    \uses{def:circuits_inside_accuracy, def:circuits_observable_steps,
+        def:circuits_inside}
+    For the regional circuit of Theorem~\ref{thm:circuits_inside_error}
+    we also have
+    \[
+        \lVert U_{2,L}^*AU_{2,L}-\tau_t^H(A)\rVert
+        \leq E_q+C_2 D v b^2 t^2/n^2 .
+    \]
+    Choose the buffer and $L$ as in Definition~\ref{def:circuits_inside_accuracy}.
+    Take the smaller of its step count and
+    $N(\lVert A\rVert,|R|,\varepsilon/2)$. The resulting circuit has
+    error at most $\varepsilon$ and depth at most $2n(m-1)+1$ for
+    $m\geq1$ colors. With nonempty term supports it uses at most
+    $2nm|L|$ gates.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:circuits_observable_steps, thm:circuits_inside_error,
+        thm:circuits_inside_cost, thm:circuits_inside_accuracy, thm:circuits_factorial_cutoff}
+    Restriction can only decrease the site budgets. Apply
+    Theorem~\ref{thm:circuits_observable_steps} to the retained terms
+    and add the truncation error, which is at most $\varepsilon/2$
+    for this buffer. Each of the two counts has its own proof of accuracy.
+    Use the one for the smaller count and apply the resource bounds of
+    Theorem~\ref{thm:circuits_inside_cost}.
+\end{proof}
+
+At fixed time and fixed local parameters the depth therefore grows at most
+as $\varepsilon^{-1/2}$. For example, if the number of sites in the
+radius-$d$ neighborhood of the fixed measured region is $O((1+d)^p)$,
+the gate bound grows at most as
+\[
+    O\left(\varepsilon^{-1/2}
+    \left(\frac{\log(1/\varepsilon)}{\log\log(1/\varepsilon)}\right)^p\right).
+\]
+The extensive estimate can still be useful at long times because its
+time dependence is polynomial.

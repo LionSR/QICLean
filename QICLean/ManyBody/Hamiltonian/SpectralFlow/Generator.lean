@@ -63,21 +63,15 @@ theorem commute_hermitianUnitaryPath {H M : Matrix n n ℂ} (h : Commute M H) (t
     Commute M (hermitianUnitaryPath H t) :=
   ((h.smul_right Complex.I).smul_right t).exp_right
 
-/-- A matrix commuting with `H` is not moved by the evolution. -/
-theorem heisenbergEvolution_of_commute {H A : Matrix n n ℂ} (h : Commute A H) (t : ℝ) :
-    heisenbergEvolution H t A = A := by
-  rw [heisenbergEvolution, ← (commute_hermitianUnitaryPath h t).eq, mul_assoc,
-    hermitianUnitaryPath_mul_neg, mul_one]
-
 /-- A matrix commuting with `H` can be taken out of the evolution on the left. -/
 theorem heisenbergEvolution_mul_left {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ)
     (A : Matrix n n ℂ) : heisenbergEvolution H t (M * A) = M * heisenbergEvolution H t A := by
-  simp only [heisenbergEvolution, ← mul_assoc, (commute_hermitianUnitaryPath h t).eq]
+  rw [heisenbergEvolution_mul, heisenbergEvolution_of_commute h]
 
 /-- A matrix commuting with `H` can be taken out of the evolution on the right. -/
 theorem heisenbergEvolution_mul_right {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ)
     (A : Matrix n n ℂ) : heisenbergEvolution H t (A * M) = heisenbergEvolution H t A * M := by
-  simp only [heisenbergEvolution, mul_assoc, (commute_hermitianUnitaryPath h (-t)).eq]
+  rw [heisenbergEvolution_mul, heisenbergEvolution_of_commute h]
 
 /-- The evolution of the adjoint is the adjoint of the evolution. -/
 theorem heisenbergEvolution_conjTranspose {H : Matrix n n ℂ} (hH : H.IsHermitian) (t : ℝ)
