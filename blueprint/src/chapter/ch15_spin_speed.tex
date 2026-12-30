@@ -1,0 +1,171 @@
+\section{Propagation through inhomogeneous rotation chains}
+\label{sec:decaying_rotation_chains}
+
+We return to $H(w)$ of Definition~\ref{def:decaying_spin_chain}
+and allow arbitrary signed, spatially varying angular speeds.
+An estimate on the linear span of the generators extends to general
+spin observables through products of two strings.
+
+\begin{definition}[Ladder motion]
+    \label{def:decaying_drift}
+    \lean{SpinRotation.drift, SpinRotation.motion, SpinRotation.source}
+    \leanok
+    For $x\in\R^{n+1}$ write
+    \[
+      L_w x=\sum_{i<n} w_i(x_i e_{i+1}-x_{i+1}e_i),\qquad
+      x(t)=e^{t L_w}x
+    \]
+    with unit sources $e_i$.
+\end{definition}
+
+\begin{lemma}[Action on the generators]
+    \label{lem:decaying_drift}
+    \lean{SpinRotation.motion_zero, SpinRotation.hasDerivAt_motion, SpinRotation.sum_drift,
+        SpinRotation.hasDerivAt_motion_sum, ManyBody.SpinTransfer.evolve_sum,
+        ManyBody.SpinTransfer.evolve_site}
+    \leanok
+    \uses{def:decaying_drift, def:decaying_clifford}
+    The trajectory starts at $x$ and has derivative $L_w x(t)$.
+    Consequently
+    \[
+       \tau^{H(w)}_t\left(\sum_i x_i C_i\right)=\sum_i x_i(t) C_i.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_clifford, thm:decaying_spin_packet}
+    Differentiate the exponential, expand the derivative against
+    arbitrary fixed vectors and sum first over the endpoints of each
+    edge. The commutator identity and uniqueness of the Heisenberg
+    trajectory give the result.
+\end{proof}
+
+\begin{definition}[Tilted flux]
+    \label{def:decaying_flux}
+    \lean{SpinRotation.row, SpinRotation.HasFluxBound, SpinRotation.energy, SpinRotation.flux,
+        ManyBody.SpinTransfer.restrictSum}
+    \leanok
+    \uses{def:decaying_drift}
+    For a real potential $q$ on the sites write
+    $\Delta q_i=q_{i+1}-q_i$, $f_j=e^{q_j}x_j$ and
+    $E_q(x)=\sum_j f_j^2$. Denote by $K$ a bound on every
+    incident sum of $|w_i\sinh(\Delta q_i)|$.
+    The flux is $2\sum_j e^{2q_j}x_j(L_w x)_j$.
+    Let $R_{D,i}(t)$ be the sum for $\tau_t(C_i)$ restricted to
+    coordinates in $D$.
+\end{definition}
+
+\begin{theorem}[One weighted estimate for an entire target set]
+    \label{thm:decaying_flux}
+    \lean{SpinRotation.sum_row, SpinRotation.energy_nonneg, SpinRotation.flux_eq,
+        SpinRotation.HasFluxBound.abs_flux_le, SpinRotation.hasDerivAt_energy,
+        SpinRotation.HasFluxBound.energy_le, SpinRotation.sum_sq_motion,
+        SpinRotation.energy_source, SpinRotation.HasFluxBound.sum_sq_le,
+        SpinRotation.hasFluxBound_of_row, SpinRotation.HasFluxBound.distance,
+        ManyBody.SpinTransfer.norm_restrictSum_le, ManyBody.SpinTransfer.norm_sub_restrictSum_le}
+    \leanok
+    \uses{def:decaying_flux}
+    The unweighted norm is conserved. For general $q$ we have
+    $E_q(x(t))\le e^{2K|t|}E_q(x)$. In particular
+    $\lVert R_{D,i}(t)\rVert\le1$ and, if $q_j-q_i\ge r$ off $D$,
+    \[
+       \sum_{j\notin D}(e^{tL_w}e_i)_j^2\le e^{2(K|t|-r)},\qquad
+       \lVert\tau_t(C_i)-R_{D,i}(t)\rVert\le e^{K|t|-r}.
+    \]
+    Replacing $q$ by $|q-z|$ preserves the flux bound.
+    If $|\Delta q|\le s$ and each incident sum of $|w_i|$ is at
+    most $B$, take $K=B\sinh s$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_drift, lem:decaying_clifford}
+    At each time the derivative of the energy is
+    $4\sum_i w_i\sinh(\Delta q_i)f_i f_{i+1}$ evaluated at $x(t)$.
+    Use $2|f_i f_{i+1}|\le f_i^2+f_{i+1}^2$ and collect the
+    incident coefficients at each vertex. The absolute derivative
+    is at most $2K E_q$. Multiply by the integrating factor for
+    either time direction. With source $e_i$ the initial energy is
+    $e^{2q_i}$. Apply the Clifford norm identity to the discarded sum.
+    The reverse triangle inequality gives the claim for $|q-z|$.
+\end{proof}
+
+\begin{lemma}[Even products are local]
+    \label{lem:decaying_string_product}
+    \lean{ManyBody.SpinTransfer.stringOp_mul_of_le, ManyBody.SpinTransfer.stringOp_mul_mem,
+        ManyBody.SpinTransfer.restrictSum_mul_mem,
+        ManyBody.SpinTransfer.norm_sub_restrictSum_mul_le,
+        ManyBody.SpinTransfer.norm_commutator_term_le}
+    \leanok
+    \uses{def:decaying_flux, def:decaying_spin_chain}
+    For any interval $D$, $R_{D,i}(t) R_{D,j}(t)$ is supported on $D$.
+    If $q\ge r$ outside $D$, the product approximates
+    $\tau_t(C_i C_j)$ to error
+    \[
+       (e^{q_i-r}+e^{q_j-r}) e^{K|t|}.
+    \]
+    Thus for $A$ off $D$ the commutator of $\tau_t(A)$ with bond
+    $w_i H_{i,i+1}$ is bounded by the displayed expression with
+    $j=i+1$, multiplied by $\lVert A\rVert |w_i|$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_spin_chain, thm:decaying_flux}
+    For $i\le j$ the common parity prefix cancels, giving
+    $C_j C_i=Z_{[i,j)} X_j X_i$. Expand the product of restricted sums.
+    Both factors are contractions, so their errors add.
+    Reverse the time in the commutator and subtract the local product,
+    which commutes with $A$.
+\end{proof}
+
+\begin{lemma}[Integrating across a spatial cut]
+    \label{lem:decaying_exp_comparison}
+    \lean{ManyBody.norm_heisenbergEvolution_sub_le_exp,
+        ManyBody.Interaction.heisenbergEvolution_inside_mem,
+        ManyBody.Interaction.norm_sub_inside_le_exp}
+    \leanok
+    \uses{def:sites_crossing_terms}
+    For Hermitian $H$, suppose the commutator of $K-H$ with
+    $\tau_u^K(A)$ has norm at most $\varepsilon c e^{c|u|}$.
+    Then
+    \[
+       \lVert\tau_t^K(A)-\tau_t^H(A)\rVert
+          \le\varepsilon(e^{c|t|}-1).
+    \]
+    For a regional restriction to $D\supseteq\operatorname{supp} A$
+    it suffices to sum the $\varepsilon$ bounds for crossing terms.
+    The restricted evolution is supported on $D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_evolution_comparison}
+    Differentiate $\tau_{-u}^H(\tau_u^K(A))$ and compare to the
+    scalar primitive, traversing positive or negative times from zero.
+    Keep both interior and exterior terms in $H$. The exterior sum
+    commutes with both the interior and the initial observable.
+\end{proof}
+
+\begin{definition}[Cost of a crossing bond]
+    \label{def:decaying_spin_cost}
+    \lean{ManyBody.SpinTransfer.bondCost}
+    \leanok
+    \uses{def:decaying_flux}
+    For a nondecreasing coordinate $q$ set
+    $b_i(r)=|w_i|(1+e^{|\Delta q_i|})e^{-r}$.
+\end{definition}
+
+\begin{theorem}[Open-boundary approximation]
+    \label{thm:decaying_cut_flux}
+    \lean{ManyBody.SpinTransfer.norm_commutator_term_le_of_endpoint,
+        ManyBody.SpinTransfer.norm_sub_inside_le_of_flux}
+    \leanok
+    \uses{def:decaying_spin_cost, def:sites_crossing_terms}
+    Suppose $K>0$, $A$ is supported on $S\subseteq D$, and
+    $|q_j-q_y|\ge r_i$ for $j\in S$ and the exterior endpoint
+    $y$ of each crossing edge $i$. For the terms internal to $D$,
+    \[
+       \lVert\tau_t^{H(w)}(A)-\tau_t^{H_D(w)}(A)\rVert
+       \le \lVert A\rVert \frac{e^{K|t|}-1}{K}\sum_{i\text{ crossing } D} b_i(r_i).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_string_product, lem:decaying_exp_comparison, thm:decaying_flux}
+    For each crossing bond the set $|q-q_y|<r_i$ is an interval
+    disjoint from $S$. Use the potential $|q-q_y|$ in the local product
+    bound, then integrate the sum.
+\end{proof}
