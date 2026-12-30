@@ -1797,6 +1797,7 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
 public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
 public import QICLean.ManyBody.Dynamics.OrderedLocality.GraphPath
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
+public import QICLean.ManyBody.Dynamics.OrderedLocality.OnsiteField
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Profile
 public import QICLean.ManyBody.Dynamics.OrderedLocality.ProfileBounds
@@ -1867,6 +1868,7 @@ public import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
 public import QICLean.ManyBody.Entropy.GibbsMarkov.BoxDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
+public import QICLean.ManyBody.Entropy.GibbsMarkov.FieldDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GraphDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ProfileDecay

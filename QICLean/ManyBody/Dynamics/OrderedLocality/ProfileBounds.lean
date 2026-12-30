@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.OrderedLocality.ProfileDuhamel
+public import QICLean.ManyBody.Dynamics.OrderedLocality.OnsiteField
+import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Calculus.IntegralGronwall
 import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -137,6 +139,34 @@ theorem ProfileBound.log_profileSup_le (hB : ProfileBound W A C p m L b)
   rw [intervalIntegral.integral_const_mul, mul_assoc _ v,
     ← intervalIntegral.integral_const_mul, integral_exp_remainder]
 
+/-- **Arbitrary field strength.** A sum of one-site fields may be
+added without changing the cost profile, the cut budget or the rate. -/
+theorem ProfileBound.log_exp_add_field_le (hB : ProfileBound W A C p m L b)
+    (hcover : A ∪ B ∪ C = Finset.univ) (hd : Disjoint A (B ∪ C))
+    (hsep : ∀ Z : Finset Ω, SupportRange.allowed r Z → Z ⊆ A ∪ B ∨ Z ⊆ B ∪ C)
+    (hJ : 0 ≤ J) (hβ : 0 ≤ β) (hE : 1 ≤ E) {K : LocalTermFamily X r J}
+    (hK : K.HasProfile W) {F : Op} (hF : IsOnsiteField F) (t : ℝ) :
+    let v := 2 * β * E * L
+    Real.log (orderedNorm A B C
+      (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • (F + K.totalHam)))) ≤
+      min (b / 2 * (β * L) * |t|) (b / 2 * (E ^ m)⁻¹ *
+        (Real.exp (v * |t|) - 1 - v * |t|)) := by
+  intro v
+  rw [exp_neg_I_mul_eq_hermitianUnitaryPath]
+  have hpos (M : Op) (hu : M ∈ Matrix.unitaryGroup (Config X) ℂ) :
+      0 < orderedNorm A B C M := by
+    refine lt_of_lt_of_le ?_ (norm_le_orderedProductNorm (union_AB_BC_eq_univ hcover) M)
+    rw [CStarRing.norm_of_mem_unitary hu]
+    exact one_pos
+  have hh : (F + K.totalHam).IsHermitian := hF.isHermitian.add (K.isHermitian_hamOf _)
+  refine (Real.log_le_iff_le_exp (hpos _ (SpectralFilter.hermitianUnitaryPath_mem_unitary
+    hh _))).mpr (hF.orderedNorm_le_of_profile hK hcover β t fun P hP ↦ ?_)
+  have hU := hpos _ (pieceEvolution_mem_unitaryGroup (fun _ ↦ True) β P |t|)
+  refine (Real.log_le_iff_le_exp hU).mp
+    (le_min (hB.log_evolution_le_linear hcover hJ hβ hP (abs_nonneg _)) ?_)
+  exact (Real.log_le_log hU (hP.le_sup hcover β _)).trans
+    (hB.log_profileSup_le hcover hd hsep hJ hβ hE (abs_nonneg _))
+
 /-- **Ordered locality at all signed times.** Neither the size of the
 ambient system nor the dimension of its local Hilbert spaces occurs
 outside the chosen cost profile. -/
@@ -150,30 +180,7 @@ theorem ProfileBound.log_exp_le (hB : ProfileBound W A C p m L b)
       (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • K.totalHam))) ≤
       min (b / 2 * (β * L) * |t|) (b / 2 * (E ^ m)⁻¹ *
         (Real.exp (v * |t|) - 1 - v * |t|)) := by
-  intro v
-  have hex : ∃ P : List (LocalStep X r J), FollowsProfile W P ∧
-      pieceEvolution (fun _ ↦ True) β P |t| =
-        NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • K.totalHam) := by
-    rw [exp_neg_I_mul_eq_hermitianUnitaryPath]
-    rcases le_or_gt 0 t with ht | ht
-    · refine ⟨[⟨t, ht, K⟩], FollowsProfile.cons.mpr ⟨hK, FollowsProfile.nil⟩, ?_⟩
-      rw [abs_of_nonneg ht, pieceEvolution_single _ β _ le_rfl]
-      rfl
-    refine ⟨[⟨-t, neg_nonneg.mpr ht.le, K.neg⟩],
-      FollowsProfile.cons.mpr ⟨hK.neg, FollowsProfile.nil⟩, ?_⟩
-    rw [abs_of_neg ht, pieceEvolution_single _ β _ le_rfl, stepEvolution,
-      LocalTermFamily.hamOf_neg, LocalTermFamily.totalHam]
-    unfold Matrix.hermitianUnitaryPath
-    congr 1
-    simp only [smul_neg, neg_smul, mul_neg, neg_neg]
-  obtain ⟨P, hP, he⟩ := hex
-  rw [← he]
-  refine le_min (hB.log_evolution_le_linear hcover hJ hβ hP (abs_nonneg _)) ?_
-  have hpos : 0 < orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P |t|) := by
-    refine lt_of_lt_of_le ?_ (norm_le_orderedProductNorm (union_AB_BC_eq_univ hcover) _)
-    rw [CStarRing.norm_of_mem_unitary (pieceEvolution_mem_unitaryGroup _ β P |t|)]
-    exact one_pos
-  exact (Real.log_le_log hpos (hP.le_sup hcover β _)).trans
-    (hB.log_profileSup_le hcover hd hsep hJ hβ hE (abs_nonneg _))
+  simpa only [zero_add] using
+    hB.log_exp_add_field_le hcover hd hsep hJ hβ hE hK IsOnsiteField.zero t
 
 end ManyBody

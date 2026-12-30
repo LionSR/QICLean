@@ -475,6 +475,99 @@ $m\ge1$. There is no hypothesis on volume growth.
 \end{proof}
 
 
+\subsection{Arbitrary on-site fields}
+
+\begin{definition}[On-site fields and couplings]
+    \label{def:gm_onsite_field}
+    \lean{ManyBody.IsOnsiteField, ManyBody.IsOnsiteField.zero,
+        ManyBody.IsOnsiteField.isHermitian, ManyBody.Interaction.couplings,
+        ManyBody.Interaction.couplings_term, ManyBody.Interaction.couplings_hermitian,
+        ManyBody.Interaction.couplings_neg, ManyBody.Interaction.PathBound.couplings}
+    \leanok
+    \uses{def:gm_path_budget}
+    A field $F$ splits at every cut if for each $Z$ it is a sum of
+    Hermitian operators on $Z$ and $Z^c$. This implies $F$ is Hermitian
+    and includes the zero operator. The couplings of $\Phi$ are the
+    interaction obtained by replacing all terms on fewer than two sites
+    by zero. This commutes with negation and preserves Hermiticity and
+    every cost bound.
+\end{definition}
+
+\begin{theorem}[Field-independent propagation]
+    \label{thm:gm_onsite_field}
+    \lean{ManyBody.IsOnsiteField.of_interaction, ManyBody.IsOnsiteField.split,
+        ManyBody.IsOnsiteField.conj_mem, ManyBody.IsOnsiteField.orderedProductNorm_mul,
+        ManyBody.Interaction.sub_couplings_isOnsiteField,
+        ManyBody.LocalTermFamily.HasProfile.lieProduct,
+        ManyBody.IsOnsiteField.orderedNorm_le_of_profile,
+        ManyBody.ProfileBound.log_exp_add_field_le,
+        ManyBody.Interaction.PathBound.localityEnvelope_add_field,
+        ManyBody.Interaction.localityEnvelope_of_couplings}
+    \leanok
+    \uses{def:gm_onsite_field, def:gm_profile, def:gm_path_budget}
+    A sum of terms on at most one site splits at every cut, including
+    the difference between the original Hamiltonian and its couplings.
+    For every such field $F$, $U=e^{isF}$ preserves all supports under
+    conjugation and preserves ordered norms under left multiplication.
+    A uniform upper bound on the ordered norm of every schedule of
+    profile $W$ at $|t|$ also bounds $\|e^{-i\beta t(F+H)}\|_o$ if $H$
+    has that profile. In particular (\ref{eq:gm_profile_log}) holds for
+    the original Hamiltonian using only the costs of the couplings.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_profile_preserved, thm:gm_ordered_norm_unitary,
+        thm:dynamics_trotter_limit, thm:gm_profile_log}
+    Group terms by the side containing their site. The two sums commute,
+    so $U=U_Z U_{Z^c}$ for unitaries on either side of any cut.
+    This gives support preservation and the ordered-norm isometry.
+    For a single slice $V$ move all field factors in $(UV)^n$ to the left.
+    The result is $U^n$ times a product of $n$ conjugated slices of the
+    original profile, since $VU=U(U^\dagger VU)$.
+    Take $s=-\beta t/n$, $V=e^{isH}$ and pass to the limit using continuity
+    of the ordered norm.
+\end{proof}
+
+\begin{theorem}[Markov estimates independent of field strength]
+    \label{thm:gm_field_markov}
+    \lean{ManyBody.Interaction.crossing_le_of_couplings,
+        ManyBody.Interaction.couplings_pathBound,
+        ManyBody.GlobalMarkov.medGap_couplingEstimate,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_couplingEstimate,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_couplingEstimate,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_couplings,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_couplings,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_product_couplings,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_of_cost_factor,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_k_body}
+    \leanok
+    \uses{def:gm_onsite_field, def:gm_path_estimate, def:gm_path_graph}
+    All three quantities in (\ref{eq:gm_path_quantities}) satisfy the
+    integral criterion with the budgets of the couplings alone.
+    In the support graph the information bounds use the smaller inner
+    boundary and any $L$ satisfying
+    \begin{align*}
+        \max_x\sum_{i:x\in S_i,\ |S_i|\ge2}|S_i|w_i\le L .
+    \end{align*}
+    The one-site fields need not commute with the couplings. For a
+    product coupling $w_i=|c_i|$ suffices as in
+    Theorem~\ref{thm:gm_graph_markov}. If each coupling involves at most
+    $k$ sites and $w_i\le M\|\Phi_i\|$, the Gibbs-state estimate holds
+    with $L=kMJ$, where $J$ bounds the site sum of coupling norms.
+    For local dimensions bounded by $d$ one may take $M=d^k$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_onsite_field, thm:gm_cost_calculus, thm:gm_grouping,
+        thm:gm_path_cmi, thm:gm_graph_markov}
+    No crossing term is removed. Thus the area estimate uses only
+    the coupling costs. In the integral estimate apply
+    Theorem~\ref{thm:gm_onsite_field} before integrating.
+    In the graph set the profile cost of the removed terms to zero
+    and sum the remaining costs using $|S_i|\le k$.
+\end{proof}
+
+
 \subsection{Rates on open boxes}
 
 \begin{definition}[Cost factors for open boxes]

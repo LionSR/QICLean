@@ -120,13 +120,14 @@ private theorem split_hamiltonian_props (Φ : Interaction X S)
   exact Φ.partialHamiltonian_mem fun i hi ↦ (hsplit i).resolve_left (Finset.mem_filter.mp hi).2
 
 omit [∀ x, Nonempty (X x)] in
-private theorem crossing_le (h : Interaction.PathBound Φ w A C p m L b) (hβ : 0 ≤ β) :
+private theorem crossing_le (h : Interaction.PathBound Φ.couplings w A C p m L b) (hβ : 0 ≤ β) :
     2 * β * ∑ i with (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A), ‖Φ.term i‖ ≤
       b * (β * L) :=
-  (mul_le_mul_of_nonneg_left h.crossing_le (by positivity : 0 ≤ 2 * β)).trans_eq (by ring)
+  (mul_le_mul_of_nonneg_left (Interaction.crossing_le_of_couplings h)
+    (by positivity : 0 ≤ 2 * β)).trans_eq (by ring)
 
 private theorem medGap_estimate_nonneg (hpart : IsTripartition A B C)
-    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ w A C p m L b)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ.couplings w A C p m L b)
     (hβ : 0 ≤ β) : Real.PathEstimate (medGap hpart β Φ) (β * L) b m where
   rate_nonneg := mul_nonneg hβ h.site_nonneg
   boundary_nonneg := h.cut_nonneg
@@ -141,7 +142,7 @@ private theorem medGap_estimate_nonneg (hpart : IsTripartition A B C)
     exact (optimalFreeEnergy_sub_medFreeEnergy_le_crossing hpart Φ
       (Φ.isHermitian_hamiltonian hHerm) rfl rfl hβ hcons).trans (crossing_le h hβ)
   far hm := by
-    have henv := h.localityEnvelope hpart.union_eq_univ
+    have henv := Interaction.localityEnvelope_of_couplings h hpart.union_eq_univ
       (Finset.disjoint_union_right.mpr ⟨hpart.disjoint_AB, hpart.disjoint_AC⟩) hm hHerm hβ
     refine ⟨_, henv, log_orderedNorm_exp_nonneg hpart β (Φ.isHermitian_hamiltonian hHerm), ?_⟩
     obtain ⟨he, hl, hr, hhl, hhr⟩ :=
@@ -151,15 +152,18 @@ private theorem medGap_estimate_nonneg (hpart : IsTripartition A B C)
     exact hgap
 
 /-- **MED error on an arbitrary interaction hypergraph.** This gives
-the area, moment, factorial and uniform estimates simultaneously. -/
-theorem medGap_pathEstimate (hpart : IsTripartition A B C)
-    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ w A C p m L b)
+the area, moment, factorial and uniform estimates simultaneously.
+Only the terms on at least two sites contribute to the budget. -/
+theorem medGap_couplingEstimate (hpart : IsTripartition A B C)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ.couplings w A C p m L b)
     (β : ℝ) : Real.PathEstimate (medGap hpart β Φ) (|β| * L) b m := by
   rcases le_total 0 β with hβ | hβ
   · rw [abs_of_nonneg hβ]
     exact medGap_estimate_nonneg hpart hHerm h hβ
   rw [abs_of_nonpos hβ, ← medGap_neg hpart β Φ]
-  exact medGap_estimate_nonneg hpart (fun i ↦ (hHerm i).neg) h.neg (neg_nonneg.mpr hβ)
+  exact medGap_estimate_nonneg hpart (fun i ↦ (hHerm i).neg)
+    (by rw [Interaction.couplings_neg]; exact h.neg)
+    (neg_nonneg.mpr hβ)
 
 /-- Whenever no interaction directly joins the two outer regions,
 the excess over relative entropy is bounded by the MED gap. -/
@@ -187,7 +191,7 @@ theorem gibbsState_mixedCMI_le_medGap (hpart : IsTripartition A B C)
   rwa [quantumRelativeEntropy_self, sub_zero] at h
 
 private theorem excess_le_of_nonneg (hpart : IsTripartition A B C)
-    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ w A C p m L b)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ.couplings w A C p m L b)
     (hβ : 0 ≤ β) {ρ : Matrix (Config X) (Config X) ℂ}
     (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
     Real.PathEstimate (mixedCMI ρ hρ.isHermitian A B C -
@@ -203,8 +207,8 @@ private theorem excess_le_of_nonneg (hpart : IsTripartition A B C)
 
 /-- **Global Markov property for arbitrary states.** The excess over
 relative entropy to the Gibbs state obeys the same estimates. -/
-theorem mixedCMI_sub_relativeEntropy_pathEstimate (hpart : IsTripartition A B C)
-    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ w A C p m L b)
+theorem mixedCMI_sub_relativeEntropy_couplingEstimate (hpart : IsTripartition A B C)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ.couplings w A C p m L b)
     (β : ℝ) {ρ : Matrix (Config X) (Config X) ℂ}
     (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
     Real.PathEstimate (mixedCMI ρ hρ.isHermitian A B C -
@@ -216,7 +220,40 @@ theorem mixedCMI_sub_relativeEntropy_pathEstimate (hpart : IsTripartition A B C)
   have he : gibbsState β Φ.hamiltonian = gibbsState (-β) (-Φ).hamiltonian := by
     simp [gibbsState, LocalInteraction.hamiltonian_neg]
   rw [he]
-  exact excess_le_of_nonneg hpart (fun i ↦ (hHerm i).neg) h.neg (neg_nonneg.mpr hβ) hρ hρ1
+  exact excess_le_of_nonneg hpart (fun i ↦ (hHerm i).neg)
+    (by rw [Interaction.couplings_neg]; exact h.neg)
+    (neg_nonneg.mpr hβ) hρ hρ1
+
+/-- **Global Markov property of Gibbs states** with the number of
+interaction steps in the exponent and no growth hypothesis. -/
+theorem gibbsState_mixedCMI_couplingEstimate (hpart : IsTripartition A B C)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ.couplings w A C p m L b)
+    (β : ℝ) :
+    Real.PathEstimate (mixedCMI (gibbsState β Φ.hamiltonian)
+      (gibbsState_isHermitian β (Φ.isHermitian_hamiltonian hHerm)) A B C) (|β| * L) b m := by
+  have hHam := Φ.isHermitian_hamiltonian hHerm
+  have hi := mixedCMI_sub_relativeEntropy_couplingEstimate hpart hHerm h β
+    (gibbsState_posSemidef β hHam) (gibbsState_trace β hHam)
+  rwa [quantumRelativeEntropy_self, sub_zero] at hi
+
+/-! ### Consequences for a profile of the whole interaction -/
+
+/-- **MED error on an arbitrary interaction hypergraph.** This gives
+the area, moment, factorial and uniform estimates simultaneously. -/
+theorem medGap_pathEstimate (hpart : IsTripartition A B C)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ w A C p m L b)
+    (β : ℝ) : Real.PathEstimate (medGap hpart β Φ) (|β| * L) b m :=
+  medGap_couplingEstimate hpart hHerm h.couplings β
+
+/-- **Global Markov property for arbitrary states.** The excess over
+relative entropy to the Gibbs state obeys the same estimates. -/
+theorem mixedCMI_sub_relativeEntropy_pathEstimate (hpart : IsTripartition A B C)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ w A C p m L b)
+    (β : ℝ) {ρ : Matrix (Config X) (Config X) ℂ}
+    (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
+    Real.PathEstimate (mixedCMI ρ hρ.isHermitian A B C -
+      quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian)) (|β| * L) b m :=
+  mixedCMI_sub_relativeEntropy_couplingEstimate hpart hHerm h.couplings β hρ hρ1
 
 /-- **Global Markov property of Gibbs states** with the number of
 interaction steps in the exponent and no growth hypothesis. -/
@@ -224,10 +261,7 @@ theorem gibbsState_mixedCMI_pathEstimate (hpart : IsTripartition A B C)
     (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ w A C p m L b)
     (β : ℝ) :
     Real.PathEstimate (mixedCMI (gibbsState β Φ.hamiltonian)
-      (gibbsState_isHermitian β (Φ.isHermitian_hamiltonian hHerm)) A B C) (|β| * L) b m := by
-  have hHam := Φ.isHermitian_hamiltonian hHerm
-  have hi := mixedCMI_sub_relativeEntropy_pathEstimate hpart hHerm h β
-    (gibbsState_posSemidef β hHam) (gibbsState_trace β hHam)
-  rwa [quantumRelativeEntropy_self, sub_zero] at hi
+      (gibbsState_isHermitian β (Φ.isHermitian_hamiltonian hHerm)) A B C) (|β| * L) b m :=
+  gibbsState_mixedCMI_couplingEstimate hpart hHerm h.couplings β
 
 end ManyBody.GlobalMarkov

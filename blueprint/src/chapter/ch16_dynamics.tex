@@ -1338,6 +1338,22 @@ exponential growth factor.
     $2\lVert A\rVert\lVert U-W\rVert$.
 \end{proof}
 
+\begin{theorem}[Lie product limits]
+    \label{thm:dynamics_trotter_limit}
+    \lean{ProductFormula.tendsto_lieEvolution, ProductFormula.tendsto_unitary_add}
+    \leanok
+    \uses{def:dynamics_trotter}
+    For any fixed finite list of Hermitian generators, $U_1(t)$ tends
+    to $e^{-itH}$ in operator norm as $n\to\infty$. In particular,
+    $(e^{itA/n}e^{itB/n})^n\to e^{it(A+B)}$ for Hermitian $A,B$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_trotter_error}
+    The commutator sum is independent of $n$, so $t^2 c(o)/(2n)\to0$.
+    Take the list $(B,A)$ and time $-t$ for the second assertion.
+\end{proof}
+
+
 \input{chapter/ch16_local_products}
 \input{chapter/ch16_observable_product_formulas}
 \input{chapter/ch16_polynomial_propagation}

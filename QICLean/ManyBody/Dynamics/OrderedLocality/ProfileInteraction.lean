@@ -123,13 +123,13 @@ theorem split (hcover : A ∪ B ∪ C = univ) (hm : 2 ≤ m) (i : ι) :
   have hs := h.step i x hx y hy
   omega
 
-/-- Uniform ordered-norm estimates for the Hamiltonian of a finite
-hypergraph interaction, with no assumption on volume growth. -/
-theorem localityEnvelope [∀ x, Nonempty (X x)]
+/-- Adding an arbitrary field costs nothing in the locality envelope. -/
+theorem localityEnvelope_add_field [∀ x, Nonempty (X x)]
     (hcover : A ∪ B ∪ C = univ) (hd : Disjoint A (B ∪ C)) (hm : 2 ≤ m)
-    (hHerm : ∀ i, (Φ.term i).IsHermitian) (hβ : 0 ≤ β) :
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (hβ : 0 ≤ β)
+    {F : Matrix (Config X) (Config X) ℂ} (hF : IsOnsiteField F) :
     Real.LocalityEnvelope (fun t : ℝ ↦ Real.log (orderedNorm A B C
-      (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • Φ.hamiltonian)))) (β * L) b m := by
+      (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • (F + Φ.hamiltonian))))) (β * L) b m := by
   let _ : SupportRange Ω := ⟨fun _ Z ↦ Z ⊆ A ∪ B ∨ Z ⊆ B ∪ C⟩
   have hs : ∀ i, SupportRange.allowed 1 (S i) := h.split hcover hm
   have hlocal (x : Ω) : ∑ i with x ∈ S i, ‖Φ.term i‖ ≤ L := by
@@ -142,13 +142,59 @@ theorem localityEnvelope [∀ x, Nonempty (X x)]
     refine HasOnsiteCost.sum _ fun i hi ↦ ?_
     simpa only [(mem_filter.mp hi).2] using h.cost i
   have hp (E : ℝ) (hE : 1 ≤ E) (t : ℝ) :=
-    h.toProfileBound.log_exp_le hcover hd (fun _ hz ↦ hz) h.site_nonneg hβ hE hc t
+    h.toProfileBound.log_exp_add_field_le hcover hd (fun _ hz ↦ hz) h.site_nonneg hβ hE hc hF t
   simp only [LocalTermFamily.totalHam_ofInteraction, show ∀ E : ℝ,
     2 * β * E * L = 2 * (β * L) * E from fun E ↦ by ring] at hp
   exact ⟨mul_nonneg hβ h.site_nonneg, h.cut_nonneg,
     fun t ↦ (hp 1 le_rfl t).trans (min_le_left _ _),
     fun E hE t ↦ (hp E hE t).trans (min_le_right _ _)⟩
 
+/-- Uniform ordered-norm estimates for the Hamiltonian of a finite
+hypergraph interaction, with no assumption on volume growth. -/
+theorem localityEnvelope [∀ x, Nonempty (X x)]
+    (hcover : A ∪ B ∪ C = univ) (hd : Disjoint A (B ∪ C)) (hm : 2 ≤ m)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (hβ : 0 ≤ β) :
+    Real.LocalityEnvelope (fun t : ℝ ↦ Real.log (orderedNorm A B C
+      (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • Φ.hamiltonian)))) (β * L) b m := by
+  simpa only [zero_add] using
+    h.localityEnvelope_add_field hcover hd hm hHerm hβ IsOnsiteField.zero
+
+/-- Ignoring one-site terms can only reduce costs. -/
+theorem couplings : PathBound Φ.couplings w A C p m L b :=
+  { h with
+    cost := fun i ↦ by
+      rw [couplings_term]
+      split
+      · exact h.cost i
+      · exact HasOnsiteCost.zero.mono (h.cost i).nonneg }
+
 end PathBound
+
+omit [Fintype ι] in
+theorem couplings_neg (Φ : Interaction X S) : (-Φ).couplings = -Φ.couplings := by
+  apply LocalInteraction.ext
+  funext i
+  simp only [couplings_term, LocalInteraction.neg_term]
+  split <;> simp
+
+/-- The actual cost across a cut is controlled by just the couplings. -/
+theorem crossing_le_of_couplings (h : PathBound Φ.couplings w A C p m L b) :
+    ∑ i with (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A), ‖Φ.term i‖ ≤ b * L / 2 := by
+  refine le_trans (le_of_eq (sum_congr rfl fun i hi ↦ ?_)) h.crossing_le
+  obtain ⟨⟨x, hx, ha⟩, ⟨y, hy, hc⟩⟩ := (mem_filter.mp hi).2
+  have hxy : x ≠ y := fun he ↦ hc (he ▸ ha)
+  rw [couplings_term, ite_eq_left (one_lt_card.mpr ⟨x, hx, y, hy, hxy⟩)]
+
+/-- The strength of every one-site term can be omitted from the
+incident budget for the original Hamiltonian. -/
+theorem localityEnvelope_of_couplings [∀ x, Nonempty (X x)]
+    (h : PathBound Φ.couplings w A C p m L b)
+    (hcover : A ∪ B ∪ C = univ) (hd : Disjoint A (B ∪ C)) (hm : 2 ≤ m)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (hβ : 0 ≤ β) :
+    Real.LocalityEnvelope (fun t : ℝ ↦ Real.log (orderedNorm A B C
+      (NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • Φ.hamiltonian)))) (β * L) b m := by
+  simpa only [sub_add_cancel] using h.localityEnvelope_add_field hcover hd hm
+    (couplings_hermitian hHerm) hβ (sub_couplings_isOnsiteField hHerm)
+
 end Interaction
 end ManyBody

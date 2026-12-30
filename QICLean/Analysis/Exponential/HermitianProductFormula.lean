@@ -201,4 +201,29 @@ theorem norm_strangEvolution_conj_sub_le (hH : ∀ k, (H k).IsHermitian) (order 
     (strangEvolution_mem_unitary hH order t m) t A).trans
     (mul_le_mul_of_nonneg_left (norm_strangEvolution_sub_le hH order t hm) (by positivity))
 
+open Filter Topology in
+/-- The first-order formula converges in operator norm for every
+finite list of Hermitian generators, in any order. -/
+theorem tendsto_lieEvolution (hH : ∀ k, (H k).IsHermitian) (order : List κ) (t : ℝ) :
+    Tendsto (lieEvolution H order t) atTop (𝓝 (hermitianUnitaryPath (gen H order) (-t))) := by
+  have h : Tendsto (fun m : ℕ ↦ t ^ 2 / (2 * (m : ℝ))) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.const_mul_atTop two_pos)
+  have h' := h.mul_const (commSum H order)
+  rw [zero_mul] at h'
+  exact tendsto_iff_norm_sub_tendsto_zero.mpr (squeeze_zero'
+    (Eventually.of_forall fun _ ↦ norm_nonneg _)
+    ((eventually_gt_atTop 0).mono fun _ hm ↦ norm_lieEvolution_sub_le hH order t hm) h')
+
+open Filter Topology in
+/-- The two-generator Lie product formula for Hermitian matrix paths. -/
+theorem tendsto_unitary_add {A B : Matrix n n ℂ} (ha : A.IsHermitian) (hb : B.IsHermitian)
+    (t : ℝ) :
+    Tendsto (fun m : ℕ ↦ (hermitianUnitaryPath A (t / m) *
+      hermitianUnitaryPath B (t / m)) ^ m) atTop (𝓝 (hermitianUnitaryPath (A + B) t)) := by
+  let K (b : Bool) := if b then A else B
+  have hk (b : Bool) : (K b).IsHermitian := by cases b <;> assumption
+  simpa [funext (lieEvolution_eq K [false, true] (-t)), gen, K, add_comm B A] using
+    tendsto_lieEvolution hk [false, true] (-t)
+
+
 end ProductFormula
