@@ -483,6 +483,7 @@ public import QICLean.Analysis.Norm.ChordEnvelope
 public import QICLean.Analysis.Norm.ChordSlope
 public import QICLean.Analysis.Norm.ChordTangent
 public import QICLean.Analysis.Norm.Commutator
+public import QICLean.Analysis.Norm.CompactRatio
 public import QICLean.Analysis.Norm.ComplexGruss
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.Norm.DiagonalWeights
@@ -514,6 +515,7 @@ public import QICLean.Analysis.Norm.ObservableDiameter
 public import QICLean.Analysis.Norm.OrthogonalPart
 public import QICLean.Analysis.Norm.PhaseArc
 public import QICLean.Analysis.Norm.PiKroneckerNorm
+public import QICLean.Analysis.Norm.ProjectiveValue
 public import QICLean.Analysis.Norm.ReflectionPositivityBound
 public import QICLean.Analysis.Norm.ReflectionPositivityMonomial
 public import QICLean.Analysis.Norm.ReflectionTorus
@@ -2029,6 +2031,7 @@ public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.FluxGenerator
 public import QICLean.ManyBody.ChargeTransport.GappedIndex
 public import QICLean.ManyBody.ChargeTransport.GlobalResponse
+public import QICLean.ManyBody.ChargeTransport.GraphExcess
 public import QICLean.ManyBody.ChargeTransport.Hall
 public import QICLean.ManyBody.ChargeTransport.HypergraphResponse
 public import QICLean.ManyBody.ChargeTransport.Index
@@ -2051,6 +2054,7 @@ public import QICLean.ManyBody.ChargeTransport.MomentEnvelope
 public import QICLean.ManyBody.ChargeTransport.MovePacking
 public import QICLean.ManyBody.ChargeTransport.OddCircuits
 public import QICLean.ManyBody.ChargeTransport.OptimalCollar
+public import QICLean.ManyBody.ChargeTransport.OptimalExcess
 public import QICLean.ManyBody.ChargeTransport.OptimalMoment
 public import QICLean.ManyBody.ChargeTransport.OptimalProfile
 public import QICLean.ManyBody.ChargeTransport.PairExcess
@@ -2066,9 +2070,11 @@ public import QICLean.ManyBody.ChargeTransport.ResponseDomain
 public import QICLean.ManyBody.ChargeTransport.ResponseExpansion
 public import QICLean.ManyBody.ChargeTransport.ResponseGap
 public import QICLean.ManyBody.ChargeTransport.ResponseGapLimit
+public import QICLean.ManyBody.ChargeTransport.ResponseInterval
 public import QICLean.ManyBody.ChargeTransport.ResponseMaximum
 public import QICLean.ManyBody.ChargeTransport.ResponseSecondOrder
 public import QICLean.ManyBody.ChargeTransport.ResponseSeminorm
+public import QICLean.ManyBody.ChargeTransport.ResponseSpectrum
 public import QICLean.ManyBody.ChargeTransport.ResponseThreshold
 public import QICLean.ManyBody.ChargeTransport.ResponseValues
 public import QICLean.ManyBody.ChargeTransport.ResponseWidth

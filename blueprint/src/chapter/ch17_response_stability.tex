@@ -289,3 +289,96 @@ and term labels form finite sets.
     scale a common unit spike by $s,t\ge0$ and use
     $|s^k-t^k|=|s-t|D_k(s,t)$.
 \end{proof}
+
+\subsection{Attainable gaps and a universal ring}
+\label{sec:family_excess}
+
+\begin{lemma}[Interpolation modulo a null space]
+    \label{lem:projective_interval}
+    \lean{IsProjectiveValue, IsProjectiveValue.line, IsProjectiveValue.interpolate,
+        IsProjectiveValue.ordConnected, Seminorm.nullSpace, Seminorm.mem_nullSpace_iff,
+        Seminorm.notMem_nullSpace_iff, IsProjectiveValue.image_sphere,
+        IsProjectiveValue.isCompact_image, IsProjectiveValue.image_eq_Icc}
+    \leanok
+    Let $K$ be a subspace of a real normed space and $u$ a real
+    function continuous off $K$, invariant under shifts by $K$
+    and under multiplication of the argument by any nonzero real.
+    Every value between $u(x),u(y)$ for $x,y\notin K$ occurs on
+    the segment at a point outside $K$. In finite dimension the
+    image of the complement of $K$ is compact. One can take $K$
+    to be the kernel of any real seminorm.
+\end{lemma}
+\begin{proof}\leanok
+    If the values differ, no point of the entire line belongs
+    to $K$. Indeed, $(1-t)x+ty\in K$ for $t\ne0,1$ would give
+    $u(x)=u((1-t)x)=u(-ty)=u(y)$. Use the intermediate value
+    theorem. In finite dimension take a linear complement of $K$.
+    The intersection with the unit sphere is compact and has the
+    same image by the two invariances.
+\end{proof}
+
+\begin{theorem}[Exact interval on a fixed support family]
+    \label{thm:family_excess}
+    \lean{ManyBody.Wire.fieldExcess, ManyBody.Wire.totalProfile_zero_iff,
+        ManyBody.Wire.totalProfile_pos_iff, ManyBody.Wire.hasResponseExcess_iff,
+        ManyBody.Wire.HasResponseExcess.nonneg, ManyBody.Wire.isProjectiveValue_fieldExcess,
+        ManyBody.Wire.familyExcesses, ManyBody.Wire.familyWorst,
+        ManyBody.Wire.familyExcesses_eq_image, ManyBody.Wire.HasResponseExcess.interpolate,
+        ManyBody.Wire.zero_mem_familyExcesses, ManyBody.Wire.HasResponseExcess.exists_pair,
+        ManyBody.Wire.familyExcesses_nonempty_iff, ManyBody.Wire.isGreatest_familyWorst,
+        ManyBody.Wire.familyExcesses_eq_Icc, ManyBody.Wire.HasResponseExcess.downward}
+    \leanok
+    \uses{lem:projective_interval,cor:total_profile_perturbation}
+    With unit budgets define $g(f)=A_{\mathbf 1}(f)/R_{\mathbf 1}(f)-1$
+    on fields with $R_{\mathbf 1}(f)>0$. If no support contains
+    two distinct sites its domain is empty. Otherwise its range
+    on the prescribed family is $[0,\max g]$. Linear interpolation
+    of two fields suffices for any intermediate excess, without
+    changing the supports, budgets or order.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:profile_interval,lem:profile_null,thm:profile_seminorm}
+    Both optima vanish exactly on the kernel of $I^{1/k}$.
+    They are constant on its cosets by the perturbation bounds
+    and homogeneous of the same degree. Thus the ratio meets the
+    hypotheses of Lemma~\ref{lem:projective_interval}. Nonnegativity
+    follows from the fractional upper bound, and zero is achieved
+    by a one-site field.
+\end{proof}
+
+\begin{theorem}[One ring realizes the entire pair range]
+    \label{thm:universal_ring}
+    \lean{ManyBody.Wire.ringExcesses_eq_Icc, ManyBody.Wire.ringExcesses_eq_zero,
+        ManyBody.Wire.HasResponseExcess.exists_ring, ManyBody.Wire.responseExcesses_eq_Icc,
+        ManyBody.Wire.finiteExcesses_eq_Icc, ManyBody.Wire.criticalSites_universal,
+        ManyBody.Wire.finiteExcesses_eq_ring, ManyBody.Wire.zero_mem_restrictedExcesses,
+        ManyBody.Wire.mem_restrictedExcesses_iff, ManyBody.Wire.restrictedExcesses_eq_zero,
+        ManyBody.Wire.exists_max_cycleLoss, ManyBody.Wire.restrictedExcesses_eq_ring}
+    \leanok
+    \uses{thm:family_excess,thm:sharp_ring_response,thm:cycle_critical_sites}
+    A ring of length $2p+1\ge5$ realizes $[0,L_{p,k}]$, with
+    $L_{p,k}$ its sharp excess. Even rings and triangles give
+    only zero. For pair families the achievable excesses are
+    exactly $[0,G_k]$, and one ring on the critical number of
+    sites realizes all of them. With a cap of $N\ge2$ sites
+    the interval is $[0,G_k(N)]$. If $N\ge5$ a single fitting
+    odd ring suffices.
+
+    More generally, allow an arbitrary set of half-lengths
+    $p\ge2$ for the simple odd cycles of length at least five.
+    A positive target $s$ is feasible exactly when some allowed
+    $p$ satisfies $L_{p,k}\ge s$. If there are allowed lengths,
+    one of them realizes the entire range. Otherwise the range
+    is $\{0\}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fixed_ring_decay,thm:three_cycle_response}
+    A positive gap forces a simple odd cycle in the original
+    graph whose own optimum dominates it. Interpolate on that
+    cycle to recover the precise target. Apply this at a maximum
+    under the cap, or on the shortest maximizing ring without a cap.
+    For any nonempty restriction, compare with a single allowed
+    length of positive value $v$. Since $L_{p,k}\le1/(2p+k)$,
+    one only needs a finite search to find a maximizing ring.
+    A two-site interaction realizes zero under every restriction.
+\end{proof}

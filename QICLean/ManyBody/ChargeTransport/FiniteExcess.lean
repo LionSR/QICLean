@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.ThreeCycles
+import QICLean.ManyBody.ChargeTransport.ResponseInterval
 
 /-!
 # Exact finite-size response gap
@@ -44,40 +45,17 @@ theorem ringExcesses_subset (hp : 0 < p) (hs : p + 1 ≤ N) :
 theorem finiteExcesses_trivial (hN : N ≤ 1) (hk : 0 < k) :
     finiteExcesses N k = ∅ := by
   refine Set.eq_empty_of_forall_notMem fun g hg ↦ ?_
-  obtain ⟨V, ι, _, _, _, T, f, hv, ht, M, hM, hh, _⟩ := hg
-  have h := hh.unique (isGreatest_pair_response ht zero_le_one f hk).1
-  rw [h, one_mul] at hM
-  refine hM.not_ge (matchingValue_le_iff.mpr fun I _ ↦ ?_)
-  refine (sum_eq_zero fun i _ ↦ ?_).le
-  have hz : (T i).medianCost f = 0 := by
-    rw [medianCost_eq_zero_iff]
-    rcases (T i).eq_empty_or_nonempty with h | ⟨x, hx⟩
-    · exact ⟨0, by simp [h]⟩
-    have hc := (card_le_univ (T i)).trans (hv.trans hN)
-    exact ⟨f x, fun y hy ↦ congrArg f (card_le_one_iff.mp hc hy hx)⟩
-  rw [hz, zero_pow hk.ne']
+  obtain ⟨V, ι, _, _, _, T, _, hv, _, h⟩ := hg
+  obtain ⟨i, hi⟩ := h.exists_pair hk
+  exact hi.not_ge ((card_le_univ _).trans (hv.trans hN))
 
 /-- The size cap is already enough to attain zero excess as soon
 as there are two sites. -/
 theorem zero_mem_finiteExcesses (hN : 2 ≤ N) (hk : 0 < k) : 0 ∈ finiteExcesses N k := by
   let T (_ : Unit) : Finset Bool := {true, false}
-  let f (x : Bool) : ℝ := if x then 1 else 0
-  have ht (i) : (T i).card ≤ 2 := by simp [T]
-  have hn (p : ℕ) (hp : 2 ≤ p) (hh : HasPairCycle T p) : cycleLoss p k ≤ 0 := by
-    have hs := hh.card_le
-    rw [Fintype.card_bool] at hs
-    omega
-  obtain ⟨M, A, _, hma, ham, hh, _, hf, _⟩ :=
-    exists_pair_response_comparison_of_cycles ht zero_le_one f hk le_rfl hn
-  have he : A = (1 + 0) * M := le_antisymm ham (by simpa using hma)
-  rw [he] at hf
-  refine ⟨_, _, inferInstance, inferInstance, inferInstance, T, f, by simpa using hN, ht,
-    M, ?_, hh, hf⟩
-  have h := hh.unique (isGreatest_pair_response ht zero_le_one f hk).1
-  have hi : IsMatching T {()} := ⟨by simp [T], by simp⟩
-  rw [h, one_mul]
-  refine lt_of_lt_of_le ?_ (hi.sum_le _)
-  simp [T, f, medianCost_pair]
+  obtain ⟨f, hf⟩ := zero_mem_familyExcesses (T := T) ⟨(), by simp [T]⟩ hk
+  exact ⟨_, _, inferInstance, inferInstance, inferInstance, T, f, by simpa using hN,
+    fun _ ↦ by simp [T], hf⟩
 
 theorem finiteExcesses_small (hN : 2 ≤ N) (hs : N ≤ 4) (hk : 0 < k) :
     finiteExcesses N k = {0} := by
