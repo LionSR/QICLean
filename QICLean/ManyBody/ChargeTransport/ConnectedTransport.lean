@@ -14,6 +14,7 @@ import QICLean.Analysis.Exponential.CommutingTransport
 import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 import Mathlib.Analysis.Calculus.Deriv.Star
 import QICLean.ManyBody.Dynamics.CommutatorRecursion
+import QICLean.ManyBody.Dynamics.PropagatorDifference
 import QICLean.ManyBody.Dynamics.TruncatedEvolution
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 
@@ -311,7 +312,6 @@ theorem norm_commutator_hamiltonian_sub_restrict_le_add (Ψ : Interaction X T) (
     ← Finset.sum_mul, ← Finset.mul_sum, ← Finset.mul_sum]
   gcongr
 
-
 /-- The terms without the property `p` hardly contribute to the commutator with an operator on `D`,
 if outside an exceptional set of small norm they are supported outside `D`. -/
 theorem norm_commutator_hamiltonian_sub_restrict_le (p : κ → Prop) [DecidablePred p]
@@ -345,67 +345,26 @@ theorem norm_propagator_conj_sub_le (Ψ : ℝ → Interaction X T)
     (hloc : ∀ r ∈ Icc 0 t, ‖(W t * (W r)ᴴ)ᴴ * B * (W t * (W r)ᴴ) -
       regionExpectation D ((W t * (W r)ᴴ)ᴴ * B * (W t * (W r)ᴴ))‖ ≤ θ) :
     ‖(U t)ᴴ * B * U t - (W t)ᴴ * B * W t‖ ≤ (2 * h * θ + 2 * η * ‖B‖) * t := by
-  classical
-  set G : ℝ → Matrix (Config X) (Config X) ℂ := fun s ↦ (Ψ s).hamiltonian with hGdef
-  set K : ℝ → Matrix (Config X) (Config X) ℂ := fun s ↦ ((Ψ s).restrict p).hamiltonian with hKdef
-  have hG (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : (G s).IsHermitian :=
+  have hG (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ((Ψ s).hamiltonian).IsHermitian :=
     Interaction.isHermitian_hamiltonian (hHerm s hs)
-  have hK (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : (K s).IsHermitian :=
+  have hK (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ((Ψ s).restrict p).hamiltonian.IsHermitian :=
     Interaction.isHermitian_hamiltonian fun k ↦
       LocalInteraction.isHermitian_restrict_term (hHerm s hs k)
-  have hUu {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :=
-    MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc hG hU0 hU hs
   have hWu {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :=
-    MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc hK hW0 hW hs
-  have hsub : Icc 0 t ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc_right ht.2
-  set Z := (W t)ᴴ * B * W t with hZ
-  set C : ℝ → Matrix (Config X) (Config X) ℂ := fun r ↦ W r * Z * (W r)ᴴ with hCdef
-  have hCeq (r : ℝ) : (W t * (W r)ᴴ)ᴴ * B * (W t * (W r)ᴴ) = C r := by
-    simp only [hCdef, hZ, conjTranspose_mul, conjTranspose_conjTranspose, mul_assoc]
-  have hC (r : ℝ) (hr : r ∈ Icc (0 : ℝ) 1) :
-      HasDerivWithinAt C (Complex.I • (K r * C r - C r * K r)) (Icc 0 1) r := by
-    have hstar : HasDerivWithinAt (fun r ↦ (W r)ᴴ) ((Complex.I • (K r * W r))ᴴ) (Icc 0 1) r := by
-      simpa only [Matrix.star_eq_conjTranspose] using (hW r hr).star
-    refine (((hW r hr).mul_const Z).mul hstar).congr_deriv ?_
-    rw [conjTranspose_smul, conjTranspose_mul, (hK r hr).eq]
-    simp only [hCdef, Complex.star_def, Complex.conj_I, neg_smul, smul_mul_assoc, mul_smul_comm,
-      mul_neg, smul_sub, mul_assoc]
-    abel
-  have hf (r : ℝ) (hr : r ∈ Icc 0 t) : HasDerivWithinAt (fun r ↦ (U r)ᴴ * C r * U r)
-      ((U r)ᴴ * (Complex.I • (C r * G r - G r * C r) + Complex.I • (K r * C r - C r * K r)) *
-        U r) (Icc 0 t) r :=
-    (MatrixEvolution.hasDerivWithinAt_conjTranspose_mul_mul (G := G) (H := G) (hG r (hsub hr))
-      (hU r (hsub hr)) (hC r (hsub hr)) (hU r (hsub hr))).mono hsub
-  have hbound (r : ℝ) (hr : r ∈ Icc 0 t) :
-      ‖(U r)ᴴ * (Complex.I • (C r * G r - G r * C r) + Complex.I • (K r * C r - C r * K r)) *
-        U r‖ ≤ 2 * h * θ + 2 * η * ‖B‖ := by
-    have hWr' := Unitary.star_mem (hWu (hsub hr))
+    MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc
+      (G := fun s ↦ ((Ψ s).restrict p).hamiltonian) hK hW0 hW hs
+  refine (norm_conj_propagator_sub_le_integral_Icc
+    (G := fun s ↦ (Ψ s).hamiltonian) (H := fun s ↦ ((Ψ s).restrict p).hamiltonian)
+    hG hK hU0 hW0 hU hW B (φ := fun _ ↦ 2 * h * θ + 2 * η * ‖B‖)
+    continuous_const ht ?_).trans_eq ?_
+  · intro r hr
+    have hr' := Icc_subset_Icc_right ht.2 hr
+    have hWr' := Unitary.star_mem (hWu hr')
     rw [Matrix.star_eq_conjTranspose] at hWr'
     have hWr : W t * (W r)ᴴ ∈ unitaryGroup (Config X) ℂ := mul_mem (hWu ht) hWr'
-    have hCn : ‖C r‖ = ‖B‖ := by
-      rw [← hCeq]
-      exact MatrixEvolution.norm_conjTranspose_mul_mul_eq hWr hWr B
-    have h1 : Complex.I • (C r * G r - G r * C r) + Complex.I • (K r * C r - C r * K r) =
-        Complex.I • (C r * (G r - K r) - (G r - K r) * C r) := by
-      rw [← smul_add]
-      congr 1
-      noncomm_ring
-    rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq (hUu (hsub hr)) (hUu (hsub hr)), h1,
-      norm_smul, Complex.norm_I, one_mul, ← hCn]
-    exact norm_commutator_hamiltonian_sub_restrict_le_add (Ψ r) p (hN r (hsub hr)) (hh r (hsub hr))
-      hp (by rw [← hCeq]; exact hloc r hr)
-  have hint := norm_sub_le_integral_of_hasDerivWithinAt_Icc hf continuous_const
-    hbound ⟨ht.1, le_rfl⟩
-  have hWt : W t * (W t)ᴴ = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using Unitary.mul_star_self_of_mem (hWu ht)
-  have hCt : C t = B := by
-    simp only [hCdef, hZ, ← mul_assoc, hWt, one_mul]
-    rw [mul_assoc, hWt, mul_one]
-  have hC0 : C 0 = Z := by simp only [hCdef, hW0, conjTranspose_one, one_mul, mul_one]
-  rw [hCt, hC0, hU0, conjTranspose_one, one_mul, mul_one, intervalIntegral.integral_const,
-    sub_zero, smul_eq_mul, mul_comm] at hint
-  exact hint
-
+    exact (norm_commutator_hamiltonian_sub_restrict_le_add (Ψ r) p (hN r hr') (hh r hr')
+      hp (hloc r hr)).trans_eq (by rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq hWr hWr])
+  · rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm]
 
 /-- **The current through one boundary, for a generator depending on time.** Assume that outside
 an exceptional set `N` of terms of total norm at most `η` every term with a nonzero current inside

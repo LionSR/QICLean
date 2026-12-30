@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Dynamics.Propagation.Interval
 import QICLean.ManyBody.ChargeTransport.TorusGapped
 import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
@@ -124,43 +125,6 @@ theorem HasDecayBound.sum_le (hβ : ∀ i, 0 ≤ β i) (hc : 0 ≤ c) (hb : 0 �
     _ = _ := by simp
 
 end Decay
-
-/-- **The propagator between two times.** Let `U` be the propagator of a continuous Hermitian
-generator `G` on `[0, 1]`. For `r ∈ [0, 1]` the propagator `W` of the generator
-`u ↦ G (min (r + u) 1)` satisfies `W (s - r) = U s U(r)ᴴ` for `r ≤ s ≤ 1`. -/
-theorem exists_propagator_shift {n : Type*} [Fintype n] [DecidableEq n] {G U : ℝ → Matrix n n ℂ}
-    (hGc : ContinuousOn G (Icc 0 1)) (hG : ∀ t ∈ Icc (0 : ℝ) 1, (G t).IsHermitian) (hU0 : U 0 = 1)
-    (hU : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt U (Complex.I • (G t * U t)) (Icc 0 1) t)
-    {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) :
-    ∃ W : ℝ → Matrix n n ℂ, W 0 = 1 ∧
-      (∀ u ∈ Icc (0 : ℝ) 1,
-        HasDerivWithinAt W (Complex.I • (G (min (r + u) 1) * W u)) (Icc 0 1) u) ∧
-      ∀ s ∈ Icc r 1, W (s - r) = U s * (U r)ᴴ := by
-  have hmaps : MapsTo (fun u ↦ min (r + u) 1) (Icc (0 : ℝ) 1) (Icc 0 1) := fun u hu ↦
-    ⟨le_min (by linarith [hr.1, hu.1]) zero_le_one, min_le_right _ _⟩
-  have hGc' : ContinuousOn (fun u ↦ G (min (r + u) 1)) (Icc 0 1) :=
-    hGc.comp (by fun_prop) hmaps
-  obtain ⟨W, hW0, hW, -⟩ := MatrixEvolution.exists_unitary_solution_Icc zero_le_one hGc'
-    fun u hu ↦ hG _ (hmaps hu)
-  refine ⟨W, hW0, hW, fun s hs ↦ ?_⟩
-  have hUr : U r * (U r)ᴴ = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using Unitary.mul_star_self_of_mem
-      (MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc hG hU0 hU hr)
-  have hsub : Icc 0 (1 - r) ⊆ Icc (0 : ℝ) 1 := Icc_subset_Icc_right (by linarith [hr.1])
-  have h := MatrixEvolution.eq_of_hasDerivWithinAt_smul_Icc (T := 1 - r)
-    (V := fun u ↦ U (r + u) * (U r)ᴴ) (hGc'.mono hsub) (by rw [hW0, add_zero, hUr])
-    (fun u hu ↦ (hW u (hsub hu)).mono hsub) (fun u hu ↦ ?_)
-    (⟨by linarith [hs.1], by linarith [hs.2]⟩ : s - r ∈ Icc 0 (1 - r))
-  · simpa using h
-  have hru : r + u ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hr.1, hu.1], by linarith [hu.2]⟩
-  have h1 := (hU (r + u) hru).scomp u
-    (((hasDerivAt_id' u).const_add r).hasDerivWithinAt (s := Icc 0 (1 - r)))
-    fun v (hv : v ∈ Icc 0 (1 - r)) ↦
-      (⟨by linarith [hr.1, hv.1], by linarith [hv.2]⟩ : r + v ∈ Icc (0 : ℝ) 1)
-  refine (h1.mul_const (U r)ᴴ).congr_deriv ?_
-  rw [one_smul, min_eq_left hru.2, smul_mul_assoc, mul_assoc]
-
-
 
 section Strips
 

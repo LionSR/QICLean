@@ -162,7 +162,7 @@ private theorem hasDerivWithinAt_mul_mul_conjTranspose {n : Type*} [Fintype n]
 /-- **Duhamel's formula for two conjugations, integrated.** The conjugations of `A` with the
 propagators `U` and `W` of `G` and `H` differ by at most the integral of a bound `φ` on the
 commutators of `G - H` with `(W(t) W(s)ᴴ)ᴴ A W(t) W(s)ᴴ`. -/
-theorem norm_conj_propagator_sub_le_integral {n : Type*} [Fintype n] [DecidableEq n]
+theorem norm_conj_propagator_sub_le_integral_Icc {n : Type*} [Fintype n] [DecidableEq n]
     {G H U W : ℝ → Matrix n n ℂ} (hG : ∀ s ∈ Set.Icc (0 : ℝ) 1, (G s).IsHermitian)
     (hH : ∀ s ∈ Set.Icc (0 : ℝ) 1, (H s).IsHermitian) (hU0 : U 0 = 1) (hW0 : W 0 = 1)
     (hU : ∀ s ∈ Set.Icc (0 : ℝ) 1,
@@ -170,7 +170,7 @@ theorem norm_conj_propagator_sub_le_integral {n : Type*} [Fintype n] [DecidableE
     (hW : ∀ s ∈ Set.Icc (0 : ℝ) 1,
       HasDerivWithinAt W (Complex.I • (H s * W s)) (Set.Icc 0 1) s) (A : Matrix n n ℂ)
     {t : ℝ} {φ : ℝ → ℝ} (hφ : Continuous φ) (ht : t ∈ Set.Icc (0 : ℝ) 1)
-    (hB : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+    (hB : ∀ s ∈ Set.Icc (0 : ℝ) t,
       ‖(W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ) * (G s - H s) -
         (G s - H s) * ((W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ))‖ ≤ φ s) :
     ‖(U t)ᴴ * A * U t - (W t)ᴴ * A * W t‖ ≤ ∫ s in (0 : ℝ)..t, φ s := by
@@ -194,8 +194,24 @@ theorem norm_conj_propagator_sub_le_integral {n : Type*} [Fintype n] [DecidableE
   · have hUu := MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc hG hU0 hU (hsub hs)
     rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq hUu hUu, ← smul_add, norm_smul,
       Complex.norm_I, one_mul]
-    refine le_of_eq_of_le (congrArg norm ?_) (hB s (hsub hs))
+    refine le_of_eq_of_le (congrArg norm ?_) (hB s hs)
     noncomm_ring
+
+/-- Duhamel comparison with a commutator bound on the full time interval. -/
+theorem norm_conj_propagator_sub_le_integral {n : Type*} [Fintype n] [DecidableEq n]
+    {G H U W : ℝ → Matrix n n ℂ} (hG : ∀ s ∈ Set.Icc (0 : ℝ) 1, (G s).IsHermitian)
+    (hH : ∀ s ∈ Set.Icc (0 : ℝ) 1, (H s).IsHermitian) (hU0 : U 0 = 1) (hW0 : W 0 = 1)
+    (hU : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivWithinAt U (Complex.I • (G s * U s)) (Set.Icc 0 1) s)
+    (hW : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivWithinAt W (Complex.I • (H s * W s)) (Set.Icc 0 1) s) (A : Matrix n n ℂ)
+    {t : ℝ} {φ : ℝ → ℝ} (hφ : Continuous φ) (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    (hB : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      ‖(W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ) * (G s - H s) -
+        (G s - H s) * ((W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ))‖ ≤ φ s) :
+    ‖(U t)ᴴ * A * U t - (W t)ᴴ * A * W t‖ ≤ ∫ s in (0 : ℝ)..t, φ s :=
+  norm_conj_propagator_sub_le_integral_Icc hG hH hU0 hW0 hU hW A hφ ht
+    (fun s hs ↦ hB s (Set.Icc_subset_Icc_right ht.2 hs))
 
 /-- **Duhamel's formula for two conjugations.** The conjugations of `A` with the propagators `U` and
 `W` of `G` and `H` differ by at most the largest commutator of `G - H` with
