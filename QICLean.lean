@@ -40,6 +40,7 @@ public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 public import QICLean.Algebra.Combinatorics.BinaryRearrangement
 public import QICLean.Algebra.Combinatorics.CommonBufferLength
 public import QICLean.Algebra.Combinatorics.ConnectedSetCount
+public import QICLean.Algebra.Combinatorics.Delannoy
 public import QICLean.Algebra.Combinatorics.DependentProducts
 public import QICLean.Algebra.Combinatorics.Dephasing
 public import QICLean.Algebra.Combinatorics.DephasingProduct
@@ -59,6 +60,7 @@ public import QICLean.Algebra.Combinatorics.GraphDistanceTransport
 public import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 public import QICLean.Algebra.Combinatorics.IndexInduction
 public import QICLean.Algebra.Combinatorics.IntegerHasseGraph
+public import QICLean.Algebra.Combinatorics.IntegerLattice
 public import QICLean.Algebra.Combinatorics.NatPolynomialBound
 public import QICLean.Algebra.Combinatorics.OrderedSetFunction
 public import QICLean.Algebra.Combinatorics.OverlapGraph
@@ -1448,6 +1450,7 @@ public import QICLean.Circuit.Protocol.ZeroRegister.Selected
 public import QICLean.Circuit.Simulation.LocalExpansion
 public import QICLean.Circuit.Simulation.LocalQueries
 public import QICLean.Circuit.Simulation.ObservableProductFormula
+public import QICLean.Circuit.Simulation.PolynomialProductFormula
 public import QICLean.Circuit.Simulation.PrecisionQueries
 public import QICLean.Circuit.Simulation.RegionalProductFormula
 public import QICLean.Circuit.Simulation.StrangCircuit
@@ -1757,6 +1760,7 @@ public import QICLean.ManyBody.Dynamics.GridVelocity
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Dynamics.LatticeGrowth
 public import QICLean.ManyBody.Dynamics.LocalInteraction
 public import QICLean.ManyBody.Dynamics.LocalInteractionOperations
 public import QICLean.ManyBody.Dynamics.LocalProductFormula
@@ -1772,8 +1776,11 @@ public import QICLean.ManyBody.Dynamics.ObservableError.Cost
 public import QICLean.ManyBody.Dynamics.ObservableError.Cutoff
 public import QICLean.ManyBody.Dynamics.ObservableError.Evolution
 public import QICLean.ManyBody.Dynamics.ObservableError.Generator
+public import QICLean.ManyBody.Dynamics.ObservableError.PolynomialProduct
 public import QICLean.ManyBody.Dynamics.ObservableError.ProductFormula
+public import QICLean.ManyBody.Dynamics.ObservableError.Shells
 public import QICLean.ManyBody.Dynamics.ObservableError.Step
+public import QICLean.ManyBody.Dynamics.ObservableError.UniformSweep
 public import QICLean.ManyBody.Dynamics.OneDimensionalImaginaryTime
 public import QICLean.ManyBody.Dynamics.OperatorGrowth
 public import QICLean.ManyBody.Dynamics.OperatorWeight
@@ -1784,6 +1791,8 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
+public import QICLean.ManyBody.Dynamics.PolynomialPropagation
+public import QICLean.ManyBody.Dynamics.PolynomialStability
 public import QICLean.ManyBody.Dynamics.PowerDecay
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.PropagatorDifference
@@ -1792,6 +1801,7 @@ public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RandomLadder
 public import QICLean.ManyBody.Dynamics.RapidDecay
 public import QICLean.ManyBody.Dynamics.RegionShell
+public import QICLean.ManyBody.Dynamics.RelativePropagation
 public import QICLean.ManyBody.Dynamics.RemovedTerms
 public import QICLean.ManyBody.Dynamics.SignalGrid
 public import QICLean.ManyBody.Dynamics.SiteWeights
@@ -2162,6 +2172,7 @@ public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
 public import QICLean.ManyBody.Sites.Lattice.ChainCut
+public import QICLean.ManyBody.Sites.Lattice.CirculantGrowth
 public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 public import QICLean.ManyBody.Sites.Lattice.Diamond
 public import QICLean.ManyBody.Sites.Lattice.Edge

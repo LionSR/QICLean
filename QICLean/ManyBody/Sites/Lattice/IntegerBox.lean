@@ -11,7 +11,7 @@ public import Mathlib.Data.Int.Interval
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.Complex.Exponential
-public import QICLean.Init.EmptyIndex
+public import QICLean.Algebra.Combinatorics.IntegerLattice
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Tactic.LinearCombination
@@ -327,49 +327,39 @@ theorem exists_mem_boxBoundary_l1Dist_le_of_crossing {D : ℕ} {a b : Fin D → 
 
 /-! ### Ball counting in `ℤ^D` -/
 
+/-- The ball in a box embeds into the full integer ball. -/
+theorem card_l1Ball_le_delannoy {D : ℕ} {a b : Fin D → ℤ} (x : integerBox a b) (r : ℕ) :
+    (Finset.univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ r).card ≤
+      Nat.delannoy D r := by
+  rw [← IntegerLattice.card_ball]
+  exact Finset.card_le_card_of_injOn (fun y ↦ x.val - y.val)
+    (fun _ hy ↦ IntegerLattice.mem_ball.mpr (Finset.mem_filter.mp hy).2)
+    (fun _ _ _ _ h ↦ Subtype.ext (sub_right_injective h))
+
 /-- Every `ℓ¹` ball of radius `r` in a finite box has at most `(2 r + 1)^D` sites. -/
 theorem card_l1Ball_le {D : ℕ} {a b : Fin D → ℤ}
     (x : integerBox a b) (r : ℕ) :
     (Finset.univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ r).card ≤
-      (2 * r + 1) ^ D := by
-  let cube : Finset (Fin D → ℤ) :=
-    Fintype.piFinset fun k : Fin D ↦ Finset.Icc (x.val k - (r : ℤ)) (x.val k + (r : ℤ))
-  have hcard :
-      (Finset.univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ r).card ≤ cube.card := by
-    refine Finset.card_le_card_of_injOn Subtype.val ?_ ?_
-    · intro y hy
-      have hdist : l1Dist x.val y.val ≤ r := (Finset.mem_filter.mp (Finset.mem_coe.mp hy)).2
-      simp only [Finset.mem_coe, cube, Fintype.mem_piFinset, Finset.mem_Icc]
-      intro k
-      have hk : (x.val k - y.val k).natAbs ≤ r :=
-        le_trans
-          (Finset.single_le_sum (f := fun j : Fin D ↦ (x.val j - y.val j).natAbs)
-            (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ k))
-          hdist
-      omega
-    · intro y₁ _ y₂ _ h
-      exact Subtype.ext h
-  have hcube : cube.card = (2 * r + 1) ^ D := by
-    rw [Fintype.card_piFinset]
-    have hterm : ∀ k : Fin D,
-        (Finset.Icc (x.val k - (r : ℤ)) (x.val k + (r : ℤ))).card = 2 * r + 1 := by
-      intro k
-      rw [Int.card_Icc]
-      omega
-    simp [hterm]
-  exact hcard.trans_eq hcube
+      (2 * r + 1) ^ D :=
+  (card_l1Ball_le_delannoy x r).trans (IntegerLattice.delannoy_le_pow D r)
+
+/-- A set of diameter at most `r_H` is no larger than a lattice ball. -/
+theorem card_subset_le_delannoy_of_diam_le {D : ℕ} {a b : Fin D → ℤ}
+    {Z : Finset (integerBox a b)} {r_H : ℕ}
+    (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
+    Z.card ≤ Nat.delannoy D r_H := by
+  rcases Z.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
+  · simp
+  exact (Finset.card_le_card fun y hy ↦
+    Finset.mem_filter.mpr ⟨Finset.mem_univ y, hdiam x hx y hy⟩).trans
+      (card_l1Ball_le_delannoy x r_H)
 
 /-- Any subset `Z` of `ℓ¹` diameter at most `r_H` has cardinality at most `(2 r_H + 1)^D`. -/
 theorem card_subset_le_of_diam_le {D : ℕ} {a b : Fin D → ℤ}
     {Z : Finset (integerBox a b)} {r_H : ℕ}
     (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
-    Z.card ≤ (2 * r_H + 1) ^ D := by
-  rcases Z.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
-  · simp
-  · have hsub : Z ⊆ Finset.univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ r_H := by
-      intro y hy
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ y, hdiam x hx y hy⟩
-    exact (Finset.card_le_card hsub).trans (card_l1Ball_le x r_H)
+    Z.card ≤ (2 * r_H + 1) ^ D :=
+  (card_subset_le_delannoy_of_diam_le hdiam).trans (IntegerLattice.delannoy_le_pow D r_H)
 
 /-! ### Crossing-term weight sum bound -/
 

@@ -112,35 +112,36 @@ theorem norm_pow_step_sub_le_linear (δ : ℝ) (m : ℕ) :
     (show 0 ≤ 4 * ‖A‖ * (m * |δ|) by positivity)
   linarith only [ha, hc, hcost]
 
-include hHerm hv hl hA in
-private theorem norm_one_step_le {δ d : ℝ} {q : ℕ} (hd : 0 ≤ d)
-    (hE : ∀ s, |s| ≤ |δ| → CommBound 𝓡 (generator l s - total l)
-      (fun Z ↦ d * |s| ^ q * Real.exp (2 * (v * b) * |s|) * Z.card))
-    (k : ℕ) :
-    ‖sweep l δ (heisenbergEvolution (total l) (k * δ) A) -
-        heisenbergEvolution (total l) ((k + 1 : ℕ) * δ) A‖ ≤
-      2 * ‖A‖ * S.card * d * Real.exp (2 * (v * b) * ((k + 1 : ℕ) * |δ|)) *
-        |δ| ^ (q + 1) / (q + 1 : ℝ) := by
+omit [DecidableEq V] [IsLocalNet 𝓡] in
+include hHerm in
+/-- **Comparison principle for sweeps.** Integrate the commutator of
+the generator defect against the observable at the remaining exact time.
+The scalar bound `C` need only dominate the resulting increments, allowing
+both a uniform estimate and geometric summation. -/
+theorem norm_pow_step_sub_le_of_defect (A : Matrix n n ℂ) (δ : ℝ) (m q : ℕ)
+    (C D : ℕ → ℝ) (hC : C 0 = 0)
+    (hE : ∀ k < m, ∀ s r : ℝ, |s| ≤ |δ| → |s| + |r| = (k + 1 : ℕ) * |δ| →
+      ‖(generator l s - total l) * heisenbergEvolution (total l) r A -
+        heisenbergEvolution (total l) r A * (generator l s - total l)‖ ≤ D k * |s| ^ q)
+    (hinc : ∀ k < m, D k * |δ| ^ (q + 1) / (q + 1 : ℝ) ≤ C (k + 1) - C k) :
+    ‖(unitaryStep l δ ^ m)ᴴ * A * unitaryStep l δ ^ m -
+        heisenbergEvolution (total l) (m * δ) A‖ ≤ C m := by
+  refine telescoping hHerm δ A (fun k ↦ heisenbergEvolution (total l) (k * δ) A)
+    (by simp [heisenbergEvolution_zero]) m C hC fun k hk ↦ ?_
   let T : ℝ := (k + 1 : ℕ) * δ
-  have hdif (s : ℝ) := hasDerivAt_sweep_comparison l A T s
   have hT : T - δ = k * δ := by dsimp [T]; push_cast; ring
-  have h := norm_sub_le_of_hasDerivAt_segment_pow hdif q δ
-    (C := 2 * ‖A‖ * S.card * d * Real.exp (2 * (v * b) * ((k + 1 : ℕ) * |δ|))) (fun u hu ↦ by
-      have hu' : |δ * u| ≤ |δ| := by
-        rw [abs_mul, abs_of_nonneg hu.1]
-        exact mul_le_of_le_one_right (abs_nonneg _) hu.2
-      have htime : |δ * u| + |T - δ * u| = (k + 1 : ℕ) * |δ| := by
-        have hk : u ≤ ((k + 1 : ℕ) : ℝ) := hu.2.trans (by push_cast; simp)
-        rw [show T - δ * u = (((k + 1 : ℕ) : ℝ) - u) * δ by dsimp [T]; ring,
-          abs_mul, abs_mul, abs_of_nonneg hu.1, abs_of_nonneg (sub_nonneg.mpr hk)]
-        ring
+  have h := norm_sub_le_of_hasDerivAt_segment_pow (hasDerivAt_sweep_comparison l A T)
+    q δ (C := D k) (fun u hu ↦ by
       rw [norm_sweep hHerm, norm_smul, Complex.norm_I, one_mul]
-      refine (commBound_against_total hHerm hv hl hA (hE (δ * u) hu') (by positivity)
-        (T - δ * u)).trans_eq ?_
-      rw [← htime, mul_add, Real.exp_add]
+      refine hE k hk _ _ ?_ ?_
+      · rw [abs_mul, abs_of_nonneg hu.1]
+        exact mul_le_of_le_one_right (abs_nonneg _) hu.2
+      have hku : u ≤ ((k + 1 : ℕ) : ℝ) := hu.2.trans (by push_cast; simp)
+      rw [show T - δ * u = (((k + 1 : ℕ) : ℝ) - u) * δ by dsimp [T]; ring,
+        abs_mul, abs_mul, abs_of_nonneg hu.1, abs_of_nonneg (sub_nonneg.mpr hku)]
       ring)
   rw [hT, sub_zero, sweep_zero] at h
-  exact h
+  exact h.trans (hinc k hk)
 
 include hHerm hv hl hA in
 /-- **Local error from a generator estimate.** Integrate a defect of
@@ -155,11 +156,14 @@ theorem norm_pow_step_sub_le_of_commBound {δ d C : ℝ} {q : ℕ} (hd : 0 ≤ d
         heisenbergEvolution (total l) (m * δ) A‖ ≤
       ‖A‖ * S.card * C * (Real.exp (2 * (v * b) * (m * |δ|)) - 1) := by
   let x := 2 * (v * b) * |δ|
-  refine telescoping hHerm δ A (fun k ↦ heisenbergEvolution (total l) (k * δ) A)
-    (by simp [heisenbergEvolution_zero]) m
+  refine norm_pow_step_sub_le_of_defect hHerm A δ m q
     (fun k ↦ ‖A‖ * S.card * C * (Real.exp (2 * (v * b) * (k * |δ|)) - 1))
-    (by simp) fun k _ ↦ ?_
-  refine (norm_one_step_le hHerm hv hl hA hd hE k).trans ?_
+    (fun k ↦ 2 * ‖A‖ * S.card * d * Real.exp (2 * (v * b) * ((k + 1 : ℕ) * |δ|)))
+    (by simp) ?_ fun k _ ↦ ?_
+  · intro k _ s r hs htime
+    refine (commBound_against_total hHerm hv hl hA (hE s hs) (by positivity) r).trans_eq ?_
+    rw [← htime, mul_add, Real.exp_add]
+    ring
   rw [div_le_iff₀ (by positivity : 0 < (q : ℝ) + 1)]
   have he : Real.exp (2 * (v * b) * (((k + 1 : ℕ) : ℝ) * |δ|)) =
       Real.exp (2 * (v * b) * (k * |δ|)) * Real.exp x := by

@@ -1,0 +1,171 @@
+\section{Exact lattice volumes and sphere growth}
+\label{sec:sites_lattice_counts}
+
+For finite-range dynamics, a bound on the size of a ball controls
+how many sites a disturbance can reach. For decay sums the relevant
+quantity is the size of a sphere. Bounding each sphere by the enclosing
+cube loses one power of the radius. We derive both counts from one
+recurrence.
+
+\begin{definition}[Delannoy numbers]
+    \label{def:sites_delannoy}
+    \lean{Nat.delannoy, Nat.delannoy_zero_left, Nat.delannoy_zero_right,
+        Nat.delannoy_succ_succ}
+    \leanok
+    Set $D(0,r)=D(d,0)=1$ and
+    \[
+        D(d+1,r+1)=D(d+1,r)+D(d,r)+D(d,r+1).
+    \]
+\end{definition}
+
+\begin{lemma}[Volume polynomial]
+    \label{lem:sites_delannoy_formula}
+    \lean{Nat.delannoy_comm, Nat.delannoy_one, Nat.delannoy_two,
+        Nat.three_mul_delannoy_three, Nat.delannoy_eq_sum,
+        Nat.delannoy_mono, Nat.delannoy_convex}
+    \leanok
+    \uses{def:sites_delannoy}
+    The sequence $r\mapsto D(d,r)$ is increasing and discretely convex, and
+    \[
+        D(d,r)=D(r,d)=\sum_{j=0}^d 2^j\binom dj\binom rj.
+    \]
+    In dimensions one, two and three the polynomials are $2r+1$,
+    $1+2r(r+1)$ and $(4r^3+6r^2+8r+3)/3$, respectively.
+\end{lemma}
+\begin{proof}\leanok
+    First differences in dimension $d+1$ are adjacent sums in
+    dimension $d$, hence nonnegative and increasing. For the sum $F(d,r)$
+    on the right, Pascal's identity gives
+    \[
+        F(d+1,r)-F(d,r)=\sum_{j=0}^d 2^{j+1}\binom dj\binom r{j+1}.
+    \]
+    Differencing in $r$ gives $2F(d,r)$, precisely the mixed difference
+    in the Delannoy recurrence. The boundary values agree. The small
+    dimensions follow by induction in $r$.
+\end{proof}
+
+\begin{lemma}[Dilation by discrete trapezoids]
+    \label{lem:sites_delannoy_dilation}
+    \lean{Nat.trapezoid_le_endpoints, Nat.trapezoid_mul_le, Nat.delannoy_mul_le}
+    \leanok
+    \uses{def:sites_delannoy}
+    If $f,g\colon\mathbb N\to\mathbb N$ satisfy
+    $g(a+1)-g(a)=f(a)+f(a+1)$ and $f$ is discretely convex, then
+    \[
+        g(a+m)-g(a)\leq m\bigl(f(a)+f(a+m)\bigr).
+    \]
+    For $m\geq1$, $f(mr)\leq m^k f(r)$ for every $r$ implies
+    $g(mr)\leq m^{k+1}g(r)$. In particular $D(d,mr)\leq m^d D(d,r)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:sites_delannoy_formula}
+    Increasing first differences give
+    $f(a+i)+f(a+m-i)\leq f(a)+f(a+m)$ for $0\leq i<m$.
+    Sum the inequalities and reverse the second sum. Apply the
+    estimate on consecutive blocks of length $m$, starting at $a=mr$.
+    The dilation bound on $f$ controls each block by
+    $m^{k+1}(g(r+1)-g(r))$. Induct on the dimension for $D$.
+\end{proof}
+
+\begin{definition}[Lattice balls and spheres]
+    \label{def:sites_integer_sphere}
+    \lean{IntegerLattice.length, IntegerLattice.ball, IntegerLattice.sphere,
+        IntegerLattice.mem_ball, IntegerLattice.mem_sphere, IntegerLattice.length_zero,
+        IntegerLattice.length_add_le, IntegerLattice.length_cons}
+    \leanok
+    For $z\in\mathbb Z^d$ let $\ell(z)=\sum_i|z_i|$. Write $B_d(r)$
+    and $S_d(r)$ for the sets with $\ell(z)\leq r$ and $\ell(z)=r$.
+    The length is subadditive, vanishes at zero and satisfies
+    $\ell((a,z))=|a|+\ell(z)$.
+\end{definition}
+
+\begin{theorem}[Exact volume and sharp dimensional growth]
+    \label{thm:sites_integer_sphere}
+    \lean{IntegerLattice.card_ball, IntegerLattice.delannoy_le_pow,
+        IntegerLattice.card_sphere_zero, IntegerLattice.card_sphere_succ,
+        IntegerLattice.card_sphere_one, IntegerLattice.card_sphere_recurrence,
+        IntegerLattice.card_sphere_mul_le, IntegerLattice.card_sphere_le,
+        IntegerLattice.card_sphere_le_add_one}
+    \leanok
+    \uses{def:sites_integer_sphere, def:sites_delannoy}
+    One has $|B_d(r)|=D(d,r)\leq(2r+1)^d$. For $s_d(r)=|S_d(r)|$,
+    \[
+        s_{d+1}(r+1)=D(d,r)+D(d,r+1),\qquad
+        s_{d+1}(mr)\leq m^d s_{d+1}(r) \quad(m\geq1).
+    \]
+    Thus $s_d(0)=1$ and $s_d(r)\leq2d r^{d-1}$ for $d,r\geq1$.
+    The coefficient is attained at $r=1$ in every positive dimension.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_delannoy_dilation}
+    Split $B_{d+1}(r+1)$ by the first coordinate. The slices $0,1$
+    contribute $B_d(r+1),B_d(r)$. The remaining vectors are in
+    bijection with $B_{d+1}(r)$ by sending a nonpositive first
+    coordinate down one unit and a positive one up one unit in the
+    reverse direction. This is the Delannoy recurrence. Subtraction
+    of successive volumes gives the sphere formula. Hence
+    \[
+        s_{d+2}(r+1)-s_{d+2}(r)=s_{d+1}(r)+s_{d+1}(r+1).
+    \]
+    The positive-dimensional counts are increasing. From dimension two
+    on they are discretely convex. For $r>0$, $s_1(r)=2$ and $s_2(r)=4r$.
+    Start with these two cases and use Lemma~\ref{lem:sites_delannoy_dilation}.
+    Finally take base radius one.
+\end{proof}
+
+\begin{definition}[Signed jumps]
+    \label{def:sites_jump_sum}
+    \lean{SimpleGraph.jumpSum, SimpleGraph.jumpSum_add, SimpleGraph.jumpSum_single}
+    \leanok
+    \uses{def:sites_integer_sphere}
+    Given $d$ jumps $g_i$ in an abelian group, put
+    $p(z)=\sum_i z_i g_i$. This map is additive with $p(a e_i)=a g_i$.
+    Join distinct sites differing by a signed jump.
+\end{definition}
+
+\begin{theorem}[Lifting the word metric]
+    \label{thm:sites_jump_sum}
+    \lean{SimpleGraph.edist_add_jumpSum_le, SimpleGraph.exists_jumpSum_of_walk,
+        SimpleGraph.exists_jumpSum_of_edist_ne_top, SimpleGraph.mem_image_jumpSum_iff,
+        SimpleGraph.card_graphBall_circulant_le, SimpleGraph.card_sphere_circulant_le}
+    \leanok
+    \uses{def:sites_jump_sum}
+    The closed graph ball of radius $r$ about $x$ is $x+p(B_d(r))$.
+    Every site at distance $r$ from $x$ lies in $x+p(S_d(r))$.
+    These statements also hold on infinite groups and disconnected graphs.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_integer_sphere}
+    Realize $p(z)$ by taking $|z_i|$ signed jumps in each coordinate.
+    Conversely lift the edges of a walk to signed coordinate vectors
+    and sum them. For a shortest walk the two length inequalities
+    force equality. Taking images cannot increase cardinality.
+\end{proof}
+
+\begin{theorem}[Open boxes and rectangular tori]
+    \label{thm:sites_lattice_quotients}
+    \lean{ManyBody.card_l1Ball_le_delannoy, ManyBody.card_subset_le_delannoy_of_diam_le,
+        ManyBody.integerBoxGraph.card_graphBall_le_delannoy,
+        ManyBody.integerBoxGraph.card_sphere_le_lattice,
+        ManyBody.integerBoxGraph.card_sphere_le_sharp, ManyBody.rectangularTorusGraph.edist,
+        ManyBody.rectangularTorusGraph.card_graphBall_le_delannoy,
+        ManyBody.rectangularTorusGraph.card_graphBall_eq_delannoy,
+        ManyBody.rectangularTorusGraph.card_sphere_le_lattice,
+        ManyBody.rectangularTorusGraph.card_sphere_le_sharp}
+    \leanok
+    \uses{def:sites_integer_sphere, def:sites_delannoy}
+    In an integer box or a rectangular torus of dimension $d$, a ball
+    or sphere of radius $r$ has at most $D(d,r)$ or $s_d(r)$ sites,
+    respectively. On the torus the distance is the sum of the absolute
+    least residues of the coordinate differences. The ball bound is
+    attained whenever every period exceeds $2r$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_integer_sphere, thm:sites_jump_sum}
+    In a box, subtract the centre and use a shortest coordinate path
+    inside the box. On the torus take axis jumps. Each coordinate of
+    a shortest lift has absolute value at least that of the least
+    residue, and choosing all least residues realizes the lower bound.
+    If every period exceeds $2r$, a vector of length at most $r$
+    is recovered from its residue, giving the reverse injection.
+\end{proof}

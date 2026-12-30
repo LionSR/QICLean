@@ -1,0 +1,229 @@
+\subsection{Polynomial time dependence from growth of balls}
+\label{sec:dynamics_cone}
+
+We now replace the exponential in Theorem~\ref{thm:dynamics_sweep_local}
+by a volume at a radius linear in time. The proof works for a finite
+interaction family on a possibly infinite graph. As before the test
+observable $A$ is supported on $S$, interaction diameters are at most $R$,
+support sizes at most $v$, and the norm sum at any site is at most $b$.
+
+\begin{definition}[Growth at a scale]
+    \label{def:dynamics_ball_growth}
+    \lean{ManyBody.BallGrowthAt, ManyBody.BallGrowthAt.of_card,
+        ManyBody.BallGrowthAt.of_polynomial, ManyBody.BallGrowthAt.nonneg,
+        ManyBody.BallGrowthAt.mono, ManyBody.BallGrowthAt.card_graphBall_le,
+        ManyBody.BallGrowthAt.card_graphNeighborhood_le}
+    \leanok
+    \uses{def:dynamics_graph_ball, def:dynamics_graph_neighborhood}
+    A site $x$ has growth $(d,W)$ at scale $\rho$ if for every positive
+    integer $j$ the closed ball of radius $j\rho$ is finite and contains
+    at most $W j^d$ sites. The coefficient is nonnegative and may be
+    increased. A bound $C(1+ar)^d$ at all radii $r$ gives
+    $W=C(1+a\rho)^d$ for $a,C\geq0$. If the condition holds at every
+    $x\in S$, a neighbourhood of $S$ of radius at most $j\rho$ has
+    at most $|S| W j^d$ sites, by the union bound.
+\end{definition}
+
+\begin{lemma}[Choices of volume]
+    \label{lem:dynamics_cone_lattice}
+    \lean{ManyBody.BallGrowthAt.of_delannoy, ManyBody.BallGrowthAt.circulant,
+        ManyBody.BallGrowthAt.rectangularTorus, ManyBody.BallGrowthAt.box,
+        ManyBody.BallGrowthAt.planeDomain, ManyBody.BallGrowthAt.of_sphere_le_two,
+        ManyBody.BallGrowthAt.path, ManyBody.BallGrowthAt.cycle,
+        ManyBody.BallGrowthAt.lineDomain}
+    \leanok
+    \uses{def:dynamics_ball_growth, def:sites_delannoy}
+    For open boxes, rectangular tori or an abelian group with $d$
+    signed jumps take $W=D(d,\rho)$. This also works on finite induced
+    domains of the line and the square lattice. On chains and rings
+    $W=2\rho+1$ suffices.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:sites_lattice_quotients, thm:sites_jump_sum, lem:sites_delannoy_dilation,
+        lem:sites_plane_domain, lem:sites_path_distance, lem:sites_ring_ball,
+        lem:sites_line_domain}
+    Apply the Delannoy dilation inequality to the ambient ball.
+    In an induced planar domain a walk can only increase the distance
+    relative to the plane. For the one-dimensional cases count the
+    origin and at most two points on each successive sphere.
+\end{proof}
+
+\begin{definition}[Relative evolution and propagation radius]
+    \label{def:dynamics_relative_unitary}
+    \lean{ManyBody.relativeUnitary, ManyBody.relativeUnitary_mem_unitary,
+        ManyBody.relativeUnitary_mul_heisenbergEvolution, ManyBody.propagationSteps,
+        ManyBody.two_le_propagationSteps, ManyBody.propagationSteps_mono,
+        ManyBody.propagationSteps_le}
+    \leanok
+    \uses{def:dynamics_heisenberg}
+    Write $U(H,F;t)=e^{itH}e^{-itF}$. For Hermitian generators this
+    is unitary and intertwines the evolutions,
+    $U(H,F;t)\tau_t^F(A)=\tau_t^H(A)U(H,F;t)$.
+    For $u\geq0$ let $K_d(u)=\lceil e u+d+2\rceil$.
+    It is increasing and $2\leq K_d(u)\leq e u+d+3$.
+    In what follows $u=2vb|t|$ and the propagation radius is $KR$
+    for any integer $K\geq K_d(u)$.
+\end{definition}
+
+\begin{lemma}[Factorial approximation for one site]
+    \label{lem:dynamics_cone_relative}
+    \lean{MatrixEvolution.norm_sub_le_of_generator_pow, ManyBody.norm_relativeUnitary_sub_le,
+        ManyBody.LocalInteraction.norm_relativeUnitary_sub_truncation_le,
+        ManyBody.LocalInteraction.exists_relativeUnitary_site_approx}
+    \leanok
+    \uses{def:dynamics_relative_unitary, def:dynamics_local_interaction}
+    Let $H$ be the full Hamiltonian, $B$ the sum over some terms $J$,
+    and $H_L$ the sum over all terms contained in $L$. If $L$ contains
+    the $(q-1)R$-neighbourhood of each support in $J$, then for $q\geq2$
+    \[
+        \lVert U(H,H-B;t)-U(H_L,H_L-B;t)\rVert
+        \leq 2\sum_{j\in J}\lVert h_j\rVert
+            (2vb)^{q-1}|t|^q/q!.
+    \]
+    For all terms meeting $x$ take $L$ to be the ball of radius $qR$
+    about $x$. The second unitary lies in $\mathcal A_L$ and the
+    error is at most $u^q/q!$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dynamics_observable_calculus, thm:dynamics_factorial_truncation}
+    For differentiable unitaries $P,Q$ starting at the identity,
+    differentiate $P^*Q$. A generator difference bounded by $C|s|^m$
+    on the segment to $t$ implies
+    $\lVert P(t)-Q(t)\rVert\leq C|t|^{m+1}/(m+1)$.
+    The two relative generators are $\tau_s^H B$ and $\tau_s^{H_L} B$.
+    Apply the factorial truncation estimate to each $h_j$ with
+    $m=q-2$, then integrate. In the single-site case the incident
+    norm sum is at most $b$. For $v=0$ there are no incident terms.
+\end{proof}
+
+\begin{lemma}[Summation over concentric shells]
+    \label{lem:dynamics_cone_shells}
+    \lean{ManyBody.CommBound.against_shells,
+        ManyBody.CommBound.against_site_relativeUnitary}
+    \leanok
+    \uses{def:dynamics_comm_bound, def:dynamics_ball_growth, def:dynamics_relative_unitary}
+    Suppose $M\preceq W_0$ and for $j\geq1$ there are nested regions
+    $L_j$ and approximants $P_j\in\mathcal A_{L_j}$ such that
+    \[
+        W_0(L_j)\leq C j^d,\quad \lVert P_1\rVert\leq1,\quad
+        \lVert U-P_j\rVert\leq e^{-(d+2)j}.
+    \]
+    Then $\lVert[M,U]\rVert\leq5C/2$. For $W_0(Z)=w|Z|$ and growth
+    $(d,W)$ at scale $KR$ about $x$, the unitary removing the terms
+    meeting $x$ satisfies this estimate with $C=wW$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dynamics_cone_relative}
+    For the relative unitary take $q=jK$ in
+    Lemma~\ref{lem:dynamics_cone_relative}. A single term of the
+    exponential series gives $u^q/q!\leq\exp(eu-q)\leq e^{-(d+2)j}$.
+    The first commutator costs at most $2C$. Since
+    $\lVert P_{j+1}-P_j\rVert\leq(3/2)e^{-(d+2)j}$ and $j+1\leq e^j$,
+    the commutator of each increment costs at most $3Ce^{-2j}$.
+    These costs sum to at most $C/2$ by $e^2\geq7$. Pass to the norm limit.
+\end{proof}
+
+\begin{theorem}[Polynomial propagation and stability]
+    \label{thm:dynamics_cone_propagation}
+    \lean{ManyBody.norm_commutator_le_of_intertwine,
+        ManyBody.CommBound.against_evolution_of_commute,
+        ManyBody.CommBound.against_evolution_polynomial,
+        ManyBody.LocalInteraction.commBound_hamiltonian,
+        ManyBody.norm_heisenbergEvolution_sub_le_polynomial,
+        ManyBody.LocalInteraction.norm_heisenbergEvolution_sub_le_incident}
+    \leanok
+    \uses{def:dynamics_ball_growth, def:dynamics_relative_unitary, def:dynamics_comm_bound}
+    Let $M\preceq(Z\mapsto w|Z|)$, $w\geq0$. Suppose every term
+    failing to commute with $A$ meets $S$. For growth $(d,W_x)$ at
+    scale $KR$ about $x\in S$,
+    \[
+        \lVert[M,\tau_t^H(A)]\rVert
+        \leq\lVert[M,A]\rVert+5\lVert A\rVert w\sum_{x\in S}W_x .
+    \]
+    In particular, for $A\in\mathcal A_S$ and $W_x\leq W$ this is at
+    most $2\lVert A\rVert w|S|P$ with $P=1+5W/2$.
+    If $H'$ is Hermitian and $M=H-H'$, then
+    \[
+        \lVert\tau_t^H(A)-\tau_t^{H'}(A)\rVert
+        \leq 2\lVert A\rVert w|S|P|t|.
+    \]
+    The perturbation may change every term, provided the norms of
+    the changes at each site sum to at most $w$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dynamics_cone_shells, thm:dynamics_spatial_truncation}
+    Remove all terms meeting one site of $S$ at a time.
+    If $UC=BU$ with $U$ unitary, expanding $[M,B]U$ gives
+    \[
+        \lVert[M,B]\rVert \leq \lVert[M,C]\rVert
+         +(\lVert B\rVert+\lVert C\rVert)\lVert[M,U]\rVert .
+    \]
+    Use this with the relative unitary at each removal. All remaining
+    terms still meet the same incident budget. After all removals
+    $A$ is stationary. This proves the sum over individual sites,
+    retaining linear support dependence even for distant sites.
+    Integration in the interaction picture gives the stability estimate,
+    since the same $K$ works at all intermediate times. For a sum of
+    local changes, only those meeting the commutator test region contribute.
+\end{proof}
+
+\begin{lemma}[Balancing generator and displacement estimates]
+    \label{lem:dynamics_uniform_sweep}
+    \lean{ManyBody.LocalTerm.norm_pow_step_sub_le_of_defect,
+        ManyBody.LocalTerm.norm_pow_step_sub_le_of_growth,
+        ManyBody.LocalTerm.norm_pow_step_sub_le_growth,
+        ManyBody.LocalTerm.norm_pow_step_sub_le_symmetric_growth}
+    \leanok
+    \uses{def:dynamics_sweep, def:dynamics_comm_bound}
+    Suppose the commutator test above holds with a factor $P>0$
+    throughout the exact time interval. Set $x=2vb|\delta|$ and
+    $y=2vb|s|$. Suppose $\kappa b y^q+yw\leq w$ suffices to charge
+    the generator error at $s$ by $w|Z|$. If $c\geq0$ satisfies
+    \[
+        c y^q<4 \quad\Longrightarrow\quad
+        2\kappa P\leq(q+1)c(1-y)\qquad(y\geq0),
+    \]
+    the error in $n$ sweeps is at most
+    $c\lVert A\rVert |S|bn|\delta| x^q$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dynamics_sweep_derivative, lem:dynamics_sweep_sum, lem:dynamics_generator_error}
+    When $cx^q\geq4$, apply the displacement estimate. Otherwise
+    $w=(q+1)cby^q/(2P)$ works for all $|s|\leq|\delta|$.
+    In full generality, a commutator bound $D_k|s|^q$ against the
+    observable at remaining time $(k+1)\delta-s$ costs at most
+    $D_k|\delta|^{q+1}/(q+1)$ on that step. Any sequence starting
+    at zero whose increments dominate these costs bounds the sum.
+    Substitution of the displayed $w$ gives the claim.
+\end{proof}
+
+\begin{theorem}[Polynomial time dependence of local product formulas]
+    \label{thm:dynamics_cone_product}
+    \lean{ManyBody.LocalInteraction.exists_lie_sweep,
+        ManyBody.LocalInteraction.exists_strang_sweep,
+        ManyBody.LocalInteraction.norm_lieEvolution_conj_sub_le_polynomial,
+        ManyBody.LocalInteraction.norm_strangEvolution_conj_sub_le_polynomial}
+    \leanok
+    \uses{def:dynamics_ball_growth, def:dynamics_relative_unitary, def:dynamics_trotter}
+    Let $W$ bound growth at every measured site at scale $KR$.
+    With $a=\lVert A\rVert |S|$, for every ordering and $n\geq1$,
+    \begin{align*}
+        \lVert U_1(t)^*AU_1(t)-\tau_t^H(A)\rVert
+            &\leq 5(2+W)a v b^2 t^2/n,\\
+        \lVert U_2(t)^*AU_2(t)-\tau_t^H(A)\rVert
+            &\leq 4(1+\sqrt{3+5W})^2 a v^2 b^3 |t|^3/n^2 .
+    \end{align*}
+    In dimension $d$ we can take $W=O((1+|t|)^d)$ uniformly over
+    the lattice sizes in Lemma~\ref{lem:dynamics_cone_lattice}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dynamics_cone_lattice, thm:dynamics_cone_propagation,
+        lem:dynamics_uniform_sweep, thm:dynamics_sweep_local}
+    Use $P=1+5W/2$. The scalar conditions for
+    $(q,\kappa)=(1,1),(2,3)$ hold for $c=4+P$ and
+    $c=(1+\sqrt{1+2P})^2$, respectively. In the second case
+    $cy^2<4$ implies $\sqrt c\,y<2$ and $c-2\sqrt c=2P$.
+    The Lie sweep has generator total $H$ and time step $t/n$.
+    The palindrome has total $2H$ and time step $t/(2n)$,
+    so its exact comparison time after rescaling is still bounded by $|t|$.
+\end{proof}

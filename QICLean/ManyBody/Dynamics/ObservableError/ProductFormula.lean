@@ -65,8 +65,51 @@ private theorem cost_terms (S : Finset V) : cost (terms Φ l) S ≤ b * S.card :
   simp only [cost, terms, List.map_map, Function.comp_def, incidence]
   simpa only [gen, ite_not] using h
 
-variable [IsLocalNet 𝓡] (hΦ : ∀ i, (Φ.term i).IsHermitian)
-  (v : ℕ) (hv : ∀ i, (T i).card ≤ v) (hb : 0 ≤ b)
+variable (hΦ : ∀ i, (Φ.term i).IsHermitian)
+  (v : ℕ) (hv : ∀ i, (T i).card ≤ v)
+
+include hΦ hv hbudget hl in
+/-- Realize any Lie ordering as a sweep with the original incident
+cost bound. The list is chosen once for all times and step counts. -/
+theorem exists_lie_sweep :
+    ∃ L : List (LocalTerm 𝓡), (∀ p ∈ L, p.op.IsHermitian) ∧
+      (∀ p ∈ L, p.support.card ≤ v) ∧ (∀ Z, cost L Z ≤ b * Z.card) ∧
+      total L = Φ.hamiltonian ∧
+      ∀ (t : ℝ) (m : ℕ), lieEvolution Φ.term l t m = unitaryStep L (t / m) ^ m := by
+  refine ⟨(terms Φ l).reverse, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa only [List.mem_reverse] using forall_terms Φ (P := fun p ↦ p.op.IsHermitian) hΦ l
+  · simpa only [List.mem_reverse] using forall_terms Φ (P := fun p ↦ p.support.card ≤ v) hv l
+  · intro Z
+    rw [cost_reverse]
+    exact cost_terms Φ hl hbudget Z
+  · rw [total_reverse, total_terms Φ hl]
+  · intro t m
+    simp only [lieEvolution_eq, unitaryStep, terms, List.map_reverse, List.map_map,
+      Function.comp_def, neg_div]
+
+include hΦ hv hbudget hl in
+/-- The symmetric product is a palindrome at half step size, with
+twice the total generator and twice the incident cost. -/
+theorem exists_strang_sweep :
+    ∃ L : List (LocalTerm 𝓡), (∀ p ∈ L, p.op.IsHermitian) ∧
+      (∀ p ∈ L, p.support.card ≤ v) ∧ (∀ Z, cost L Z ≤ 2 * b * Z.card) ∧
+      L.reverse = L ∧ total L = ((2 : ℝ) : ℂ) • Φ.hamiltonian ∧
+      ∀ (t : ℝ) (m : ℕ), strangEvolution Φ.term l t m = unitaryStep L (t / m / 2) ^ m := by
+  let L := terms Φ l ++ (terms Φ l).reverse
+  refine ⟨L, ?_, ?_, ?_, by simp [L], ?_, ?_⟩
+  · simpa only [L, List.mem_append, List.mem_reverse, or_self] using
+      forall_terms Φ (P := fun p ↦ p.op.IsHermitian) hΦ l
+  · simpa only [L, List.mem_append, List.mem_reverse, or_self] using
+      forall_terms Φ (P := fun p ↦ p.support.card ≤ v) hv l
+  · intro Z
+    rw [cost_append, cost_reverse, ← two_mul, mul_assoc]
+    exact mul_le_mul_of_nonneg_left (cost_terms Φ hl hbudget Z) zero_le_two
+  · rw [total_append, total_reverse, total_terms Φ hl, Complex.ofReal_ofNat, two_smul]
+  · intro t m
+    simp only [strangEvolution_eq, unitaryStep, L, terms, List.map_append, List.prod_append,
+      List.map_reverse, List.map_map, Function.comp_def, neg_div]
+
+variable [IsLocalNet 𝓡] (hb : 0 ≤ b)
   {S : Finset V} {A : Matrix d d ℂ} (hA : A ∈ 𝓡 S)
 
 include hΦ hv hb hbudget hl hA
@@ -77,18 +120,10 @@ theorem norm_lieEvolution_conj_sub_le_local (t : ℝ) {m : ℕ} (hm : 0 < m) :
     ‖(lieEvolution Φ.term l t m)ᴴ * A * lieEvolution Φ.term l t m -
         heisenbergEvolution Φ.hamiltonian t A‖ ≤
       lieFactor * ‖A‖ * S.card * b * |t| * (Real.exp (2 * v * b * |t|) - 1) / m := by
-  have hH : ∀ p ∈ (terms Φ l).reverse, p.op.IsHermitian := by
-    simpa only [List.mem_reverse] using forall_terms Φ (P := fun p ↦ p.op.IsHermitian) hΦ l
-  have hV : ∀ p ∈ (terms Φ l).reverse, p.support.card ≤ v := by
-    simpa only [List.mem_reverse] using forall_terms Φ (P := fun p ↦ p.support.card ≤ v) hv l
-  have h := norm_pow_step_sub_le hH hV hb (fun Z ↦ by
-    rw [cost_reverse]; exact cost_terms Φ hl hbudget Z) hA (t / m) m
+  obtain ⟨L, hH, hV, hB, ht, he⟩ := Φ.exists_lie_sweep hl hbudget hΦ v hv
+  have h := norm_pow_step_sub_le hH hV hb hB hA (t / m) m
   have hm' : (m : ℝ) ≠ 0 := by positivity
-  have he : lieEvolution Φ.term l t m = unitaryStep (terms Φ l).reverse (t / m) ^ m := by
-    simp only [lieEvolution_eq, unitaryStep, terms, List.map_reverse, List.map_map,
-      Function.comp_def, neg_div]
-  rw [total_reverse, total_terms Φ hl, mul_div_cancel₀ _ hm', abs_div, Nat.abs_cast,
-    mul_div_cancel₀ _ hm', ← he] at h
+  rw [ht, mul_div_cancel₀ _ hm', abs_div, Nat.abs_cast, mul_div_cancel₀ _ hm', ← he] at h
   exact h.trans_eq (by rw [mul_assoc 2 (v : ℝ) b]; ring)
 
 /-- **Second-order local observable error**, independent of the number
@@ -99,25 +134,10 @@ theorem norm_strangEvolution_conj_sub_le_local (t : ℝ) {m : ℕ} (hm : 0 < m) 
         heisenbergEvolution Φ.hamiltonian t A‖ ≤
       symmetricFactor * ‖A‖ * S.card * v * b ^ 2 * t ^ 2 *
         (Real.exp (2 * v * b * |t|) - 1) / m ^ 2 := by
-  let L := terms Φ l ++ (terms Φ l).reverse
-  have hH : ∀ p ∈ L, p.op.IsHermitian := by
-    simpa only [L, List.mem_append, List.mem_reverse, or_self] using
-      forall_terms Φ (P := fun p ↦ p.op.IsHermitian) hΦ l
-  have hV : ∀ p ∈ L, p.support.card ≤ v := by
-    simpa only [L, List.mem_append, List.mem_reverse, or_self] using
-      forall_terms Φ (P := fun p ↦ p.support.card ≤ v) hv l
-  have hB (Z : Finset V) : cost L Z ≤ (2 * b) * Z.card := by
-    rw [cost_append, cost_reverse, ← two_mul, mul_assoc]
-    exact mul_le_mul_of_nonneg_left (cost_terms Φ hl hbudget Z) zero_le_two
-  have hsymm : L.reverse = L := by simp [L]
+  obtain ⟨L, hH, hV, hB, hsymm, ht, he⟩ := Φ.exists_strang_sweep hl hbudget hΦ v hv
   have h := norm_pow_step_sub_le_symmetric hH hV (by positivity : 0 ≤ 2 * b) hB hA
     hsymm (t / m / 2) m
   have hm' : (m : ℝ) ≠ 0 := by positivity
-  have he : strangEvolution Φ.term l t m = unitaryStep L (t / m / 2) ^ m := by
-    simp only [strangEvolution_eq, unitaryStep, L, terms, List.map_append, List.prod_append,
-      List.map_reverse, List.map_map, Function.comp_def, neg_div]
-  have ht : total L = ((2 : ℝ) : ℂ) • Φ.hamiltonian := by
-    rw [total_append, total_reverse, total_terms Φ hl, Complex.ofReal_ofNat, two_smul]
   have htime : 2 * (m * (t / m / 2)) = t := by field_simp
   have hrate : 2 * (v * (2 * b)) * (m * |t / m / 2|) = 2 * v * b * |t| := by
     rw [abs_div, abs_div, Nat.abs_cast, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
