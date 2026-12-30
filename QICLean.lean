@@ -2179,7 +2179,9 @@ public import QICLean.ManyBody.Dynamics.UniformlyLocalRange
 public import QICLean.ManyBody.Dynamics.WeakLink
 public import QICLean.ManyBody.Dynamics.WeightedCommutator
 public import QICLean.ManyBody.Dynamics.Window
+public import QICLean.ManyBody.Dynamics.WindowCurrent
 public import QICLean.ManyBody.Dynamics.WindowGraph
+public import QICLean.ManyBody.Dynamics.WindowLocality
 public import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
 public import QICLean.ManyBody.Entropy.ChainInterval
 public import QICLean.ManyBody.Entropy.ConditionalMovementRegional
@@ -2267,6 +2269,7 @@ public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 public import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
 public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
 public import QICLean.ManyBody.Hamiltonian.AnalyticCorrelation
+public import QICLean.ManyBody.Hamiltonian.BalancedFilter
 public import QICLean.ManyBody.Hamiltonian.Chain.BootstrapSubsetCounterexample
 public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 public import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
@@ -2334,6 +2337,7 @@ public import QICLean.ManyBody.Hamiltonian.IntervalGap
 public import QICLean.ManyBody.Hamiltonian.KernelDimensionGap
 public import QICLean.ManyBody.Hamiltonian.KernelGap
 public import QICLean.ManyBody.Hamiltonian.KroneckerSum
+public import QICLean.ManyBody.Hamiltonian.LocalCorrection
 public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
 public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisTruncated
@@ -2379,6 +2383,7 @@ public import QICLean.ManyBody.Hamiltonian.RotorNetwork
 public import QICLean.ManyBody.Hamiltonian.ShortFilter
 public import QICLean.ManyBody.Hamiltonian.SingletGap
 public import QICLean.ManyBody.Hamiltonian.SingletProjection
+public import QICLean.ManyBody.Hamiltonian.SpatialCorrection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.CutFlow
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.DecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
