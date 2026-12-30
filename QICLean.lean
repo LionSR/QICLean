@@ -285,6 +285,7 @@ public import QICLean.Analysis.Complex.StripPoisson
 public import QICLean.Analysis.Complex.StripQuadratic
 public import QICLean.Analysis.Convexity.ConvexHullCompact
 public import QICLean.Analysis.Convexity.OperatorConvexity
+public import QICLean.Analysis.Convexity.ProductUnitaryHull
 public import QICLean.Analysis.Convexity.QuadraticPerspective
 public import QICLean.Analysis.Convexity.RpowConvexity
 public import QICLean.Analysis.Convexity.TraceConvexFunctions
@@ -420,6 +421,13 @@ public import QICLean.Analysis.Norm.Commutator
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.Norm.ExpectationOverlap
 public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.Norm.Grothendieck.Bilinear
+public import QICLean.Analysis.Norm.Grothendieck.FourthMoment
+public import QICLean.Analysis.Norm.Grothendieck.Kronecker
+public import QICLean.Analysis.Norm.Grothendieck.Phases
+public import QICLean.Analysis.Norm.Grothendieck.PolarStrip
+public import QICLean.Analysis.Norm.Grothendieck.RowColumn
+public import QICLean.Analysis.Norm.Grothendieck.UnitaryAverage
 public import QICLean.Analysis.Norm.GroupAverage
 public import QICLean.Analysis.Norm.IdempotentTracePerturbation
 public import QICLean.Analysis.Norm.KroneckerNormExact
@@ -718,6 +726,7 @@ public import QICLean.Analysis.TraceNorm.UnitDyadTesting
 public import QICLean.Analysis.TraceNorm.Variational
 public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
 public import QICLean.Analysis.TraceNorm.WeightedRectangular
+public import QICLean.Analysis.TraceNorm.Werner
 public import QICLean.Channel.Basic
 public import QICLean.Channel.BoundarySDP.ApproximateCertificates
 public import QICLean.Channel.BoundarySDP.Basic
@@ -1555,6 +1564,7 @@ public import QICLean.Entropy.Relative.SupportRelativeEntropyGap
 public import QICLean.Entropy.Relative.SupportRelativeModular
 public import QICLean.Entropy.Relative.SupportSourceDefect
 public import QICLean.Entropy.Relative.TensorAdditivity
+public import QICLean.Entropy.Renyi.CappedTrace
 public import QICLean.Entropy.Renyi.FlatDensityEntropy
 public import QICLean.Entropy.Renyi.SandwichedRenyi
 public import QICLean.Entropy.Renyi.SandwichedRenyiTwo
@@ -2257,6 +2267,7 @@ public import QICLean.ManyBody.Sites.Relabel
 public import QICLean.ManyBody.Sites.ReplicaSwap
 public import QICLean.ManyBody.Sites.SiteOscillation
 public import QICLean.ManyBody.Sites.SpectatorSiteExpectation
+public import QICLean.ManyBody.Sites.SpectralRecovery
 public import QICLean.ManyBody.Sites.Subregion
 public import QICLean.ManyBody.Sites.SumSites
 public import QICLean.ManyBody.Sites.Support

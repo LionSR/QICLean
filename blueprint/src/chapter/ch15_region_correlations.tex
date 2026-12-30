@@ -4,8 +4,9 @@
 In a ground state with exponentially decaying correlations two far regions are independent up to a
 small error, as long as one tests with products of local operators. This chapter turns such bounds
 into statements about all operators of the two regions, and into statements about operators that
-act near two far regions. The dimension of a region enters as a power multiplying the
-correlations, so the bounds are useful for regions that are small compared with their distance.
+act near two far regions. The trace-norm cost grows linearly in the
+smaller dimension. Werner states show that this power is necessary. For a unitary on
+the exterior of the regions one can replace the dimension by a truncated spectral sum.
 
 They are applied to a ring of sites on which a symmetry acts sitewise. The symmetry restricted to an
 arc acts on the ground state as an operator $W$ supported near the two ends of the arc, and $W$ is a
@@ -87,44 +88,60 @@ In the pictures time runs upwards for operators on a vector, and to the right in
     \end{tnmath}
 \end{proof}
 
+\input{chapter/ch15_grothendieck}
+
 \section{From product operators to all operators}
 \label{sec:region_correlations_products}
 
 \begin{lemma}[Extension from product operators]
     \label{lem:product_functional_extension}
-    \lean{Matrix.norm_map_conj_isometry_le, Matrix.norm_map_conj_projection_le}
+    \lean{Matrix.norm_map_conj_isometry_le, Matrix.norm_map_conj_projection_le,
+        Matrix.norm_map_conj_isometry_le_testCost, Matrix.norm_map_conj_projection_le_testCost}
     \leanok
+    \uses{def:regions_test_cost}
     Let $F$ be a linear functional on the operators of $p\otimes q$ with
-    $\lvert F(X\otimes Y)\rvert\le\varepsilon\lVert X\rVert\lVert Y\rVert$ for all $X$ and $Y$. If $P$
-    is a projection of rank $D$ on $p$, then for every operator $Z$ of $p\otimes q$
-    \[
-        \bigl\lvert F\bigl((P\otimes\Id)Z(P\otimes\Id)\bigr)\bigr\rvert
-        \le D^2\varepsilon\lVert Z\rVert.
-    \]
+    $|F(X\otimes Y)|\le\varepsilon\|X\|\|Y\|$ and $\varepsilon\ge0$.
+    If $P$ is a rank-$D$ projection on $p$, or $P=WW^\dagger$ for a
+    contraction $W$ from a space of dimension $D$, then
+    \begin{align}
+        \bigl|F\bigl((P\otimes\Id)Z(P\otimes\Id)\bigr)\bigr|
+        &\le L(\min(D,\dim q))\varepsilon\|Z\|\le D^2\varepsilon\|Z\| .
+    \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Let $w_1,\dots,w_D$ be an orthonormal basis of the range of $P$. Then
-    $(P\otimes\Id)Z(P\otimes\Id)=\sum_{i,j}\lvert w_i\rangle\langle w_j\rvert\otimes Z_{ij}$ with
-    $\lVert Z_{ij}\rVert\le\lVert Z\rVert$, a sum of $D^2$ products.
+    \uses{thm:regions_blocks}
+    Apply Theorem~\ref{thm:regions_blocks} to the functional
+    $K\mapsto F((W\otimes\Id)K(W^\dagger\otimes\Id))$
+    and $K=(W^\dagger\otimes\Id)Z(W\otimes\Id)$.
 \end{proof}
 
 \begin{theorem}[Trace norm from products]
     \label{thm:trace_norm_product_correlation}
-    \lean{Matrix.traceNorm_le_of_forall_kronecker}
+    \lean{Matrix.traceNorm_le_of_forall_kronecker, Matrix.traceNorm_le_of_forall_kronecker_testCost,
+        Matrix.traceNorm_le_of_forall_product_unitaries}
     \leanok
-    \uses{lem:product_functional_extension, def:trace_norm}
-    If $\lvert\tr(A(X\otimes Y))\rvert\le\varepsilon\lVert X\rVert\lVert Y\rVert$ for all operators
-    $X$ of $p$ and $Y$ of $q$, then $\lVert A\rVert_{\tr}\le(\dim p)^2\varepsilon$.
+    \uses{def:regions_test_cost, def:trace_norm}
+    If $|\tr(A(U\otimes V))|\le\varepsilon$ for all unitaries $U$ on $p$
+    and $V$ on $q$, then
+    \begin{align}
+        \|A\|_{\tr}\le L(\min(\dim p,\dim q))\,\varepsilon
+            \le(\dim p)^2\varepsilon .
+    \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:product_functional_extension, thm:trace_norm_variational}
-    Apply Lemma~\ref{lem:product_functional_extension} with $P=\Id$ to the unitary at which the
-    trace norm is attained.
+    \uses{thm:regions_blocks, thm:regions_average_unitaries, thm:trace_norm_variational}
+    Extend the bound to products of contractions and apply
+    Theorem~\ref{thm:regions_blocks} to a unitary attaining the trace norm.
 \end{proof}
+
+\input{chapter/ch15_product_tests}
+
+\subsection{Expectation differences on a pair of regions}
 
 \begin{theorem}[Two vectors that agree on products]
     \label{thm:regions_agree_on_products}
     \lean{ManyBody.norm_inner_sub_inner_le_of_product, ManyBody.placePair,
+        ManyBody.norm_inner_sub_inner_le_of_product_testCost,
         ManyBody.norm_inner_sub_inner_conj_projection_le}
     \leanok
     \uses{lem:product_functional_extension, def:sites-regional-state, lem:sites-regional-union}
@@ -138,7 +155,7 @@ In the pictures time runs upwards for operators on a vector, and to the right in
     with $\tr((\Id-P_0)\rho_P)\le\tau$. Then for every $Z$ supported on $P\cup Q$
     \[
         \lvert\langle\psi,Z\psi\rangle-\langle\varphi,Z\varphi\rangle\rvert
-        \le\bigl(D^2\varepsilon+4\sqrt\tau\bigr)\lVert Z\rVert.
+        \le\bigl(L(\min(D,\dim Q))\varepsilon+4\sqrt\tau\bigr)\lVert Z\rVert.
     \]
 \end{theorem}
 \begin{proof}\leanok
@@ -160,6 +177,8 @@ In the pictures time runs upwards for operators on a vector, and to the right in
     \uses{thm:regions_agree_on_products, thm:nearby_unitary_outside_region}
     Combine the two theorems.
 \end{proof}
+
+\input{chapter/ch15_spectral_recovery}
 
 \section{Operators near two far regions}
 \label{sec:region_correlations_factorization}
@@ -193,35 +212,92 @@ In the pictures time runs upwards for operators on a vector, and to the right in
 \begin{lemma}[Isometries with nearly product output]
     \label{lem:isometry_product_output}
     \lean{Matrix.exists_unit_vector_le_re_trace_of_isometry_conj,
-        Matrix.PosSemidef.exists_star_dotProduct_mulVec_eq_norm}
+        Matrix.PosSemidef.exists_star_dotProduct_mulVec_eq_norm,
+        Matrix.exists_effect_of_unit_vector, Matrix.exists_unit_vector_le_re_trace_of_effect}
     \leanok
-    Let $S$ be an isometry from $b$ to $k\otimes b$, let $\rho_b$ be a matrix with
-    $\langle v,\rho_bv\rangle=p>0$ for a unit vector $v$, and let $\sigma_b$ be a state with
-    $\lVert\sigma_b\rVert\le p$. Suppose that
-    $\lvert\tr(ZS\rho_bS^\dagger)-\tr(Z(\mu\otimes\sigma_b))\rvert\le\delta\lVert Z\rVert$ for all
-    $Z$, where $\mu$ is positive semidefinite. Then there is a unit vector $\alpha$ of $k$ with
-    \[
-        \operatorname{Re}\tr\bigl((\lvert\alpha\rangle\langle\alpha\rvert\otimes\Id)
-        S\rho_bS^\dagger\bigr)\ge1-\delta\Bigl(1+\frac1p\Bigr).
-    \]
+    Let $S:b\to k\otimes b$ be an isometry, $\mu\ge0$,
+    $\tr\sigma_b=1$ and $\|S\rho_b S^\dagger-\mu\otimes\sigma_b\|_{\tr}\le\delta$.
+    Suppose $p>0$ and an effect $0\le E\le\Id$ satisfies
+    \begin{align}
+        (\tr E)\|\sigma_b\| &\le p, &
+        \operatorname{Re}\tr(E\rho_b)&\ge p-s .
+        \label{eq:regions_mass}
+    \end{align}
+    There is a unit vector $\alpha$ of $k$ such that, writing
+    $P_\alpha=|\alpha\rangle\langle\alpha|\otimes\Id$,
+    \begin{align}
+        \operatorname{Re}\tr(P_\alpha S\rho_bS^\dagger)
+        &\ge 1-\frac{\delta\max(1,p)+s}{p}.
+    \end{align}
+    For $\langle v,\rho_b v\rangle=p$ and $\|\sigma_b\|\le p$ take
+    $E=|v\rangle\langle v|$ and $s=0$.
 \end{lemma}
 \begin{proof}\leanok
-    Test with $Z=S\lvert v\rangle\langle v\rvert S^\dagger$. Its pairing with $S\rho_bS^\dagger$ is
-    $p$, and its pairing with $\mu\otimes\sigma_b$ is at most $\lVert\mu\rVert p$. Hence
-    $\lVert\mu\rVert\ge1-\delta/p$. Let $\alpha$ be a unit vector with
-    $\langle\alpha,\mu\alpha\rangle=\lVert\mu\rVert$, and test with
-    $Z=\lvert\alpha\rangle\langle\alpha\rvert\otimes\Id$.
+    Take a top eigenvector $\alpha$ of $\mu$. With $Z=SES^\dagger$,
+    \begin{align}
+        \operatorname{Re}\tr(Z(\mu\otimes\sigma_b))
+        &\le(\tr E)\|\mu\|\|\sigma_b\|
+            \le p\tr(P_\alpha(\mu\otimes\sigma_b)).
+    \end{align}
+    Test the difference once against $Z-pP_\alpha$, whose spectrum
+    lies in $[-p,1]$.
+\end{proof}
+
+\begin{definition}[Error from normalizing a slice]
+    \label{def:regions_rank_one_error}
+    \lean{Matrix.rankOneError, Matrix.rankOneError_le}
+    \leanok
+    For a deficit $z\ge0$ put
+    $R(z)=\min\{(5\sqrt5-9)z/2,z+z^2/4\}\le 11z/10$.
+\end{definition}
+
+\begin{theorem}[Rank-one approximation from a single vector]
+    \label{thm:regions_slice}
+    \lean{Matrix.re_trace_sub_smul_vecMulVec_le, Matrix.vecMul_norm_sq_le_one_of_trace_one,
+        Matrix.re_trace_sub_vecMulVec_le_five_fourths, Matrix.re_trace_sub_vecMulVec_le,
+        Matrix.re_trace_sub_normalized_vecMulVec_le}
+    \leanok
+    \uses{def:regions_rank_one_error}
+    Let $\|\Theta\|_F=\|\alpha\|=1$, where $F$ denotes the Frobenius norm,
+    $\beta=\alpha^\dagger\Theta$, $q=\|\beta\|^2\le1$, and
+    $\gamma=\Theta\beta^\dagger$. For $t\ge0$, $tq\le2$,
+    \begin{align}
+        \|\Theta-t\gamma\beta\|_F^2\le 1-q+q(1-tq)^2 .
+    \end{align}
+    For $t=1$ this is at most $5(1-q)/4$.
+    For $t=1/\sqrt q$ (zero when $q=0$) it is at most $R(z)$ whenever $1-q\le z$.
+\end{theorem}
+\begin{proof}\leanok
+    The square equals $1-t(2-tq)\|\gamma\|^2$ and $\|\gamma\|\ge
+    |\alpha^\dagger\gamma|=q$. For $x=\sqrt q$, use $x/(1+x)\le1/2$ and
+    \begin{align}
+        \tfrac{5\sqrt5-11}{2}(1+x)-x^2(1-x)
+        =\bigl(x-\tfrac{\sqrt5-1}{2}\bigr)^2(x+\sqrt5-2)\ge0 .
+    \end{align}
+\end{proof}
+
+\begin{theorem}[Norm of a slice]
+    \label{thm:regions_row_slice}
+    \lean{Matrix.rowReshape, Matrix.rowSlice, Matrix.norm_rowSlice_le, Matrix.norm_rowSlice_le_one}
+    \leanok
+    Reshape the operator $M$ on $a\otimes b$ as
+    $S_{(i,j,k),l}=M_{(i,k),(j,l)}$. Its slice along $u$ in $a\otimes a$
+    satisfies $\|(u^\dagger\otimes\Id)S\|\le\|u\|\|S\|$.
+\end{theorem}
+\begin{proof}\leanok
+    The Gram matrix of $u^\dagger\otimes\Id$ on the output is $\|u\|^2\Id$.
 \end{proof}
 
 \begin{theorem}[A unitary that factors through a third system]
     \label{thm:unitary_through_third_system}
-    \lean{Matrix.exists_contractions_re_trace_sub_kronecker_le, Matrix.factorizationDefect}
+    \lean{Matrix.exists_contractions_re_trace_sub_kronecker_le, Matrix.factorizationDefect,
+        Matrix.exists_contractions_re_trace_sub_kronecker_le_of_effect}
     \leanok
-    \uses{lem:isometry_product_output}
+    \uses{lem:isometry_product_output, def:regions_rank_one_error}
     Let $W$ be an isometry of $a\otimes b$, and let $X$ and $Y$ be contractions of $a\otimes c$ and of
     $c\otimes b$. Let $\rho_a$, $\rho_b$, $\rho_c$ and $\sigma_b$ be states, let $\sigma_c$ be positive
-    semidefinite, and suppose that $\langle v,\rho_bv\rangle=p>0$ for a unit vector $v$ and
-    $\lVert\sigma_b\rVert\le p$. Let $\varepsilon,\varepsilon'\ge0$, and suppose that
+    semidefinite. Suppose an effect satisfies~(\ref{eq:regions_mass}) for $p>0$.
+    Let $\varepsilon,\varepsilon'\ge0$, and suppose that
     \begin{align*}
         \tr\bigl((\rho_a\otimes\rho_b\otimes\rho_c)(W-XY)^\dagger(W-XY)\bigr) & \le\varepsilon^2, \\
         \bigl\lvert\tr\bigl((\rho_c\otimes\rho_b)Y^\dagger ZY\bigr)
@@ -231,7 +307,7 @@ In the pictures time runs upwards for operators on a vector, and to the right in
     Then there are contractions $A$ of $a$ and $B$ of $b$ with
     \[
         \operatorname{Re}\tr\bigl((\rho_a\otimes\rho_b)(W-A\otimes B)^\dagger(W-A\otimes B)\bigr)
-        \le2(2\varepsilon+\varepsilon')\Bigl(1+\frac1p\Bigr).
+        \le R\left(\frac{(2\varepsilon+\varepsilon')\max(1,p)+s}{p}\right).
     \]
     The assumption and the conclusion are, in the states given above,
     \begin{tnmath}
@@ -240,14 +316,13 @@ In the pictures time runs upwards for operators on a vector, and to the right in
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:isometry_through_third_system, lem:isometry_product_output,
-        thm:state_weighted_cauchy_schwarz}
-    Purify $\rho_a$ on $a\otimes a'$, and let $S$ from $b$ to $(a\otimes a')\otimes b$ adjoin it and apply
-    $W$. Replacing $W$ by $XY$ costs $\varepsilon$ in $\rho_c\otimes\rho_b$, so by
-    Lemma~\ref{lem:isometry_through_third_system} $S\rho_bS^\dagger$ is within $2\varepsilon+\varepsilon'$ of
-    some $\mu\otimes\sigma_b$, and by Lemma~\ref{lem:isometry_product_output} has a large overlap with a unit
-    vector $\alpha$ of $a\otimes a'$. So $W(\sqrt{\rho_a}\otimes\sqrt{\rho_b})$, as a matrix from $b$ to $a$,
-    is close to $\lvert\alpha\rangle\langle\beta\rvert$, with $\langle\beta\rvert$ its product with
-    $\langle\alpha\rvert$. Take $B=\langle\alpha\rvert S$, and $A$ likewise from $\beta$.
+        thm:regions_row_slice, thm:regions_slice}
+    Purify $\rho_a$ and apply $W$ to get an isometry
+    $S:b\to(a\otimes a')\otimes b$. The two lemmas give a vector $\alpha$
+    with deficit at most $((2\varepsilon+\varepsilon')\max(1,p)+s)/p$.
+    Reshape $W(\sqrt{\rho_a}\otimes\sqrt{\rho_b})$ from $b\otimes b'$ to
+    $a\otimes a'$ and use Theorem~\ref{thm:regions_slice}. Slicing by
+    $\alpha$ and the normalized opposite vector gives two contractions.
 \end{proof}
 
 \begin{definition}[Small correlations]
@@ -263,30 +338,79 @@ In the pictures time runs upwards for operators on a vector, and to the right in
     for all $A$ supported on $P$ and $B$ supported on $Q$.
 \end{definition}
 
-\begin{theorem}[Operators near two far regions are products]
-    \label{thm:far_regions_factorization}
-    \lean{ManyBody.exists_contractions_norm_sub_sq_le}
+\begin{theorem}[Trace distance from a product of marginals]
+    \label{thm:regions_pair_state}
+    \lean{ManyBody.pairState, ManyBody.trace_pairState_mul, ManyBody.traceNorm_pairState_sub_le}
     \leanok
-    \uses{def:has_correlations_le, def:sites-regional-state}
-    Let $a$, $b$ and $c$ be disjoint regions with at most $D$ configurations each. Let $\psi$ and
-    $\varphi$ be unit vectors such that $\psi$ has correlations at most $\eta\le1$ between $a$ and
-    $b$, between $a\cup b$ and $c$, and between $c$ and $b$, and $\varphi$ has correlations at most
-    $\eta$ between $c$ and $b$. Suppose that the state of $\varphi$ on $b$ has at most the norm of the
-    state $\rho_b$ of $\psi$ on $b$. Let $W$ be a unitary supported on $a\cup b$, and let $X$ and $Y$
-    be contractions supported on $a\cup c$ and on $c\cup b$ with
-    $\lVert W\psi-XY\psi\rVert\le\varepsilon$ and $\lVert Y\psi-\varphi\rVert\le\varepsilon$. Then
-    there are contractions $A$ supported on $a$ and $B$ supported on $b$ with
-    \[
-        \lVert W\psi-AB\psi\rVert^2
-        \le\bigl(8\varepsilon+20D^2\sqrt\eta\bigr)\Bigl(1+\frac1{\lVert\rho_b\rVert}\Bigr).
-    \]
+    \uses{def:has_correlations_le, def:regions_test_cost, def:sites-regional-state}
+    For disjoint $P,Q$ write $\rho_{PQ}$ for the state on $P\cup Q$ in
+    product coordinates. With correlations at most $\eta\ge0$,
+    \begin{align}
+        \Delta_\psi(P,Q):=\|\rho_{PQ}-\rho_P\otimes\rho_Q\|_{\tr}
+        \le L(\min(\dim P,\dim Q))\eta .
+    \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:unitary_through_third_system, thm:trace_norm_product_correlation,
-        lem:sites-regional-union}
-    By Theorem~\ref{thm:trace_norm_product_correlation} the state of $\psi$ on $a\cup b\cup c$ is within
-    $2D^4\eta$ of $\rho_a\otimes\rho_b\otimes\rho_c$ in trace norm, and those of $\psi$ and $\varphi$ on
-    $c\cup b$ within $D^2\eta$ of products. Use Theorem~\ref{thm:unitary_through_third_system} with
-    $\sigma_c$, $\sigma_b$ from $\varphi$, $\varepsilon+3D^2\sqrt\eta$ for $\varepsilon$ and
-    $2\varepsilon+2D^2\eta$ for $\varepsilon'$, and return to $\psi$.
+    \uses{thm:trace_norm_product_correlation, lem:sites-regional-expectations}
+    The trace against $A\otimes B$ equals the expectation of the
+    two placed operators. Apply Theorem~\ref{thm:trace_norm_product_correlation}.
+\end{proof}
+
+\begin{theorem}[Factorization with four trace errors]
+    \label{thm:regions_four_errors}
+    \lean{ManyBody.exists_contractions_norm_sub_sq_le_of_effect}
+    \leanok
+    \uses{thm:regions_pair_state, lem:isometry_product_output, def:regions_rank_one_error}
+    Let $a,b,c$ be disjoint regions, $\psi,\varphi$ unit vectors with
+    marginals $\rho,\sigma$ respectively, and let $W$ be a unitary on
+    $a\cup b$. Suppose contractions $X,Y$ on $a\cup c,c\cup b$ satisfy
+    $\|W\psi-XY\psi\|,\|Y\psi-\varphi\|\le\varepsilon$.
+    Let $\delta_1,\ldots,\delta_4$ bound respectively
+    $\Delta_\psi(a,b)$, $\Delta_\psi(a\cup b,c)$,
+    $\Delta_\psi(c,b)$ and $\Delta_\varphi(c,b)$.
+    For an effect satisfying~(\ref{eq:regions_mass}) there are
+    contractions $A,B$ on $a,b$ with
+    \begin{align}
+        \|W\psi-AB\psi\|^2
+        &\le R\left(\frac{(2e+2\varepsilon+\delta_3+\delta_4)\max(1,p)+s}{p}\right)
+            +2\delta_1,\\
+        e&=\sqrt{\varepsilon^2+2(\delta_2+\delta_1)} .
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:unitary_through_third_system, lem:sites-regional-union}
+    The input is within $\delta_2+\delta_1$ of the triple product.
+    For either defect $F=W-XY,W-AB$ use
+    $\|F^\dagger F-2\Id\|\le2$ against a traceless difference.
+    Apply Theorem~\ref{thm:unitary_through_third_system}
+    with errors $e$ and $2\varepsilon+\delta_3+\delta_4$.
+\end{proof}
+
+\begin{theorem}[Operators near two far regions are products]
+    \label{thm:far_regions_factorization}
+    \lean{ManyBody.exists_contractions_norm_sub_sq_le,
+        ManyBody.exists_contractions_norm_sub_sq_le_of_mass,
+        ManyBody.exists_contractions_norm_sub_sq_le_sqrt_dim,
+        ManyBody.exists_contractions_norm_sub_sq_le_flat}
+    \leanok
+    \uses{thm:regions_four_errors, def:has_correlations_le}
+    In Theorem~\ref{thm:regions_four_errors} assume correlations at
+    most $\eta$ on each of the four cuts, $\dim a,\dim c\le D$ and
+    $0<p\le1$, $s=0$ in~(\ref{eq:regions_mass}). Then the contractions
+    can be chosen with
+    \begin{align}
+        \|W\psi-AB\psi\|^2
+        \le\min\left\{1,\frac{22\varepsilon/5+(15/2)\sqrt{D\eta}}p\right\}.
+    \end{align}
+    If $\|\sigma_b\|\le\|\rho_b\|$, one may take $p=\|\rho_b\|$.
+    If also $\tr(\rho_b^2)=\|\rho_b\|$, one may take $p=1$.
+    No bound on $\dim b$ is needed.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_four_errors, thm:regions_pair_state}
+    Each $\delta_i\le2D\eta$. Use $R(z)\le11z/10$ and
+    $e\le\varepsilon+\sqrt{8D\eta}$. If the claimed fraction is
+    below one, $\sqrt{D\eta}<2/15$ absorbs the quadratic term.
+    Otherwise take $A=B=0$. Test a top eigenvector or the effect
+    $\rho_b/\|\rho_b\|$ in the flat case.
 \end{proof}

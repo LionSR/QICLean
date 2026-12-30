@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Algebra.PartialTrace
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
@@ -25,11 +26,17 @@ Let `S` be an isometry from `b` to `k ⊗ b`, and suppose that `S ρ_b Sᴴ` is 
 is close to a product when `S` factors as `X Y` through a third system `c`, where `X` does not act
 on `b` and `Y` maps the state of `c ⊗ b` close to a product.
 
+More generally an effect `E` on the input with mass at least `p - s` and
+`Tr(E) ‖σ_b‖ ≤ p` suffices. The difference of two positive tests has norm at most
+`max 1 p`. This keeps the two errors together and permits the use of an entire
+spectral subspace even if every single eigenvalue is small.
+
 ## Main results
 
 * `Matrix.PosSemidef.exists_star_dotProduct_mulVec_eq_norm`: the norm is attained at a unit vector.
 * `Matrix.norm_trace_mul_isometry_conj_sub_le_of_product_output`: the output is nearly a product.
-* `Matrix.exists_unit_vector_le_re_trace_of_isometry_conj`: its factor on `k` is nearly pure.
+* `Matrix.exists_unit_vector_le_re_trace_of_effect`: its factor on `k` is nearly pure.
+* `Matrix.exists_unit_vector_le_re_trace_of_isometry_conj`: the unit-vector specialization.
 -/
 
 @[expose] public section
@@ -181,6 +188,80 @@ theorem norm_trace_mul_isometry_conj_sub_le_of_product_output {S : Matrix (k × 
     _ ≤ 2 * ε * ‖Z‖ + ε' * ‖Z‖ := add_le_add (e1.trans (by gcongr)) (e2.trans (by gcongr))
     _ = _ := by ring
 
+/-- A unit vector is a rank-one effect with the same expectation. -/
+theorem exists_effect_of_unit_vector {v : b → ℂ} (hv : star v ⬝ᵥ v = 1)
+    (ρ : Matrix b b ℂ) :
+    ∃ E : Matrix b b ℂ, E.PosSemidef ∧ ‖E‖ ≤ 1 ∧ E.trace.re = 1 ∧
+      (E * ρ).trace = star v ⬝ᵥ ρ *ᵥ v := by
+  refine ⟨_, posSemidef_vecMulVec_self_star v, norm_vecMulVec_self_star_le_one hv, ?_, ?_⟩
+  · rw [trace_vecMulVec, dotProduct_comm, hv, Complex.one_re]
+  · rw [trace_mul_comm, mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
+
+/-- **Purity from an arbitrary effect.** An effect `E` retains at
+least `p - s` of the input and has expectation at most `p` against
+any state of norm at most `‖σb‖`. Test the difference of the lifted
+effect and the top-eigenvector projection multiplied by `p`. The
+single test has norm at most `max 1 p`, saving the additive `δ` of
+two separate tests when `p ≤ 1`. -/
+theorem exists_unit_vector_le_re_trace_of_effect {S : Matrix (k × b) b ℂ}
+    (hS : Sᴴ * S = 1) {ρb σb : Matrix b b ℂ} {μ : Matrix k k ℂ} (hμ0 : μ.PosSemidef)
+    (hσb1 : σb.trace = 1) {p δ s : ℝ} (hp : 0 < p) (hδ : 0 ≤ δ)
+    {E : Matrix b b ℂ} (hE : E.PosSemidef) (hE1 : ‖E‖ ≤ 1)
+    (hσp : E.trace.re * ‖σb‖ ≤ p) (he : p - s ≤ (E * ρb).trace.re)
+    (key : ∀ Z : Matrix (k × b) (k × b) ℂ,
+      ‖(Z * (S * ρb * Sᴴ)).trace - (Z * (μ ⊗ₖ σb)).trace‖ ≤ δ * ‖Z‖) :
+    ∃ α : k → ℂ, star α ⬝ᵥ α = 1 ∧ 1 - (δ * max 1 p + s) / p ≤
+      ((vecMulVec α (star α) ⊗ₖ (1 : Matrix b b ℂ)) * (S * ρb * Sᴴ)).trace.re := by
+  have hbne : Nonempty b := by
+    by_contra! h
+    simp [Matrix.trace] at hσb1
+  have hkne : Nonempty k := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    have := congrArg trace hS
+    rw [Subsingleton.elim S 0, Matrix.mul_zero, trace_zero, trace_one] at this
+    exact Fintype.card_ne_zero (α := b) (by exact_mod_cast this.symm)
+  obtain ⟨α, hα, hαμ⟩ := hμ0.exists_star_dotProduct_mulVec_eq_norm
+  let Z := S * E * Sᴴ
+  let P := vecMulVec α (star α) ⊗ₖ (1 : Matrix b b ℂ)
+  have hZ0 : Z.PosSemidef := hE.mul_mul_conjTranspose_same S
+  have hP0 : P.PosSemidef := (posSemidef_vecMulVec_self_star α).kronecker PosSemidef.one
+  have hZn : ‖Z‖ ≤ 1 := by
+    have hS1 := IsIsometry.l2_opNorm_le_one hS
+    exact l2_opNorm_mul_le_one _ _ (l2_opNorm_mul_le_one _ _ hS1 hE1)
+      (by rwa [l2_opNorm_conjTranspose])
+  have hPn : ‖P‖ ≤ 1 :=
+    (l2_opNorm_kronecker_one_le _).trans (norm_vecMulVec_self_star_le_one hα)
+  have htest : ‖Z - p • P‖ ≤ max 1 p := by
+    refine (CStarAlgebra.norm_sub_le_max_of_nonneg hZ0.nonneg
+      (smul_nonneg hp.le hP0.nonneg)).trans (max_le_max hZn ?_)
+    rw [norm_smul, Real.norm_of_nonneg hp.le]
+    exact mul_le_of_le_one_right hp.le hPn
+  have hZt : Z.trace = E.trace := by
+    unfold Z
+    rw [trace_mul_comm, ← Matrix.mul_assoc, hS, Matrix.one_mul]
+  have e1 : (Z * (S * ρb * Sᴴ)).trace = (E * ρb).trace := by
+    unfold Z
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Sᴴ, ← Matrix.mul_assoc Sᴴ, hS,
+      Matrix.one_mul, ← Matrix.mul_assoc, trace_mul_comm, ← Matrix.mul_assoc,
+      ← Matrix.mul_assoc, hS, Matrix.one_mul]
+  have e2 : (Z * (μ ⊗ₖ σb)).trace.re ≤ p * ‖μ‖ := by
+    refine (Complex.re_le_norm _).trans ((hZ0.norm_trace_mul_le _).trans ?_)
+    rw [hZt, l2_opNorm_kronecker, mul_comm ‖μ‖, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hσp (norm_nonneg _)
+  have e3 : (P * (μ ⊗ₖ σb)).trace = ‖μ‖ := by
+    unfold P
+    rw [← mul_kronecker_mul, Matrix.one_mul, trace_kronecker, hσb1, mul_one, trace_mul_comm,
+      mul_vecMulVec, trace_vecMulVec, dotProduct_comm, hαμ]
+  have htest' := (Complex.re_le_norm _).trans ((key (Z - p • P)).trans
+    (mul_le_mul_of_nonneg_left htest hδ))
+  simp only [Matrix.sub_mul, Matrix.smul_mul, trace_sub, trace_smul, e1, e3,
+    Complex.sub_re, Complex.smul_re, smul_eq_mul, Complex.ofReal_re] at htest'
+  refine ⟨α, hα, ?_⟩
+  rw [sub_le_comm, le_div_iff₀ hp]
+  unfold P at *
+  linarith
+
 /-- **An isometry with nearly product output has a nearly pure output factor.** Let `S` be an
 isometry from `b` to `k ⊗ b`, let `ρ_b` have the expectation `p > 0` in some unit vector, and let
 `σ_b` be a state of norm at most `p`. If `S ρ_b Sᴴ` is within `δ` of `μ ⊗ σ_b`, then it has overlap
@@ -193,65 +274,11 @@ theorem exists_unit_vector_le_re_trace_of_isometry_conj {S : Matrix (k × b) b �
       ‖(Z * (S * ρb * Sᴴ)).trace - (Z * (μ ⊗ₖ σb)).trace‖ ≤ δ * ‖Z‖) :
     ∃ α : k → ℂ, star α ⬝ᵥ α = 1 ∧ 1 - δ * (1 + 1 / p) ≤
       ((vecMulVec α (star α) ⊗ₖ (1 : Matrix b b ℂ)) * (S * ρb * Sᴴ)).trace.re := by
-  have hbne : Nonempty b := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    simp at hv
-  have hkne : Nonempty k := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    have := congrArg trace hS
-    rw [Subsingleton.elim S 0, Matrix.mul_zero, trace_zero, trace_one] at this
-    exact Fintype.card_ne_zero (α := b) (by exact_mod_cast this.symm)
-  obtain ⟨α, hα, hαμ⟩ := hμ0.exists_star_dotProduct_mulVec_eq_norm
-  -- the largest eigenvalue of `μ` is nearly one
-  have hμn : 1 - δ / p ≤ ‖μ‖ := by
-    set Z := S * vecMulVec v (star v) * Sᴴ with hZ
-    have hZ0 : Z.PosSemidef := (posSemidef_vecMulVec_self_star v).mul_mul_conjTranspose_same S
-    have hS1 : ‖S‖ ≤ 1 := IsIsometry.l2_opNorm_le_one hS
-    have hSv : ‖S * vecMulVec v (star v)‖ ≤ 1 :=
-      l2_opNorm_mul_le_one S _ hS1 (norm_vecMulVec_self_star_le_one hv)
-    have hS2 : ‖Sᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
-    have hZn : ‖Z‖ ≤ 1 := by
-      rw [hZ]
-      exact l2_opNorm_mul_le_one (S * vecMulVec v (star v)) Sᴴ hSv hS2
-    have hZt : Z.trace = 1 := by
-      have h : Sᴴ * (S * vecMulVec v (star v)) = vecMulVec v (star v) := by
-        rw [← Matrix.mul_assoc, hS, Matrix.one_mul]
-      rw [hZ, trace_mul_comm, h, trace_vecMulVec, dotProduct_comm, hv]
-    have e1 : (Z * (S * ρb * Sᴴ)).trace = p := by
-      have : Z * (S * ρb * Sᴴ) = S * (vecMulVec v (star v) * ρb) * Sᴴ := by
-        calc _ = S * vecMulVec v (star v) * (Sᴴ * S) * ρb * Sᴴ := by
-              simp only [hZ, Matrix.mul_assoc]
-          _ = _ := by rw [hS, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      rw [this, trace_mul_comm, ← Matrix.mul_assoc, hS, Matrix.one_mul, trace_mul_comm,
-        mul_vecMulVec, trace_vecMulVec, dotProduct_comm, hvp]
-    have e2 : ‖(Z * (μ ⊗ₖ σb)).trace‖ ≤ ‖μ‖ * p := by
-      refine (hZ0.norm_trace_mul_le _).trans ?_
-      rw [hZt, Complex.one_re, one_mul, l2_opNorm_kronecker]
-      gcongr
-    have e3 := key Z
-    rw [e1] at e3
-    have e4 : p ≤ δ + ‖μ‖ * p := by
-      have h5 := norm_sub_norm_le (p : ℂ) (Z * (μ ⊗ₖ σb)).trace
-      rw [Complex.norm_real, Real.norm_of_nonneg hp.le] at h5
-      have h6 : δ * ‖Z‖ ≤ δ := mul_le_of_le_one_right hδ hZn
-      linarith
-    rw [tsub_le_iff_right, ← sub_le_iff_le_add', le_div_iff₀ hp]
-    linarith
-  refine ⟨α, hα, ?_⟩
-  have e1 := key (vecMulVec α (star α) ⊗ₖ (1 : Matrix b b ℂ))
-  have e2 : ((vecMulVec α (star α) ⊗ₖ (1 : Matrix b b ℂ)) * (μ ⊗ₖ σb)).trace = ‖μ‖ := by
-    rw [← mul_kronecker_mul, Matrix.one_mul, trace_kronecker, hσb1, mul_one, trace_mul_comm,
-      mul_vecMulVec, trace_vecMulVec, dotProduct_comm, hαμ]
-  have e3 : ‖vecMulVec α (star α) ⊗ₖ (1 : Matrix b b ℂ)‖ ≤ 1 :=
-    (l2_opNorm_kronecker_one_le _).trans (norm_vecMulVec_self_star_le_one hα)
-  rw [e2] at e1
-  have e4 := (Complex.abs_re_le_norm _).trans e1
-  rw [Complex.sub_re, Complex.ofReal_re, abs_le] at e4
-  have e5 := mul_le_of_le_one_right hδ e3
-  have e6 : δ * (1 + 1 / p) = δ + δ / p := by ring
-  rw [e6]
-  linarith [e4.1]
+  obtain ⟨E, hE, hE1, hEt, hEv⟩ := exists_effect_of_unit_vector hv ρb
+  obtain ⟨α, hα, he⟩ := exists_unit_vector_le_re_trace_of_effect hS hμ0 hσb1 hp hδ hE hE1
+    (by rwa [hEt, one_mul]) (s := 0) (by rw [hEv, hvp, Complex.ofReal_re, sub_zero]) key
+  refine ⟨α, hα, le_trans (sub_le_sub_left ?_ _) he⟩
+  rw [add_zero, div_le_iff₀ hp, mul_assoc, add_mul, one_mul, one_div, inv_mul_cancel₀ hp.ne']
+  exact mul_le_mul_of_nonneg_left (max_le (by linarith) (by linarith)) hδ
 
 end Matrix

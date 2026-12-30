@@ -1,0 +1,198 @@
+\section{A bilinear bound for families of operators}
+\label{sec:regions_grothendieck}
+
+We use the complex matrix form of the noncommutative Grothendieck
+inequality of Pisier and Haagerup~\cite{Pisier1978Grothendieck,Haagerup1985Grothendieck}.
+We give a proof by a single interpolation of the best constant.
+For the matrix formulation and the use of fourth roots of unity,
+see~\cite[Eq.~(1.16) and Section~2]{Naor2014Rounding}.
+
+\begin{definition}[Row and column bounds]
+    \label{def:regions_row_column}
+    \lean{Matrix.Grothendieck.RowColumn, Matrix.Grothendieck.RowColumn.adjoint}
+    \leanok
+    For a finite family $X=(X_i)$ of square matrices, put
+    $C_X=\sum_i X_i^\dagger X_i$ and $R_X=\sum_i X_iX_i^\dagger$.
+    The row and column bounds at $c\ge0$ are $R_X,C_X\le c\Id$.
+    Taking adjoints exchanges the two bounds.
+\end{definition}
+
+\begin{theorem}[Consequences of the two bounds]
+    \label{thm:regions_row_column}
+    \lean{Matrix.Grothendieck.RowColumn.sum_norm_sq_le,
+        Matrix.Grothendieck.RowColumn.sq_add_sandwich_le}
+    \leanok
+    \uses{def:regions_row_column}
+    For $n$-dimensional matrices satisfying the row and column bounds at $c$,
+    \begin{align}
+        \sum_i\|X_i\|^2 &\le cn, &
+        C_X^2+\sum_i X_i^\dagger R_X X_i &\le 2c^2\Id .
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Use $\|X_i\|^2\le\tr(X_i^\dagger X_i)$ and bound each of
+    $C_X^2$ and $\sum_i X_i^\dagger R_X X_i$ by $c C_X$.
+\end{proof}
+
+\begin{definition}[Second and fourth moments]
+    \label{def:regions_phase}
+    \lean{Matrix.Grothendieck.PhaseMoments, Matrix.Grothendieck.PhaseMoments.star,
+        Matrix.Grothendieck.phase, Matrix.Grothendieck.phaseSum}
+    \leanok
+    For scalars $z_i$ on a finite sample space write $X(z)=\sum_i z_i X_i$.
+    We require the identities
+    \begin{align}
+        \mathbb E\,\overline z_i z_j &= \delta_{ij}, &
+        \mathbb E\,\overline z_i z_j\overline z_k z_l
+        &= \delta_{ij}\delta_{kl}+\delta_{il}\delta_{kj}
+            -\delta_{ij}\delta_{ik}\delta_{il}.
+    \end{align}
+    These are invariant under conjugation. We take
+    $z_j(\omega)=\mathrm i^{\omega_j}$ on $\{0,1,2,3\}^{I}$ with uniform weights.
+\end{definition}
+
+\begin{theorem}[Averaging over fourth roots of unity]
+    \label{thm:regions_phase}
+    \lean{Matrix.Grothendieck.phaseMoments, Matrix.Grothendieck.PhaseMoments.bilinear,
+        Matrix.Grothendieck.PhaseMoments.fourth_mul, Matrix.Grothendieck.PhaseMoments.fourth_mul_le,
+        Matrix.Grothendieck.PhaseMoments.fourth_mul_adjoint_le}
+    \leanok
+    \uses{def:regions_phase, def:regions_row_column}
+    The fourth roots satisfy the required identities. For any such moments
+    and any bilinear form $T$,
+    \begin{align}
+        \mathbb E\,T(X(\overline z),Y(z)) &= \sum_i T(X_i,Y_i),\\
+        \mathbb E\bigl(X(z)^\dagger X(z)\bigr)^2
+            +\sum_i (X_i^\dagger X_i)^2 &= C_X^2+\sum_i X_i^\dagger R_X X_i .
+    \end{align}
+    Under the bounds at $c$, the expected square of either Gram matrix
+    of $X(z)$ is at most $2c^2\Id$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_row_column}
+    Shifting an unpaired coordinate multiplies its monomial by
+    $\mathrm i$, $-\mathrm i$ or $-1$. In the fourth moment the two
+    pairings count the common diagonal twice. Apply the same calculation
+    to the adjoints.
+\end{proof}
+
+\begin{theorem}[Analytic family through a matrix]
+    \label{thm:regions_polar_strip}
+    \lean{Matrix.Grothendieck.exists_polar_strip}
+    \leanok
+    Each square matrix $A$ lies at $f_A(1/2)$ of an entire matrix
+    function bounded on $0\le\operatorname{Re}s\le1$. On the left edge
+    $\|f_A(s)\|\le1$. On the right edge
+    \begin{align}
+        f_A(s)^\dagger f_A(s)&=(A^\dagger A)^2, &
+        f_A(s)f_A(s)^\dagger&=(AA^\dagger)^2.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:unitary_polar_correction}
+    For $A=U|A|$ take $f_A(s)=U|A|^{2s}$ on the support and zero on
+    the kernel. Each positive singular value contributes
+    $\exp(2s\log\lambda)$.
+\end{proof}
+
+\begin{theorem}[Noncommutative Grothendieck inequality for matrices]
+    \label{thm:regions_grothendieck}
+    \lean{Matrix.Grothendieck.bilinear_le, Matrix.Grothendieck.bilinear_le_mul}
+    \leanok
+    \uses{def:regions_row_column}
+    Let $T$ be a complex bilinear form on two matrix algebras, with
+    $|T(A,B)|\le\varepsilon\|A\|\|B\|$ and $\varepsilon\ge0$.
+    If $X$ and $Y$ satisfy the row and column bounds at $c$, then
+    \begin{align}
+        \left|\sum_i T(X_i,Y_i)\right|\le2c\varepsilon .
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_polar_strip, thm:regions_phase, thm:regions_row_column}
+    Normalize to $\varepsilon=1$. The least uniform coefficient $K$ of
+    $c$ exists by the trace bound $K\le n+m$. Apply three lines to
+    \begin{align}
+        h(s)=\mathbb E\,T\bigl(f_{X(\overline z)}(s),f_{Y(z)}(s)\bigr).
+    \end{align}
+    The boundary bounds are $1$ and $2c^2K$ by the fourth moment.
+    Thus $|\sum_i T(X_i,Y_i)|=|h(1/2)|\le c\sqrt{2K}$.
+    Minimality gives $K\le\sqrt{2K}$.
+\end{proof}
+
+\begin{definition}[Dimension factor for product tests]
+    \label{def:regions_test_cost}
+    \lean{Matrix.Grothendieck.testCost, Matrix.Grothendieck.testCost_nonneg,
+        Matrix.Grothendieck.testCost_le_sq, Matrix.Grothendieck.testCost_le_two_mul}
+    \leanok
+    Put $L(d)=\min(d^2,2d)$. For $d\le D$ we have
+    $0\le L(d)\le D^2$ and $L(d)\le2D$.
+\end{definition}
+
+\begin{theorem}[Extension from matrix blocks]
+    \label{thm:regions_blocks}
+    \lean{Matrix.Grothendieck.rowColumn_matrix_units, Matrix.Grothendieck.rowColumn_blocks,
+        Matrix.Grothendieck.norm_map_le_left, Matrix.Grothendieck.norm_map_le}
+    \leanok
+    \uses{def:regions_row_column, def:regions_test_cost}
+    For a contraction $Z=\sum_{i,j=1}^n E_{ij}\otimes Z_{ij}$ on
+    $\mathbb C^n\otimes\mathbb C^m$, both the matrix units and the
+    blocks satisfy the row and column bounds at $n$.
+    For a linear functional with $|F(X\otimes Y)|\le\varepsilon\|X\|\|Y\|$,
+    $\varepsilon\ge0$, and arbitrary $Z$,
+    \begin{align}
+        |F(Z)|\le L(\min(n,m))\,\varepsilon\|Z\| .
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_grothendieck}
+    Sum diagonal blocks of $Z^\dagger Z,ZZ^\dagger\le\Id$.
+    Apply Theorem~\ref{thm:regions_grothendieck} with
+    $T(X,Y)=F(X\otimes Y)$, or sum the $n^2$ individual bounds.
+    Exchange factors and rescale.
+\end{proof}
+
+\begin{theorem}[Testing only on unitaries]
+    \label{thm:regions_average_unitaries}
+    \lean{Matrix.Grothendieck.exists_unitary_average, Matrix.Grothendieck.norm_map_of_unitaries,
+        Matrix.Grothendieck.norm_map_kronecker_le}
+    \leanok
+    Every square $X$ is $\tfrac12\|X\|(U+V)$ for unitaries $U,V$.
+    A bound $|F(U)|\le a$ on unitaries extends to $a\|X\|$ for a
+    linear functional. A bound $\varepsilon$ on all products of two
+    unitaries extends to $\varepsilon\|X\|\|Y\|$ on $X\otimes Y$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:unitary_polar_correction}
+    For nonzero $X$ write $X/\|X\|=WH$ in polar form.
+    Use $W(H\pm\mathrm i\sqrt{\Id-H^2})$ and apply the average
+    separately to both factors.
+\end{proof}
+
+\begin{definition}[Products of unitaries]
+    \label{def:regions_unitary_products}
+    \lean{Matrix.Grothendieck.unitaryProducts, Matrix.Grothendieck.isCompact_unitaryProducts}
+    \leanok
+    Write $\mathcal U_{n,m}=\{U\otimes V: U\in U(n),V\in U(m)\}$,
+    a compact set by continuity.
+\end{definition}
+
+\begin{theorem}[Convex decomposition into products]
+    \label{thm:regions_unitary_products}
+    \lean{Matrix.Grothendieck.exists_unitary_test,
+        Matrix.Grothendieck.exists_mem_convexHull_unitaryProducts}
+    \leanok
+    \uses{def:regions_unitary_products, def:regions_test_cost}
+    For $d=\min(n,m)$ every linear functional $F$ admits
+    $T\in\mathcal U_{n,m}$ with
+    $|F(Z)|\le L(d)\|Z\|\operatorname{Re}F(T)$ simultaneously for all $Z$.
+    Consequently
+    \begin{align}
+        Z \in L(d)\|Z\|\,\operatorname{conv}(\mathcal U_{n,m}).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_average_unitaries, thm:regions_blocks}
+    Choose a maximizer of $|F|$ on products and adjust its phase.
+    A separating real functional for the compact convex set would
+    contradict the first assertion applied to its complex extension.
+\end{proof}

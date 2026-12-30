@@ -33,8 +33,10 @@ and `B` are the parts of `W` along the two vectors of this rank-one matrix.
 
 ## Main results
 
-* `Matrix.re_trace_sub_vecMulVec_le`: replacing a matrix by a matrix of rank one.
-* `Matrix.exists_contractions_re_trace_sub_kronecker_le`: the factorization.
+* `Matrix.re_trace_sub_smul_vecMulVec_le` controls the rank-one residual at arbitrary scale.
+* `Matrix.re_trace_sub_normalized_vecMulVec_le` normalizes one slice, with squared error
+  at most `rankOneError d ≤ 11d/10` for overlap deficit `d`.
+* `Matrix.exists_contractions_re_trace_sub_kronecker_le_of_effect` gives the factorization.
 
 ## References
 
@@ -56,19 +58,18 @@ section Truncation
 
 variable {P Q : Type*} [Fintype P] [Fintype Q]
 
-/-- **Replacing a matrix by a rank-one matrix.** Let `Θ` have square sum one and let `α` be a unit
-vector. With `β = αᴴ Θ` the matrix `Θ βᴴ β` of rank one differs from `Θ` by at most
-`2 (1 - ‖β‖²)` in square sum. -/
-theorem re_trace_sub_vecMulVec_le {Θ : Matrix P Q ℂ} (hΘ : (Θᴴ * Θ).trace = 1) {α : P → ℂ}
-    (hα : star α ⬝ᵥ α = 1) {q : ℝ} (hq : (star α ᵥ* Θ) ⬝ᵥ star (star α ᵥ* Θ) = q) :
-    ((Θ - vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))ᴴ *
-      (Θ - vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))).trace.re ≤ 2 * (1 - q) := by
+/-- Squared Hilbert--Schmidt error of a scaled rank-one approximation.
+Writing `β = αᴴ Θ` and `q = ‖β‖²`, the excess over the one-sided projection
+error `1 - q` is at most `q (1 - t q)²`. -/
+theorem re_trace_sub_smul_vecMulVec_le {Θ : Matrix P Q ℂ} (hΘ : (Θᴴ * Θ).trace = 1) {α : P → ℂ}
+    (hα : star α ⬝ᵥ α = 1) {q : ℝ} (hq : (star α ᵥ* Θ) ⬝ᵥ star (star α ᵥ* Θ) = q)
+    {t : ℝ} (ht : 0 ≤ t) (htq : t * q ≤ 2) :
+    ((Θ - t • vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))ᴴ *
+      (Θ - t • vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))).trace.re ≤
+      1 - q + q * (1 - t * q) ^ 2 := by
   classical
   set β := star α ᵥ* Θ with hβ
   set γ := Θ *ᵥ star β with hγ
-  have hq0 : 0 ≤ q := by
-    have h : (0 : ℂ) ≤ q := by rw [← hq]; exact dotProduct_self_star_nonneg β
-    exact_mod_cast h
   have hαγ : star α ⬝ᵥ γ = q := by rw [hγ, dotProduct_mulVec, ← hβ, hq]
   set r := (star γ ⬝ᵥ γ).re with hr
   have hrγ : star γ ⬝ᵥ γ = r := by
@@ -87,21 +88,6 @@ theorem re_trace_sub_vecMulVec_le {Θ : Matrix P Q ℂ} (hΘ : (Θᴴ * Θ).trac
     rw [h1] at h
     have : 0 ≤ r - q ^ 2 := by exact_mod_cast h
     linarith
-  have hq1 : q ≤ 1 := by
-    have h := (posSemidef_conjTranspose_mul_self (Θ - vecMulVec α β)).trace_nonneg
-    have h4 : (Θᴴ * vecMulVec α β).trace = q := by
-      rw [mul_vecMulVec, trace_vecMulVec, ← hq, hβ, dotProduct_comm, star_vecMul, star_star]
-    have h5 : ((vecMulVec α β)ᴴ * Θ).trace = q := by
-      have := congrArg star h4
-      rwa [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose, Complex.star_def,
-        Complex.conj_ofReal] at this
-    have h6 : ((vecMulVec α β)ᴴ * vecMulVec α β).trace = q := by
-      rw [conjTranspose_vecMulVec, vecMulVec_mul_vecMulVec, hα, one_smul, trace_vecMulVec,
-        dotProduct_comm, hq]
-    rw [conjTranspose_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, trace_sub, trace_sub,
-      trace_sub, hΘ, h4, h5, h6, sub_self, sub_zero] at h
-    have : (0 : ℝ) ≤ 1 - q := by exact_mod_cast h
-    linarith
   have h1 : (Θᴴ * vecMulVec γ β).trace = r := by
     have h : star γ = β ᵥ* Θᴴ := by rw [hγ, star_mulVec, star_star]
     rw [mul_vecMulVec, trace_vecMulVec, ← hrγ, h, ← dotProduct_mulVec, dotProduct_comm]
@@ -112,11 +98,109 @@ theorem re_trace_sub_vecMulVec_le {Θ : Matrix P Q ℂ} (hΘ : (Θᴴ * Θ).trac
   have h3 : ((vecMulVec γ β)ᴴ * vecMulVec γ β).trace = r * q := by
     rw [conjTranspose_vecMulVec, vecMulVec_mul_vecMulVec, trace_vecMulVec, hrγ,
       dotProduct_smul, dotProduct_comm, hq, smul_eq_mul]
+  rw [conjTranspose_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub,
+    conjTranspose_smul, star_trivial, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mul,
+    Matrix.mul_smul, trace_sub, trace_sub, trace_sub, trace_smul, trace_smul, trace_smul,
+    trace_smul, hΘ, h1, h2, h3, ← Complex.ofReal_mul]
+  simp only [Complex.sub_re, Complex.one_re, Complex.ofReal_re, Complex.smul_re, smul_eq_mul]
+  have hmul := mul_le_mul_of_nonneg_left hqr (mul_nonneg ht (sub_nonneg.mpr htq))
+  linarith
+
+/-- The squared norm of a row obtained by contracting a matrix
+of Hilbert--Schmidt norm one against a unit vector is at most one. -/
+theorem vecMul_norm_sq_le_one_of_trace_one {Θ : Matrix P Q ℂ} (hΘ : (Θᴴ * Θ).trace = 1)
+    {α : P → ℂ} (hα : star α ⬝ᵥ α = 1) {q : ℝ}
+    (hq : (star α ᵥ* Θ) ⬝ᵥ star (star α ᵥ* Θ) = q) : q ≤ 1 := by
+  classical
+  set β := star α ᵥ* Θ with hβ
+  have h := (posSemidef_conjTranspose_mul_self (Θ - vecMulVec α β)).trace_nonneg
+  have h4 : (Θᴴ * vecMulVec α β).trace = q := by
+    rw [mul_vecMulVec, trace_vecMulVec, ← hq, hβ, dotProduct_comm, star_vecMul, star_star]
+  have h5 : ((vecMulVec α β)ᴴ * Θ).trace = q := by
+    have := congrArg star h4
+    rwa [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose, Complex.star_def,
+      Complex.conj_ofReal] at this
+  have h6 : ((vecMulVec α β)ᴴ * vecMulVec α β).trace = q := by
+    rw [conjTranspose_vecMulVec, vecMulVec_mul_vecMulVec, hα, one_smul, trace_vecMulVec,
+      dotProduct_comm, hq]
   rw [conjTranspose_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, trace_sub, trace_sub,
-    trace_sub, hΘ, h1, h2, h3, ← Complex.ofReal_mul]
-  simp only [Complex.sub_re, Complex.one_re, Complex.ofReal_re]
-  nlinarith [mul_nonneg hq0 (sub_nonneg.2 hq1), mul_le_mul_of_nonneg_right hqr
-    (by linarith : 0 ≤ 2 - q)]
+    trace_sub, hΘ, h4, h5, h6, sub_self, sub_zero] at h
+  have : (0 : ℝ) ≤ 1 - q := by exact_mod_cast h
+  linarith
+
+/-- The unscaled rank-one approximation loses at most a factor `5/4`. -/
+theorem re_trace_sub_vecMulVec_le_five_fourths {Θ : Matrix P Q ℂ}
+    (hΘ : (Θᴴ * Θ).trace = 1) {α : P → ℂ}
+    (hα : star α ⬝ᵥ α = 1) {q : ℝ} (hq : (star α ᵥ* Θ) ⬝ᵥ star (star α ᵥ* Θ) = q) :
+    ((Θ - vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))ᴴ *
+      (Θ - vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))).trace.re ≤ 5 / 4 * (1 - q) := by
+  have hq1 := vecMul_norm_sq_le_one_of_trace_one hΘ hα hq
+  have he := re_trace_sub_smul_vecMulVec_le hΘ hα hq (t := 1) zero_le_one (by linarith)
+  rw [one_smul] at he
+  refine he.trans ?_
+  nlinarith [mul_nonneg (sub_nonneg.mpr hq1) (sq_nonneg (q - 1 / 2))]
+
+/-- **Replacing a matrix by a rank-one matrix.** Let `Θ` have square sum one and let `α` be a unit
+vector. With `β = αᴴ Θ` the matrix `Θ βᴴ β` of rank one differs from `Θ` by at most
+`2 (1 - ‖β‖²)` in square sum. -/
+theorem re_trace_sub_vecMulVec_le {Θ : Matrix P Q ℂ} (hΘ : (Θᴴ * Θ).trace = 1) {α : P → ℂ}
+    (hα : star α ⬝ᵥ α = 1) {q : ℝ} (hq : (star α ᵥ* Θ) ⬝ᵥ star (star α ᵥ* Θ) = q) :
+    ((Θ - vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))ᴴ *
+      (Θ - vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))).trace.re ≤ 2 * (1 - q) := by
+  refine (re_trace_sub_vecMulVec_le_five_fourths hΘ hα hq).trans ?_
+  linarith [vecMul_norm_sq_le_one_of_trace_one hΘ hα hq]
+
+/-- Error bound for a normalized slice when the missing squared mass
+is at most `d`. Its linear coefficient tends to one at zero. -/
+noncomputable def rankOneError (d : ℝ) : ℝ :=
+  min ((5 * √5 - 9) / 2 * d) (d + d ^ 2 / 4)
+
+theorem rankOneError_le {d : ℝ} (hd : 0 ≤ d) : rankOneError d ≤ 11 / 10 * d := by
+  refine (min_le_left _ _).trans (mul_le_mul_of_nonneg_right ?_ hd)
+  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
+
+private theorem normalized_error {t z : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1)
+    (hz : 1 - t ^ 2 ≤ z) : 1 - t ^ 2 + t ^ 2 * (1 - t) ^ 2 ≤ rankOneError z := by
+  have h5 := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)
+  have hs : (2 : ℝ) ≤ √5 := by nlinarith [Real.sqrt_nonneg 5]
+  have ht : 0 ≤ 1 - t := sub_nonneg.mpr h1
+  refine le_min ?_ ?_
+  · have hi : (5 * √5 - 11) / 2 * (1 + t) - t ^ 2 * (1 - t) =
+        (t - (√5 - 1) / 2) ^ 2 * (t + √5 - 2) := by
+      linear_combination (3 * t - √5 + 4) / 4 * h5
+    have hpos : 0 ≤ (5 * √5 - 11) / 2 * (1 + t) - t ^ 2 * (1 - t) := by
+      rw [hi]
+      exact mul_nonneg (sq_nonneg _) (by linarith)
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left hz (show 0 ≤ (5 * √5 - 9) / 2 by linarith))
+    linarith [mul_nonneg ht hpos]
+  · have hsq : 0 ≤ 1 - t ^ 2 := sub_nonneg.mpr ((sq_le_one_iff₀ h0).mpr h1)
+    have he : 4 * (t ^ 2 * (1 - t) ^ 2) ≤ (1 - t ^ 2) ^ 2 := by
+      linarith [mul_nonneg (pow_nonneg ht 3) (show 0 ≤ 1 + 3 * t by positivity)]
+    linarith [pow_le_pow_left₀ hsq hz 2]
+
+/-- Normalizing the second direction gives a rank-one approximation
+with error at most `d + d²/4` and at most `(5√5-9)d/2`. The formula is
+total even if the selected row vanishes. -/
+theorem re_trace_sub_normalized_vecMulVec_le {Θ : Matrix P Q ℂ}
+    (hΘ : (Θᴴ * Θ).trace = 1) {α : P → ℂ} (hα : star α ⬝ᵥ α = 1)
+    {q d : ℝ} (hq : (star α ᵥ* Θ) ⬝ᵥ star (star α ᵥ* Θ) = q) (hd : 1 - q ≤ d) :
+    ((Θ - (√q)⁻¹ • vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))ᴴ *
+      (Θ - (√q)⁻¹ • vecMulVec (Θ *ᵥ star (star α ᵥ* Θ)) (star α ᵥ* Θ))).trace.re ≤
+      rankOneError d := by
+  have h0 : 0 ≤ q := by
+    have h : (0 : ℂ) ≤ q := hq ▸ dotProduct_self_star_nonneg _
+    exact_mod_cast h
+  have ht := Real.sqrt_le_one.mpr (vecMul_norm_sq_le_one_of_trace_one hΘ hα hq)
+  have he : (√q)⁻¹ * q = √q := by
+    rcases h0.eq_or_lt with rfl | hp
+    · simp
+    nth_rw 2 [← Real.mul_self_sqrt h0]
+    rw [inv_mul_cancel_left₀ (Real.sqrt_pos_of_pos hp).ne']
+  refine (re_trace_sub_smul_vecMulVec_le hΘ hα hq (inv_nonneg.mpr (Real.sqrt_nonneg _))
+    (by linarith)).trans ?_
+  rw [he]
+  simpa only [Real.sq_sqrt h0] using normalized_error (Real.sqrt_nonneg q) ht
+    (show 1 - (√q) ^ 2 ≤ d by rwa [Real.sq_sqrt h0])
 
 end Truncation
 
@@ -199,13 +283,14 @@ private theorem vecEmbed_mul_conjTranspose (u : a × a → ℂ) :
   · simp [vecEmbed, Matrix.mul_apply, vecMulVec_apply, apply_ite, hj]
 
 omit [DecidableEq a] in
-/-- The part of a contraction along a vector of norm at most one is a contraction. -/
-theorem norm_rowSlice_le_one {u : a × a → ℂ} {q : ℝ} (hu : star u ⬝ᵥ u = q) (hq : q ≤ 1)
-    {M : Matrix (a × b) (a × b) ℂ} (hM : ‖rowReshape M‖ ≤ 1) : ‖rowSlice u M‖ ≤ 1 := by
+/-- A slice costs at most the length of its defining vector times
+the operator norm of the reshaped matrix. -/
+theorem norm_rowSlice_le {u : a × a → ℂ} {q : ℝ} (hu : star u ⬝ᵥ u = q)
+    (M : Matrix (a × b) (a × b) ℂ) : ‖rowSlice u M‖ ≤ √q * ‖rowReshape M‖ := by
   have hq0 : 0 ≤ q := by
     have h : (0 : ℂ) ≤ q := by rw [← hu]; exact dotProduct_star_self_nonneg u
     exact_mod_cast h
-  have hC : ‖(vecEmbed u : Matrix ((a × a) × b) b ℂ)‖ ≤ 1 := by
+  have hC : ‖(vecEmbed u : Matrix ((a × a) × b) b ℂ)‖ ≤ √q := by
     have h1 : (vecEmbed u : Matrix ((a × a) × b) b ℂ)ᴴ * vecEmbed u =
         (q : ℂ) • (1 : Matrix b b ℂ) := by
       rw [← hu]
@@ -214,12 +299,22 @@ theorem norm_rowSlice_le_one {u : a × a → ℂ} {q : ℝ} (hu : star u ⬝ᵥ 
       · subst hj
         simp [vecEmbed, Matrix.mul_apply, Fintype.sum_prod_type, dotProduct, apply_ite]
       · simp [vecEmbed, Matrix.mul_apply, Fintype.sum_prod_type, apply_ite, hj, Ne.symm hj]
-    refine l2_opNorm_le_one_of_conjTranspose_mul_self_le_one ?_
-    rw [h1, norm_smul, Complex.norm_real, Real.norm_of_nonneg hq0]
-    exact (mul_le_of_le_one_right hq0 (IsStarProjection.one _).norm_le).trans hq
+    apply Real.le_sqrt_of_sq_le
+    rw [sq, ← l2_opNorm_conjTranspose_mul_self, h1, norm_smul, Complex.norm_real,
+      Real.norm_of_nonneg hq0]
+    exact mul_le_of_le_one_right hq0 (IsStarProjection.one _).norm_le
   classical
   rw [rowSlice_eq]
-  exact l2_opNorm_mul_le_one _ _ (by rwa [l2_opNorm_conjTranspose]) hM
+  refine (l2_opNorm_mul _ _).trans ?_
+  rw [l2_opNorm_conjTranspose]
+  exact mul_le_mul_of_nonneg_right hC (norm_nonneg _)
+
+omit [DecidableEq a] in
+/-- The part of a contraction along a vector of norm at most one is a contraction. -/
+theorem norm_rowSlice_le_one {u : a × a → ℂ} {q : ℝ} (hu : star u ⬝ᵥ u = q) (hq : q ≤ 1)
+    {M : Matrix (a × b) (a × b) ℂ} (hM : ‖rowReshape M‖ ≤ 1) : ‖rowSlice u M‖ ≤ 1 := by
+  exact (norm_rowSlice_le hu M).trans
+    ((mul_le_of_le_one_right (Real.sqrt_nonneg _) hM).trans (Real.sqrt_le_one.mpr hq))
 
 omit [DecidableEq a] in
 /-- Multiplying a part of `M (s ⊗ 1)` by `t` gives the part of `M (s ⊗ t)`. -/
@@ -376,27 +471,25 @@ private theorem reshape_factorizationDefect_mul (W : Matrix (a × b) (a × b) �
     ∑ r : c × b, N (i, k) (i', r.1) * (1 : Matrix b b ℂ) j r.2 * Y r (k', j')
   simp [Fintype.sum_prod_type, Matrix.one_apply]
 
-/-- **A unitary that factors through a third system is nearly a product.** Let `W` be an isometry
-of `a ⊗ b`, let `X` and `Y` be contractions of `a ⊗ c` and `c ⊗ b`, and let `ρ_a`, `ρ_b`, `ρ_c` be
-states such that `W` and `X Y` are within `ε` of one another on `ρ_a ⊗ ρ_b ⊗ ρ_c`. Suppose that
-`Y (ρ_c ⊗ ρ_b) Yᴴ` is within `ε'` of a product `σ_c ⊗ σ_b`, where `ρ_b` has the expectation `p > 0`
-in a unit vector and `σ_b` is a state of norm at most `p`. Then there are contractions `A` of `a`
-and `B` of `b` with `‖(W - A ⊗ B) √(ρ_a ⊗ ρ_b)‖₂² ≤ 2 (2 ε + ε') (1 + 1 / p)`. -/
-theorem exists_contractions_re_trace_sub_kronecker_le {W : Matrix (a × b) (a × b) ℂ}
+/-- **Factorization with an arbitrary input effect.** The positive
+contraction `E` captures input mass at least `p - s` while its trace
+times the output norm is at most `p`. The estimate uses a normalized
+row slice, whose squared-error factor approaches one for small errors. -/
+theorem exists_contractions_re_trace_sub_kronecker_le_of_effect {W : Matrix (a × b) (a × b) ℂ}
     (hW : Wᴴ * W = 1) {X : Matrix (a × c) (a × c) ℂ} (hX : ‖X‖ ≤ 1)
     {Y : Matrix (c × b) (c × b) ℂ} (hY : ‖Y‖ ≤ 1)
     {ρa : Matrix a a ℂ} {ρb σb : Matrix b b ℂ} {ρc σc : Matrix c c ℂ} (hρa : ρa.PosSemidef)
     (hρb : ρb.PosSemidef) (hρc : ρc.PosSemidef) (hσc : σc.PosSemidef) (hρa1 : ρa.trace = 1)
-    (hρb1 : ρb.trace = 1) (hρc1 : ρc.trace = 1) (hσb1 : σb.trace = 1) {p ε ε' : ℝ} (hp : 0 < p)
-    (hε : 0 ≤ ε) (hε' : 0 ≤ ε') (hσp : ‖σb‖ ≤ p)
-    {v : b → ℂ} (hv : star v ⬝ᵥ v = 1) (hvp : star v ⬝ᵥ ρb *ᵥ v = p)
+    (hρb1 : ρb.trace = 1) (hρc1 : ρc.trace = 1) (hσb1 : σb.trace = 1) {p s ε ε' : ℝ} (hp : 0 < p)
+    (hε : 0 ≤ ε) (hε' : 0 ≤ ε') {E : Matrix b b ℂ} (hE : E.PosSemidef) (hE1 : ‖E‖ ≤ 1)
+    (hσp : E.trace.re * ‖σb‖ ≤ p) (he : p - s ≤ (E * ρb).trace.re)
     (h₁ : (((ρa ⊗ₖ ρb) ⊗ₖ ρc) *
       ((factorizationDefect W X Y)ᴴ * factorizationDefect W X Y)).trace.re ≤ ε ^ 2)
     (h₂ : ∀ Z : Matrix (c × b) (c × b) ℂ, ‖((ρc ⊗ₖ ρb) * (Yᴴ * Z * Y)).trace -
       ((σc ⊗ₖ σb) * Z).trace‖ ≤ ε' * ‖Z‖) :
     ∃ (A : Matrix a a ℂ) (B : Matrix b b ℂ), ‖A‖ ≤ 1 ∧ ‖B‖ ≤ 1 ∧
       ((ρa ⊗ₖ ρb) * ((W - A ⊗ₖ B)ᴴ * (W - A ⊗ₖ B))).trace.re ≤
-        2 * ((2 * ε + ε') * (1 + 1 / p)) := by
+        rankOneError (((2 * ε + ε') * max 1 p + s) / p) := by
   set sa := CFC.sqrt ρa
   set sb := CFC.sqrt ρb
   have hsa : sa.IsHermitian := (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg _)).isHermitian
@@ -425,9 +518,9 @@ theorem exists_contractions_re_trace_sub_kronecker_le {W : Matrix (a × b) (a ×
       conjTranspose_one, hsa.eq]
     refine le_of_eq_of_le (congrArg Complex.re ?_) h₁
     rw [← hs3, ← trace_conj_mul_conj]
-  obtain ⟨α, hα, hαq⟩ := exists_unit_vector_le_re_trace_of_isometry_conj hTT
+  obtain ⟨α, hα, hαq⟩ := exists_unit_vector_le_re_trace_of_effect hTT
     (μ := partialTraceRight (X' * σc * X'ᴴ)) (hσc.mul_mul_conjTranspose_same X').partialTraceRight
-    hσb1 hp (by positivity) hσp hv hvp
+    hσb1 hp (by positivity) hE hE1 hσp he
     (norm_trace_mul_isometry_conj_sub_le_of_product_output hTT hXn hY hρb hρc hρb1 hρc1 hε hε'
       h₁' h₂)
   set Θ := realign (W * (sa ⊗ₖ sb)) with hΘdef
@@ -440,22 +533,18 @@ theorem exists_contractions_re_trace_sub_kronecker_le {W : Matrix (a × b) (a ×
   have hq : β ⬝ᵥ star β = q := by
     have h : (0 : ℂ) ≤ β ⬝ᵥ star β := dotProduct_self_star_nonneg β
     exact Complex.ext rfl (by simpa using (Complex.nonneg_iff.mp h).2.symm)
-  have hmain := re_trace_sub_vecMulVec_le hΘ hα hq
-  have hq1 : q ≤ 1 := by
-    have := (Complex.nonneg_iff.mp (posSemidef_conjTranspose_mul_self
-      (Θ - vecMulVec (Θ *ᵥ star β) β)).trace_nonneg).1
-    linarith
   set W' := W.submatrix Prod.swap Prod.swap with hW'
   have hWn : ‖W'‖ ≤ 1 := (l2_opNorm_submatrix_le_of_injective _ Prod.swap_injective
     Prod.swap_injective).trans (IsIsometry.l2_opNorm_le_one hW)
-  refine ⟨rowSlice β (W' * (sb ⊗ₖ (1 : Matrix a a ℂ))),
-    rowSlice α (W * (sa ⊗ₖ (1 : Matrix b b ℂ))),
-    norm_rowSlice_le_one (by rw [dotProduct_comm, hq]) hq1
-      (norm_rowReshape_le_one hWn hsb hsb1),
-    norm_rowSlice_le_one (q := 1) (by rw [hα]; simp) le_rfl
-      (norm_rowReshape_le_one (IsIsometry.l2_opNorm_le_one hW) hsa hsa1), ?_⟩
   set A := rowSlice β (W' * (sb ⊗ₖ (1 : Matrix a a ℂ))) with hAdef
   set B := rowSlice α (W * (sa ⊗ₖ (1 : Matrix b b ℂ))) with hBdef
+  have hA1 : ‖A‖ ≤ √q := by
+    refine (norm_rowSlice_le (u := β) (q := q) (by rw [dotProduct_comm, hq]) _).trans ?_
+    exact mul_le_of_le_one_right (Real.sqrt_nonneg _) (norm_rowReshape_le_one hWn hsb hsb1)
+  refine ⟨(√q)⁻¹ • A, B, ?_, norm_rowSlice_le_one (q := 1) (by rw [hα]; simp) le_rfl
+    (norm_rowReshape_le_one (IsIsometry.l2_opNorm_le_one hW) hsa hsa1), ?_⟩
+  · rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+    exact (mul_le_mul_of_nonneg_left hA1 (by positivity)).trans (inv_mul_le_one)
   have hA (i i' : a) : (A * sa) i i' = (Θ *ᵥ star β) (i, i') := by
     have h : W' * (sb ⊗ₖ sa) = (W * (sa ⊗ₖ sb)).submatrix Prod.swap Prod.swap := by
       have h1 : sb ⊗ₖ sa = (sa ⊗ₖ sb).submatrix Prod.swap Prod.swap := by
@@ -477,16 +566,51 @@ theorem exists_contractions_re_trace_sub_kronecker_le {W : Matrix (a × b) (a ×
     rw [h1, hqdef]
     simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply (M := B * sb),
       conjTranspose_apply, hB, dotProduct, Fintype.sum_prod_type, Pi.star_apply]
-  have hAB : Θ - vecMulVec (Θ *ᵥ star β) β = realign ((W - A ⊗ₖ B) * (sa ⊗ₖ sb)) := by
+  rw [hqα] at hαq
+  have hmain := re_trace_sub_normalized_vecMulVec_le hΘ hα hq (sub_le_comm.mp hαq)
+  have hAB : Θ - (√q)⁻¹ • vecMulVec (Θ *ᵥ star β) β =
+      realign ((W - ((√q)⁻¹ • A) ⊗ₖ B) * (sa ⊗ₖ sb)) := by
     ext ⟨i, i'⟩ ⟨j, j'⟩
-    rw [Matrix.sub_mul, ← mul_kronecker_mul]
-    simp only [realign, of_apply, Matrix.sub_apply, kroneckerMap_apply, hA, hB, vecMulVec_apply,
-      hΘdef]
+    rw [smul_kronecker, Matrix.sub_mul, Matrix.smul_mul, ← mul_kronecker_mul]
+    simp only [realign, of_apply, Matrix.sub_apply, Matrix.smul_apply, kroneckerMap_apply,
+      hA, hB, vecMulVec_apply, hΘdef]
   rw [hAB, trace_conjTranspose_realign_mul, trace_conjTranspose_mul_sqrt (ρ := ρa ⊗ₖ ρb)
     (by rw [IsHermitian, conjTranspose_kronecker, hsa.eq, hsb.eq])
     (by rw [← mul_kronecker_mul, hsaa, hsbb])] at hmain
-  rw [hqα] at hαq
-  linarith
+  exact hmain
+
+/-- **A unitary that factors through a third system is nearly a product.** Let `W` be an isometry
+of `a ⊗ b`, let `X` and `Y` be contractions of `a ⊗ c` and `c ⊗ b`, and let `ρ_a`, `ρ_b`, `ρ_c` be
+states such that `W` and `X Y` are within `ε` of one another on `ρ_a ⊗ ρ_b ⊗ ρ_c`. Suppose that
+`Y (ρ_c ⊗ ρ_b) Yᴴ` is within `ε'` of a product `σ_c ⊗ σ_b`, where `ρ_b` has the expectation `p > 0`
+in a unit vector and `σ_b` is a state of norm at most `p`. Then there are contractions `A` of `a`
+and `B` of `b` with `‖(W - A ⊗ B) √(ρ_a ⊗ ρ_b)‖₂² ≤ 2 (2 ε + ε') (1 + 1 / p)`. -/
+theorem exists_contractions_re_trace_sub_kronecker_le {W : Matrix (a × b) (a × b) ℂ}
+    (hW : Wᴴ * W = 1) {X : Matrix (a × c) (a × c) ℂ} (hX : ‖X‖ ≤ 1)
+    {Y : Matrix (c × b) (c × b) ℂ} (hY : ‖Y‖ ≤ 1)
+    {ρa : Matrix a a ℂ} {ρb σb : Matrix b b ℂ} {ρc σc : Matrix c c ℂ} (hρa : ρa.PosSemidef)
+    (hρb : ρb.PosSemidef) (hρc : ρc.PosSemidef) (hσc : σc.PosSemidef) (hρa1 : ρa.trace = 1)
+    (hρb1 : ρb.trace = 1) (hρc1 : ρc.trace = 1) (hσb1 : σb.trace = 1) {p ε ε' : ℝ} (hp : 0 < p)
+    (hε : 0 ≤ ε) (hε' : 0 ≤ ε') (hσp : ‖σb‖ ≤ p)
+    {v : b → ℂ} (hv : star v ⬝ᵥ v = 1) (hvp : star v ⬝ᵥ ρb *ᵥ v = p)
+    (h₁ : (((ρa ⊗ₖ ρb) ⊗ₖ ρc) *
+      ((factorizationDefect W X Y)ᴴ * factorizationDefect W X Y)).trace.re ≤ ε ^ 2)
+    (h₂ : ∀ Z : Matrix (c × b) (c × b) ℂ, ‖((ρc ⊗ₖ ρb) * (Yᴴ * Z * Y)).trace -
+      ((σc ⊗ₖ σb) * Z).trace‖ ≤ ε' * ‖Z‖) :
+    ∃ (A : Matrix a a ℂ) (B : Matrix b b ℂ), ‖A‖ ≤ 1 ∧ ‖B‖ ≤ 1 ∧
+      ((ρa ⊗ₖ ρb) * ((W - A ⊗ₖ B)ᴴ * (W - A ⊗ₖ B))).trace.re ≤
+        2 * ((2 * ε + ε') * (1 + 1 / p)) := by
+  obtain ⟨E, hE, hE1, hEt, hEv⟩ := exists_effect_of_unit_vector hv ρb
+  obtain ⟨A, B, hA, hB, he⟩ := exists_contractions_re_trace_sub_kronecker_le_of_effect hW hX hY
+    hρa hρb hρc hσc hρa1 hρb1 hρc1 hσb1 hp hε hε' hE hE1
+    (by rwa [hEt, one_mul]) (s := 0) (by rw [hEv, hvp, Complex.ofReal_re, sub_zero]) h₁ h₂
+  refine ⟨A, B, hA, hB, he.trans ((rankOneError_le (by positivity)).trans ?_)⟩
+  have hb : ((2 * ε + ε') * max 1 p + 0) / p ≤ (2 * ε + ε') * (1 + 1 / p) := by
+    rw [add_zero, div_le_iff₀ hp, mul_assoc, add_mul 1 _ p, one_mul, one_div,
+      inv_mul_cancel₀ hp.ne']
+    exact mul_le_mul_of_nonneg_left (max_le (by linarith) (by linarith)) (by positivity)
+  gcongr
+  norm_num
 
 end Factorization
 
