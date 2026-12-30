@@ -305,10 +305,14 @@ public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
 public import QICLean.Analysis.Exponential.AlmostInvariantProjection
 public import QICLean.Analysis.Exponential.AnalyticTail
+public import QICLean.Analysis.Exponential.BoundaryPhase
+public import QICLean.Analysis.Exponential.BoundaryTwist
+public import QICLean.Analysis.Exponential.CenteredTransfer
 public import QICLean.Analysis.Exponential.CommutatorSharp
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
+public import QICLean.Analysis.Exponential.CorrectedTransport
 public import QICLean.Analysis.Exponential.CubicRemainder
 public import QICLean.Analysis.Exponential.DiamagneticTrace
 public import QICLean.Analysis.Exponential.DuhamelDerivative
@@ -341,7 +345,11 @@ public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.TraceProductPowers
 public import QICLean.Analysis.Exponential.TraceSplitting
+public import QICLean.Analysis.Exponential.TransferDerivative
 public import QICLean.Analysis.Exponential.TransportComposition
+public import QICLean.Analysis.Exponential.TransportErrors
+public import QICLean.Analysis.Exponential.TransportFluctuations
+public import QICLean.Analysis.Exponential.TransportPhase
 public import QICLean.Analysis.Exponential.UnitaryCovariance
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
@@ -1875,6 +1883,7 @@ public import QICLean.ManyBody.ChargeTransport.FluxGenerator
 public import QICLean.ManyBody.ChargeTransport.GappedIndex
 public import QICLean.ManyBody.ChargeTransport.Hall
 public import QICLean.ManyBody.ChargeTransport.Index
+public import QICLean.ManyBody.ChargeTransport.IndexRates
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
 public import QICLean.ManyBody.ChargeTransport.PatchIndex

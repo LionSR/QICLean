@@ -161,7 +161,8 @@ contains the identity matrix.
         \approx\langle\Omega,E\Omega\rangle\langle\Omega,e^{-itB'}e^{itB}\Omega\rangle .
         \label{eq:transport_transfer}
     \end{align}
-    With $D=A'-A$, the cases $E=D$ and $E=1$ show that $\chi(t)=\langle\Omega,e^{itA'}e^{-itA}\Omega\rangle$ has
+    With $D=A'-A$, center $E=D-\langle\Omega,D\Omega\rangle$.
+    Then $\chi(t)=\langle\Omega,e^{itA'}e^{-itA}\Omega\rangle$ has
     $\chi'\approx i\langle\Omega,D\Omega\rangle\chi$, so $\chi(2\pi)\approx e^{2\pi i\langle\Omega,D\Omega\rangle}$.
 
     Let $W=e^{2\pi iA}$. As $e^{2\pi i(Q+T_1)}\approx1$, $e^{2\pi iA'}\approx U^\dagger WU$. As
@@ -170,7 +171,12 @@ contains the identity matrix.
     $\chi(2\pi)\approx\langle\Omega,U^\dagger WUW^\dagger\Omega\rangle\approx1$. Use
     Lemma~\ref{lem:phase_near_one} and $D=T_1+K_1-K_1'$, where
     $\langle\Omega,K_1'\Omega\rangle\approx\langle U\Omega,K_1U\Omega\rangle\approx\langle\Omega,K_1\Omega\rangle$.
+    Section~\ref{sec:transport_fluctuation} gives the estimates
+    with constants. For $\zeta\le1$ use $\zeta\le\sqrt\zeta$ in
+    the linear bound, and for larger errors use rounding.
 \end{proof}
+
+\input{chapter/ch17_transport_variance}
 
 \section{The index theorem}
 \label{sec:charge_transport_index}
@@ -341,6 +347,24 @@ contains the identity matrix.
     \uses{thm:transport_two_algebras, lem:charge_split}
     Apply Theorem~\ref{thm:transport_two_algebras} to the splitting of Lemma~\ref{lem:charge_split}.
     Approximations of $U^\dagger K_jU$ may be replaced by their Hermitian parts.
+\end{proof}
+
+\begin{corollary}[One index for both estimates]
+    \label{cor:transport_index_rates}
+    \lean{ManyBody.exists_int_norm_transportedCharge_bounds_of_isLocalNet,
+        ManyBody.exists_int_norm_transportedCharge_bounds}
+    \leanok
+    \uses{thm:charge_transport_index}
+    Under the same assumptions, one integer satisfies the
+    one-sided bound of Theorem~\ref{thm:transport_variance}
+    and also the two-sided bound when
+    $\lVert Q\rVert,\lVert T_2\rVert,\lVert K_2\rVert\le M$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:transport_variance, lem:charge_split}
+    Use the same charge splitting and replace the approximants
+    by their Hermitian parts. Of the two integers use the
+    closer one whenever both estimates apply.
 \end{proof}
 
 \begin{theorem}[Choice of the transported charge]
