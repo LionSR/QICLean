@@ -50,6 +50,10 @@ import QICLean
 
 ## What is formalized
 
+See the [guide to sharp bounds](docs/new-results/scaling-and-sharp-thresholds.md)
+for the qutrit word length, the PPT squared counterexamples, optimal Gibbs
+perturbation bounds, and sharp propagation speeds and response laws for spin chains.
+
 ### States, channels, and entanglement (Wolf Ch. 1–4)
 
 - **Foundations of finite-dimensional quantum mechanics:** density matrices, partial traces, POVMs and measurements, the Schmidt decomposition, purification and steering, and Wigner's theorem (`wigner_rigidity_fin`, `wolf_wigner_pureStateMatrix`).
