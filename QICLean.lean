@@ -507,6 +507,7 @@ public import QICLean.Analysis.Norm.MatrixMasks
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.MinimumGain
+public import QICLean.Analysis.Norm.MultilinearDifference
 public import QICLean.Analysis.Norm.NormalRadius
 public import QICLean.Analysis.Norm.NormedRingTelescoping
 public import QICLean.Analysis.Norm.ObservableDiameter
@@ -752,6 +753,7 @@ public import QICLean.Analysis.Real.MedianOperatorNorm
 public import QICLean.Analysis.Real.MedianPairs
 public import QICLean.Analysis.Real.MedianReversal
 public import QICLean.Analysis.Real.MedianSeminorm
+public import QICLean.Analysis.Real.MixedPower
 public import QICLean.Analysis.Real.ModulusLimits
 public import QICLean.Analysis.Real.NearCycle
 public import QICLean.Analysis.Real.OddSlopes
@@ -2020,6 +2022,7 @@ public import QICLean.ManyBody.ChargeTransport.ExactResponse
 public import QICLean.ManyBody.ChargeTransport.ExchangeEigenvalue
 public import QICLean.ManyBody.ChargeTransport.ExchangePowers
 public import QICLean.ManyBody.ChargeTransport.FieldOperatorNorm
+public import QICLean.ManyBody.ChargeTransport.FieldVariation
 public import QICLean.ManyBody.ChargeTransport.FiniteExcess
 public import QICLean.ManyBody.ChargeTransport.FiniteSizeDecay
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
@@ -2037,6 +2040,9 @@ public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
 public import QICLean.ManyBody.ChargeTransport.MatchingCurrent
 public import QICLean.ManyBody.ChargeTransport.MatchingResponse
 public import QICLean.ManyBody.ChargeTransport.MedianCurrent
+public import QICLean.ManyBody.ChargeTransport.MixedControl
+public import QICLean.ManyBody.ChargeTransport.MixedModes
+public import QICLean.ManyBody.ChargeTransport.MixedResponse
 public import QICLean.ManyBody.ChargeTransport.Mode
 public import QICLean.ManyBody.ChargeTransport.ModeBound
 public import QICLean.ManyBody.ChargeTransport.ModeDiameter
@@ -2055,12 +2061,16 @@ public import QICLean.ManyBody.ChargeTransport.RapidTransport
 public import QICLean.ManyBody.ChargeTransport.RegionalIndex
 public import QICLean.ManyBody.ChargeTransport.ResponseCriterion
 public import QICLean.ManyBody.ChargeTransport.ResponseCrossover
+public import QICLean.ManyBody.ChargeTransport.ResponseDifference
+public import QICLean.ManyBody.ChargeTransport.ResponseDomain
 public import QICLean.ManyBody.ChargeTransport.ResponseExpansion
 public import QICLean.ManyBody.ChargeTransport.ResponseGap
 public import QICLean.ManyBody.ChargeTransport.ResponseGapLimit
+public import QICLean.ManyBody.ChargeTransport.ResponseMaximum
 public import QICLean.ManyBody.ChargeTransport.ResponseSecondOrder
 public import QICLean.ManyBody.ChargeTransport.ResponseSeminorm
 public import QICLean.ManyBody.ChargeTransport.ResponseThreshold
+public import QICLean.ManyBody.ChargeTransport.ResponseValues
 public import QICLean.ManyBody.ChargeTransport.ResponseWidth
 public import QICLean.ManyBody.ChargeTransport.RestrictedResponse
 public import QICLean.ManyBody.ChargeTransport.SectorResponse

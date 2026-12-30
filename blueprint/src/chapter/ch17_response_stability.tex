@@ -148,3 +148,144 @@ and take $k\ge1$.
     The positive case follows by centering, and taking $g=0$ proves
     necessity for perturbations.
 \end{proof}
+
+\subsection{Full response on many-site supports}
+\label{sec:full_profile}
+
+Here $T_i$ may have arbitrary cardinalities. We keep the same
+upper bounds $b_x$ on the sum of incident term norms. All sites
+and term labels form finite sets.
+
+\begin{theorem}[Compact representatives and all attainable magnitudes]
+    \label{thm:profile_interval}
+    \lean{ManyBody.Wire.responseDomain, ManyBody.Wire.responseDomain_nonempty,
+        ManyBody.Wire.isCompact_responseDomain, ManyBody.Wire.exists_responseDomain,
+        ManyBody.Wire.hamiltonianResponses_eq_image, ManyBody.Wire.totalProfile,
+        ManyBody.Wire.continuous_field, ManyBody.Wire.continuous_total_derivative,
+        ManyBody.Wire.continuous_totalProfile, ManyBody.Wire.isGreatest_totalProfile,
+        ManyBody.Wire.totalProfile_nonneg, ManyBody.Wire.totalProfile_le_fractional,
+        ManyBody.Wire.integralProfile_le_total, ManyBody.Wire.totalProfile_pair,
+        ManyBody.Wire.hamiltonianResponses_interval, ManyBody.Wire.fieldResponses_interval}
+    \leanok
+    \uses{lem:response_positive,lem:profile_null}
+    Write $R_b(f)=\sup\mathcal R_k(b,f)$ for the full Hermitian
+    response of qubit occupation. It is continuous in $f$, and
+    \[
+        \mathcal R_k(b,f)=[0,R_b(f)],\qquad
+        \mathcal R_k^+(b,f)=[0,R_b(f)/2].
+    \]
+    The local norm sums fill the analogous intervals with $A_b$
+    in place of $R_b$. One has $R_b\le A_b$ and
+    $I\le R_{\mathbf 1}$, with equality in the latter for pairs.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:continuous_symmetry,thm:full_pair_response}
+    Symmetrize to impose termwise conservation. Drop the empty
+    supports since they have zero derivative at every positive order.
+    Each remaining term is bounded by any of its site budgets.
+    The closed domain given by support, Hermiticity, conservation,
+    site constraints and the common cutoff $\max_x b_x$ (zero for
+    no sites) is compact. Its image is exactly the desired response
+    set. Joint continuity gives continuity of the maximum. Scaling
+    a maximizer, or a maximizing packing for local norms, fills its
+    interval. Use the factor of two for positive terms.
+\end{proof}
+
+\begin{lemma}[Weighted products and divided differences]
+    \label{lem:mixed_power}
+    \lean{Real.card_mul_prod_le_sum_pow, Real.weighted_holder_power,
+        MultilinearMap.norm_diagonal_sub_le, MultilinearMap.norm_diagonal_sub_le_of_le}
+    \leanok
+    For $w_i,u_{ij},r_j\ge0$ and $k$ columns,
+    \[
+        \sum_iw_iu_{ij}^k\le r_j^k\ (\text{all }j)
+        \quad\Longrightarrow\quad
+        \sum_iw_i\prod_j u_{ij}\le\prod_j r_j.
+    \]
+    Define $D_k(a,b)=\sum_{j=0}^{k-1}a^j b^{k-1-j}$.
+    A real multilinear map $L$ with
+    $\lVert L(x_1,\ldots,x_k)\rVert\le C\prod_j p(x_j)$
+    satisfies
+    \[
+        \lVert L(x,\ldots,x)-L(y,\ldots,y)\rVert
+           \le C p(x-y)D_k(p(x),p(y)).
+    \]
+    For nonnegative costs bounded at the two endpoints by $r$
+    one may use $kr^{k-1}$ in place of $D_k$.
+\end{lemma}
+\begin{proof}\leanok
+    A zero column bound kills every positive-weight product.
+    Otherwise divide each column by $r_j$ and bound the product
+    by the arithmetic mean of the $k$th powers. For the second
+    statement telescope in slot order. Each summand contains one
+    difference and exactly $j$ copies of the first endpoint.
+\end{proof}
+
+\begin{theorem}[Mixed responses under global conservation]
+    \label{thm:mixed_derivatives}
+    \lean{ManyBody.modeDerivation, ManyBody.mixedModes, ManyBody.mixedModes_const,
+        ManyBody.mixedModes_zero, ManyBody.mixedModes_succ,
+        ManyBody.IsOnSiteObservable.modeDerivation_mem,
+        ManyBody.IsOnSiteObservable.mixedModes_mem, ManyBody.mixedModes_one,
+        ManyBody.IsOnSiteObservable.norm_mixedModes_le,
+        ManyBody.IsOnSiteObservable.norm_mixedModes_hamiltonian_le,
+        ManyBody.IsOnSiteObservable.norm_mixedModes_le_product, ManyBody.mixedResponse,
+        ManyBody.mixedResponse_apply, ManyBody.mixedResponse_const,
+        ManyBody.IsOnSiteObservable.norm_mixedResponse_le,
+        ManyBody.IsOnSiteObservable.norm_derivative_sub_le,
+        ManyBody.IsOnSiteObservable.norm_derivative_sub_le_of_le,
+        ManyBody.IsOnSiteObservable.norm_derivative_sub_le_fractional}
+    \leanok
+    \uses{thm:charge_derive,lem:mixed_power}
+    For general on-site observables of scalar-centered norm at most
+    $m$ choose a seminorm $p$ satisfying, for all $f$,
+    \[
+         \sum_i\lVert h_i-z_i I\rVert M_{T_i}(f)^k\le p(f)^k.
+    \]
+    If the Hamiltonian conserves total charge, then
+    \[
+         \lVert\operatorname{ad}_{Q_{f_1}}\cdots
+           \operatorname{ad}_{Q_{f_k}}H\rVert
+           \le (2m)^k\prod_j p(f_j).
+    \]
+    In particular the operator difference of the two pure powers
+    at $f,g$ is bounded in norm by
+    $(2m)^k p(f-g)D_k(p(f),p(g))$. One may use
+    $p=A_b^{1/k}$ if the centered norms form a packing.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:profile_seminorm,thm:continuous_symmetry}
+    Symmetrize once. A commutator with a mode preserves the support
+    by the local formula and preserves conservation by commutation
+    of modes. Iterate, recentering each new profile at a median on
+    the original support. The first commutator removes the scalar
+    background. Sum the resulting products and apply
+    Lemma~\ref{lem:mixed_power} with the centered norms as weights.
+\end{proof}
+
+\begin{corollary}[Sharp perturbation of the optimum]
+    \label{cor:total_profile_perturbation}
+    \lean{ManyBody.Wire.norm_response_sub_le, ManyBody.Wire.totalProfile_stability,
+        ManyBody.Wire.totalProfile_congr, ManyBody.Wire.field_response_smul,
+        ManyBody.Wire.totalProfile_smul, ManyBody.Wire.exists_totalProfile_equality}
+    \leanok
+    \uses{thm:mixed_derivatives,thm:profile_interval}
+    For occupation, write $p=A_b^{1/k}$. The full value is
+    homogeneous of degree $k$ in absolute scale, and
+    \[
+       |R_b(f)-R_b(g)|\le p(f-g)D_k(p(f),p(g)).
+    \]
+    Thus adding a separate constant on each support leaves it
+    unchanged whenever these assignments are compatible.
+    At unit capacities on any family with a nonsingleton support,
+    equality occurs at every prescribed pair of nonnegative
+    endpoint radii.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:profile_null}
+    Take $2m=1$. A maximizer at either endpoint is feasible at
+    the other, so use the operator bound and the reverse triangle
+    inequality. Multilinearity gives homogeneity. For sharpness
+    scale a common unit spike by $s,t\ge0$ and use
+    $|s^k-t^k|=|s-t|D_k(s,t)$.
+\end{proof}
