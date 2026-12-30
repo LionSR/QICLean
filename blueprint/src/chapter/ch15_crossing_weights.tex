@@ -207,3 +207,48 @@ quadratic temperature bound in Section~\ref{sec:thermal_quadratic}.
     $rJ$ per boundary edge. For $r\ge2$, $dr\le V(d,r)$.
     At smaller radii use the displayed special values.
 \end{proof}
+
+\subsection{Integral separators of optimal size}
+\label{sec:sites_cut_separator}
+
+\begin{theorem}[Matching and covering a finite cut]
+    \label{thm:sites_match_cover}
+    \lean{Finset.exists_partial_transversal, Finset.card_matching_le_card_cover,
+        Finset.exists_cover_and_matching}
+    \leanok
+    For $x\in A$ let $N(x)$ be a finite set of allowed partners
+    outside $A$. There is a set $U$ meeting every allowed pair and
+    a family of $|U|$ disjoint allowed pairs. Thus $U$ has minimum
+    cardinality and the family has maximum cardinality.
+\end{theorem}
+\begin{proof}\leanok
+    For $W\subseteq A$ put $N(W)=\bigcup_{x\in W}N(x)$.
+    Maximize $|W|-|N(W)|=k$. The empty set gives $k\ge0$.
+    Add $k$ auxiliary partners available to every site. Hall's condition
+    holds by maximality, so after deleting auxiliary pairs we retain
+    at least $|A|-k$ real pairs. The set
+    $U=(A\setminus W)\cup N(W)$ has size $|A|-k$ and hits every pair.
+    Any matching injects into any cover by selecting a covered endpoint.
+\end{proof}
+
+\begin{theorem}[Sharp separator size on boxes and abelian Cayley graphs]
+    \label{thm:sites_range_separator}
+    \lean{ManyBody.exists_cut_separator_matching, ManyBody.IsGraphSeparated.support_split,
+        ManyBody.exists_cut_separator_of_crossing_bound,
+        ManyBody.integerBoxGraph.exists_cut_separator, ManyBody.exists_cut_separator_circulant}
+    \leanok
+    \uses{def:dynamics_graph_separated}
+    There exists $U$ with $|U|\le r|\delta A|$ such that
+    $A\setminus U$ and $A^c\setminus U$ are separated by more than $r$.
+    Every support of diameter at most $r$ is contained in $A\cup U$
+    or $A^c\cup U$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_match_cover, thm:sites_open_cut, thm:sites_cayley_cut}
+    Allow precisely the pairs at graph distance at most $r$ that
+    cross the cut. On a matching, give each pair weight one. Its
+    incident budget is at most one at every site. The weighted crossing
+    bound therefore controls the matching size and hence the separator
+    size. A support meeting both remaining regions would contain an
+    uncovered pair.
+\end{proof}

@@ -57,6 +57,7 @@ public import QICLean.Algebra.Combinatorics.FixedPointFreeInvolutionSign
 public import QICLean.Algebra.Combinatorics.GateIncidence
 public import QICLean.Algebra.Combinatorics.GeneralizeDecide
 public import QICLean.Algebra.Combinatorics.GraphDistanceTransport
+public import QICLean.Algebra.Combinatorics.HallCover
 public import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 public import QICLean.Algebra.Combinatorics.IndexInduction
 public import QICLean.Algebra.Combinatorics.IntegerHasseGraph
@@ -2248,6 +2249,7 @@ public import QICLean.ManyBody.Sites.Lattice.ChainCut
 public import QICLean.ManyBody.Sites.Lattice.CirculantCrossing
 public import QICLean.ManyBody.Sites.Lattice.CirculantGrowth
 public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
+public import QICLean.ManyBody.Sites.Lattice.CutSeparator
 public import QICLean.ManyBody.Sites.Lattice.Diamond
 public import QICLean.ManyBody.Sites.Lattice.Edge
 public import QICLean.ManyBody.Sites.Lattice.IntegerBox
@@ -2381,10 +2383,14 @@ public import QICLean.ManyBody.Thermal.KMS
 public import QICLean.ManyBody.Thermal.LatticeAreaLaw
 public import QICLean.ManyBody.Thermal.Locality
 public import QICLean.ManyBody.Thermal.MutualInformation
+public import QICLean.ManyBody.Thermal.OptimalAreaLaw
 public import QICLean.ManyBody.Thermal.PerturbationFormula
 public import QICLean.ManyBody.Thermal.ProductApproximation
 public import QICLean.ManyBody.Thermal.QuadraticAreaLaw
 public import QICLean.ManyBody.Thermal.RingEntropy
+public import QICLean.ManyBody.Thermal.Separator
+public import QICLean.ManyBody.Thermal.SeparatorAreaLaw
+public import QICLean.ManyBody.Thermal.SeparatorCost
 public import QICLean.ManyBody.Thermal.SharpChain
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
