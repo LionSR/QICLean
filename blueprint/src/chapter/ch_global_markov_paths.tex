@@ -1,0 +1,560 @@
+\section{Global Markov bounds from interaction paths}
+\label{sec:gm_paths}
+
+Let $\Omega=A\sqcup B\sqcup C$ be any finite tripartition. Consider Hermitian
+terms $\Phi_i$ supported on $S_i\subseteq\Omega$, possibly with repeated
+supports, and write $H=\sum_i\Phi_i$. We bound the error in the Markov
+entropy decomposition and $I(A:C\mid B)_\rho-D(\rho\Vert\sigma_\beta)$ by
+the same function. The distance parameter counts interaction steps.
+For $\beta$ near zero the bound is of order $|\beta|^m$ at separation
+$m\ge1$. There is no hypothesis on volume growth.
+
+\subsection{Costs and evolution}
+
+\begin{definition}[Cost of an expansion into products of on-site unitaries]
+    \label{def:gm_onsite_cost}
+    \lean{ManyBody.HasOnsiteCost, ManyBody.HasOnsiteCost.nonneg,
+        ManyBody.HasOnsiteCost.neg, ManyBody.HasOnsiteCost.sum}
+    \leanok
+    \uses{def:gm_ordered_norm}
+    An operator $M$ has cost at most $w$ on $Z$ if it has a finite
+    expansion $M=\sum_j c_j\prod_{x\in Z}u_{jx}$ with $u_{jx}$ unitary
+    at $x$ and $\sum_j|c_j|\le w$. The empty sum has cost zero.
+    Costs are nonnegative, add under summation and are unchanged by negation.
+\end{definition}
+
+\begin{theorem}[Calculus of on-site costs]
+    \label{thm:gm_cost_calculus}
+    \lean{ManyBody.HasOnsiteCost.of_supported, ManyBody.HasOnsiteCost.map,
+        ManyBody.HasOnsiteCost.orderedProductNorm_map_le,
+        ManyBody.HasOnsiteCost.orderedProductNorm_le, ManyBody.HasOnsiteCost.norm_le,
+        ManyBody.HasOnsiteCost.conj, ManyBody.HasOnsiteCost.insert_unitaries,
+        ManyBody.HasOnsiteCost.commutator}
+    \leanok
+    \uses{def:gm_onsite_cost}
+    Every operator supported on $Z$ has cost at most
+    $\|M\|\prod_{x\in Z}|X_x|$. If its cost is at most $w$, both its
+    operator norm and its ordered norm for any cover are at most $w$.
+    A linear map bounding the ordered norm of each product by $b$ bounds
+    that of the image of $M$ by $bw$. A linear map taking products to
+    operators of cost at most one preserves every cost bound.
+    This applies to conjugation preserving all supports and to multiplication
+    on either side by a unitary on a site $x\in Z$. Commutation with
+    such a unitary costs at most $2w$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_onsite_unitary_expansion, thm:gm_ordered_norm_unitary}
+    Use the orthogonal unitary basis for the first assertion. For the
+    remaining estimates sum the bounds for each product against $|c_j|$.
+    Conjugation acts on every factor, and multiplication at $x$ changes
+    only its factor.
+\end{proof}
+
+\begin{definition}[Admissible supports and a common cost profile]
+    \label{def:gm_profile}
+    \lean{ManyBody.SupportRange, ManyBody.integerBoxSupportRange,
+        ManyBody.LocalTermFamily.HasProfile, ManyBody.FollowsProfile,
+        ManyBody.FollowsProfile.nil, ManyBody.FollowsProfile.cons,
+        ManyBody.profileSup}
+    \leanok
+    \uses{def:gm_local_term_family, def:gm_piecewise_evolution, def:gm_onsite_cost}
+    Allow a prescribed collection of supports at each range, such as
+    the sets of diameter at most that range in a box. A family has
+    profile $W$ if its term on each $Z$ has cost at most $W_Z$.
+    A schedule has that profile if every slice does, including vacuously
+    for the empty schedule. Write $G(t)$ for the supremum of the ordered
+    norms of the full evolutions at time $t$ with this constraint and
+    fixed site budget.
+\end{definition}
+
+\begin{theorem}[Stability of profiles]
+    \label{thm:gm_profile_preserved}
+    \lean{ManyBody.LocalTermFamily.HasProfile.neg, ManyBody.LocalTermFamily.HasProfile.conj,
+        ManyBody.FollowsProfile.active, ManyBody.FollowsProfile.truncate,
+        ManyBody.FollowsProfile.conjAfter, ManyBody.FollowsProfile.le_sup,
+        ManyBody.profileSup_nonneg, ManyBody.one_le_profileSup,
+        ManyBody.monotoneOn_profileSup}
+    \leanok
+    \uses{def:gm_profile}
+    For $W\ge0$ the active Hamiltonian has the same profile. The profile
+    bound survives negation, truncation and conjugation preserving every
+    support, including conjugation only after a specified time.
+    Every admissible evolution has ordered norm bounded by $G(t)$, with
+    $G(t)\ge1$ and $G$ nondecreasing for $t\ge0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_cost_calculus, thm:gm_piecewise_evolution_props,
+        thm:gm_ordered_norm_axioms}
+    The assertions about a schedule follow slice by slice. The operator
+    norm of each evolution is one, so equivalence of norms bounds the
+    supremum. Use the empty schedule for the lower bound and truncate
+    a schedule at the earlier time for monotonicity.
+\end{proof}
+
+\begin{definition}[Uniform bound for a family of schedules]
+    \label{def:gm_schedule_bound}
+    \lean{ManyBody.ScheduleBound, ManyBody.ScheduleBound.all, ManyBody.ScheduleBound.profile}
+    \leanok
+    \uses{def:gm_profile, def:gm_ordered_locality_sup}
+    Fix a family closed under support-preserving conjugation after any
+    time, and a nonnegative upper bound $g$ for its ordered norms at time $t$.
+    This includes the unrestricted family with the original supremum and
+    the family of profile $W$ with $g=G(t)$.
+\end{definition}
+
+\begin{theorem}[Insertions in the propagator]
+    \label{thm:gm_profile_insertions}
+    \lean{ManyBody.ScheduleBound.onsite_base, ManyBody.ScheduleBound.insert_le,
+        ManyBody.ScheduleBound.difference_le, ManyBody.orderedNorm_duhamel_le,
+        ManyBody.factorization_integral_eq_of_split,
+        ManyBody.orderedNorm_pieceEvolution_sub_one_le_of_split}
+    \leanok
+    \uses{def:gm_schedule_bound, def:gm_difference_op, def:gm_onsite_cost}
+    Write $\|\cdot\|_o=\|\cdot\|_{A:C|B}$ and $0\le s\le t$. For $M$ of
+    cost at most $w$ on $Z$,
+    $\|U(t,s)MU(s)\|_o\le wg$. For a unitary $u$ at $x\in B\cup C$,
+    $\|U(t,s)D_u(s)\|_o\le2g$. If these one-site differences are
+    uniformly bounded by $c_x\ge0$ and $Z\subseteq B\cup C$, then
+    \begin{align*}
+        \|U(t,s)D_M(s)\|_o\le w\sum_{x\in Z}c_x.
+    \end{align*}
+    The Duhamel integral bounds a one-site difference by $\beta$ times
+    the integral of any integrable majorant of the sum of its commutator
+    norms for $\beta\ge0$. The factorization identity
+    (\ref{eq:gm_factorization_integral}) and its ordered-norm bound
+    require only that every admissible support lie in $A\cup B$ or $B\cup C$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_cost_calculus, thm:gm_exact_integral_identities,
+        thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary}
+    Moving each on-site factor to the left conjugates the schedule after
+    $s$. Telescope the product difference, moving the factors before the
+    changed site to the left. Apply the norm bound for integrals to
+    (\ref{eq:gm_duhamel_difference}). In the factorization derivative the
+    support condition identifies the two differences of Hamiltonians.
+\end{proof}
+
+\subsection{Propagation between cuts}
+
+\begin{definition}[Site budget, cut budget and separation]
+    \label{def:gm_path_budget}
+    \lean{ManyBody.ProfileBound, ManyBody.supportProfile,
+        ManyBody.Interaction.PathBound}
+    \leanok
+    \uses{def:gm_profile}
+    Choose costs $w_i$ for $\Phi_i$ and put $W_Z=\sum_{S_i=Z}w_i$.
+    Write $\chi_A(Z)=1$ if $Z$ meets both $A$ and its complement,
+    and zero otherwise. Fix $L,b\ge0$ and a function $p:\Omega\to\N$ with
+    $p|_A=0$, $p|_C\ge m$, such that
+    \begin{align}
+        \sum_{Z\ni x} W_Z|Z| &\le L,\qquad
+        \sum_Z\chi_A(Z)W_Z|Z|\le bL,
+        \label{eq:gm_profile_budgets}\\
+        |p(x)-p(y)|&\le 1\qquad(x,y\in Z,\ W_Z\ne0).
+        \label{eq:gm_profile_lipschitz}
+    \end{align}
+    For the indexed form impose the last condition on each $S_i$,
+    and use the sums over $i$ in (\ref{eq:gm_profile_budgets}).
+\end{definition}
+
+\begin{theorem}[Grouping the interactions]
+    \label{thm:gm_grouping}
+    \lean{ManyBody.sum_supportProfile_mul, ManyBody.Interaction.PathBound.neg,
+        ManyBody.Interaction.PathBound.swap, ManyBody.Interaction.PathBound.toProfileBound,
+        ManyBody.Interaction.PathBound.crossing_le, ManyBody.Interaction.PathBound.split,
+        ManyBody.ProfileBound.sum_crossing_le, ManyBody.ProfileBound.splitNorm_crossing_le}
+    \leanok
+    \uses{def:gm_path_budget}
+    Grouping by support preserves all weighted sums against functions
+    of the support and gives (\ref{eq:gm_profile_budgets})--(\ref{eq:gm_profile_lipschitz}).
+    Negating the interaction preserves the bounds. One can exchange $A$
+    and $C$ by using $(m-p)_+$ and the budget at the other cut.
+    The total cost of the crossing terms, the sum of their operator norms
+    and the split norm of their sum are at most $bL/2$.
+    For $m\ge2$ no support meets both end regions.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_cost_calculus}
+    Sum first over the indices within a fiber. Every crossing support has
+    at least two sites. A support meeting both ends would give $m\le1$.
+\end{proof}
+
+\begin{definition}[Iteration of the site estimates]
+    \label{def:gm_profile_flow}
+    \lean{ManyBody.profileStep, ManyBody.profileFlow}
+    \leanok
+    \uses{def:gm_path_budget}
+    For $\beta\ge0$ define
+    \begin{align*}
+        (Qh)(x)&=\sum_{Z\ni x}W_Z\left(\chi_A(Z)+\sum_{y\in Z}h(y)\right),\\
+        h_0(t,x)&=2,\qquad h_{n+1}(t,x)=2\beta\int_0^t (Qh_n(s))(x)\,ds.
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Weighted summation over the far region]
+    \label{thm:gm_profile_flow}
+    \lean{ManyBody.profileStep_nonneg, ManyBody.ProfileBound.sum_step_le,
+        ManyBody.ProfileBound.sum_right_le, ManyBody.continuous_profileFlow,
+        ManyBody.continuous_profileStep_flow, ManyBody.profileFlow_nonneg,
+        ManyBody.ProfileBound.sum_flow_le}
+    \leanok
+    \uses{def:gm_profile_flow}
+    For $E\ge1$ put $S_E(h)=\sum_x E^{p(x)}h(x)$ and $v=2\beta EL$.
+    The iterates and their images under $Q$ are continuous and nonnegative
+    at nonnegative times. For $h\ge0$ and a family $\mathcal F$ of
+    supports meeting $C$,
+    \begin{align*}
+        S_E(Qh)&\le EL(b+S_E(h)),\\
+        E^m\sum_{Z\in\mathcal F} W_Z\sum_{y\in Z}h(y)&\le EL S_E(h),\\
+        S_E(h_n(t))&\le b(e^{vt}-1)+2S_E(1)\frac{(vt)^n}{n!}.
+    \end{align*}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{def:gm_path_budget}
+    On a crossing support $E^{p(x)}\le E$. For the other summands
+    transfer the weight from $x$ to $y$ at cost at most $E$ and use
+    the incident budget at $y$. A support meeting $C$ has
+    $E^m\le E E^{p(y)}$ for each $y$ in it. The last estimate follows
+    by integrating the first one inductively, as do continuity and positivity.
+\end{proof}
+
+\begin{theorem}[Ordered locality along interaction paths]
+    \label{thm:gm_profile_log}
+    \lean{ManyBody.FollowsProfile.onsite_le, ManyBody.ProfileBound.difference_right_le,
+        ManyBody.ProfileBound.log_evolution_le_linear, ManyBody.ProfileBound.log_profileSup_le,
+        ManyBody.ProfileBound.log_exp_le, ManyBody.Interaction.PathBound.localityEnvelope}
+    \leanok
+    \uses{def:gm_profile, def:gm_profile_flow, def:gm_difference_op}
+    The logarithm of each ordered norm is at most $b\beta L t/2$
+    for $t\ge0$. Assume the supports split between $A\cup B$ and $B\cup C$.
+    For a unitary $u$ at $x\in B\cup C$ and $0\le s\le t$,
+    \begin{align*}
+        \|U(t,s)D_u(s)\|_o&\le G(t)h_n(s,x),\\
+        \beta\|D_{K_R}(t)\|_o&\le \tfrac b2 E^{-m}v(e^{vt}-1)G(t),\\
+        \log G(t)&\le \tfrac b2 E^{-m}(e^{vt}-1-vt),
+    \end{align*}
+    where $K_R$ is the sum of the terms contained in $B\cup C$ but
+    not in $B$. In particular, for the indexed interaction, $m\ge2$,
+    $x=|\beta|L$, every $t\in\R$ and $E\ge1$,
+    \begin{align}
+        \log\|e^{-i\beta t H}\|_o\le
+        \frac b2\min\left\{x|t|,\frac{e^{2xE|t|}-1-2xE|t|}{E^m}\right\}.
+        \label{eq:gm_profile_log}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_grouping, thm:gm_profile_insertions, thm:gm_profile_preserved,
+        thm:gm_profile_flow, thm:gm_integral_gronwall}
+    The direct cut estimate gives the linear bound. For the first difference
+    iterate Duhamel, using $2W_Z$ for the cost of a commutator at one site.
+    Terms leaving $B\cup C$ contribute the source $\chi_A$, and the rest
+    give the sum of differences on $Z$. Sum over supports of $K_R$ and
+    let $n\to\infty$ in Theorem~\ref{thm:gm_profile_flow}.
+    Apply the integral Gronwall inequality to the factorization estimate
+    with coefficient $b E^{-m}v(e^{vt}-1)/2$. For signed time use a
+    single step of duration $|t|$, changing the sign of the Hamiltonian
+    as necessary.
+\end{proof}
+
+
+\subsection{Integration and dependence on temperature}
+
+\begin{definition}[Integral criterion and decay factor]
+    \label{def:gm_path_estimate}
+    \lean{Real.LocalityEnvelope, Real.pathDecay, Real.pathDecay_nonneg,
+        Real.pathDecay_lt_one, Real.PathEstimate, Real.PathEstimate.mono}
+    \leanok
+    \uses{thm:gm_sinh_integrals}
+    For $x,b\ge0$ and $m\in\N$, say $y$ satisfies the integral criterion
+    if $y\le bx$ and, whenever $m\ge2$, there is $g:\R\to[0,\infty)$
+    with
+    \begin{align}
+        y &\le \int_{\R} K(t)g(t)\,dt,
+        \label{eq:gm_path_strip}\\
+        g(t)&\le \frac b2 \min\left\{x|t|,\,
+            E^{-m}(e^{2xE|t|}-1-2xE|t|)\right\}
+            \qquad(E\ge1).
+        \label{eq:gm_path_envelope}
+    \end{align}
+    The criterion passes to any smaller $y$. For $0<\delta<\pi$ put
+    \begin{align}
+        q_\delta(x)=
+          \begin{cases}
+            x/\delta & e\,x\le\delta,\\
+            \exp(-\delta/(e\,x)) & e\,x>\delta.
+          \end{cases}
+        \label{eq:gm_path_decay}
+    \end{align}
+    In both cases $0\le q_\delta(x)<1$.
+\end{definition}
+
+\begin{theorem}[Full power of inverse temperature]
+    \label{thm:gm_path_moment}
+    \lean{Real.LocalityEnvelope.pow_le, Real.LocalityEnvelope.weighted_sq_le,
+        Real.LocalityEnvelope.integral_le, Real.LocalityEnvelope.integral_le_factorial,
+        Real.PathEstimate.moment, Real.PathEstimate.factorial}
+    \leanok
+    \uses{def:gm_path_estimate}
+    For $m\ge1$, (\ref{eq:gm_path_envelope}) implies
+    $g(t)\le (b/2)(2e\,x|t|/m)^m$. For $m\ge2$ the integral in
+    (\ref{eq:gm_path_strip}) and hence $y$ are bounded above by each of
+    \begin{align}
+        2b\,m!\,\zeta(m)\left(\frac{e\,x}{\pi m}\right)^m,\qquad
+        \frac{b(e\,x)^2}{m}q_\delta(x)^{m-2}M_\delta .
+        \label{eq:gm_path_moment}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_sinh_moments, thm:gm_sinh_integrals}
+    Put $u=2x|t|$. For $0<u\le m$ use $E=m/u$, otherwise the linear
+    bound suffices. Integrate the resulting power by (\ref{eq:gm_sinh_moments}).
+    For the second bound put $s=e u/m$ and $z=2\delta |t|/m$. The two
+    bounds on $g$ give
+    \begin{align*}
+        g(t)&\le \frac{bm}{4}s^2\min(s,1)^{m-2}
+        \le \frac{b(e\,x)^2}{m}q_\delta(x)^{m-2}t^2 e^{2\delta|t|}.
+    \end{align*}
+    Indeed $\min(s,1)e^{-z}\le q_\delta(x)$. For $e\,x\le\delta$ use
+    $e^z\ge ez$ and $\delta s=e\,x z$. Otherwise set
+    $\lambda=\delta/(e\,x)<1$ and use
+    $\min(s,1)\le e^{\lambda(s-1)}$. Now apply (\ref{eq:gm_sinh_tilt}).
+\end{proof}
+
+\begin{theorem}[Uniform decay at all separations]
+    \label{thm:gm_path_uniform}
+    \lean{Real.pathDecay_of_area_and_moment, Real.pathDecay_half_pi_of_area_and_moment,
+        Real.PathEstimate.decay, Real.PathEstimate.half_pi, Real.PathEstimate.nonpos_of_forall}
+    \leanok
+    \uses{def:gm_path_estimate}
+    The integral criterion gives, with $C_\delta=\max(e^2,e^2\delta M_\delta/2)$,
+    \begin{align}
+        y \le C_\delta\,b x\, q_\delta(x)^{(m-1)_+},
+        \qquad C_{\pi/2}\le16.
+        \label{eq:gm_path_uniform}
+    \end{align}
+    If the criterion holds for every $m$ with fixed $x,b$, then $y\le0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_path_moment}
+    For $m\ge2$ and $2e\,x\le m\delta$,
+    $2x\le m\delta q_\delta(x)$, so use the second bound in
+    (\ref{eq:gm_path_moment}). For $m\ge2$ and $2e\,x>m\delta$,
+    $q_\delta(x)^{m-1}\ge e^{-2}$. Thus $y\le bx$ suffices here and for
+    $m<2$. Finally $M_{\pi/2}=8/3$ and $e^2(2\pi/3)<16$.
+    The last assertion follows by taking $m\to\infty$.
+\end{proof}
+
+\begin{theorem}[Normalized powers of temperature]
+    \label{thm:gm_path_power}
+    \lean{Real.pathDecay_le_div, Real.pathDecay_le_rpow,
+        Real.PathEstimate.rpow, Real.PathEstimate.rpow_distance}
+    \leanok
+    \uses{def:gm_path_estimate}
+    Let $x=\kappa u$, $\kappa>0$, $u\ge0$, and
+    $0\le a\le\min(1,\delta/(e\kappa))$. Then
+    \begin{align*}
+        q_\delta(x)&\le\frac{x}{x+\delta/e}
+             \le \left(\frac{u}{1+u}\right)^a,\\
+        y&\le C_\delta\,\kappa(1+u)b\left(\frac{u}{1+u}\right)^{am}.
+    \end{align*}
+    For $\kappa\ge1$ and $m=\lceil \ell/r\rceil$ with $r>0$, one may
+    take constant $16$ and exponent $\ell/(2r\kappa)$ in the second bound.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_path_uniform}
+    Apply $e^v\ge 1+v$ to (\ref{eq:gm_path_decay}). For $u>0$ the next
+    step is Bernoulli's inequality $(1+1/u)^a\le1+a/u$.
+    In (\ref{eq:gm_path_uniform}) use $u\le(1+u)(u/(1+u))^a$ for $m\ge1$.
+    For $m=0$ use $u\le1+u$. When $u=0$, $y\le0$ already.
+    Choose $\delta=\pi/2$, $a=1/(2\kappa)$ and round the exponent down.
+\end{proof}
+
+\subsection{Gibbs states on arbitrary finite systems}
+
+\begin{definition}[Canonical MED gap]
+    \label{def:gm_path_med}
+    \lean{ManyBody.GlobalMarkov.medGap, ManyBody.GlobalMarkov.medGap_neg}
+    \leanok
+    \uses{def:gm_gibbs_and_med}
+    Set $H_L=\sum_{S_i\subseteq A\cup B}\Phi_i$ and $H_R=H-H_L$.
+    Write $\Delta=F^\star-F^\star_{A:C|B}$ for the relaxation error
+    with this assignment. Simultaneously negating $\beta$ and all terms
+    preserves $\Delta$.
+\end{definition}
+
+\begin{theorem}[Global Markov bounds on interaction hypergraphs]
+    \label{thm:gm_path_cmi}
+    \lean{ManyBody.GlobalMarkov.medGap_pathEstimate,
+        ManyBody.GlobalMarkov.mixedCMI_nonneg,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_le_medGap,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_le_medGap,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_pathEstimate,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_pathEstimate,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_pathEstimate_min}
+    \leanok
+    \uses{def:gm_path_budget, def:gm_path_estimate, def:gm_path_med}
+    Assume the indexed bounds of Definition~\ref{def:gm_path_budget}.
+    At every $\beta\in\R$ the integral criterion holds with $x=|\beta|L$
+    and the same $b,m$ for each of
+    \begin{align}
+        y=\Delta,\qquad
+        y= I(A:C\mid B)_\rho-D(\rho\Vert\sigma_\beta),\qquad
+        y= I(A:C\mid B)_{\sigma_\beta}.
+        \label{eq:gm_path_quantities}
+    \end{align}
+    Here $\rho$ is any state. For the last two quantities the smaller
+    cut budget may be used. Whenever every term splits between the
+    two allowed sides, the last two quantities are at most $\Delta$.
+    Conditional mutual information is nonnegative even for a positive
+    matrix of arbitrary trace.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_grouping, thm:gm_profile_log, thm:gm_med_gap_sinh_integral,
+        thm:gm_decoupling_bounds, thm:gm_med_reduction, thm:finite_product_entropy_submodular}
+    By the sign symmetry take $\beta\ge0$. The cut estimates give
+    $y\le 2\beta\sum_i\chi_A(S_i)\|\Phi_i\|\le bx$.
+    When $m\ge2$ the interaction splits. The MED reduction bounds
+    the excess by $\Delta$, and (\ref{eq:gm_prop_1}) supplies its
+    integral majorant with the envelope (\ref{eq:gm_profile_log}).
+    Set $\rho=\sigma_\beta$ for the Gibbs bound and exchange $A,C$
+    for the other cut. Apply entropy submodularity to $A\cup B$ and
+    $B\cup C$ for nonnegativity.
+\end{proof}
+
+\begin{definition}[Support graph and capped distance]
+    \label{def:gm_path_graph}
+    \lean{ManyBody.supportGraph, ManyBody.supportGraph_edist_le_one,
+        ManyBody.graphStepPotential}
+    \leanok
+    \uses{def:dynamics_set_distance}
+    Join distinct sites whenever some $S_i$ contains both.
+    Every support then has diameter at most one. For any ambient graph
+    $G$, separation $\ell$ and positive range $r$ let
+    $p(x)=\lceil\min(d_G(x,A),\ell)/r\rceil$, allowing infinite distances.
+\end{definition}
+
+\begin{theorem}[Graph distance and exactness for disconnected regions]
+    \label{thm:gm_graph_markov}
+    \lean{ManyBody.graphStepPotential_step, ManyBody.Interaction.PathBound.of_graph,
+        ManyBody.Interaction.PathBound.of_supportGraph,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_graph,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_graph,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_product_terms,
+        ManyBody.GlobalMarkov.exact_of_not_reachable}
+    \leanok
+    \uses{def:gm_path_graph, def:sites_vertex_boundary, def:gm_path_budget}
+    For range $r$ in $G$ and $d_G(A,C)\ge\ell$ one may use
+    $m=\lceil\ell/r\rceil$. In the support graph one may take $m=\ell$
+    and use the smaller inner boundary size as $b$ for both information
+    bounds. In particular for terms $c_i\prod_{x\in S_i}u_{ix}$ with
+    on-site unitaries, $L\ge\max_x\sum_{i:x\in S_i}|S_i||c_i|$ suffices
+    in (\ref{eq:gm_path_uniform}), irrespective of all local dimensions.
+    If the support graph has no path from $A$ to $C$, then
+    $\Delta=I(A:C\mid B)_{\sigma_\beta}=0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_path_cmi, thm:gm_cost_calculus, thm:gm_path_uniform}
+    The capped distance changes by at most $r$ within a support, hence
+    its rounded quotient changes by at most one. In the support graph
+    every crossing term meets the inner boundary. Sum the incident
+    budget there. A single product costs $|c_i|$. In the disconnected
+    case use the general expansion and any fixed finite incident budget.
+    Every $\ell$ is admissible, so
+    $0\le I(A:C\mid B)_{\sigma_\beta}\le\Delta\le0$.
+\end{proof}
+
+
+\subsection{Rates on open boxes}
+
+\begin{definition}[Cost factors for open boxes]
+    \label{def:gm_path_box}
+    \lean{ManyBody.GlobalMarkov.boxCutCost, ManyBody.GlobalMarkov.boxCutCost_nonneg,
+        ManyBody.GlobalMarkov.boxCostFactor, ManyBody.GlobalMarkov.one_le_boxCostFactor,
+        ManyBody.GlobalMarkov.pathMarkovRate, ManyBody.GlobalMarkov.pathMarkovPrefactor,
+        ManyBody.GlobalMarkov.pathMarkovRate_pos, ManyBody.GlobalMarkov.pathMarkovPrefactor_pos}
+    \leanok
+    \uses{def:gm_locality_constants, cor:sites_crossing_factor, def:gm_integer_box}
+    Let $r=r_H$ and $F=F(D,r)$. Let $V$ be the diameter bound on
+    support size and $E(R)$ the number of undirected edges across the
+    cut at $R$. Put
+    \begin{align*}
+        b_R&=\min(rE(R),F|\partial R|),\qquad
+        \kappa=V\max(1,d)^V,\\
+        c_*&=\frac{1}{2\max(1,r)\kappa},\qquad
+        M_*=16\kappa\max(1,F).
+    \end{align*}
+    In particular $b_R\ge0$, $\kappa\ge1$ and $M_*,c_*>0$.
+\end{definition}
+
+\begin{theorem}[Open boxes with a site budget]
+    \label{thm:gm_box_path}
+    \lean{ManyBody.GlobalMarkov.boxPathBound, ManyBody.GlobalMarkov.medGap_box,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_box,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_box,
+        ManyBody.GlobalMarkov.IsLocalHamiltonian.exists_profile,
+        ManyBody.GlobalMarkov.IsLocalHamiltonian.medGap_path,
+        ManyBody.GlobalMarkov.IsLocalHamiltonian.excess_path,
+        ManyBody.GlobalMarkov.IsLocalHamiltonian.gibbs_path}
+    \leanok
+    \uses{def:gm_path_box, def:gm_path_estimate, def:gm_path_budget}
+    For range $r\ge1$, set $\ell=\operatorname{dist}(A,C)$ and
+    $m=\lceil\ell/r\rceil$. Given only the incident cost bound $L$,
+    the three quantities in (\ref{eq:gm_path_quantities}) satisfy
+    the integral criterion with $x=|\beta|L$. Use $b=b_A$ for $\Delta$
+    and $b=\min(b_A,b_C)$ for the information bounds.
+    With only the operator norm budget $J$ and local dimension bound $d$,
+    one can take $L=\kappa J$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_graph_markov, thm:gm_box_graph, thm:gm_path_cmi,
+        thm:sites_open_cut, cor:sites_crossing_factor, thm:gm_cost_calculus}
+    Apply the crossing estimates to the weights $|S_i|w_i$.
+    Graph distance is the $\ell^1$ distance in the box. For general
+    terms take $w_i=\|\Phi_i\|\prod_{x\in S_i}|X_x|$ and bound $|S_i|$ by $V$.
+\end{proof}
+
+\begin{theorem}[Improved constants in the normalized bounds]
+    \label{thm:gm_box_normalized}
+    \lean{ManyBody.GlobalMarkov.IsLocalHamiltonian.medGap_le_normalized,
+        ManyBody.GlobalMarkov.IsLocalHamiltonian.mixedCMI_le_normalized,
+        ManyBody.GlobalMarkov.IsLocalHamiltonian.gibbsCMI_le_normalized,
+        ManyBody.GlobalMarkov.pathMarkovRate_one, ManyBody.GlobalMarkov.pathMarkovRate_eq,
+        ManyBody.GlobalMarkov.globalMarkovDecayRate_le_pathMarkovRate,
+        ManyBody.GlobalMarkov.ten_mul_pathMarkovPrefactor_le}
+    \leanok
+    \uses{def:gm_path_box, def:gm_global_markov_constants}
+    Under the assumptions of Theorem~\ref{thm:gm_box_path} with site
+    norm budget $J\ge0$, put $u=|\beta|J$. Each quantity in
+    (\ref{eq:gm_path_quantities}) satisfies
+    \begin{align}
+        y\le M_*(1+u)\,N\left(\frac{u}{1+u}\right)^{c_*\ell},
+        \qquad c_*=4e^2 c,\qquad 10 M_*\le M,
+        \label{eq:gm_decay_conversion}
+    \end{align}
+    with $N=|\partial A|$ for the MED gap and
+    $N=\min(|\partial A|,|\partial C|)$ for the two information bounds.
+    For $D\ge1$ and $r=1$ the rate is $1/(4\max(1,d)^2)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_box_path, thm:gm_path_power, def:gm_locality_constants}
+    Use Theorem~\ref{thm:gm_path_power} with $x=\kappa u$ and $b\le FN$.
+    Since $v_0=2e^2\kappa$ the rates have the stated ratio.
+    To compare the prefactors let $a=\max(1,r)$ and
+    $z=(1+e^{-1/a})/(1-e^{-1/a})$. Then $z\ge2$ and $z\ge r$,
+    so $Dr\le z^D$ by $D\le 2^{D-1}$ for $D\ge1$.
+    Thus $\max(1,F)\le2C_0$ and $10 M_*\le320 C_0\kappa\le22C_0 v_0$.
+    Finally $V=2$ for nearest neighbours in positive dimension.
+\end{proof}

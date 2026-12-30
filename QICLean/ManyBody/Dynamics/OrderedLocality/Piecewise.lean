@@ -49,26 +49,38 @@ open scoped Matrix Matrix.Norms.L2Operator BigOperators Topology
 
 namespace ManyBody
 
+/-- Supports permitted at a given range on a finite system. The
+schedule calculus works with any predicate. On an integer box the
+canonical predicate is the ℓ¹-diameter bound. -/
+class SupportRange (Ω : Type*) where
+  /-- Test a finite support at the supplied range. -/
+  allowed : ℕ → Finset Ω → Prop
+
+/-- Lattice schedules use the original geometric interaction range. -/
+instance integerBoxSupportRange {D : ℕ} {a b : Fin D → ℤ} :
+    SupportRange (integerBox a b) where
+  allowed r Z := ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r
+
 section LocalTermFamily
 
-variable {D : ℕ} {a b : Fin D → ℤ}
-variable {X : integerBox a b → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] [SupportRange Ω]
+variable {X : Ω → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
-/-- A local Hermitian Hamiltonian on a finite integer box `Λ = integerBox a b`, represented by
-terms indexed by subsets `Z ⊆ Λ` of `ℓ¹`-diameter at most `r_H` with site norm budget `≤ J`. -/
-structure LocalTermFamily (X : integerBox a b → Type*) [∀ v, Fintype (X v)]
+/-- A local Hermitian Hamiltonian with terms indexed by permitted supports
+and site norm budget `≤ J`. -/
+structure LocalTermFamily (X : Ω → Type*) [∀ v, Fintype (X v)]
     [∀ v, DecidableEq (X v)] (r_H : ℕ) (J : ℝ) where
   /-- The term supported on subset `Z`. -/
-  term : Finset (integerBox a b) → Matrix (Config X) (Config X) ℂ
+  term : Finset Ω → Matrix (Config X) (Config X) ℂ
   /-- Each term `term Z` is supported on `Z`. -/
   mem : ∀ Z, term Z ∈ supportedOperators X Z
   /-- Each term is Hermitian. -/
   isHermitian : ∀ Z, (term Z).IsHermitian
-  /-- Terms on subsets of diameter exceeding `r_H` vanish. -/
-  zero_of_not_diam : ∀ Z, ¬ (∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) → term Z = 0
+  /-- Terms outside the allowed family vanish. -/
+  zero_of_not_diam : ∀ Z, ¬ SupportRange.allowed r_H Z → term Z = 0
   /-- At every site `x`, the norms of terms touching `x` sum to at most `J`. -/
-  site_bound : ∀ x : integerBox a b,
-    ∑ Z ∈ Finset.univ.filter (fun Z : Finset (integerBox a b) ↦ x ∈ Z), ‖term Z‖ ≤ J
+  site_bound : ∀ x : Ω,
+    ∑ Z ∈ Finset.univ.filter (fun Z : Finset Ω ↦ x ∈ Z), ‖term Z‖ ≤ J
 
 namespace LocalTermFamily
 
@@ -91,10 +103,10 @@ def neg (K : LocalTermFamily X r_H J) : LocalTermFamily X r_H J where
   site_bound x := by simpa using K.site_bound x
 
 /-- Build a `LocalTermFamily` from any finitely-indexed local Hermitian `Interaction`. -/
-noncomputable def ofInteraction {ι : Type*} [Fintype ι] {S : ι → Finset (integerBox a b)}
+noncomputable def ofInteraction {ι : Type*} [Fintype ι] {S : ι → Finset Ω}
     (Φ : Interaction X S) (hHerm : ∀ i, (Φ.term i).IsHermitian)
-    (hdiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
-    (hlocal : ∀ x : integerBox a b,
+    (hdiam : ∀ i, SupportRange.allowed r_H (S i))
+    (hlocal : ∀ x : Ω,
       ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J) :
     LocalTermFamily X r_H J where
   term Z := ∑ i ∈ Finset.univ.filter (fun i ↦ S i = Z), Φ.term i
@@ -108,21 +120,21 @@ noncomputable def ofInteraction {ι : Type*} [Fintype ι] {S : ι → Finset (in
   site_bound x := by
     have hfib := Finset.sum_fiberwise_of_maps_to
       (s := Finset.univ.filter (fun i : ι ↦ x ∈ S i))
-      (t := Finset.univ.filter (fun Z : Finset (integerBox a b) ↦ x ∈ Z))
+      (t := Finset.univ.filter (fun Z : Finset Ω ↦ x ∈ Z))
       (g := S)
       (fun i hi ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2⟩)
       (fun i ↦ ‖Φ.term i‖)
-    have hfilt (Z : Finset (integerBox a b)) (hZ : x ∈ Z) :
+    have hfilt (Z : Finset Ω) (hZ : x ∈ Z) :
         (Finset.univ.filter (fun i : ι ↦ x ∈ S i)).filter (fun i ↦ S i = Z) =
           Finset.univ.filter (fun i : ι ↦ S i = Z) := by
       ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       exact ⟨fun h ↦ h.2, fun h ↦ ⟨by rwa [h], h⟩⟩
-    calc ∑ Z ∈ Finset.univ.filter (fun Z : Finset (integerBox a b) ↦ x ∈ Z),
+    calc ∑ Z ∈ Finset.univ.filter (fun Z : Finset Ω ↦ x ∈ Z),
             ‖∑ i ∈ Finset.univ.filter (fun i ↦ S i = Z), Φ.term i‖
-        ≤ ∑ Z ∈ Finset.univ.filter (fun Z : Finset (integerBox a b) ↦ x ∈ Z),
+        ≤ ∑ Z ∈ Finset.univ.filter (fun Z : Finset Ω ↦ x ∈ Z),
             ∑ i ∈ Finset.univ.filter (fun i ↦ S i = Z), ‖Φ.term i‖ :=
           Finset.sum_le_sum fun Z _ ↦ norm_sum_le _ _
-      _ = ∑ Z ∈ Finset.univ.filter (fun Z : Finset (integerBox a b) ↦ x ∈ Z),
+      _ = ∑ Z ∈ Finset.univ.filter (fun Z : Finset Ω ↦ x ∈ Z),
             ∑ i ∈ (Finset.univ.filter (fun i : ι ↦ x ∈ S i)).filter (fun i ↦ S i = Z),
               ‖Φ.term i‖ :=
           Finset.sum_congr rfl fun Z hZ ↦ by rw [hfilt Z (Finset.mem_filter.mp hZ).2]
@@ -141,18 +153,18 @@ def conj (K : LocalTermFamily X r_H J) (W : Matrix (Config X) (Config X) ℂ)
       Matrix.conjTranspose_conjTranspose, (K.isHermitian Z).eq, Matrix.mul_assoc]
   zero_of_not_diam Z h := by simp [K.zero_of_not_diam Z h]
   site_bound x := by
-    have hnorm (Z : Finset (integerBox a b)) : ‖Wᴴ * K.term Z * W‖ = ‖K.term Z‖ := by
+    have hnorm (Z : Finset Ω) : ‖Wᴴ * K.term Z * W‖ = ‖K.term Z‖ := by
       rw [← star_eq_conjTranspose, CStarRing.norm_mul_mem_unitary _ hW_unit,
         CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hW_unit)]
     simpa [hnorm] using K.site_bound x
 
 /-- The Hamiltonian obtained by summing terms satisfying a decidable predicate `p`. -/
-def hamOf (K : LocalTermFamily X r_H J) (p : Finset (integerBox a b) → Prop)
+def hamOf (K : LocalTermFamily X r_H J) (p : Finset Ω → Prop)
     [DecidablePred p] : Matrix (Config X) (Config X) ℂ :=
   ∑ Z ∈ Finset.univ.filter p, K.term Z
 
 /-- The partial Hamiltonian of `K` on a region `Y`. -/
-def partialHam (K : LocalTermFamily X r_H J) (Y : Finset (integerBox a b)) :
+def partialHam (K : LocalTermFamily X r_H J) (Y : Finset Ω) :
     Matrix (Config X) (Config X) ℂ :=
   K.hamOf (fun Z ↦ Z ⊆ Y)
 
@@ -161,18 +173,18 @@ def totalHam (K : LocalTermFamily X r_H J) : Matrix (Config X) (Config X) ℂ :=
   K.hamOf (fun _ ↦ True)
 
 @[simp]
-theorem hamOf_zero (hJ : 0 ≤ J) (p : Finset (integerBox a b) → Prop) [DecidablePred p] :
+theorem hamOf_zero (hJ : 0 ≤ J) (p : Finset Ω → Prop) [DecidablePred p] :
     (zero (X := X) (r_H := r_H) hJ).hamOf p = 0 := by
   simp [hamOf, zero]
 
-theorem hamOf_neg (K : LocalTermFamily X r_H J) (p : Finset (integerBox a b) → Prop)
+theorem hamOf_neg (K : LocalTermFamily X r_H J) (p : Finset Ω → Prop)
     [DecidablePred p] : K.neg.hamOf p = -K.hamOf p := by
   simp [hamOf, neg]
 
-theorem totalHam_ofInteraction {ι : Type*} [Fintype ι] {S : ι → Finset (integerBox a b)}
+theorem totalHam_ofInteraction {ι : Type*} [Fintype ι] {S : ι → Finset Ω}
     (Φ : Interaction X S) (hHerm : ∀ i, (Φ.term i).IsHermitian)
-    (hdiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
-    (hlocal : ∀ x : integerBox a b,
+    (hdiam : ∀ i, SupportRange.allowed r_H (S i))
+    (hlocal : ∀ x : Ω,
       ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J) :
     (ofInteraction Φ hHerm hdiam hlocal).totalHam = Φ.hamiltonian := by
   simp only [totalHam, hamOf, ofInteraction, LocalInteraction.hamiltonian, Finset.filter_true]
@@ -181,23 +193,23 @@ theorem totalHam_ofInteraction {ι : Type*} [Fintype ι] {S : ι → Finset (int
 theorem hamOf_conj (K : LocalTermFamily X r_H J) (W : Matrix (Config X) (Config X) ℂ)
     (hW_unit : W ∈ Matrix.unitaryGroup (Config X) ℂ)
     (hW_supp : ∀ Z M, M ∈ supportedOperators X Z → Wᴴ * M * W ∈ supportedOperators X Z)
-    (p : Finset (integerBox a b) → Prop) [DecidablePred p] :
+    (p : Finset Ω → Prop) [DecidablePred p] :
     (K.conj W hW_unit hW_supp).hamOf p = Wᴴ * K.hamOf p * W := by
   simp only [hamOf, conj, Finset.mul_sum, Finset.sum_mul]
 
 theorem isHermitian_hamOf (K : LocalTermFamily X r_H J)
-    (p : Finset (integerBox a b) → Prop) [DecidablePred p] :
+    (p : Finset Ω → Prop) [DecidablePred p] :
     (K.hamOf p).IsHermitian :=
   (isSelfAdjoint_sum _ fun Z _ ↦ (K.isHermitian Z).isSelfAdjoint).isHermitian
 
 theorem hamOf_mem_supportedOperators (K : LocalTermFamily X r_H J)
-    {p : Finset (integerBox a b) → Prop} [DecidablePred p]
-    {Y : Finset (integerBox a b)} (hp : ∀ Z, p Z → Z ⊆ Y) :
+    {p : Finset Ω → Prop} [DecidablePred p]
+    {Y : Finset Ω} (hp : ∀ Z, p Z → Z ⊆ Y) :
     K.hamOf p ∈ supportedOperators X Y :=
   sum_mem fun Z hZ ↦ supportedOperators_mono (hp Z (Finset.mem_filter.mp hZ).2) (K.mem Z)
 
 theorem partialHam_mem_supportedOperators (K : LocalTermFamily X r_H J)
-    (Y : Finset (integerBox a b)) :
+    (Y : Finset Ω) :
     K.partialHam Y ∈ supportedOperators X Y :=
   K.hamOf_mem_supportedOperators fun _ h ↦ h
 
@@ -254,12 +266,12 @@ end LocalTermFamily
 
 section PiecewiseSchedule
 
-variable {D : ℕ} {a b : Fin D → ℤ}
-variable {X : integerBox a b → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] [SupportRange Ω]
+variable {X : Ω → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 variable {r_H : ℕ} {J : ℝ}
 
 /-- One constant-Hamiltonian time slice of duration `duration ≥ 0`. -/
-structure LocalStep (X : integerBox a b → Type*) [∀ v, Fintype (X v)]
+structure LocalStep (X : Ω → Type*) [∀ v, Fintype (X v)]
     [∀ v, DecidableEq (X v)] (r_H : ℕ) (J : ℝ) where
   /-- Length of this time slice. -/
   duration : ℝ
@@ -270,13 +282,13 @@ structure LocalStep (X : integerBox a b → Type*) [∀ v, Fintype (X v)]
 
 /-- Unitary evolution generated by a single local Hamiltonian `K` restricted to predicate `p`
 over time `s`: `exp (-i β s K_p)`. -/
-noncomputable def stepEvolution (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+noncomputable def stepEvolution (p : Finset Ω → Prop) [DecidablePred p]
     (K : LocalTermFamily X r_H J) (β s : ℝ) : Matrix (Config X) (Config X) ℂ :=
   Matrix.hermitianUnitaryPath (K.hamOf p) (-(β * s))
 
 /-- Evolution of a piecewise-constant schedule `P : List (LocalStep X r_H J)` under terms
 satisfying predicate `p`. After the total duration of `P`, the evolution stays constant. -/
-noncomputable def pieceEvolution (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+noncomputable def pieceEvolution (p : Finset Ω → Prop) [DecidablePred p]
     (β : ℝ) : List (LocalStep X r_H J) → ℝ → Matrix (Config X) (Config X) ℂ
   | [], _ => 1
   | step :: rest, t =>
@@ -329,23 +341,23 @@ noncomputable def conjAfterSteps (W : Matrix (Config X) (Config X) ℂ)
 
 /-! ### Elementary properties of `stepEvolution` and `pieceEvolution` -/
 
-theorem stepEvolution_zero (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem stepEvolution_zero (p : Finset Ω → Prop) [DecidablePred p]
     (K : LocalTermFamily X r_H J) (β : ℝ) : stepEvolution p K β 0 = 1 := by
   simp [stepEvolution]
 
-theorem stepEvolution_add (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem stepEvolution_add (p : Finset Ω → Prop) [DecidablePred p]
     (K : LocalTermFamily X r_H J) (β s t : ℝ) :
     stepEvolution p K β (s + t) = stepEvolution p K β s * stepEvolution p K β t := by
   simp only [stepEvolution]
   rw [show -(β * (s + t)) = -(β * s) + -(β * t) by ring, Matrix.hermitianUnitaryPath_add]
 
-theorem stepEvolution_mem_unitaryGroup (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem stepEvolution_mem_unitaryGroup (p : Finset Ω → Prop) [DecidablePred p]
     (K : LocalTermFamily X r_H J) (β s : ℝ) :
     stepEvolution p K β s ∈ Matrix.unitaryGroup (Config X) ℂ :=
   Matrix.mem_unitaryGroup_iff.mpr
     (Matrix.hermitianUnitaryPath_mul_conjTranspose _ (K.isHermitian_hamOf p) _)
 
-theorem stepEvolution_conjTranspose (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem stepEvolution_conjTranspose (p : Finset Ω → Prop) [DecidablePred p]
     (K : LocalTermFamily X r_H J) (β s : ℝ) :
     (stepEvolution p K β s)ᴴ = stepEvolution p K β (-s) := by
   have h1 : stepEvolution p K β (-s) * stepEvolution p K β s = 1 := by
@@ -357,13 +369,13 @@ theorem stepEvolution_conjTranspose (p : Finset (integerBox a b) → Prop) [Deci
         rw [h1, Matrix.one_mul]
     _ = stepEvolution p K β (-s) := by rw [Matrix.mul_assoc, h2, Matrix.mul_one]
 
-theorem stepEvolution_mem_supportedOperators {p : Finset (integerBox a b) → Prop}
-    [DecidablePred p] {Y : Finset (integerBox a b)} (hp : ∀ Z, p Z → Z ⊆ Y)
+theorem stepEvolution_mem_supportedOperators {p : Finset Ω → Prop}
+    [DecidablePred p] {Y : Finset Ω} (hp : ∀ Z, p Z → Z ⊆ Y)
     (K : LocalTermFamily X r_H J) (β s : ℝ) :
     stepEvolution p K β s ∈ supportedOperators X Y :=
   hermitianUnitaryPath_mem_supportedOperators (K.hamOf_mem_supportedOperators hp) _
 
-theorem stepEvolution_conj (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem stepEvolution_conj (p : Finset Ω → Prop) [DecidablePred p]
     (K : LocalTermFamily X r_H J) (W : Matrix (Config X) (Config X) ℂ)
     (hW_unit : W ∈ Matrix.unitaryGroup (Config X) ℂ)
     (hW_supp : ∀ Z M, M ∈ supportedOperators X Z → Wᴴ * M * W ∈ supportedOperators X Z)
@@ -381,14 +393,14 @@ theorem stepEvolution_conj (p : Finset (integerBox a b) → Prop) [DecidablePred
   rw [LocalTermFamily.hamOf_conj, harg, Matrix.exp_conj Wᴴ _ hunit, hinv]
 
 @[simp]
-theorem pieceEvolution_zero (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem pieceEvolution_zero (p : Finset Ω → Prop) [DecidablePred p]
     (β : ℝ) (P : List (LocalStep X r_H J)) : pieceEvolution p β P 0 = 1 := by
   cases P with
   | nil => rfl
   | cons step rest =>
     simp [pieceEvolution, step.duration_nonneg, stepEvolution_zero]
 
-theorem pieceEvolution_mem_unitaryGroup (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem pieceEvolution_mem_unitaryGroup (p : Finset Ω → Prop) [DecidablePred p]
     (β : ℝ) (P : List (LocalStep X r_H J)) (t : ℝ) :
     pieceEvolution p β P t ∈ Matrix.unitaryGroup (Config X) ℂ := by
   induction P generalizing t with
@@ -400,8 +412,8 @@ theorem pieceEvolution_mem_unitaryGroup (p : Finset (integerBox a b) → Prop) [
     · exact mul_mem (ih (t - step.duration))
         (stepEvolution_mem_unitaryGroup p step.ham β step.duration)
 
-theorem pieceEvolution_mem_supportedOperators {p : Finset (integerBox a b) → Prop}
-    [DecidablePred p] {Y : Finset (integerBox a b)} (hp : ∀ Z, p Z → Z ⊆ Y)
+theorem pieceEvolution_mem_supportedOperators {p : Finset Ω → Prop}
+    [DecidablePred p] {Y : Finset Ω} (hp : ∀ Z, p Z → Z ⊆ Y)
     (β : ℝ) (P : List (LocalStep X r_H J)) (t : ℝ) :
     pieceEvolution p β P t ∈ supportedOperators X Y := by
   induction P generalizing t with
@@ -413,7 +425,7 @@ theorem pieceEvolution_mem_supportedOperators {p : Finset (integerBox a b) → P
     · exact mul_mem (ih (t - step.duration))
         (stepEvolution_mem_supportedOperators hp step.ham β step.duration)
 
-theorem continuous_pieceEvolution (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem continuous_pieceEvolution (p : Finset Ω → Prop) [DecidablePred p]
     (β : ℝ) (P : List (LocalStep X r_H J)) :
     Continuous (pieceEvolution p β P) := by
   induction P with
@@ -429,12 +441,12 @@ theorem continuous_pieceEvolution (p : Finset (integerBox a b) → Prop) [Decida
     exact Continuous.if_le h1 h2 continuous_id continuous_const fun t ht ↦ by
       simp [ht]
 
-theorem pieceEvolution_single (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem pieceEvolution_single (p : Finset Ω → Prop) [DecidablePred p]
     (β : ℝ) (step : LocalStep X r_H J) {t : ℝ} (ht : t ≤ step.duration) :
     pieceEvolution p β [step] t = stepEvolution p step.ham β t := by
   simp [pieceEvolution, ht]
 
-theorem pieceEvolution_truncateSteps (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem pieceEvolution_truncateSteps (p : Finset Ω → Prop) [DecidablePred p]
     (β : ℝ) (P : List (LocalStep X r_H J)) {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁) (hle : t₁ ≤ t₂) :
     pieceEvolution p β (truncateSteps P t₁) t₂ = pieceEvolution p β P t₁ := by
   induction P generalizing t₁ t₂ with
@@ -454,7 +466,7 @@ theorem pieceEvolution_truncateSteps (p : Finset (integerBox a b) → Prop) [Dec
       simp only [pieceEvolution, not_le.mpr ht₁_gt, not_le.mpr ht₂_gt, ↓reduceIte]
       rw [ih (sub_nonneg.mpr ht₁_gt.le) (sub_le_sub_right hle step.duration)]
 
-theorem pieceEvolution_map_conj (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem pieceEvolution_map_conj (p : Finset Ω → Prop) [DecidablePred p]
     (W : Matrix (Config X) (Config X) ℂ)
     (hW_unit : W ∈ Matrix.unitaryGroup (Config X) ℂ)
     (hW_supp : ∀ Z M, M ∈ supportedOperators X Z → Wᴴ * M * W ∈ supportedOperators X Z)
@@ -476,7 +488,7 @@ theorem pieceEvolution_map_conj (p : Finset (integerBox a b) → Prop) [Decidabl
     · rw [ih (t - step.duration), stepEvolution_conj p step.ham W hW_unit hW_supp β step.duration]
       simp only [Matrix.mul_assoc, hWW]
 
-theorem pieceEvolution_conjAfterSteps_le (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem pieceEvolution_conjAfterSteps_le (p : Finset Ω → Prop) [DecidablePred p]
     (W : Matrix (Config X) (Config X) ℂ)
     (hW_unit : W ∈ Matrix.unitaryGroup (Config X) ℂ)
     (hW_supp : ∀ Z M, M ∈ supportedOperators X Z → Wᴴ * M * W ∈ supportedOperators X Z)
@@ -496,7 +508,7 @@ theorem pieceEvolution_conjAfterSteps_le (p : Finset (integerBox a b) → Prop) 
       · have hd_lt : step.duration < t := not_le.mp htd
         rw [ih (sub_nonneg.mpr hd_lt.le) (sub_le_sub_right htr step.duration)]
 
-theorem pieceEvolution_conjAfterSteps_ge (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem pieceEvolution_conjAfterSteps_ge (p : Finset Ω → Prop) [DecidablePred p]
     (W : Matrix (Config X) (Config X) ℂ)
     (hW_unit : W ∈ Matrix.unitaryGroup (Config X) ℂ)
     (hW_supp : ∀ Z M, M ∈ supportedOperators X Z → Wᴴ * M * W ∈ supportedOperators X Z)
@@ -573,7 +585,7 @@ theorem le_of_mem_stepBreakpoints (P : List (LocalStep X r_H J)) {t₀ s : ℝ}
     · linarith [step.duration_nonneg]
     · exact (le_add_of_nonneg_right step.duration_nonneg).trans (ih hmem)
 
-theorem hasDerivAt_stepEvolution (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem hasDerivAt_stepEvolution (p : Finset Ω → Prop) [DecidablePred p]
     (K : LocalTermFamily X r_H J) (β s : ℝ) :
     HasDerivAt (stepEvolution p K β)
       ((-(Complex.I * (β : ℂ))) • (K.hamOf p * stepEvolution p K β s)) s := by
@@ -590,7 +602,7 @@ theorem hasDerivAt_stepEvolution (p : Finset (integerBox a b) → Prop) [Decidab
   simp only [Function.comp_apply, Complex.ofReal_neg, neg_mul]
   rw [mul_comm (β : ℂ) Complex.I]
 
-theorem hasDerivAt_stepEvolution_conjTranspose (p : Finset (integerBox a b) → Prop)
+theorem hasDerivAt_stepEvolution_conjTranspose (p : Finset Ω → Prop)
     [DecidablePred p] (K : LocalTermFamily X r_H J) (β s : ℝ) :
     HasDerivAt (fun r ↦ (stepEvolution p K β r)ᴴ)
       ((Complex.I * (β : ℂ)) • ((stepEvolution p K β s)ᴴ * K.hamOf p)) s := by
@@ -599,7 +611,7 @@ theorem hasDerivAt_stepEvolution_conjTranspose (p : Finset (integerBox a b) → 
     (K.isHermitian_hamOf p).eq]
   simp
 
-theorem hasDerivAt_pieceEvolution (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+theorem hasDerivAt_pieceEvolution (p : Finset Ω → Prop) [DecidablePred p]
     (hJ : 0 ≤ J) (β : ℝ) (P : List (LocalStep X r_H J)) {s : ℝ}
     (hs : s ∉ stepBreakpoints P 0) :
     HasDerivAt (pieceEvolution p β P)
@@ -629,7 +641,7 @@ theorem hasDerivAt_pieceEvolution (p : Finset (integerBox a b) → Prop) [Decida
       simp only [pieceEvolution, activeHam, not_le.mpr hgt, ↓reduceIte, one_smul,
         Matrix.smul_mul, Matrix.mul_assoc]
 
-theorem hasDerivAt_pieceEvolution_conjTranspose (p : Finset (integerBox a b) → Prop)
+theorem hasDerivAt_pieceEvolution_conjTranspose (p : Finset Ω → Prop)
     [DecidablePred p] (hJ : 0 ≤ J) (β : ℝ) (P : List (LocalStep X r_H J)) {s : ℝ}
     (hs : s ∉ stepBreakpoints P 0) :
     HasDerivAt (fun r ↦ (pieceEvolution p β P r)ᴴ)

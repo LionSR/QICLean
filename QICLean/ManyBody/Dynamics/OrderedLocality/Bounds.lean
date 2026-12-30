@@ -283,10 +283,12 @@ private theorem splitNorm_crossingHam_le
 crossing Hamiltonian. The support, range and expansion costs are kept
 outside this estimate. -/
 theorem log_orderedNorm_pieceEvolution_le_of_crossing
-    [∀ v, Nonempty (X v)]
-    {A B C : Finset (integerBox a b)} (hcover : A ∪ B ∪ C = Finset.univ)
+    {Ω : Type*} [Fintype Ω] [DecidableEq Ω] [SupportRange Ω]
+    {Y : Ω → Type*} [∀ v, Fintype (Y v)] [∀ v, DecidableEq (Y v)]
+    [∀ v, Nonempty (Y v)]
+    {A B C : Finset Ω} (hcover : A ∪ B ∪ C = Finset.univ)
     {r_H : ℕ} {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β)
-    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t)
+    (P : List (LocalStep Y r_H J)) {t : ℝ} (ht : 0 ≤ t)
     {c : ℝ} (hc : 0 ≤ c)
     (hcross : ∀ u, splitNorm A ((activeHam hJ P u).hamOf
       (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A))) ≤ c) :
@@ -294,23 +296,23 @@ theorem log_orderedNorm_pieceEvolution_le_of_crossing
   let U := pieceEvolution (fun _ ↦ True) β P
   let UA := pieceEvolution (fun Z ↦ Z ⊆ A) β P
   let UAc := pieceEvolution (fun Z ↦ Z ⊆ Aᶜ ∧ Z.Nonempty) β P
-  let U0 : ℝ → Matrix (Config X) (Config X) ℂ := fun s ↦ UA s * UAc s
-  let W : ℝ → Matrix (Config X) (Config X) ℂ := fun s ↦ (U0 s)ᴴ * U s
-  let Kcross (K : LocalTermFamily X r_H J) : Matrix (Config X) (Config X) ℂ :=
+  let U0 : ℝ → Matrix (Config Y) (Config Y) ℂ := fun s ↦ UA s * UAc s
+  let W : ℝ → Matrix (Config Y) (Config Y) ℂ := fun s ↦ (U0 s)ᴴ * U s
+  let Kcross (K : LocalTermFamily Y r_H J) : Matrix (Config Y) (Config Y) ℂ :=
     K.hamOf (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A))
   -- the evolution without the crossing terms preserves the norm
-  have hU0_left (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
+  have hU0_left (s : ℝ) (M : Matrix (Config Y) (Config Y) ℂ) :
       splitNorm A (U0 s * M) = splitNorm A M := by
-    have hs := pieceEvolution_mem_supportedOperators (X := X) (r_H := r_H) (J := J)
+    have hs := pieceEvolution_mem_supportedOperators (X := Y) (r_H := r_H) (J := J)
       (p := fun Z ↦ Z ⊆ Aᶜ ∧ Z.Nonempty) (fun _ h ↦ h.1) β P s
     simp only [U0, splitNorm, Matrix.mul_assoc]
     rw [orderedProductNorm_mul_unitary_left
         (pieceEvolution_mem_supportedOperators (fun _ h ↦ h) β P s)
         (pieceEvolution_mem_unitaryGroup _ β P s),
       orderedProductNorm_mul_commuting_unitary_left hs hs (pieceEvolution_mem_unitaryGroup _ β P s)]
-  have hU0_right (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
+  have hU0_right (s : ℝ) (M : Matrix (Config Y) (Config Y) ℂ) :
       splitNorm A (M * U0 s) = splitNorm A M := by
-    have hs := pieceEvolution_mem_supportedOperators (X := X) (r_H := r_H) (J := J)
+    have hs := pieceEvolution_mem_supportedOperators (X := Y) (r_H := r_H) (J := J)
       (p := fun Z ↦ Z ⊆ A) (fun _ h ↦ h) β P s
     simp only [U0, splitNorm]
     rw [← Matrix.mul_assoc, orderedProductNorm_mul_unitary_right
@@ -321,7 +323,7 @@ theorem log_orderedNorm_pieceEvolution_le_of_crossing
   have hU0U0 (s : ℝ) : U0 s * (U0 s)ᴴ = 1 :=
     Matrix.mem_unitaryGroup_iff.mp (mul_mem (pieceEvolution_mem_unitaryGroup _ β P s)
       (pieceEvolution_mem_unitaryGroup _ β P s))
-  have hU0_star (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
+  have hU0_star (s : ℝ) (M : Matrix (Config Y) (Config Y) ℂ) :
       splitNorm A ((U0 s)ᴴ * M) = splitNorm A M := by
     rw [← hU0_left s, ← Matrix.mul_assoc, hU0U0, Matrix.one_mul]
   have hU0c : Continuous U0 :=

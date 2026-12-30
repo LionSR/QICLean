@@ -591,6 +591,7 @@ public import QICLean.Analysis.Real.IntervalCosineWeights
 public import QICLean.Analysis.Real.IntervalSineThreshold
 public import QICLean.Analysis.Real.IntervalSineWeights
 public import QICLean.Analysis.Real.IteratedPowerDepth
+public import QICLean.Analysis.Real.LocalityIntegral
 public import QICLean.Analysis.Real.LogClipping
 public import QICLean.Analysis.Real.LogMoments
 public import QICLean.Analysis.Real.LogPowerAbsorption
@@ -598,6 +599,8 @@ public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import QICLean.Analysis.Real.PathEstimate
+public import QICLean.Analysis.Real.PathPower
 public import QICLean.Analysis.Real.PermutationSmoothing
 public import QICLean.Analysis.Real.PolynomialGrowth
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
@@ -614,6 +617,7 @@ public import QICLean.Analysis.Real.SampleCount
 public import QICLean.Analysis.Real.ScaleRecurrence
 public import QICLean.Analysis.Real.SinePowerSums
 public import QICLean.Analysis.Real.SinhIntegral
+public import QICLean.Analysis.Real.SinhMoment
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.Analysis.Real.StretchedBallKernel
 public import QICLean.Analysis.Real.StretchedExponential
@@ -1791,8 +1795,15 @@ public import QICLean.ManyBody.Dynamics.OptimalSignal
 public import QICLean.ManyBody.Dynamics.OrderedLocality
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
 public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
+public import QICLean.ManyBody.Dynamics.OrderedLocality.GraphPath
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
+public import QICLean.ManyBody.Dynamics.OrderedLocality.Profile
+public import QICLean.ManyBody.Dynamics.OrderedLocality.ProfileBounds
+public import QICLean.ManyBody.Dynamics.OrderedLocality.ProfileCost
+public import QICLean.ManyBody.Dynamics.OrderedLocality.ProfileDuhamel
+public import QICLean.ManyBody.Dynamics.OrderedLocality.ProfileFlow
+public import QICLean.ManyBody.Dynamics.OrderedLocality.ProfileInteraction
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 public import QICLean.ManyBody.Dynamics.PolynomialPropagation
 public import QICLean.ManyBody.Dynamics.PolynomialStability
@@ -1853,9 +1864,13 @@ public import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
 public import QICLean.ManyBody.Entropy.Filter.Stationarity
 public import QICLean.ManyBody.Entropy.Filter.ZeroFloor
 public import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
+public import QICLean.ManyBody.Entropy.GibbsMarkov.BoxDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
+public import QICLean.ManyBody.Entropy.GibbsMarkov.GraphDecay
+public import QICLean.ManyBody.Entropy.GibbsMarkov.ProfileDecay
+public import QICLean.ManyBody.Entropy.GibbsMarkov.RegionEntropy
 public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
 public import QICLean.ManyBody.Entropy.InformationReset
 public import QICLean.ManyBody.Entropy.LocalTopologicalOrder
@@ -2211,6 +2226,7 @@ public import QICLean.ManyBody.Sites.LocalExpectation
 public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.NearbyUnitary
 public import QICLean.ManyBody.Sites.OneMagnon
+public import QICLean.ManyBody.Sites.OnsiteCost
 public import QICLean.ManyBody.Sites.OperatorSchmidtRank
 public import QICLean.ManyBody.Sites.OperatorSchmidtRankTwo
 public import QICLean.ManyBody.Sites.OrderedNorm

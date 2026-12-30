@@ -32,8 +32,8 @@ namespace ManyBody
 
 section ExactIdentities
 
-variable {D : ℕ} {a b : Fin D → ℤ}
-variable {X : integerBox a b → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] [SupportRange Ω]
+variable {X : Ω → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 variable {r_H : ℕ} {J : ℝ}
 
 /-- The propagator `U(t, s) := U(t) U(s)ᴴ` of a piecewise-constant schedule `P`. -/
@@ -42,13 +42,13 @@ noncomputable def piecePropagator (β : ℝ) (P : List (LocalStep X r_H J)) (t s
   pieceEvolution (fun _ ↦ True) β P t * (pieceEvolution (fun _ ↦ True) β P s)ᴴ
 
 /-- The Heisenberg evolution `τ_s^Y(M) := U_Y(s)ᴴ M U_Y(s)` of a schedule `P` on region `Y`. -/
-noncomputable def pieceHeisenberg (Y : Finset (integerBox a b)) (β : ℝ)
+noncomputable def pieceHeisenberg (Y : Finset Ω) (β : ℝ)
     (P : List (LocalStep X r_H J)) (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
     Matrix (Config X) (Config X) ℂ :=
   (pieceEvolution (fun Z ↦ Z ⊆ Y) β P s)ᴴ * M * pieceEvolution (fun Z ↦ Z ⊆ Y) β P s
 
 /-- Kim's difference operator `D_M(s) := M U(s) - U(s) τ_s^{BC}(M)` (Eq. 266). -/
-noncomputable def differenceOp (B C : Finset (integerBox a b)) (β : ℝ)
+noncomputable def differenceOp (B C : Finset Ω) (β : ℝ)
     (P : List (LocalStep X r_H J)) (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
     Matrix (Config X) (Config X) ℂ :=
   M * pieceEvolution (fun _ ↦ True) β P s -
@@ -58,25 +58,25 @@ noncomputable def differenceOp (B C : Finset (integerBox a b)) (β : ℝ)
 def matComm (M N : Matrix (Config X) (Config X) ℂ) : Matrix (Config X) (Config X) ℂ :=
   M * N - N * M
 
-theorem differenceOp_add (B C : Finset (integerBox a b)) (β : ℝ)
+theorem differenceOp_add (B C : Finset Ω) (β : ℝ)
     (P : List (LocalStep X r_H J)) (s : ℝ) (M N : Matrix (Config X) (Config X) ℂ) :
     differenceOp B C β P s (M + N) =
       differenceOp B C β P s M + differenceOp B C β P s N := by
   simp only [differenceOp, pieceHeisenberg, Matrix.add_mul, Matrix.mul_add]
   abel
 
-theorem differenceOp_smul (B C : Finset (integerBox a b)) (β : ℝ)
+theorem differenceOp_smul (B C : Finset Ω) (β : ℝ)
     (P : List (LocalStep X r_H J)) (s : ℝ) (c : ℂ) (M : Matrix (Config X) (Config X) ℂ) :
     differenceOp B C β P s (c • M) = c • differenceOp B C β P s M := by
   simp only [differenceOp, pieceHeisenberg, Matrix.smul_mul, Matrix.mul_smul, smul_sub]
 
-theorem differenceOp_sum {α : Type*} (B C : Finset (integerBox a b)) (β : ℝ)
+theorem differenceOp_sum {α : Type*} (B C : Finset Ω) (β : ℝ)
     (P : List (LocalStep X r_H J)) (s : ℝ) (S : Finset α)
     (f : α → Matrix (Config X) (Config X) ℂ) :
     differenceOp B C β P s (∑ i ∈ S, f i) = ∑ i ∈ S, differenceOp B C β P s (f i) := by
   simp only [differenceOp, pieceHeisenberg, Finset.sum_mul, Finset.mul_sum, Finset.sum_sub_distrib]
 
-theorem pieceHeisenberg_mul (Y : Finset (integerBox a b)) (β : ℝ)
+theorem pieceHeisenberg_mul (Y : Finset Ω) (β : ℝ)
     (P : List (LocalStep X r_H J)) (s : ℝ) (M N : Matrix (Config X) (Config X) ℂ) :
     pieceHeisenberg Y β P s (M * N) =
       pieceHeisenberg Y β P s M * pieceHeisenberg Y β P s N := by
@@ -95,7 +95,7 @@ theorem pieceHeisenberg_mul (Y : Finset (integerBox a b)) (β : ℝ)
         simp only [Matrix.mul_assoc]
 
 /-- Product (Leibniz) rule for `differenceOp` (Kim, Eq. 308). -/
-theorem differenceOp_mul (B C : Finset (integerBox a b)) (β : ℝ)
+theorem differenceOp_mul (B C : Finset Ω) (β : ℝ)
     (P : List (LocalStep X r_H J)) (s : ℝ) (M N : Matrix (Config X) (Config X) ℂ) :
     differenceOp B C β P s (M * N) =
       M * differenceOp B C β P s N +
@@ -104,7 +104,7 @@ theorem differenceOp_mul (B C : Finset (integerBox a b)) (β : ℝ)
   abel
 
 /-- List Leibniz rule for a product of operators under `differenceOp`. -/
-theorem differenceOp_list_prod (B C : Finset (integerBox a b)) (β : ℝ)
+theorem differenceOp_list_prod (B C : Finset Ω) (β : ℝ)
     (P : List (LocalStep X r_H J)) (s : ℝ) (l : List (Matrix (Config X) (Config X) ℂ)) :
     differenceOp B C β P s l.prod =
       ∑ j : Fin l.length,
@@ -132,12 +132,12 @@ theorem differenceOp_list_prod (B C : Finset (integerBox a b)) (β : ℝ)
 
 /-- The active terms of a selection, as a sum over all supports. -/
 private theorem hamOf_eq_sum_ite (K : LocalTermFamily X r_H J)
-    (p : Finset (integerBox a b) → Prop) [DecidablePred p] :
+    (p : Finset Ω → Prop) [DecidablePred p] :
     K.hamOf p = ∑ Z, if p Z then K.term Z else 0 :=
   Finset.sum_filter _ _
 
 /-- The derivative of `U_p(s)ᴴ U_q(s)` away from the breakpoints. -/
-private theorem hasDerivAt_conjTranspose_mul (p q : Finset (integerBox a b) → Prop)
+private theorem hasDerivAt_conjTranspose_mul (p q : Finset Ω → Prop)
     [DecidablePred p] [DecidablePred q] (hJ : 0 ≤ J) (β : ℝ) (P : List (LocalStep X r_H J))
     {s : ℝ} (hs : s ∉ stepBreakpoints P 0) :
     HasDerivAt (fun r ↦ (pieceEvolution p β P r)ᴴ * pieceEvolution q β P r)
@@ -163,9 +163,10 @@ private theorem sub_eq_smul_integral (P : List (LocalStep X r_H J)) {t : ℝ} (h
 /-- **Exact factorization integral identity** (Kim, Eq. 278):
 with `Q(s) = U_B(s)ᴴ U_{BC}(s)` and `K_R(s) = K(s) - K_{AB}(s) = K_{BC}(s) - K_B(s)`,
 `U_{AB}(t)ᴴ U(t) Q(t)ᴴ - 1 = -i β ∫_0^t U_{AB}(s)ᴴ D_{K_R(s)}(s) Q(s)ᴴ ds`. -/
-theorem factorization_integral_eq
-    {A B C : Finset (integerBox a b)}
-    (hcover : A ∪ B ∪ C = Finset.univ) (hdist : r_H < regionDist A C)
+theorem factorization_integral_eq_of_split
+    {A B C : Finset Ω}
+    (hAC : Disjoint A C)
+    (hsep : ∀ Z : Finset Ω, SupportRange.allowed r_H Z → Z ⊆ A ∪ B ∨ Z ⊆ B ∪ C)
     (hJ : 0 ≤ J) (β : ℝ) (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t) :
     (pieceEvolution (fun Z ↦ Z ⊆ A ∪ B) β P t)ᴴ *
         pieceEvolution (fun _ ↦ True) β P t *
@@ -179,25 +180,22 @@ theorem factorization_integral_eq
             ((pieceEvolution (fun Z ↦ Z ⊆ B) β P s)ᴴ *
               pieceEvolution (fun Z ↦ Z ⊆ B ∪ C) β P s)ᴴ := by
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-  have hU (p : Finset (integerBox a b) → Prop) [DecidablePred p] := continuous_pieceEvolution
+  have hU (p : Finset Ω → Prop) [DecidablePred p] := continuous_pieceEvolution
     p β P
   let KR (K : LocalTermFamily X r_H J) : Matrix (Config X) (Config X) ℂ :=
     K.hamOf (fun Z ↦ Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B))
-  have hAC : Disjoint A C := Finset.disjoint_left.mpr fun x hxA hxC ↦ by
-    have h1 : regionDist A C ≤ l1Dist x.val x.val := regionDist_le hxA hxC
-    simp at h1; omega
   -- no term meets both `A` and `C`
   have hKR1 (K : LocalTermFamily X r_H J) :
       K.hamOf (fun _ ↦ True) - K.hamOf (fun Z ↦ Z ⊆ A ∪ B) = KR K := by
     simp only [KR, hamOf_eq_sum_ite, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun Z _ ↦ ?_
-    by_cases hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H
+    by_cases hdiam : SupportRange.allowed r_H Z
     · have hB : Z ⊆ A ∪ B → Z ⊆ B ∪ C → Z ⊆ B := fun h1 h2 z hz ↦ by
         rcases Finset.mem_union.mp (h1 hz) with hA | hB
         · exact (Finset.mem_union.mp (h2 hz)).resolve_right (Finset.disjoint_left.mp hAC hA)
         · exact hB
       have hAB : Z ⊆ B → Z ⊆ A ∪ B := fun h ↦ h.trans Finset.subset_union_right
-      rcases subset_union_of_diam_lt_regionDist hcover hdiam hdist with h | h <;>
+      rcases hsep Z hdiam with h | h <;>
         by_cases h' : Z ⊆ B <;> by_cases h'' : Z ⊆ A ∪ B <;> simp_all
     · simp [K.zero_of_not_diam Z hdiam]
   have hKR2 (K : LocalTermFamily X r_H J) :
@@ -237,7 +235,7 @@ theorem factorization_integral_eq
 for `0 ≤ s`,
 `U(t, s) D_M(s) = -i β ∫_0^s U(t, r) (D_{[M, K_{BC}(r)]}(r) + [M, K(r) - K_{BC}(r)] U(r)) dr`. -/
 theorem duhamel_difference_eq
-    (B C : Finset (integerBox a b)) (hJ : 0 ≤ J) (β : ℝ)
+    (B C : Finset Ω) (hJ : 0 ≤ J) (β : ℝ)
     (P : List (LocalStep X r_H J)) (t : ℝ) {s : ℝ} (hs0 : 0 ≤ s)
     (M : Matrix (Config X) (Config X) ℂ) :
     piecePropagator β P t s * differenceOp B C β P s M =
@@ -264,7 +262,7 @@ theorem duhamel_difference_eq
         K.hamOf (fun Z ↦ Z ⊆ B ∪ C) + K.hamOf (fun Z ↦ ¬ (Z ⊆ B ∪ C)) := by
     simp only [LocalTermFamily.hamOf, Finset.filter_true]
     exact (Finset.sum_filter_add_sum_filter_not Finset.univ (fun Z ↦ Z ⊆ B ∪ C) K.term).symm
-  have hconj_deriv (p : Finset (integerBox a b) → Prop) [DecidablePred p]
+  have hconj_deriv (p : Finset Ω → Prop) [DecidablePred p]
       {r : ℝ} (hr : r ∉ stepBreakpoints P 0) :
       HasDerivAt (fun x ↦ (pieceEvolution p β P x)ᴴ * M * pieceEvolution p β P x)
         ((-(Complex.I * (β : ℂ))) •
@@ -302,7 +300,7 @@ with `U₀(s) = U_A(s) * U_{Aᶜ \ {∅}}(s)` and `W(s) = U₀(s)ᴴ U(s)`,
 `W(t) - 1 = -i β ∫_0^t (U₀(s)ᴴ K_cross(s) U₀(s)) * W(s) ds`, where `K_cross` sums all terms
 meeting both `A` and `Aᶜ`. -/
 theorem interactionPicture_integral_eq
-    (A : Finset (integerBox a b)) (hJ : 0 ≤ J) (β : ℝ)
+    (A : Finset Ω) (hJ : 0 ≤ J) (β : ℝ)
     (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t) :
     let UA := pieceEvolution (fun Z ↦ Z ⊆ A) β P
     let UAc := pieceEvolution (fun Z ↦ Z ⊆ Aᶜ ∧ Z.Nonempty) β P
@@ -367,5 +365,37 @@ theorem interactionPicture_integral_eq
   abel
 
 end ExactIdentities
+
+section IntegerBox
+
+variable {D r_H : ℕ} {a b : Fin D → ℤ} {J : ℝ}
+variable {X : integerBox a b → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+
+/-- **Exact factorization integral identity** (Kim, Eq. 278):
+with `Q(s) = U_B(s)ᴴ U_{BC}(s)` and `K_R(s) = K(s) - K_{AB}(s) = K_{BC}(s) - K_B(s)`,
+`U_{AB}(t)ᴴ U(t) Q(t)ᴴ - 1 = -i β ∫_0^t U_{AB}(s)ᴴ D_{K_R(s)}(s) Q(s)ᴴ ds`. -/
+theorem factorization_integral_eq
+    {A B C : Finset (integerBox a b)}
+    (hcover : A ∪ B ∪ C = Finset.univ) (hdist : r_H < regionDist A C)
+    (hJ : 0 ≤ J) (β : ℝ) (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t) :
+    (pieceEvolution (fun Z ↦ Z ⊆ A ∪ B) β P t)ᴴ *
+        pieceEvolution (fun _ ↦ True) β P t *
+        ((pieceEvolution (fun Z ↦ Z ⊆ B) β P t)ᴴ *
+          pieceEvolution (fun Z ↦ Z ⊆ B ∪ C) β P t)ᴴ - 1 =
+      (-(Complex.I * (β : ℂ))) •
+        ∫ s in (0 : ℝ)..t,
+          (pieceEvolution (fun Z ↦ Z ⊆ A ∪ B) β P s)ᴴ *
+            differenceOp B C β P s
+              ((activeHam hJ P s).hamOf (fun Z ↦ Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B))) *
+            ((pieceEvolution (fun Z ↦ Z ⊆ B) β P s)ᴴ *
+              pieceEvolution (fun Z ↦ Z ⊆ B ∪ C) β P s)ᴴ := by
+  have hAC : Disjoint A C := Finset.disjoint_left.mpr fun x hxA hxC ↦ by
+    have h1 : regionDist A C ≤ l1Dist x.val x.val := regionDist_le hxA hxC
+    simp at h1
+    omega
+  exact factorization_integral_eq_of_split hAC
+    (fun _ he ↦ subset_union_of_diam_lt_regionDist hcover he hdist) hJ β P ht
+
+end IntegerBox
 
 end ManyBody
