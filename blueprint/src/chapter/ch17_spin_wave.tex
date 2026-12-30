@@ -1,0 +1,181 @@
+\section{The spin-wave threshold on a ring}
+\label{sec:spin_wave}
+
+Fix a finite-dimensional complex Hilbert space and write $(x,y)=\operatorname{Re}\braket{x}{y}$.
+For $A\ge0$ we express a gap $\gamma$ above the kernel by $A^2\ge\gamma A$.
+The two conclusions below concern the threshold for a uniform gap
+(Theorem~\ref{thm:spin_wave_gap}) and the spectrum when the threshold is saturated
+(Theorem~\ref{thm:spin_wave_band}). The estimates with all constants are
+in~\cite{gap:gm16_spin_wave_threshold}.
+
+\begin{theorem}[Quadratic form of the gap]
+    \label{thm:spin_wave_square}
+    \lean{LinearMap.re_inner_pos_of_apply_eq_smul, LinearMap.le_of_square_of_apply_eq_smul,
+        LinearMap.IsPositive.forall_hasEigenvalue_of_pos_eigenvectors,
+        LinearMap.IsPositive.forall_hasEigenvalue_of_quadraticForm_sq_ge,
+        LinearMap.IsPositive.quadraticForm_sq_ge_of_pos_eigenvectors}
+    \leanok
+    For $H\ge0$, the inequality $H^2\ge\gamma H$ holds if and only if every
+    positive eigenvalue $\mu$ satisfies $\gamma\le\mu$. On any nonzero
+    eigenvector $x$ for such $\mu$, one has $(Hx,x)>0$, and the inequality
+    on $x$ alone gives $\gamma\le\mu$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_eigenvalue_forms}
+    In an orthonormal eigenbasis the coefficients are $\mu(\mu-\gamma)$.
+\end{proof}
+
+\begin{definition}[Bonds and windows]
+    \label{def:spin_wave_chain}
+    \lean{ProjectionGeometry.SpinWave.Chain, ProjectionGeometry.cyclicWindowSum,
+        ProjectionGeometry.cyclicWindowSum_eq_sum_range, ProjectionGeometry.cyclicWindowSum_full,
+        ProjectionGeometry.SpinWave.Chain.of_projections}
+    \leanok
+    For $i\in\Z/N\Z$, $N\ge1$, let $0\le h_i\le I$, with
+    $[h_i,h_{i+d}]=0$ for $2\le d\le N-2$. Orthogonal projections with these
+    commutations are examples. Put $H=\sum_i h_i$ and
+    $A_{s,m}=\sum_{j=0}^{m-1}h_{s+j}$, so $A_{s,N}=H$ for every $s$.
+\end{definition}
+
+\begin{definition}[Local threshold and three lower bounds]
+    \label{def:spin_wave_threshold}
+    \lean{ProjectionGeometry.SpinWave.threshold, ProjectionGeometry.SpinWave.threshold_pos,
+        ProjectionGeometry.cyclicGapBound}
+    \leanok
+    For $k\ge2$ bonds write $n=k+1$ and $g=1-\cos(\pi/n)>0$. Define
+    \begin{align}
+        G_k(\gamma)=\max\left\{\frac{\gamma-g}2,\
+        \frac{5n(n+1)\gamma-30}{6(n^2-4)},\
+        \frac{k\gamma-1}{k-1}\right\}. \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Finite-size criterion at the spin-wave threshold]
+    \label{thm:spin_wave_gap}
+    \lean{ProjectionGeometry.SpinWave.Chain.gap,
+        ProjectionGeometry.quadraticForm_sum_contractions_of_cyclic_spin_wave,
+        ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_spin_wave}
+    \leanok
+    \uses{def:spin_wave_chain, def:spin_wave_threshold}
+    Suppose $k\ge2$, $N\ge2k$ and $A_{s,k}^2\ge\gamma A_{s,k}$ for every $s$.
+    Then $H^2\ge G_k(\gamma)H$. In particular, for positive contractions
+    and hence for projections, $H^2\ge(\gamma-g)H/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_square, thm:spin_wave_stationary, thm:spin_wave_moments_gap}
+    On each positive eigenspace, take the direct sum over translates
+    and apply Theorem~\ref{thm:spin_wave_moments_gap}.
+\end{proof}
+
+The last two bounds give the coefficients of Gosset and Mozgunov
+\cite[Theorem~3]{GossetMozgunov2016Threshold} and Knabe~\cite{Knabe1988Energy}.
+For $n=4$ a sharper slope at $g$ holds for projection rings with
+$N\ge5$~\cite[Theorems~9 and~14]{Hughes2026FourSite}.
+The exchange chain attains $g$ for every $n$ (Theorem~\ref{thm:spin_wave_sharp}).
+
+\begin{theorem}[Interactions of range $r$]
+    \label{thm:spin_wave_blocks}
+    \lean{ProjectionGeometry.cyclicWindowSum_blocks,
+        ProjectionGeometry.quadraticForm_sum_contractions_of_cyclic_blocks}
+    \leanok
+    \uses{def:spin_wave_chain, def:spin_wave_threshold}
+    Let $N=Jr$ with $r\ge1$, $J\ge2k$ and $k\ge2$. Assume the positive
+    contractions commute at cyclic distances greater than $r$.
+    If $A_{sr,kr}^2\ge\gamma A_{sr,kr}$ for $0\le s<J$, then
+    $H^2\ge(\gamma-rg)H/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_gap}
+    The block averages $A_{sr,r}/r$ commute at block distances at least
+    two. Their $k$-term sums are $A_{sr,kr}/r$.
+\end{proof}
+
+\subsection{Window moments and nested projections}
+\label{sec:spin_wave_moments}
+
+\begin{theorem}[Products and defects of positive contractions]
+    \label{thm:spin_wave_contractions}
+    \lean{LinearMap.re_inner_apply_le_of_le, LinearMap.mul_nonneg_of_commute,
+        LinearMap.mul_le_left_of_commute, LinearMap.norm_sq_apply_le_re_inner_of_le_one,
+        LinearMap.norm_apply_le_of_le_one, LinearMap.norm_sq_defect_le}
+    \leanok
+    If $A\le B$, then $(Ax,x)\le(Bx,x)$. For commuting $L,R\ge0$,
+    $LR\ge0$. If $L\ge0$ commutes with $R\le I$, then $LR\le L$.
+    For $0\le L\le I$,
+    \begin{align}
+        \|Lx\|^2&\le(Lx,x)\le\|x\|^2, \notag\\
+        \|(L^2-L)x\|^2&\le(Lx,x)-\|Lx\|^2. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    Use positivity of commuting products on $L(I-R)$ and
+    $0\le L(I-L)\le I$.
+\end{proof}
+
+\begin{definition}[Stationary moments]
+    \label{def:spin_wave_moments}
+    \lean{ProjectionGeometry.SpinWave.Moments}
+    \leanok
+    \uses{def:spin_wave_chain}
+    The moments of an eigenvector $Hx=\mu x$ are stationary if
+    $(h_i x,x)=e$ and $(h_i x,h_{i+d}x)=F_d$ independently of $i$.
+\end{definition}
+
+\begin{theorem}[Direct sum over translates]
+    \label{thm:spin_wave_stationary}
+    \lean{ProjectionGeometry.SpinWave.Chain.stationary_realization}
+    \leanok
+    \uses{def:spin_wave_moments}
+    For every positive eigenvalue $\mu$ a ring on $N$ copies of the space
+    has stationary moments at $\mu$ with $e=1$. It preserves the window gaps
+    and introduces no new eigenvalues of the sum.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_square}
+    In copy $s$ take bonds $h_{s+i}$ and the same eigenvector normalized by
+    $(Hx,x)=1$. Summation over $s$ removes the origin.
+\end{proof}
+
+\begin{theorem}[Second moments with a retained pair]
+    \label{thm:spin_wave_second}
+    \lean{ProjectionGeometry.SpinWave.Moments.window_mean,
+        ProjectionGeometry.SpinWave.Moments.pair_mul,
+        ProjectionGeometry.SpinWave.Moments.pair_nonneg,
+        ProjectionGeometry.SpinWave.Moments.diagonal_le,
+        ProjectionGeometry.SpinWave.Moments.pair_slack,
+        ProjectionGeometry.SpinWave.Moments.window_second,
+        ProjectionGeometry.SpinWave.Moments.window_pair_second}
+    \leanok
+    \uses{def:spin_wave_moments}
+    For stationary moments $(A_{s,m}x,x)=me$, $(h_s h_{s+d}x,x)=F_d$,
+    $F_0\le e$ and $F_d\ge0$ for $2\le d\le N-2$.
+    Write $S_{s,m}=(1+(m-1)\mu)e-\|A_{s,m}x\|^2$.
+    If $2\le K\le N/2$, $1\le m\le K$ and $1\le d<K$, then
+    \begin{align}
+        S_{s,m}\ge e-F_0+2\bigl(m-1-(m-d)_+\bigr)F_d\ge0. \notag
+    \end{align}
+    For $m+2\le K$, $S_{s,m}+S_{t,m+2}\ge(4m-2)F_{m+1}$ at any starts $s,t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spin_wave_contractions}
+    Subtract $mF_0+2\sum_{d=1}^{K-1}(m-d)_+ F_d$ from
+    $e+(m-1)\sum_d F_d$, using $F_d=F_{-d}$.
+\end{proof}
+
+\begin{definition}[Nested intervals and orthogonal differences]
+    \label{def:spin_wave_nested}
+    \lean{ProjectionGeometry.SpinWave.NestedWindows, ProjectionGeometry.SpinWave.excited,
+        ProjectionGeometry.SpinWave.shell, ProjectionGeometry.SpinWave.excited_proj,
+        ProjectionGeometry.SpinWave.excited_mul, ProjectionGeometry.SpinWave.excited_mem,
+        ProjectionGeometry.SpinWave.NestedWindows.nonneg,
+        ProjectionGeometry.SpinWave.NestedWindows.le_total,
+        ProjectionGeometry.SpinWave.NestedWindows.excited_zero, ProjectionGeometry.SpinWave.mass}
+    \leanok
+    Consider an increasing sequence $0\le A_b\le A_{b+2}\le\cdots\le A_k\le H$,
+    $b=1$ or $2$, with $A_{b-2}=0$ and $[A_i,H-A_j]=0$ for $i<j$.
+    Write $P_m$ for the orthogonal projection onto $(\ker A_m)^\perp$,
+    $d_m=(P_m-P_{m-2})x$, $B_m=\|P_m x\|^2$ and $D_m=\|d_m\|^2$.
+    Thus $P_{b-2}=0$, $A_mP_m=A_m$ and $P_i\le P_j$ for $i\le j$.
+    For real coefficients $a_m$ set $U=\sum_m a_m^2D_m$.
+    Indices $m$ run from $b$ to $k$ in steps of two.
+\end{definition}

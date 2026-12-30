@@ -91,7 +91,8 @@
 \begin{lemma}[One-magnon vectors and exchange sums]
     \label{lem:one_magnon_exchange}
     \lean{SpinChain.singleDown, SpinChain.oneMagnon,
-        SpinChain.oneMagnon_comp_swap, SpinChain.sum_sub_swap_eq,
+        SpinChain.oneMagnon_comp_swap, SpinChain.sum_sub_swap_eq_on,
+        SpinChain.sum_sub_swap_eq,
         SpinChain.oneMagnon_edge_sum}
     \leanok
     For a finite set $\Lambda$ of sites and $f:\Lambda\to\C$, the one-magnon
@@ -101,6 +102,9 @@
     permutation $e$ of $\Lambda$ without fixed points, the operator
     $\frac12\sum_i(1-\mathrm{SWAP}_{i,e(i)})$ maps the one-magnon vector of $f$
     to the one-magnon vector of $j\mapsto f(j)-(f(e(j))+f(e^{-1}(j)))/2$.
+    Restricting the sum to $i\in U$ keeps a difference
+    $(f(j)-f(e(j)))/2$ if $j\in U$ and a difference
+    $(f(j)-f(e^{-1}(j)))/2$ if $e^{-1}(j)\in U$.
     This is the one-magnon computation of Koma and Nachtergaele, Lemma~4,
     equation~(3.13).
 \end{lemma}
