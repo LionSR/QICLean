@@ -1,0 +1,136 @@
+\section{Best coefficients from interaction moments}
+\label{sec:charge_optimal_moments}
+
+Let $b_i=|k|R_i$, where the phase differences on each support are at
+most $b_i$ modulo whole turns. The length $R_i$ can be the diameter
+along a measuring coordinate. Write
+\[
+  J_\nu=\max_x\sum_{i:x\in T_i}|T_i|\,w_i R_i^\nu,\qquad
+  w_i=\lVert\Phi_i-z_i I\rVert .
+\]
+The bound using only $J_\nu$ and the one using both $J_0$ and $J_\nu$
+have different optimal forms.
+
+\begin{definition}[Tangency angle]
+    \label{def:chord_tangent}
+    \lean{Real.chordSlope, Real.chordAngle, Real.chordConstant, Real.chordEnvelope}
+    \leanok
+    For $0\le\nu\le2$ let $t_\nu\in[0,\pi/2]$ solve
+    $e(t_\nu)=\nu$, where $e(t)=2t\cot t$ with $e(0)=2$.
+    Set $C_\nu=\sin^2(t_\nu)/t_\nu^\nu$ for $\nu<2$ and $C_2=1$.
+    Define
+    \[
+        F_\nu(y)=
+        \begin{cases}
+          C_\nu y^\nu & 0\le y\le t_\nu,\\
+          \sin^2 y & t_\nu<y\le\pi/2,\\
+          1 & y>\pi/2 .
+        \end{cases}
+    \]
+\end{definition}
+
+\begin{theorem}[Best single power]
+    \label{thm:chord_best_power}
+    \lean{Real.chordSlope_zero, Real.chordSlope_pi_div_two, Real.chordSlope_eq,
+        Real.chordSlope_continuousOn, Real.chordSlope_strictAntiOn, Real.chordSlope_mem,
+        Real.existsUnique_chordSlope, Real.chordAngle_spec, Real.chordAngle_eq,
+        Real.chordAngle_zero, Real.chordAngle_two, Real.chordAngle_pos, Real.chordConstant_two,
+        Real.chordConstant_zero, Real.chordConstant_eq, Real.chordConstant_pos,
+        Real.chordConstant_lt_one, Real.chordConstant_le_one, Real.arcRadius_sq_le_chordConstant,
+        Real.chordConstant_mul_eq, Real.isLeast_chordConstant}
+    \leanok
+    \uses{def:chord_tangent}
+    The tangency angle exists uniquely. For $f(x)=\sin^2(\min(x,\pi/2))$
+    and every $x\ge0$,
+    \[
+        f(x)\le C_\nu x^\nu .
+    \]
+    This is the least possible coefficient. Both endpoint coefficients
+    are one and $0<C_\nu<1$ for $0<\nu<2$.
+\end{theorem}
+\begin{proof}\leanok
+    The slope $e$ is continuous and strictly decreasing since
+    $e'(t)=(\sin(2t)-2t)/\sin^2 t<0$ in the interior.
+    The sign of the derivative of $\sin^2 x/x^\nu$ agrees with
+    $e(x)-\nu$ up to $\pi/2$. This proves the maximum and equality at
+    $t_\nu$ for $\nu<2$. Strict improvement follows from $\sin t<t$
+    and $\sin t\le1$. For $\nu=2$ use $\sin x/x\to1$ at zero.
+\end{proof}
+
+\begin{theorem}[Exact optimization under two constraints]
+    \label{thm:chord_moment_envelope}
+    \lean{Real.chordEnvelope_two, Real.chordEnvelope_at_angle, Real.exists_chord_support,
+        Real.sum_chord_le_envelope, Real.exists_chord_extremizer, Real.chordEnvelope_le}
+    \leanok
+    \uses{def:chord_tangent}
+    Let $0<\nu\le2$, $y\ge0$. For nonnegative weights $a_i$ and
+    half-angles $x_i$, if $\sum a_i\le J$ and
+    $\sum a_i x_i^\nu\le J y^\nu$, then
+    \[
+        \sum_i a_i f(x_i)\le J F_\nu(y)
+        \le J\min(C_\nu y^\nu,1).
+    \]
+    One atom suffices for equality in the first inequality.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:chord_best_power}
+    For $y\le t_\nu$ use the single power. For $t_\nu<y<\pi/2$ take
+    $\alpha=e(y)\le\nu$ and use the power with exponent $\alpha$.
+    Concavity of $u^{\alpha/\nu}$ gives
+    \[
+      f(x)\le \sin^2 y\left(1-\frac{\alpha}{\nu}
+             +\frac{\alpha}{\nu}\frac{x^\nu}{y^\nu}\right).
+    \]
+    This affine function of $x^\nu$ has nonnegative slope and
+    intercept, so both upper bounds can be used. Above $\pi/2$ use
+    one. For $0<y\le t_\nu$ place mass $J(y/t_\nu)^\nu$ at $t_\nu$.
+    Otherwise place mass $J$ at $\min(y,\pi/2)$, including $y=0$.
+\end{proof}
+
+\begin{theorem}[Optimal structure factors]
+    \label{thm:charge_two_moments}
+    \lean{ManyBody.IsOnSiteObservable.structureFactor_le_sharp_moment,
+        ManyBody.IsOnSiteObservable.structureFactor_le_envelope,
+        ManyBody.IsOnSiteObservable.structureFactor_le_rms,
+        ManyBody.IsOnSiteObservable.gap_le_sharp_moment,
+        ManyBody.IsOnSiteObservable.structureFactor_torus_envelope}
+    \leanok
+    \uses{def:charge_structure_factor, def:chord_tangent}
+    For a conserved charge of radius $m$ in a unique ground state
+    with gap $\delta$, one moment gives
+    \[
+        \delta S(\theta)\le 2m^2 J_\nu C_\nu (|k|/2)^\nu.
+    \]
+    Thus the first-harmonic gap test gains the same factor $C_\nu$.
+    With $J_0\le J$, $J_\nu\le J L^\nu$ and $0<\nu\le2$,
+    \[
+        \delta S(\theta)\le 2m^2 J F_\nu(|k|L/2).
+    \]
+    The latter includes rectangular tori. At order two it gives
+    the full lattice sine bound with the root-mean-square range.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_diameter, thm:chord_best_power, thm:chord_moment_envelope}
+    Apply the scalar optimization at each site with $x_i=b_i/2$ and
+    $a_i=|T_i|w_i$, then use the wrapped chord bound.
+\end{proof}
+
+\begin{theorem}[Physical attainment at every volume of paired spins]
+    \label{thm:charge_moment_attainment}
+    \lean{ManyBody.Dimer.IsCover.budget, ManyBody.Dimer.IsCover.response,
+        ManyBody.Dimer.IsCover.attains_envelope, ManyBody.Dimer.IsCover.attains_chordConstant}
+    \leanok
+    \uses{def:charge_dimer, thm:charge_two_moments}
+    On any nonempty perfect matching and for any $k,J>0$ the
+    two-budget bound is attained for every $L\ge0$ and $0<\nu\le2$.
+    The one-budget coefficient is attained for $0\le\nu<2$, with
+    the limiting coefficient at $\nu=2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_dimer_modes, thm:charge_dimer_chain, thm:chord_moment_envelope}
+    Assign coordinates $0,R$ to the two ends of every dimer and
+    rescale the exchange by $\delta>0$. The site budgets become
+    $\delta$ and $\delta R^\nu$ and the gap is exactly $\delta$.
+    A maximizing atom of mass $\delta$ at $x$ is realized by $R=2x/k$.
+    For the single power choose $x=t_\nu$ and $\delta=J/R^\nu$.
+\end{proof}

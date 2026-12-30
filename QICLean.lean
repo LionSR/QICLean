@@ -470,6 +470,9 @@ public import QICLean.Analysis.Norm.BipartiteDecomposition
 public import QICLean.Analysis.Norm.BlockDiagonalNorm
 public import QICLean.Analysis.Norm.CStarCompletion
 public import QICLean.Analysis.Norm.CStarMatrixKronecker
+public import QICLean.Analysis.Norm.ChordEnvelope
+public import QICLean.Analysis.Norm.ChordSlope
+public import QICLean.Analysis.Norm.ChordTangent
 public import QICLean.Analysis.Norm.Commutator
 public import QICLean.Analysis.Norm.ComplexGruss
 public import QICLean.Analysis.Norm.ContractionChain
@@ -1937,6 +1940,8 @@ public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
 public import QICLean.ManyBody.ChargeTransport.Mode
 public import QICLean.ManyBody.ChargeTransport.ModeBound
 public import QICLean.ManyBody.ChargeTransport.ModeDiameter
+public import QICLean.ManyBody.ChargeTransport.MomentEnvelope
+public import QICLean.ManyBody.ChargeTransport.OptimalMoment
 public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.PhaseDiameter
 public import QICLean.ManyBody.ChargeTransport.RapidTransport

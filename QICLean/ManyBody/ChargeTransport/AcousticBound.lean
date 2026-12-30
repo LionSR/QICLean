@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.ChargeTransport.StructureFactor
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import QICLean.Analysis.Norm.WrappedArc
+import QICLean.ManyBody.ChargeTransport.MomentEnvelope
 import Mathlib.Tactic.Ring
 
 /-!
@@ -62,19 +63,14 @@ theorem structureFactor_le_periodic
       (T i).card * ((R i) ^ ν * ‖Φ.term i - z i • 1‖) ≤ J) :
     δ * staticStructureFactor Ω q θ ≤
       2 * m ^ 2 * J * (|k| / 2) ^ ν := by
-  rw [mul_assoc _ J, mul_comm J]
-  have hh (i) : 0 ≤ |k| * R i := mul_nonneg (abs_nonneg _) (hR i)
-  refine hq.structureFactor_le_of_disk hc hm hm₀ hH h hδ hΩ hline θ
-    (z := z) (fun i ↦ Complex.exists_wrapped_center (T i) θ (hh i) (hd i)) ?_
-  intro x
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hs x)
-    (Real.rpow_nonneg (by positivity : 0 ≤ |k| / 2) ν))
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum fun i _ ↦ ?_
-  have he := wrappedRadius_sq_le_rpow (hh i) hν hν'
-  rw [mul_div_right_comm, Real.mul_rpow (by positivity) (hR i)] at he
-  exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right he
-    (norm_nonneg _)) (Nat.cast_nonneg _)).trans_eq (by ring)
+  have hv : ν ∈ Set.Icc 0 2 := ⟨hν, hν'⟩
+  refine (hq.structureFactor_le_sharp_moment hc hm hH h hδ hΩ hline hv θ hR hd hs).trans ?_
+  obtain ⟨x⟩ := ‹Nonempty V›
+  have hJ : 0 ≤ J := le_trans (Finset.sum_nonneg fun i _ ↦
+    mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (Real.rpow_nonneg (hR i) ν)
+      (norm_nonneg _))) (hs x)
+  exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (by positivity)
+    (chordConstant_le_one hv)) (mul_nonneg (mul_nonneg zero_le_two (pow_nonneg hm₀ _)) hJ)
 
 /-- **Fractional oscillator-strength bound.** The local moment is along
 the measuring coordinate `u`. It may be substantially smaller than a

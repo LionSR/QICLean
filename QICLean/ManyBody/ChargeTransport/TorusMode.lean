@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.AcousticBound
+public import QICLean.ManyBody.ChargeTransport.MomentEnvelope
 public import QICLean.ManyBody.Sites.Lattice.RectangularTorus
 import Mathlib.Tactic.FieldSimp
 
@@ -115,6 +116,30 @@ theorem gap_le_of_torus_peak
     (R := fun i ↦ R i) (fun _ ↦ Nat.cast_nonneg _)
     (fun i x hx y hy ↦ phaseWithin_torusWaveAngle _ (abs_nonneg _) hp (hd i x hx y hy))
     hs ha (Nat.cast_pos.mpr (NeZero.pos (L j))) hS
+
+/-- Exact two-budget profile with the graph distance on a torus.
+The scale `r` is a moment radius and can be smaller than the maximum
+diameter. -/
+theorem structureFactor_torus_envelope
+    (hq : IsOnSiteObservable q) (hc : Commute Φ.hamiltonian (regionCharge q Finset.univ))
+    (hm : ∀ v, ‖q v - c v • 1‖ ≤ m)
+    (hH : Φ.hamiltonian.IsHermitian) (h : IsGapped Φ.hamiltonian E δ) (hδ : 0 ≤ δ)
+    (hΩ : ‖Ω‖ = 1) (hline : groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω})
+    (hν : ν ∈ Set.Ioc 0 2) {r : ℝ} (hr : 0 ≤ r)
+    (hd : ∀ i, ∀ x ∈ T i, ∀ y ∈ T i, (rectangularTorusGraph L).edist x y ≤ R i)
+    (h₀ : ∀ x, ∑ i ∈ univ.filter (fun i ↦ x ∈ T i),
+      (T i).card * ‖Φ.term i - z i • 1‖ ≤ J)
+    (hs : ∀ x, ∑ i ∈ univ.filter (fun i ↦ x ∈ T i),
+      (T i).card * ((R i : ℝ) ^ ν * ‖Φ.term i - z i • 1‖) ≤ J * r ^ ν)
+    (p : Fin d → ℤ) (hk : 0 ≤ k) (hp : ∀ j, |2 * π * p j / L j| ≤ k) :
+    δ * staticStructureFactor Ω q (torusWaveAngle L p) ≤
+      2 * m ^ 2 * J * chordEnvelope ν (k / 2 * r) := by
+  have he := hq.structureFactor_le_envelope hc hm hH h hδ hΩ hline hν hr
+    (torusWaveAngle L p) (k := k) (R := fun i ↦ R i) (fun _ ↦ Nat.cast_nonneg _)
+    (fun i x hx y hy ↦ by
+      rw [abs_of_nonneg hk]
+      exact phaseWithin_torusWaveAngle p hk hp (hd i x hx y hy)) h₀ hs
+  rwa [abs_of_nonneg hk] at he
 
 end IsOnSiteObservable
 
