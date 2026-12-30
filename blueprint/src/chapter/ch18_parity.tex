@@ -964,7 +964,8 @@ See also Low and Wiebe~\cite[Lemma~14]{Low2018Interaction}.
 \begin{lemma}[Interference]
     \label{lem:walsh_read}
     \lean{QuantumCircuit.Oracle.PhaseWord.measured,
-        QuantumCircuit.Oracle.PhaseWord.interference, QuantumCircuit.Oracle.BlockQuery.read}
+        QuantumCircuit.Oracle.PhaseWord.interference, QuantumCircuit.Oracle.BlockQuery.read,
+        QuantumCircuit.Oracle.BlockQuery.observed}
     \leanok
     \uses{def:walsh_block, def:query_upper}
     Suppose the address set is nonempty. For $X_b=K^\dagger W_bJ$ one
@@ -973,6 +974,8 @@ See also Low and Wiebe~\cite[Lemma~14]{Low2018Interaction}.
     One can also read $\operatorname{tr}(\rho(X_b+X_b^\dagger)/2)$
     exactly. Thus an $(n,\eta)$ block for $T_b$ yields an XOR circuit
     for the mean of its Hermitian part at accuracy $\eta$ in $n$ calls.
+    For unitary $T_b$ the first measurement yields the mean of
+    $T_b^\dagger B T_b$ at accuracy $2\eta$ in the same number of calls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:query_xor, lem:walsh_select, thm:uniform_husimi}
@@ -982,7 +985,8 @@ See also Low and Wiebe~\cite[Lemma~14]{Low2018Interaction}.
     $K^\dagger\oplus1$, and exchange the arms as observable.
     This compression is implemented in the observable and involves
     no conditioning. Taking the Hermitian part and pairing against a
-    density matrix are both contractive.
+    density matrix are both contractive. Replacing $X_b$ by $T_b$ on
+    either side of $B$ costs at most $\eta$ since both are contractions.
 \end{proof}
 
 \begin{definition}[One amplification step]

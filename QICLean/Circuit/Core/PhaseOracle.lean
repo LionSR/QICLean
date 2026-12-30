@@ -476,6 +476,25 @@ theorem PhaseWord.measured [Nonempty ι] {β : Type} [Fintype β] [DecidableEq �
   obtain ⟨V,hV,hv',hm⟩ := hv b
   exact ⟨V,hV,hm,by rw [trace_code, intertwine_block hr hv', sub_self, norm_zero]⟩
 
+/-- A simultaneous approximation by a block of a word of n calls.
+Both encoding maps are independent of the string. -/
+def BlockQuery (T : (ι → Bool) → Matrix α α ℂ) (n : ℕ) (δ : ℝ) : Prop :=
+  ∃ (P : Type) (_ : Fintype P) (_ : DecidableEq P) (a : P → Option ι)
+    (W : (ι → Bool) → Matrix P P ℂ) (J K : Matrix P α ℂ),
+    J.IsIsometry ∧ K.IsIsometry ∧ PhaseWord a n W ∧ ∀ b, ‖Kᴴ * W b * J - T b‖ ≤ δ
+
+/-- A block approximating a unitary gives a circuit for any bounded
+observable with at most twice the error and the same query count. -/
+theorem BlockQuery.observed [Nonempty ι] {T : (ι → Bool) → Matrix α α ℂ}
+    (h : BlockQuery T n δ) (hu : ∀ b, T b ∈ unitary _) {ρ B : Matrix α α ℂ}
+    (hρ : ρ.PosSemidef) (h₁ : ρ.trace = 1) (hb : B.IsHermitian) (hB : ‖B‖ ≤ 1) :
+    QueryUpperBound (fun b ↦ (ρ * ((T b)ᴴ * B * T b)).trace) n (2 * δ) := by
+  obtain ⟨P, _, _, a, W, J, K, hj, hk, hw, he⟩ := h
+  refine (hw.measured hj hk hρ h₁ hb hB).approx le_rfl fun b ↦ ?_
+  rw [zero_add]
+  exact (trace_dist (block_norm (hw.unitary b) hj hk) (hu b) hρ h₁ hB).trans
+    (mul_le_mul_of_nonneg_left (he b) (by norm_num))
+
 private noncomputable def plus (J : Matrix P α ℂ) : Matrix (P ⊕ α) α ℂ :=
   weight • fromRows J 1
 

@@ -232,13 +232,6 @@ private theorem parity_block (A : β → Op) (I : β → Finset ι) (h : ∑ i, 
 
 variable {T : (ι → Bool) → Matrix α α ℂ}
 
-/-- A simultaneous approximation by a block of a word of n calls.
-Both encoding maps are independent of the string. -/
-def BlockQuery (T : Str → Op) (n : ℕ) (δ : ℝ) : Prop :=
-  ∃ (P : Type) (_ : Fintype P) (_ : DecidableEq P) (a : P → Option ι)
-    (W : Str → Matrix P P ℂ) (J K : Matrix P α ℂ),
-    J.IsIsometry ∧ K.IsIsometry ∧ PhaseWord a n W ∧ ∀ b, ‖Kᴴ * W b * J - T b‖ ≤ δ
-
 omit [Fintype ι] [DecidableEq ι] [DecidableEq β] in
 /-- A bounded-norm combination of degree n sign characters approximating
 a unitary family gives a block with three passes over the selected bits. -/
