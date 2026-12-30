@@ -3062,6 +3062,7 @@ public import QICLean.ManyBody.Thermal.SpectralAreaLaw
 public import QICLean.ManyBody.Thermal.SwitchedCut
 public import QICLean.ManyBody.Thermal.ThermalResponse
 public import QICLean.ManyBody.Thermal.ThermalResponseBond
+public import QICLean.ManyBody.Thermal.TransitionPartition
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
 public import QICLean.Probability.Concentration.MatrixBernsteinOneSided

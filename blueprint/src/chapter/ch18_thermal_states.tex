@@ -2079,3 +2079,63 @@ for one dimension and are not taken from there.
     The unnormalized weight $e^{-\beta H}$ commutes with $H$, so $C$ is Hermitian.
     Scale by $c$ and use Theorem~\ref{thm:thermal_kms} for the last assertion.
 \end{proof}
+
+\subsection{Comparing two Gibbs states}
+
+\begin{definition}[Partition function]
+    \label{def:thermal_gibbs_partition}
+    \lean{ManyBody.gibbsPartition}
+    \leanok
+    For a finite Hamiltonian $H$ and $\beta\in\R$ write
+    $Z_H=\tr e^{-\beta H}$.
+\end{definition}
+
+\begin{theorem}[Transitions between separately normalized states]
+    \label{thm:thermal_partition_comparison}
+    \lean{ManyBody.gibbsPartition_pos, ManyBody.energyEntropyBound_between_gibbsStates,
+        ManyBody.quantumRelativeEntropy_le_log_gibbsPartition_ratio,
+        ManyBody.trace_mul_le_gibbsPartition_ratio}
+    \leanok
+    \uses{def:thermal_gibbs_partition, def:thermal_transition_correlations,
+        def:matrix_energy_entropy_bound, def:quantum_relative_entropy}
+    For Hermitian $H,K$ on nonzero spaces, $Z_H,Z_K>0$. Use the two
+    normalized weights $\rho=e^{-\beta H}/Z_H$ and $\sigma=e^{-\beta K}/Z_K$
+    in Definition~\ref{def:thermal_transition_correlations}. Set $r=Z_K/Z_H$.
+    The energy--entropy bound holds at $1$ for $(A,B,\beta C+(\log r)A)$.
+    In particular
+    \begin{align}
+        D_{\mathrm{op}}(A\|B)&\le\beta C+(\log r)A,\\
+        D(A\Vert B)-\beta\tr C&\le(\log r)\tr A.
+    \end{align}
+    For every positive $P$ and $t\in\R$,
+    \begin{align}
+        \beta\tr(PC)\le t\tr(PA)&\quad\Longrightarrow\quad
+            \tr(PA)\le e^t r\tr(PB).
+        \label{eq:thermal_ratio_test}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_matrix_energy_entropy, thm:energy_entropy_reference,
+        thm:entropy_trace_balance, thm:energy_entropy_bound_test}
+    The exponentials are positive definite. The common normalization
+    $c=1/Z_H$ in Theorem~\ref{thm:thermal_matrix_energy_entropy} gives
+    $(A,rB,C)$. Scale the second argument by $1/r$ using
+    (\ref{eq:entropy_scale_right}), then apply the trace and test bounds.
+\end{proof}
+
+\begin{theorem}[Transitions with a fixed energy transfer]
+    \label{thm:thermal_fixed_transfer}
+    \lean{ManyBody.mul_exp_of_energy_transfer,
+        ManyBody.forwardCorrelation_eq_of_energy_transfer}
+    \leanok
+    \uses{def:thermal_gibbs_partition, def:thermal_transition_correlations}
+    If $Ka-aH=u a$ with $u\in\R$, then $a e^{-\beta H}=e^{\beta u}e^{-\beta K}a$.
+    In the setting of Theorem~\ref{thm:thermal_partition_comparison}, if
+    every $a_i$ has the same energy transfer $u$, then $A=e^{\beta u}rB$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_transition_gram, thm:thermal_partition_comparison}
+    The vector $\operatorname{vec}(a)$ satisfies $L\operatorname{vec}(a)
+    =u\operatorname{vec}(a)$. Exponentiate and multiply on the left by
+    $e^{-\beta K}$. The second identity follows by cyclicity of the trace.
+\end{proof}
