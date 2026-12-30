@@ -219,21 +219,25 @@ theorem traceNorm_productOfMarginals_sub_le_of_relativeEntropy
 
 end Balance
 
+/-- The last two regions exhaust the complement of the first. -/
+theorem GlobalMarkov.IsTripartition.union_eq_compl_left {A B C : Finset V}
+    (hpart : IsTripartition A B C) : B ∪ C = Aᶜ := by
+  ext x
+  have hall : x ∈ A ∪ B ∪ C := hpart.union_eq_univ ▸ mem_univ _
+  have hab : x ∈ A → x ∉ B := fun hx ↦ Finset.disjoint_left.mp hpart.disjoint_AB hx
+  have hac : x ∈ A → x ∉ C := fun hx ↦ Finset.disjoint_left.mp hpart.disjoint_AC hx
+  simp only [mem_union, mem_compl] at hall ⊢
+  tauto
+
 /-- Conditional mutual information is at most the mutual information
 across either full cut. This direction needs just subadditivity. -/
 theorem mixedCMI_le_stateMutualInformation (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1)
     {A B C : Finset V} (hpart : IsTripartition A B C) :
     mixedCMI ρ hρ.isHermitian A B C ≤ stateMutualInformation ρ hρ.isHermitian A Aᶜ := by
-  have hcomp : B ∪ C = Aᶜ := by
-    ext x
-    have hall : x ∈ A ∪ B ∪ C := hpart.union_eq_univ ▸ mem_univ _
-    have hab : x ∈ A → x ∉ B := fun hx ↦ Finset.disjoint_left.mp hpart.disjoint_AB hx
-    have hac : x ∈ A → x ∉ C := fun hx ↦ Finset.disjoint_left.mp hpart.disjoint_AC hx
-    simp only [mem_union, mem_compl] at hall ⊢
-    tauto
   have h := stateMutualInformation_nonneg hρ hρ1 hpart.disjoint_AB
   rw [stateMutualInformation] at h
-  rw [mixedCMI, hcomp, stateMutualInformation, union_compl, regionEntropyOf_univ]
+  rw [mixedCMI, hpart.union_eq_compl_left, stateMutualInformation, union_compl,
+    regionEntropyOf_univ]
   linarith
 
 namespace Interaction

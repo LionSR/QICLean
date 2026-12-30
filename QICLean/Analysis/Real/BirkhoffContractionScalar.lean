@@ -13,6 +13,7 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Real.Tanh
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -148,13 +149,7 @@ theorem birkhoff_log_ratio_le {α β r : ℝ} (hα : 0 < α) (hαβ : α ≤ β)
 
 /-- The contraction coefficient is increasing with the diameter. -/
 theorem birkhoff_tanh_quarter_mono : Monotone (fun d : ℝ ↦ tanh (d / 4)) := by
-  intro a b hab
-  have h : exp (a / 4) * exp (-(b / 4)) ≤ exp (b / 4) * exp (-(a / 4)) := by
-    rw [← exp_add, ← exp_add]
-    exact exp_le_exp.mpr (by linarith)
-  simp only
-  rw [tanh_eq, tanh_eq, div_le_div_iff₀ (by positivity) (by positivity)]
-  linarith only [h]
+  exact fun _ _ hab ↦ strictMono_tanh.monotone (div_le_div_of_nonneg_right hab (by norm_num))
 
 /-- The scalar bound in the form of the two cone comparison endpoints. -/
 theorem birkhoff_endpoint_log_ratio_le {α β m M Δ : ℝ}

@@ -1,0 +1,198 @@
+\section{Independent blocks and sharpness of the area law}
+\label{sec:thermal_independent_blocks}
+
+A single boundary can cut many independent blocks. Adding their
+information before taking estimates gives a sum of squares and
+permits a separate choice of estimate for each block. An Ising chain
+will show that the coefficient in this sum is sharp. The general
+upper bound in Theorem~\ref{thm:thermal_lattice_area} for overlapping
+blocks is within a factor of two of this example at high temperature.
+
+\begin{lemma}[Enlarging a measured region]
+    \label{lem:thermal_mi_mono}
+    \lean{ManyBody.stateMutualInformation_mono_right,
+        ManyBody.stateMutualInformation_mono,
+        ManyBody.GlobalMarkov.IsTripartition.union_eq_compl_left,
+        ManyBody.mixedCMI_eq_sub_stateMutualInformation}
+    \leanok
+    \uses{def:state_mutual_information, def:gm_gibbs_and_med}
+    If $A\subseteq P$, $B\subseteq Q$ and $P\cap Q=\varnothing$, then
+    $I(A:B)\le I(P:Q)$. For a tripartition $A,B,C$,
+    $B\cup C=A^c$ and $I(A:C\mid B)=I(A:BC)-I(A:B)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:finite_product_entropy_submodular}
+    Apply submodularity to $A\cup B$ and $Q$, then exchange
+    the arguments to enlarge $A$. Expand the four entropies for the
+    chain rule.
+\end{proof}
+
+\begin{lemma}[Gibbs states on disjoint supports]
+    \label{lem:thermal_disjoint_blocks}
+    \lean{ManyBody.trace_gibbsState_add_mul, ManyBody.regionMatrix_gibbsState_add_of_disjoint,
+        ManyBody.regionEntropyOf_gibbsState_add_of_disjoint,
+        ManyBody.stateMutualInformation_gibbsState_zero,
+        ManyBody.stateMutualInformation_gibbsState_inter,
+        ManyBody.stateMutualInformation_gibbsState_add_of_disjoint,
+        ManyBody.stateMutualInformation_gibbsState_eq_zero_of_one_side,
+        ManyBody.stateMutualInformation_gibbsState_eq_zero_of_disjoint}
+    \leanok
+    \uses{def:gm_gibbs_and_med}
+    Write $S_H(R)$ for the entropy of region $R$ of the Gibbs state
+    of $H$ at fixed real $\beta$. If $H$ and $K$ are supported on
+    $P$ and $P^c$, respectively, the Gibbs states of $H+K$ and $H$
+    have identical restrictions to $P$, and
+    \[
+        S_{H+K}(R)=S_H(R\cap P)+S_K(R\cap P^c).
+    \]
+    For disjoint $A,B$ one may intersect both with the support of
+    $H$ in $I_H(A:B)$. In particular this information vanishes if
+    either region misses the support. Also
+    $I_{H+K}(A:B)=I_H(A:B)+I_K(A:B)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_mi_mono, thm:thermal_quadratic}
+    In an expectation on $P$ the trace over $P^c$ cancels between
+    numerator and partition function. Test all matrix units on any
+    subregion to identify its density matrix. With zero crossing
+    term, the quadratic area bound and monotonicity give zero
+    mutual information between the two pieces of $R$. This proves
+    the entropy identity. Apply the identity to each entropy and
+    specialize one Hamiltonian to zero to remove spectator sites.
+\end{proof}
+
+\begin{definition}[Cost of one block]
+    \label{def:thermal_block_cost}
+    \lean{ManyBody.thermalBlockCost}
+    \leanok
+    Set $c_\beta(w)=\min\{2|\beta|w,\beta^2 w^2/2\}$.
+\end{definition}
+
+\begin{theorem}[Sum of squares on independent blocks]
+    \label{thm:thermal_independent_blocks}
+    \lean{ManyBody.Interaction.stateMutualInformation_gibbsState_sum,
+        ManyBody.Interaction.mixedCMI_gibbsState_sum, ManyBody.stateMutualInformation_le_blockCost,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_eq_sum_crossing,
+        ManyBody.Interaction.mixedCMI_gibbsState_eq_sum_crossing,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_blockCost,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_sum_sq,
+        ManyBody.Interaction.mixedCMI_gibbsState_le_blockCost}
+    \leanok
+    \uses{def:thermal_block_cost, def:dynamics_interaction}
+    Suppose $H=\sum_i H_i$ with Hermitian terms on pairwise
+    disjoint supports $S_i$. Write $E_A$ for the indices crossing
+    $A$. Both mutual information on disjoint regions and conditional
+    mutual information on a tripartition add over the terms. In particular
+    \[
+        I_H(A:A^c)=\sum_{i\in E_A} I_{H_i}(A:A^c)
+          \le \sum_{i\in E_A}c_\beta(\|H_i\|)
+          \le \frac{\beta^2}{2}\sum_{i\in E_A}\|H_i\|^2.
+    \]
+    In the middle expression one may replace $H_i$ by $H_i-L_i-R_i$
+    for arbitrary one-sided operators on $A$ and $A^c$. For a
+    tripartition,
+    \[
+        I_H(A:C\mid B)=\sum_{i\in E_A\cap E_C} I_{H_i}(A:C\mid B)
+          \le \sum_{i\in E_A\cap E_C} c_\beta(\|H_i\|).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_disjoint_blocks, lem:thermal_mi_mono, thm:thermal_quadratic,
+        thm:thermal_area_law}
+    Induct on the set of terms and use the chain rule.
+    Each conditional contribution lies between zero and the mutual
+    information across either end cut, so a block missing either end
+    drops out. Apply the two area laws to each remaining term.
+\end{proof}
+
+\begin{definition}[A binary bond]
+    \label{def:thermal_ising}
+    \lean{ManyBody.Ising.sign, ManyBody.Ising.bond, ManyBody.Ising.interaction,
+        Real.isingInformation}
+    \leanok
+    For binary spins write $\chi_{xy}(\sigma)=1$ on equal spins and
+    $-1$ otherwise. The bond has diagonal entries $-J\chi_{xy}$.
+    An Ising interaction assigns such a bond to each indexed pair
+    $(p_i,q_i)$ with strength $J_i\in\R$. Define
+    $f(t)=t\tanh t-\log\cosh t$.
+\end{definition}
+
+\begin{theorem}[Exact information of a matching]
+    \label{thm:thermal_ising_exact}
+    \lean{ManyBody.Ising.bond_mem, ManyBody.Ising.bond_isHermitian,
+        ManyBody.Ising.norm_bond, ManyBody.Ising.hamiltonian_isHermitian,
+        ManyBody.Ising.stateMutualInformation_bond, ManyBody.Ising.stateMutualInformation_matching,
+        ManyBody.Ising.mixedCMI_matching}
+    \leanok
+    \uses{def:thermal_ising}
+    Each bond is Hermitian of norm $|J|$ and supported on $\{x,y\}$.
+    For pairwise disjoint bonds,
+    \[
+        I_H(A:A^c)=\sum_{i\in E_A} f(\beta J_i),\qquad
+        I_H(A:C\mid B)=\sum_{i\in E_A\cap E_C} f(\beta J_i).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:classical_region_entropy, thm:thermal_independent_blocks}
+    For a single crossing bond, put $t=\beta J$ and let $N$ be
+    the number of spin configurations including spectators.
+    Flipping either endpoint interchanges the two energies. Thus the
+    partition function is $N\cosh t$, and pairing the summands
+    gives total entropy $\log N-f(t)$. Within each marginal the flip
+    of the unobserved endpoint gives uniform weights, so its entropy
+    agrees with that at $J=0$. Subtract the latter mutual information,
+    which is zero. Sum over bonds. For a bond joining $A$ to $C$,
+    $I(A:B)=0$, which also gives the conditional identity.
+\end{proof}
+
+\begin{lemma}[Temperature dependence of a binary bond]
+    \label{lem:thermal_ising_expansion}
+    \lean{Real.hasDerivAt_tanh, Real.strictMono_tanh, Real.tanh_le_self,
+        Real.div_one_add_sq_le_tanh_sq, Real.isingInformation_zero, Real.isingInformation_neg,
+        Real.hasDerivAt_isingInformation, Real.tanh_sq_le_isingInformation,
+        Real.quartic_le_isingInformation_deficit, Real.isingInformation_deficit_le_quartic,
+        Real.isingInformation_remainder, Real.tendsto_isingInformation_div_sq,
+        Real.tendsto_isingInformation_deficit_div_fourth, Real.isingInformation_low_temperature}
+    \leanok
+    \uses{def:thermal_ising}
+    The even function $f$ vanishes at zero and satisfies, for every real $t$,
+    \begin{align*}
+       0 &\le f(t)-t^2/2+t^4/4\le \frac{t^6}{4(1+t^2)},\\
+       \frac{t^2}{2(1+t^2)}&\le\frac{\tanh^2 t}{2}\le f(t),\\
+       0 &\le\log 2-f(t)\le(1+2|t|)e^{-2|t|}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Since $(\tanh t)'=1-\tanh^2 t>0$, we have $0\le\tanh t\le t$
+    for $t\ge0$. Also $\sinh t\ge t$, giving
+    $\tanh^2 t\ge t^2/(1+t^2)$. On $0\le s\le t$ the derivative
+    of $s^2/2-f(s)$ is $s\tanh^2 s$, between $s^3/(1+t^2)$ and
+    $s^3$. Compare with the corresponding quartics. The derivative
+    of $f(s)-\tanh^2(s)/2$ is nonnegative. Finally set $q=e^{-2t}$
+    and write $\log 2-f(t)=\log(1+q)+2tq/(1+q)$.
+\end{proof}
+
+\begin{theorem}[Necessary coefficient on a chain]
+    \label{thm:thermal_ising_sharp_chain}
+    \lean{ManyBody.Ising.tendsto_stateMutualInformation_matching,
+        ManyBody.Ising.tendsto_stateMutualInformation_matching_deficit,
+        ManyBody.Ising.exists_sharp_chain, ManyBody.Ising.half_range_le_of_quadratic_area_law}
+    \leanok
+    \uses{def:thermal_ising, def:sites_edge_boundary}
+    For a matching, with $I=I_H(A:A^c)$ and $M_k=\sum_{i\in E_A}J_i^k$,
+    \[
+        \lim_{\beta\to0}\frac{I}{\beta^2}=\frac{M_2}{2},
+        \qquad
+        \lim_{\beta\to0}\frac{\beta^2 M_2/2-I}{\beta^4}=\frac{M_4}{4}.
+    \]
+    At every positive integer range $r$, a chain cut with a single
+    boundary edge and site budget $|J|$ realizes $I=r f(\beta J)$.
+    A uniform bound $I\le c(r)\beta^2$ at unit budget for sufficiently
+    small nonzero $\beta$ therefore requires $c(r)\ge r/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_ising_expansion, thm:thermal_ising_exact, thm:sites_open_cut}
+    Take finite sums of the two limits for $f$. Give the $r$ pairs in
+    Theorem~\ref{thm:sites_open_cut} equal coupling, and specialize
+    the first limit to $J=1$.
+\end{proof}

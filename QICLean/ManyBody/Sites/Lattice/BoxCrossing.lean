@@ -223,7 +223,6 @@ theorem crossingFactor_le_diameterBound (D r : ℕ) :
   have := IntegerLattice.one_le_diameterBound D r
   omega
 
-
 variable {ι : Type*} [Fintype ι] (A : Finset (integerBox a b))
   (S : ι → Finset (integerBox a b)) (w : ι → ℝ) (J : ℝ) (r : ℕ)
   (hw : ∀ i, 0 ≤ w i) (hJ : 0 ≤ J)
@@ -280,16 +279,14 @@ end integerBoxGraph
 
 namespace integerBoxGraph
 
-/-- **Sharpness for every positive range.** Cut a chain of length `2 r`
-in half. The matching between the halves has budget one, exactly one
-boundary edge and total crossing weight `r`. -/
-theorem exists_sharp_crossing (r : ℕ) (hr : 0 < r) :
-    ∃ (l u : Fin 1 → ℤ) (A : Finset (integerBox l u)) (S : Fin r → Finset (integerBox l u)),
+/-- A cut of a finite chain with one boundary edge and a matching
+of `r` disjoint pairs crossing it, all at distance exactly `r`. -/
+theorem exists_cut_matching (r : ℕ) (hr : 0 < r) :
+    ∃ (l u : Fin 1 → ℤ) (A : Finset (integerBox l u)) (p q : Fin r → integerBox l u),
       (edgeBoundary (integerBoxGraph l u) A).card = 1 ∧
-      (∀ i, (S i).card = 2) ∧
-      (∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r) ∧
-      (∀ x, ∑ _i ∈ univ.filter (fun i ↦ x ∈ S i), (1 : ℝ) ≤ 1) ∧
-      ∑ _i ∈ univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), (1 : ℝ) = r := by
+      (∀ i, p i ∈ A) ∧ (∀ i, q i ∉ A) ∧
+      (∀ i, l1Dist (p i).val (q i).val = r) ∧
+      Pairwise (fun i j ↦ Disjoint ({p i, q i} : Finset _) {p j, q j}) := by
   let l (_ : Fin 1) := (0 : ℤ)
   let u (_ : Fin 1) := 2 * (r : ℤ) - 1
   let A := univ.filter fun x : integerBox l u ↦ x.val 0 < r
@@ -307,28 +304,10 @@ theorem exists_sharp_crossing (r : ℕ) (hr : 0 < r) :
     simp only [l1Dist, Fin.sum_univ_one] at ha
     simp only [A, mem_filter, mem_univ, true_and] at hx hy
     omega
-  have hdiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r := by
-    intro i x hx y hy
-    simp only [S, mem_insert, mem_singleton] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
-      simp only [p, q, l1Dist, Fin.sum_univ_one] <;> omega
-  have hJ (x : integerBox l u) : ∑ _i ∈ univ.filter (fun i ↦ x ∈ S i), (1 : ℝ) ≤ 1 := by
-    rw [sum_const, nsmul_eq_mul, mul_one, Nat.cast_le_one]
-    refine card_le_one.mpr fun i hi j hj ↦ Fin.ext ?_
-    have hx (k : Fin r) (hk : x ∈ S k) : x.val 0 = k.val ∨ x.val 0 = k.val + (r : ℤ) := by
-      rcases mem_insert.mp hk with rfl | h
-      · exact Or.inl rfl
-      exact Or.inr (congrArg (fun z ↦ z.val 0) (mem_singleton.mp h))
-    have := hx i (mem_filter.mp hi).2
-    have := hx j (mem_filter.mp hj).2
+  have hd (i : Fin r) : l1Dist (p i).val (q i).val = r := by
+    simp only [p, q, l1Dist, Fin.sum_univ_one]
     omega
-  have hsum :
-      ∑ _i ∈ univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), (1 : ℝ) = r := by
-    rw [filter_eq_self.mpr]
-    · simp
-    intro i _
-    exact ⟨⟨p i, by simp [S], by simp [A, p]⟩, ⟨q i, by simp [S], by simp [A, q]⟩⟩
-  refine ⟨l, u, A, S, ?_, ?_, hdiam, hJ, hsum⟩
+  refine ⟨l, u, A, p, q, ?_, fun i ↦ by simp [A, p], fun i ↦ by simp [A, q], hd, ?_⟩
   · refine le_antisymm (card_le_one.mpr ?_) ?_
     · intro e he' f hf
       obtain ⟨hxy, x, hx, y, hy, rfl⟩ := mem_edgeBoundary.mp he'
@@ -337,18 +316,53 @@ theorem exists_sharp_crossing (r : ℕ) (hr : 0 < r) :
       have h₂ := he z w hz hw hzw
       rw [hcoord x z (h₁.1.trans h₂.1.symm), hcoord y w (h₁.2.trans h₂.2.symm)]
     let i : Fin r := ⟨0, hr⟩
-    have hd : (integerBoxGraph l u).edist (p i) (q i) ≤ r := by
+    have hdist : (integerBoxGraph l u).edist (p i) (q i) ≤ r := by
       rw [edist, Nat.cast_le]
-      exact hdiam i _ (by simp [S]) _ (by simp [S])
+      exact (hd i).le
     obtain ⟨x, y, -, -, hm, -⟩ := exists_edgeBoundary_near (A := A)
-      (by simp [A, p, hr]) (by simp [A, q]) hd
+      (by simp [A, p, hr]) (by simp [A, q]) hdist
     exact card_pos.mpr ⟨_, hm⟩
-  intro i
-  have hne : p i ≠ q i := fun h ↦ by
-    have h' := congrArg (fun z : integerBox l u ↦ z.val 0) h
-    simp only [p, q] at h'
-    omega
-  simp [S, hne]
+  intro i j hij
+  refine disjoint_left.mpr fun x hi hj ↦ hij (Fin.ext ?_)
+  have hx (k : Fin r) (hk : x ∈ S k) : x.val 0 = k.val ∨ x.val 0 = k.val + (r : ℤ) := by
+    rcases mem_insert.mp hk with rfl | h
+    · exact Or.inl rfl
+    exact Or.inr (congrArg (fun z ↦ z.val 0) (mem_singleton.mp h))
+  have := hx i hi
+  have := hx j hj
+  omega
+
+/-- **Sharpness for every positive range.** Cut a chain of length `2 r`
+in half. The matching between the halves has budget one, exactly one
+boundary edge and total crossing weight `r`. -/
+theorem exists_sharp_crossing (r : ℕ) (hr : 0 < r) :
+    ∃ (l u : Fin 1 → ℤ) (A : Finset (integerBox l u)) (S : Fin r → Finset (integerBox l u)),
+      (edgeBoundary (integerBoxGraph l u) A).card = 1 ∧
+      (∀ i, (S i).card = 2) ∧
+      (∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r) ∧
+      (∀ x, ∑ _i ∈ univ.filter (fun i ↦ x ∈ S i), (1 : ℝ) ≤ 1) ∧
+      ∑ _i ∈ univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), (1 : ℝ) = r := by
+  obtain ⟨l, u, A, p, q, he, hp, hq, hd, hs⟩ := exists_cut_matching r hr
+  let S (i : Fin r) := ({p i, q i} : Finset (integerBox l u))
+  refine ⟨l, u, A, S, he, ?_, ?_, ?_, ?_⟩
+  · intro i
+    simp [S, ne_of_mem_of_not_mem (hp i) (hq i)]
+  · intro i x hx y hy
+    simp only [S, mem_insert, mem_singleton] at hx hy
+    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+    · simp [l1Dist]
+    · exact (hd i).le
+    · rw [l1Dist_comm]
+      exact (hd i).le
+    simp [l1Dist]
+  · intro x
+    rw [sum_const, nsmul_eq_mul, mul_one, Nat.cast_le_one]
+    exact card_le_one.mpr fun i hi j hj ↦ by
+      by_contra h
+      exact disjoint_left.mp (hs h) (mem_filter.mp hi).2 (mem_filter.mp hj).2
+  rw [filter_eq_self.mpr]
+  · simp
+  exact fun i _ ↦ ⟨⟨p i, by simp [S], hp i⟩, ⟨q i, by simp [S], hq i⟩⟩
 
 end integerBoxGraph
 

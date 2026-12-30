@@ -76,7 +76,7 @@ theorem regionMatrix_gibbsState_place (β : ℝ) (B : Finset V)
   field_simp
 
 /-- On independent parts of the Hamiltonian, the part away from the observable does not matter. -/
-private theorem trace_gibbsState_add_mul {R R' : Finset V} (hR : Disjoint R R')
+theorem trace_gibbsState_add_mul {R R' : Finset V} (hR : Disjoint R R')
     {H₁ H₂ A : Matrix (Config X) (Config X) ℂ} (hH₁ : H₁.IsHermitian) (hH₂ : H₂.IsHermitian)
     (h₁ : H₁ ∈ supportedOperators X R) (h₂ : H₂ ∈ supportedOperators X R')
     (hA : A ∈ supportedOperators X R) (β : ℝ) :
