@@ -2139,3 +2139,70 @@ for one dimension and are not taken from there.
     =u\operatorname{vec}(a)$. Exponentiate and multiply on the left by
     $e^{-\beta K}$. The second identity follows by cyclicity of the trace.
 \end{proof}
+
+\subsection{Approximate energy transfer}
+
+\begin{lemma}[Error in an exponential tangent]
+    \label{lem:thermal_exp_tangent}
+    \lean{Real.exp_half_sub_sq_le_tangent_error, Real.exp_tangent_error_le,
+        Matrix.IsHermitian.exp_tangent_error_bounds,
+        Matrix.IsHermitian.exp_tangent_error_gram_bounds}
+    \leanok
+    For Hermitian $X$ and real $t$ put
+    $D_t(X)=e^X X-(1+t)e^X+e^t I$. Then
+    \begin{align}
+      (e^{X/2}-e^{t/2}I)^2 \le D_t(X)
+         \le (X-tI)\left(\tfrac13e^X+\tfrac16e^t I\right)(X-tI).
+    \end{align}
+    These bounds persist under $Y\mapsto V^\dagger Y V$ for
+    every rectangular matrix $V$ of compatible size.
+\end{lemma}
+\begin{proof}\leanok
+    In the scalar inequality divide by $e^t$ and put $y=x-t$.
+    The lower bound reduces to $1-y/2\le e^{-y/2}$.
+    For the upper bound, the difference between the two sides,
+    multiplied by six, is $y^2+e^y(2y^2-6y+6)-6$.
+    It vanishes at zero and its derivative is
+    $2y(1+(y-1)e^y)$, with the factor in parentheses nonnegative.
+    Apply functional calculus and congruence.
+\end{proof}
+
+\begin{definition}[Two errors for a transition]
+    \label{def:thermal_transition_errors}
+    \lean{ManyBody.energyTransferResidual, ManyBody.thermalAmplitudeDifference}
+    \leanok
+    \uses{def:thermal_transition_correlations}
+    At a proposed dimensionless energy transfer $t$ define
+    \begin{align}
+      W_i&=\beta(K a_i-a_i H)-t a_i,\\
+      U_i&=a_i e^{-\beta H/2}-e^{t/2}e^{-\beta K/2}a_i .
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Two-sided bound on the error in thermal weights]
+    \label{thm:thermal_transition_errors}
+    \lean{ManyBody.thermalColumns_energyTransferResidual,
+        ManyBody.thermalColumns_thermalAmplitudeDifference,
+        ManyBody.energyChange_tangent_bounds}
+    \leanok
+    \uses{def:thermal_transition_errors, def:thermal_transition_generator}
+    Let $H,K$ be Hermitian. Write $A(a),B(a),C(a)$ for the correlations
+    with weights $e^{-\beta H},e^{-\beta K}$ and let
+    $G(U)_{ij}=\tr(U_i^\dagger U_j)$. Then
+    \begin{align}
+        G(U) &\le \beta C(a)-(1+t)A(a)+e^t B(a)
+             \le \tfrac13 A(W)+\tfrac16 e^t B(W).
+        \label{eq:thermal_transition_errors}
+    \end{align}
+    The inequalities are in matrix order, so they hold simultaneously
+    for all linear combinations of the transitions.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_exp_tangent, thm:thermal_transition_gram}
+    Use the generator $L$ and the thermal columns $V$ of
+    Theorem~\ref{thm:thermal_transition_gram}.
+    The columns of $(\beta L-tI)V$ are the thermal columns of $W$.
+    Those of $(e^{\beta L/2}-e^{t/2}I)V$ are the vectors
+    $\operatorname{vec}(U_i)$. Apply Lemma~\ref{lem:thermal_exp_tangent}
+    with $X=\beta L$ and use the Gram identities for both $a$ and $W$.
+\end{proof}
