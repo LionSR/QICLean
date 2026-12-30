@@ -495,10 +495,11 @@ and its ground space is spanned by a unit vector $\Omega$.
     algebra, with $A$ an observable of $S$ and $B$ a field operator of $S'$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}
-    The correlation of centred $A$, $B$ is bounded by a Gaussian average of $[A(t),B]$ plus an error
-    $e^{-\delta^2/(4\alpha)}$, with $\alpha\propto1/r$. The Lieb--Robinson bound controls $\lvert t\rvert$ up
-    to a small multiple of $r$, the Gaussian the rest.
+    \uses{thm:patch_clustering}
+    Use the rank-one ground projection in Theorem~\ref{thm:patch_clustering},
+    with $c=1/2$ in the definition of the correlation and separation $\eta=\delta$.
+    The two compressed observables are scalars on the line. At $r=0$ the triangle
+    inequality suffices.
 \end{proof}
 
 \begin{definition}[Charge currents and local fluctuation operators]
@@ -1249,31 +1250,7 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     eigenvalues this means $E_p-E_1\le w$ and $E_{p+1}-E_p\ge\gamma$.
 \end{definition}
 
-\begin{theorem}[Clustering in a low-energy patch]
-    \label{thm:patch_clustering}
-    \lean{ManyBody.exists_norm_patch_correlation_le, ManyBody.IsLowEnergyPatch.norm_connected_le}
-    \leanok
-    \uses{def:low_energy_patch, def:gap_stability_uniformly_local, def:sites_observable_net}
-    Let $\gamma>2w$. There are $C,c>0$, depending only on $\gamma$, $w$, $R$, $v_R$ and $b_0$, such that
-    \[
-        \lVert PA(1-P)BP\rVert\le
-            (\Tr P)^2\,C(\lvert S\rvert+1)e^{-cr}\lVert A\rVert\lVert B\rVert
-    \]
-    for every low-energy patch $P$ of width $w$ below the gap $\gamma$ of the Hamiltonian of a uniformly
-    local interaction with Hermitian terms, and all $A$ and $B$ supported on regions $S$ and $S'$ at
-    graph distance at least $r\ge1$. This is the clustering property
-    of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for strictly supported observables. It holds
-    for every observable net of $*$-subalgebras of a matrix algebra, with $A$ an observable of $S$ and
-    $B$ a field operator of $S'$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}
-    Let $F$ have the elements $\theta(E+\gamma/2-E')\langle u,Au'\rangle$ between eigenvectors $u$, $u'$ of $H$ with
-    energies $E$, $E'$, where $\theta$ is a smooth step function. As energies differ by at most $w<\gamma/2$ inside
-    the patch and at least $\gamma$ from it to the rest,
-    $\langle u,[A-F,B]u'\rangle\approx\langle u,A(1-P)Bu'\rangle$ for the $(\Tr P)^2$ pairs in the patch. The
-    Lieb--Robinson bound controls $[F,B]$, as $F$ is a Gaussian average of $A(t)$.
-\end{proof}
+\input{chapter/ch17_rank_free_clustering}
 
 \begin{lemma}[Compression to the range of an isometry]
     \label{lem:compression_leakage}

@@ -6,12 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.PatchClustering
-import Mathlib.Analysis.Real.Pi.Bounds
-import QICLean.Analysis.Norm.ApproximateProjector
+public import QICLean.ManyBody.Hamiltonian.ClusteringRate
 import QICLean.ManyBody.Dynamics.GraphPropagation
-import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 
 /-!
 # Exponential decay of correlations in gapped ground states
@@ -26,6 +22,8 @@ operators.
 
 ## Main results
 
+* `ManyBody.IsUniformlyLocal.norm_bandCorrelation_le` — explicit exponents and normalized supports.
+* `ManyBody.exists_norm_patch_correlation_le_of_width` — independent of the degeneracy.
 * `ManyBody.exists_norm_ground_correlation_le` — the exponential clustering theorem.
 * `ManyBody.exists_norm_patch_correlation_le` — clustering in a low-energy spectral patch.
 
@@ -37,85 +35,86 @@ operators.
 
 @[expose] public section
 
-open Matrix
+open Matrix GaussianFilter Real
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal
 
 namespace ManyBody
 
-/-- The Gaussian density of variance `1 / h` at the origin is at most `1 + h`. -/
-private theorem kernel_inv_zero_le (h : ℝ≥0) : GaussianFilter.kernel h⁻¹ 0 ≤ 1 + h := by
-  rcases eq_or_ne h 0 with rfl | hh
-  · rw [_root_.inv_zero, GaussianFilter.kernel_zero]
-    simp
-  have hh0 : (0 : ℝ) < h := by positivity
-  have h1 : 1 ≤ √(2 * Real.pi * (h⁻¹ : ℝ≥0)) * (1 + h) := by
-    have h2 : 1 / (1 + (h : ℝ)) ≤ √(2 * Real.pi * (h⁻¹ : ℝ≥0)) := by
-      refine Real.le_sqrt_of_sq_le ?_
-      rw [NNReal.coe_inv, div_pow, one_pow, ← div_eq_mul_inv, div_le_div_iff₀ (by positivity) hh0]
-      nlinarith [Real.pi_gt_three, mul_pos hh0 hh0]
-    rwa [div_le_iff₀ (by positivity)] at h2
-  rw [GaussianFilter.kernel_eq]
-  have h3 : 0 < √(2 * Real.pi * (h⁻¹ : ℝ≥0)) := by positivity
-  simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, neg_zero, zero_div,
-    Real.exp_zero, mul_one]
-  rwa [inv_le_iff_one_le_mul₀' h3]
+/-- Fraction of the spatial exponent retained in a finite-range system. Choose any
+`a ≥ 0`. For `R ≥ 1`, `a = 1/R` fixes the velocity coefficient at `2 e vR |b₀|`. -/
+noncomputable def localClusteringPower (η a : ℝ) (R vR : ℕ) (b₀ : ℝ) :=
+  clusteringPower η (2 * vR * |b₀| * exp (a * R))
 
-/-- The error of the clustering estimate for the Gaussian width and the time proportional to the
-distance `n`. -/
-private theorem clustering_error_le {δ a v c s n : ℝ} (hδ : 0 < δ) (ha : 0 < a) (hv : 0 ≤ v)
-    (hav : v * a ≤ 1 / 2) (hc : 0 < c) (hc1 : c ≤ 1 / 4) (hc2 : c ≤ a ^ 2 * δ ^ 2 / 4) (hs : 0 ≤ s)
-    (hn : 1 ≤ n) {k : ℝ} (hk0 : 0 ≤ k) (hk : k ≤ 1 + n / δ ^ 2) :
-    2 * Real.exp (-n / 2) + k * (2 * s * Real.exp (-n) * v * Real.exp (v * (a * n)) +
-        (2 / (a * n)) * Real.exp (-(a * n) ^ 2 / (2 * (n / δ ^ 2)))) ≤
-      (2 + (1 + 1 / (c * δ ^ 2)) * (2 * v + 2 / a)) * (s + 1) * Real.exp (-(c * n)) := by
-  set E := Real.exp (-(c * n)) with hE
-  have hE0 : 0 < E := Real.exp_pos _
-  have hEE : Real.exp (-(2 * c * n)) = E * E := by rw [hE, ← Real.exp_add]; congr 1; ring
-  have h1 : Real.exp (-n / 2) ≤ E * E := by
-    rw [← hEE]
-    exact Real.exp_le_exp.mpr (by nlinarith)
-  have hE1 : E ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
-  have h2 : Real.exp (-n) * Real.exp (v * (a * n)) ≤ E * E := by
-    rw [← Real.exp_add]
-    refine (Real.exp_le_exp.mpr ?_).trans h1
-    nlinarith
-  have h3 : Real.exp (-(a * n) ^ 2 / (2 * (n / δ ^ 2))) ≤ E * E := by
-    rw [← hEE]
-    refine Real.exp_le_exp.mpr ?_
-    have : -(a * n) ^ 2 / (2 * (n / δ ^ 2)) = -(a ^ 2 * δ ^ 2 / 2 * n) := by
-      field_simp
-    rw [this]
-    nlinarith
-  -- the polynomial factor is absorbed by half of the decay
-  have h4 : k * E ≤ 1 + 1 / (c * δ ^ 2) := by
-    have h5 : n * E ≤ 1 / c := by
-      have h6 := Real.add_one_le_exp (c * n)
-      have h7 : Real.exp (c * n) * E = 1 := by rw [hE, ← Real.exp_add]; simp
-      rw [le_div_iff₀ hc]
-      nlinarith
-    calc k * E ≤ (1 + n / δ ^ 2) * E := by gcongr
-      _ = E + n * E / δ ^ 2 := by ring
-      _ ≤ 1 + 1 / c / δ ^ 2 := by gcongr
-      _ = _ := by rw [div_div]
-  have h5 : 2 / (a * n) ≤ 2 / a := by
-    apply div_le_div_of_nonneg_left (by norm_num) ha
-    nlinarith
-  have h6 : 2 * s * Real.exp (-n) * v * Real.exp (v * (a * n)) +
-      (2 / (a * n)) * Real.exp (-(a * n) ^ 2 / (2 * (n / δ ^ 2))) ≤
-      (2 * v + 2 / a) * (s + 1) * (E * E) := by
-    calc _ = 2 * s * v * (Real.exp (-n) * Real.exp (v * (a * n))) +
-          (2 / (a * n)) * Real.exp (-(a * n) ^ 2 / (2 * (n / δ ^ 2))) := by ring
-      _ ≤ 2 * s * v * (E * E) + 2 / a * (E * E) := by gcongr
-      _ ≤ 2 * s * v * (E * E) + 2 / a * (E * E) + (2 * v + 2 / a * s) * (E * E) :=
-        le_add_of_nonneg_right (by positivity)
-      _ = _ := by ring
-  calc _ ≤ 2 * (E * E) + k * ((2 * v + 2 / a) * (s + 1) * (E * E)) := by gcongr
-    _ = 2 * (E * E) + (k * E) * ((2 * v + 2 / a) * (s + 1) * E) := by ring
-    _ ≤ 2 * (s + 1) * E + (1 + 1 / (c * δ ^ 2)) * ((2 * v + 2 / a) * (s + 1) * E) := by
-      gcongr ?_ + ?_
-      · nlinarith [mul_pos hE0 hE0]
-      · gcongr
-    _ = _ := by ring
+section Local
+
+variable {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n] [DecidableEq n]
+  {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [IsObservableNet 𝓡 𝓕]
+  {ι : Type*} [Fintype ι] {T : ι → Finset V} {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T}
+  {R vR kg : ℕ} {b₀ Kg : ℝ} {P A B : Matrix n n ℂ} {S Y : Finset V} {r : ℕ}
+  {w γ η a : ℝ} {c : ℂ}
+
+omit [Fintype V] [DecidableEq V] in
+private theorem disjoint_of_dist (G : SimpleGraph V) (hr0 : 1 ≤ r)
+    (hr : ∀ x ∈ S, ∀ y ∈ Y, (r : ℕ∞) ≤ G.edist x y) : Disjoint S Y := by
+  refine Finset.disjoint_left.mpr fun x hx hy ↦ ?_
+  have h := hr x hx x hy
+  rw [SimpleGraph.edist_self, nonpos_iff_eq_zero, Nat.cast_eq_zero] at h
+  omega
+
+/-- Exponential clustering for every distance tilt and both choices of internal
+product. The support prefactor has the same fractional power as the spatial decay. -/
+theorem IsUniformlyLocal.norm_bandCorrelation_le
+    (hΦ : IsUniformlyLocal G Φ R vR b₀ Kg kg) (hHerm : ∀ i, (Φ.term i).IsHermitian)
+    (hP : IsLowEnergyPatch Φ.hamiltonian P w γ) (hη : 0 < η) {μ : ℝ} (hγ : μ + η ≤ γ)
+    (hμ : (c = 0 ∧ η + w ≤ μ) ∨ (c = 1 / 2 ∧ w = 0 ∧ μ = 0)) (ha : 0 ≤ a)
+    (hA : A ∈ 𝓡 S) (hB : B ∈ 𝓕 Y) (hd : Disjoint S Y)
+    (hr : ∀ x ∈ S, ∀ y ∈ Y, (r : ℕ∞) ≤ G.edist x y) :
+    let θ := localClusteringPower η a R vR b₀
+    ‖bandCorrelation c P A B‖ ≤ 6 * ((S.card : ℝ) / vR) ^ θ *
+      exp (-(a * θ * r)) * (‖A‖ * ‖B‖) := by
+  intro θ
+  have hLR t := norm_heisenberg_commutator_le_graphDistance_normalized_of_disjoint
+    G Φ hHerm R hΦ.edist_le vR hΦ.card_le b₀ hΦ.sum_norm_le S hA Y hB hd a ha r hr t
+  rw [mul_assoc 6, show -(a * θ * (r : ℝ)) = -(a * r) * θ by ring, exp_mul,
+    ← mul_rpow (by positivity) (exp_pos _).le]
+  refine hP.norm_bandCorrelation_le_rpow (LocalInteraction.isHermitian_hamiltonian hHerm)
+    hη hγ hμ (by positivity : 0 ≤ 2 * (vR : ℝ) * |b₀| * exp (a * R))
+    (by positivity) fun t ↦ (hLR t).trans_eq ?_
+  ring
+
+omit [IsObservableNet 𝓡 𝓕] in
+/-- For two ordinary local observables use the smaller support, also with
+fractional power. The observable and field algebras may differ in the preceding theorem. -/
+theorem IsUniformlyLocal.norm_bandCorrelation_le_min [IsLocalNet 𝓡]
+    (hΦ : IsUniformlyLocal G Φ R vR b₀ Kg kg) (hHerm : ∀ i, (Φ.term i).IsHermitian)
+    (hP : IsLowEnergyPatch Φ.hamiltonian P w γ) (hη : 0 < η) {μ : ℝ} (hγ : μ + η ≤ γ)
+    (hμ : (c = 0 ∧ η + w ≤ μ) ∨ (c = 1 / 2 ∧ w = 0 ∧ μ = 0)) (ha : 0 ≤ a)
+    (hA : A ∈ 𝓡 S) (hB : B ∈ 𝓡 Y) (hd : Disjoint S Y)
+    (hr : ∀ x ∈ S, ∀ y ∈ Y, (r : ℕ∞) ≤ G.edist x y) :
+    let θ := localClusteringPower η a R vR b₀
+    ‖bandCorrelation c P A B‖ ≤ 6 * ((min S.card Y.card : ℕ) / (vR : ℝ)) ^ θ *
+      exp (-(a * θ * r)) * (‖A‖ * ‖B‖) := by
+  intro θ
+  have hLR t := norm_heisenberg_commutator_le_graphDistance_min
+    G Φ hHerm R hΦ.edist_le vR hΦ.card_le b₀ hΦ.sum_norm_le S hA Y hB hd a ha r hr t
+  rw [mul_assoc 6, show -(a * θ * (r : ℝ)) = -(a * r) * θ by ring, exp_mul,
+    ← mul_rpow (by positivity) (exp_pos _).le]
+  refine hP.norm_bandCorrelation_le_rpow (LocalInteraction.isHermitian_hamiltonian hHerm)
+    hη hγ hμ (by positivity : 0 ≤ 2 * (vR : ℝ) * |b₀| * exp (a * R))
+    (by positivity) fun t ↦ (hLR t).trans_eq ?_
+  ring
+
+end Local
+
+private theorem normalized_card_le (s k : ℕ) {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) :
+    ((s : ℝ) / k) ^ p ≤ s + 1 := by
+  refine le_trans ?_ (rpow_le_self_of_one_le (by simp : 1 ≤ (s : ℝ) + 1) hp')
+  apply rpow_le_rpow (by positivity) _ hp.le
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · rw [Nat.cast_zero, div_zero]
+    positivity
+  exact (div_le_self (by positivity) (by exact_mod_cast hk : (1 : ℝ) ≤ k)).trans
+    (le_add_of_nonneg_right zero_le_one)
 
 /-- **Exponential clustering.** For a gap `δ` and constants `R`, `v_R`, `b₀` there are `C, c > 0`
 such that for every observable net on a finite graph with a uniformly local interaction with these
@@ -138,80 +137,51 @@ theorem exists_norm_ground_correlation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
         ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (A * B) Ω⟫_ℂ - ⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ *
           ⟪Ω, toEuclideanCLM (𝕜 := ℂ) B Ω⟫_ℂ‖ ≤
           C * (S.card + 1) * Real.exp (-(c * r)) * (‖A‖ * ‖B‖) := by
-  set s₀ : ℝ := vR * |b₀| * Real.exp R with hs₀
-  set v : ℝ := 2 * s₀ with hv
-  have hv0 : 0 ≤ v := by positivity
-  set a : ℝ := 1 / (2 * (v + 1)) with ha
-  have ha0 : 0 < a := by positivity
-  have hav : v * a ≤ 1 / 2 := by
-    rw [ha, mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-    linarith
-  set c : ℝ := min (1 / 4) (a ^ 2 * δ ^ 2 / 4) with hc
-  have hc0 : 0 < c := by positivity
-  set C₀ : ℝ := 2 + (1 + 1 / (c * δ ^ 2)) * (2 * v + 2 / a) with hC₀
-  have hC₀2 : 2 ≤ C₀ := le_add_of_nonneg_right (by positivity)
-  refine ⟨2 * C₀, c, by positivity, hc0, ?_⟩
+  let a : ℝ := 1 / max 1 (R : ℝ)
+  have ha : 0 < a := by unfold a; positivity
+  let θ := localClusteringPower δ a R vR b₀
+  have hθ : 0 < θ := clusteringPower_pos hδ _
+  refine ⟨6, a * θ, by norm_num, mul_pos ha hθ, ?_⟩
   intro V n _ _ _ _ 𝓡 𝓕 _ ι _ T G Φ Kg kg hΦ hHerm E Ω hΩ hgap hline S S' r hr A B hA hB
-  have hinner (M : Matrix n n ℂ) :
-      ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) M Ω⟫_ℂ‖ ≤ ‖M‖ := by
-    simpa [hΩ] using norm_inner_toEuclideanCLM_le M Ω Ω
+  have hP := hgap.isLowEnergyPatch_vecMulVec (LocalInteraction.isHermitian_hamiltonian hHerm)
+    hΩ hline
+  rw [← norm_bandCorrelation_vecMulVec (1 / 2) hΩ]
   rcases Nat.eq_zero_or_pos r with rfl | hr0
-  · -- the trivial bound
-    refine (norm_sub_le _ _).trans ?_
-    rw [norm_mul, Nat.cast_zero, mul_zero, neg_zero, Real.exp_zero, mul_one]
-    have h1 := (hinner (A * B)).trans (norm_mul_le A B)
-    have h2 : ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ‖ * ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) B Ω⟫_ℂ‖ ≤
-        ‖A‖ * ‖B‖ := mul_le_mul (hinner A) (hinner B) (norm_nonneg _) (norm_nonneg _)
-    have h3 : 2 * (‖A‖ * ‖B‖) ≤ 2 * C₀ * (S.card + 1) * (‖A‖ * ‖B‖) := by
-      gcongr
-      nlinarith [Nat.cast_nonneg (α := ℝ) S.card]
-    linarith
-  have hn : (1 : ℝ) ≤ r := by exact_mod_cast hr0
-  have hΩ0 : Ω ≠ 0 := norm_ne_zero_iff.mp (by rw [hΩ]; exact one_ne_zero)
-  set A₀ := centeredObservable Ω A with hA₀
-  have hA₀S : A₀ ∈ 𝓡 S :=
-    centeredObservable_mem (S := Subalgebra.toSubmodule (𝓡 S).toSubalgebra) Ω
-      (one_mem (𝓡 S)) hA
-  have hdisj : Disjoint S S' := Finset.disjoint_left.mpr fun x hx hx' ↦ by
-    have := hr x hx x hx'
-    rw [SimpleGraph.edist_self] at this
-    exact hr0.ne' (by exact_mod_cast nonpos_iff_eq_zero.mp this)
-  have hbudget (x : V) : ∑ j with x ∈ T j,
-      ((T j).card : ℝ) * ‖Φ.term j‖ * Real.exp (1 * (R : ℕ)) ≤ s₀ := by
-    calc _ ≤ ∑ j with x ∈ T j, (vR : ℝ) * ‖Φ.term j‖ * Real.exp R := by
-          rw [one_mul]
-          gcongr with j
-          exact_mod_cast hΦ.card_le j
-      _ = vR * (∑ j with x ∈ T j, ‖Φ.term j‖) * Real.exp R := by
-          rw [Finset.mul_sum, Finset.sum_mul]
-      _ ≤ _ := by
-          rw [hs₀]
-          gcongr
-          exact (hΦ.sum_norm_le x).trans (le_abs_self _)
-  have hLR (t : ℝ) : ‖heisenbergEvolution Φ.hamiltonian t A₀ * B -
-      B * heisenbergEvolution Φ.hamiltonian t A₀‖ ≤
-      2 * S.card * ‖A₀‖ * ‖B‖ * Real.exp (-(1 * (r : ℕ))) * (Real.exp (v * |t|) - 1) :=
-    norm_heisenberg_commutator_le_graphDistance_of_disjoint G Φ hHerm (fun _ ↦ R)
-      hΦ.edist_le 1 zero_le_one s₀ hbudget S hA₀S S' hB hdisj r hr t
-  have hmain := norm_centered_ground_correlation_le_gaussian (q := r) (T := a * r)
-    (by linarith) hδ (by positivity) (by positivity) hv0
-    (LocalInteraction.isHermitian_hamiltonian hHerm) hgap hline A₀ B
-    (inner_centeredObservable_eq_zero hΩ0 A) hLR
-  have hh : (((r : ℝ) / δ ^ 2).toNNReal : ℝ) = r / δ ^ 2 := Real.coe_toNNReal _ (by positivity)
-  have hk := kernel_inv_zero_le ((r : ℝ) / δ ^ 2).toNNReal
-  rw [hh] at hk
-  have herr := clustering_error_le hδ ha0 hv0 hav hc0 (min_le_left _ _) (min_le_right _ _)
-    (Nat.cast_nonneg S.card) hn (GaussianFilter.kernel_nonneg _ _) hk
-  dsimp only at hmain
-  rw [hh, hA₀, inner_centeredObservable_mul, hΩ, ← hA₀] at hmain
-  simp only [one_pow, Complex.ofReal_one, div_one, mul_one, one_mul] at hmain
-  refine hmain.trans ?_
-  have hA₀n : ‖A₀‖ ≤ 2 * ‖A‖ := norm_centeredObservable_le hΩ0 A
-  calc _ = (2 * Real.exp (-r / 2) + GaussianFilter.kernel ((r : ℝ) / δ ^ 2).toNNReal⁻¹ 0 *
-          (2 * S.card * Real.exp (-r) * v * Real.exp (v * (a * r)) +
-            (2 / (a * r)) * Real.exp (-(a * r) ^ 2 / (2 * (r / δ ^ 2))))) * (‖A₀‖ * ‖B‖) := by ring
-    _ ≤ (C₀ * (S.card + 1) * Real.exp (-(c * r))) * (2 * ‖A‖ * ‖B‖) := by gcongr
-    _ = _ := by ring
+  · refine (norm_bandCorrelation_le hP.isStarProjection (by norm_num : ‖(1 / 2 : ℂ)‖ ≤ 1 / 2)
+      A B).trans ?_
+    simp only [Nat.cast_zero, mul_zero, neg_zero, exp_zero, mul_one]
+    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    linarith [Nat.cast_nonneg (α := ℝ) S.card]
+  refine (hΦ.norm_bandCorrelation_le hHerm hP hδ (μ := 0) (by simp)
+    (.inr ⟨rfl, rfl, rfl⟩) ha.le hA hB (disjoint_of_dist G hr0 hr) hr).trans ?_
+  have hn := normalized_card_le S.card vR hθ (clusteringPower_le_one hδ _)
+  gcongr
+
+/-- **Rank-independent clustering** for every band narrower than the gap. -/
+theorem exists_norm_patch_correlation_le_of_width {w γ : ℝ} (hγ : w < γ) (R vR : ℕ) (b₀ : ℝ) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n]
+      [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [IsObservableNet 𝓡 𝓕]
+      {ι : Type*} [Fintype ι] {T : ι → Finset V}
+      {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T} {Kg : ℝ} {kg : ℕ},
+      IsUniformlyLocal G Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
+      ∀ {P : Matrix n n ℂ}, IsLowEnergyPatch Φ.hamiltonian P w γ →
+      ∀ {S S' : Finset V} {r : ℕ}, 1 ≤ r → (∀ x ∈ S, ∀ y ∈ S', (r : ℕ∞) ≤ G.edist x y) →
+      ∀ {A B : Matrix n n ℂ}, A ∈ 𝓡 S →
+        B ∈ 𝓕 S' →
+        ‖P * A * (1 - P) * B * P‖ ≤
+          C * (S.card + 1) * Real.exp (-(c * r)) * (‖A‖ * ‖B‖) := by
+  let a : ℝ := 1 / max 1 (R : ℝ)
+  have ha : 0 < a := by unfold a; positivity
+  have hη : 0 < (γ - w) / 2 := by linarith
+  let θ := localClusteringPower ((γ - w) / 2) a R vR b₀
+  have hθ : 0 < θ := clusteringPower_pos hη _
+  refine ⟨6, a * θ, by norm_num, mul_pos ha hθ, ?_⟩
+  intro V n _ _ _ _ 𝓡 𝓕 _ ι _ T G Φ Kg kg hΦ hHerm P hP S S' r hr0 hr A B hA hB
+  rw [← bandCorrelation_zero]
+  refine (hΦ.norm_bandCorrelation_le hHerm hP hη (μ := (γ + w) / 2)
+    (by linarith) (.inl ⟨rfl, by linarith⟩) ha.le hA hB (disjoint_of_dist G hr0 hr) hr).trans ?_
+  have hn := normalized_card_le S.card vR hθ (clusteringPower_le_one hη _)
+  gcongr
 
 /-- **Clustering in a low-energy patch.** For a gap `γ`, a width `w` with `γ > 2 w` and constants
 `R`, `v_R`, `b₀` there are `C, c > 0` such that for every observable net on a finite graph with a
@@ -233,67 +203,20 @@ theorem exists_norm_patch_correlation_le {w γ : ℝ} (hγ : 2 * w < γ) (R vR :
         B ∈ 𝓕 S' →
         ‖P * A * (1 - P) * B * P‖ ≤
           P.trace.re ^ 2 * (C * (S.card + 1) * Real.exp (-(c * r)) * (‖A‖ * ‖B‖)) := by
-  set η : ℝ := γ / 2 - w with hη
-  have hη0 : 0 < η := by linarith
-  set s₀ : ℝ := vR * |b₀| * Real.exp R with hs₀
-  set v : ℝ := 2 * s₀ with hv
-  have hv0 : 0 ≤ v := by positivity
-  set a : ℝ := 1 / (2 * (v + 1)) with ha
-  have ha0 : 0 < a := by positivity
-  have hav : v * a ≤ 1 / 2 := by
-    rw [ha, mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-    linarith
-  set c : ℝ := min (1 / 4) (a ^ 2 * η ^ 2 / 4) with hc
-  have hc0 : 0 < c := by positivity
-  set C₀ : ℝ := 2 + (1 + 1 / (c * η ^ 2)) * (2 * v + 2 / a) with hC₀
-  refine ⟨2 * C₀, c, by positivity, hc0, ?_⟩
+  by_cases hw : w < γ
+  · obtain ⟨C, c, hC, hc, h⟩ := exists_norm_patch_correlation_le_of_width hw R vR b₀
+    refine ⟨C, c, hC, hc, ?_⟩
+    intro V n _ _ _ _ 𝓡 𝓕 _ ι _ T G Φ Kg kg hΦ hHerm P hP S S' r hr0 hr A B hA hB
+    by_cases hne : P = 0
+    · simp [hne]
+    have ht := (hP.nonempty_bounds (LocalInteraction.isHermitian_hamiltonian hHerm) hne).2
+    exact (h hΦ hHerm hP hr0 hr hA hB).trans
+      (le_mul_of_one_le_left (by positivity) (one_le_pow₀ ht))
+  refine ⟨1, 1, zero_lt_one, zero_lt_one, ?_⟩
   intro V n _ _ _ _ 𝓡 𝓕 _ ι _ T G Φ Kg kg hΦ hHerm P hP S S' r hr0 hr A B hA hB
-  have hn : (1 : ℝ) ≤ r := by exact_mod_cast hr0
-  have hdisj : Disjoint S S' := Finset.disjoint_left.mpr fun x hx hx' ↦ by
-    have := hr x hx x hx'
-    rw [SimpleGraph.edist_self, nonpos_iff_eq_zero, Nat.cast_eq_zero] at this
-    omega
-  have hbudget (x : V) : ∑ j with x ∈ T j,
-      ((T j).card : ℝ) * ‖Φ.term j‖ * Real.exp (1 * (R : ℕ)) ≤ s₀ := by
-    calc _ ≤ ∑ j with x ∈ T j, (vR : ℝ) * ‖Φ.term j‖ * Real.exp R := by
-          rw [one_mul]
-          gcongr with j
-          exact_mod_cast hΦ.card_le j
-      _ = vR * (∑ j with x ∈ T j, ‖Φ.term j‖) * Real.exp R := by
-          rw [Finset.mul_sum, Finset.sum_mul]
-      _ ≤ _ := by
-          rw [hs₀]
-          gcongr
-          exact (hΦ.sum_norm_le x).trans (le_abs_self _)
-  have hLR (t : ℝ) : ‖heisenbergEvolution Φ.hamiltonian t A * B -
-      B * heisenbergEvolution Φ.hamiltonian t A‖ ≤
-      2 * S.card * ‖A‖ * ‖B‖ * Real.exp (-(1 * (r : ℕ))) * (Real.exp (v * |t|) - 1) :=
-    norm_heisenberg_commutator_le_graphDistance_of_disjoint G Φ hHerm (fun _ ↦ R)
-      hΦ.edist_le 1 zero_le_one s₀ hbudget S hA S' hB hdisj r hr t
-  have hmain := hP.norm_connected_le (LocalInteraction.isHermitian_hamiltonian hHerm) (q := r)
-    (T := a * r)
-    (by linarith) hη0 le_rfl (by positivity) (by positivity) hv0 A B hLR
-  have hh : (((r : ℝ) / η ^ 2).toNNReal : ℝ) = r / η ^ 2 := Real.coe_toNNReal _ (by positivity)
-  have hk := kernel_inv_zero_le ((r : ℝ) / η ^ 2).toNNReal
-  rw [hh] at hk
-  have hk0 := GaussianFilter.kernel_nonneg ((r : ℝ) / η ^ 2).toNNReal⁻¹ 0
-  have herr := clustering_error_le hη0 ha0 hv0 hav hc0 (min_le_left _ _) (min_le_right _ _)
-    (Nat.cast_nonneg S.card) hn hk0 hk
-  rw [hh, one_mul] at hmain
-  refine hmain.trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
-  set E₁ := Real.exp (-(a * r) ^ 2 / (2 * (r / η ^ 2)))
-  have h1 : 0 ≤ 2 * (S.card : ℝ) * Real.exp (-r) * v * Real.exp (v * (a * r)) := by positivity
-  have h2 : 0 ≤ 2 * Real.exp (-(r : ℝ) / 2) := by positivity
-  calc _ = (2 * Real.exp (-(r : ℝ) / 2) + GaussianFilter.kernel ((r : ℝ) / η ^ 2).toNNReal⁻¹ 0 *
-          (2 * S.card * Real.exp (-r) * v * Real.exp (v * (a * r)) + 2 * ((2 / (a * r)) * E₁))) *
-            (‖A‖ * ‖B‖) := by ring
-    _ ≤ (2 * (2 * Real.exp (-(r : ℝ) / 2) +
-          GaussianFilter.kernel ((r : ℝ) / η ^ 2).toNNReal⁻¹ 0 *
-            (2 * S.card * Real.exp (-r) * v * Real.exp (v * (a * r)) + (2 / (a * r)) * E₁))) *
-              (‖A‖ * ‖B‖) := by
-        gcongr
-        nlinarith [mul_nonneg hk0 h1]
-    _ ≤ (2 * (C₀ * (S.card + 1) * Real.exp (-(c * r)))) * (‖A‖ * ‖B‖) := by gcongr
-    _ = _ := by ring
+  have hz : P = 0 := by
+    by_contra hne
+    linarith [(hP.nonempty_bounds (LocalInteraction.isHermitian_hamiltonian hHerm) hne).1]
+  simp [hz]
 
 end ManyBody

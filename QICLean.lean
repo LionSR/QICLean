@@ -251,7 +251,10 @@ public import QICLean.Algebra.Word.TwoMarkerMiddleWords
 public import QICLean.Algebra.Word.TwoMarkerWordCoefficients
 public import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 public import QICLean.Algebra.Word.WordMultiplicity
+public import QICLean.Analysis.Calculus.CauchyProfile
+public import QICLean.Analysis.Calculus.CauchyTilt
 public import QICLean.Analysis.Calculus.CauchyTransform
+public import QICLean.Analysis.Calculus.ClusteringRate
 public import QICLean.Analysis.Calculus.IntegralGronwall
 public import QICLean.Analysis.Calculus.Kernel
 public import QICLean.Analysis.Calculus.LinearEvolution
@@ -453,6 +456,7 @@ public import QICLean.Analysis.Norm.CStarMatrixKronecker
 public import QICLean.Analysis.Norm.Commutator
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.Norm.ExpectationOverlap
+public import QICLean.Analysis.Norm.FrequencySelection
 public import QICLean.Analysis.Norm.FrobeniusHilbert
 public import QICLean.Analysis.Norm.Grothendieck.Bilinear
 public import QICLean.Analysis.Norm.Grothendieck.FourthMoment
@@ -483,6 +487,7 @@ public import QICLean.Analysis.Norm.SchwingerDysonLimit
 public import QICLean.Analysis.Norm.SchwingerDysonPositivity
 public import QICLean.Analysis.Norm.SchwingerDysonRate
 public import QICLean.Analysis.Norm.SwapExpansion
+public import QICLean.Analysis.Norm.TailMultiplier
 public import QICLean.Analysis.Norm.TraceOrthogonal
 public import QICLean.Analysis.Norm.UnitNormalizationDistance
 public import QICLean.Analysis.Norm.UnitaryArc
@@ -2216,6 +2221,7 @@ public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.IndexCount
 public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
 public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.ProductForm
+public import QICLean.ManyBody.Hamiltonian.ClusteringRate
 public import QICLean.ManyBody.Hamiltonian.CommutingParentHamiltonian
 public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
 public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
@@ -2291,6 +2297,7 @@ public import QICLean.ManyBody.Hamiltonian.Motzkin.ZeroModes
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 public import QICLean.ManyBody.Hamiltonian.OptimalGapThreshold
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
+public import QICLean.ManyBody.Hamiltonian.PatchThreshold
 public import QICLean.ManyBody.Hamiltonian.PlaneLocality
 public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
 public import QICLean.ManyBody.Hamiltonian.PositiveTerm

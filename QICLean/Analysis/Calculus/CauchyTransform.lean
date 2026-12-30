@@ -263,42 +263,52 @@ theorem gaussianNegativeFrequencyCutoff_le_one (q Δ ω : ℝ) :
     gaussianNegativeFrequencyCutoff q Δ ω ≤ 1 :=
   measureReal_le_one
 
+/-- The complementary half-line is the reflected cutoff. Positive variance removes
+the endpoint atom. -/
+theorem one_sub_gaussianNegativeFrequencyCutoff {q Δ : ℝ} (hq : 0 < q) (hΔ : 0 < Δ)
+    (ω : ℝ) :
+    1 - gaussianNegativeFrequencyCutoff q Δ ω = gaussianNegativeFrequencyCutoff q Δ (-ω) := by
+  let v := (Δ ^ 2 / q).toNNReal
+  have hv : v ≠ 0 := ne_of_gt (Real.toNNReal_pos.mpr (by positivity))
+  have hmap : (gaussianReal 0 v).map (fun x ↦ -x) = gaussianReal 0 v := by
+    simpa using gaussianReal_map_neg (μ := 0) (v := v)
+  unfold gaussianNegativeFrequencyCutoff
+  rw [← probReal_compl_eq_one_sub measurableSet_Ici, Set.compl_Ici,
+    ← integral_kernel_eq_measureReal hv, ← integral_kernel_eq_measureReal hv,
+    integral_Ici_eq_integral_Ioi, integral_kernel_eq_measureReal hv,
+    integral_kernel_eq_measureReal hv]
+  conv_lhs => rw [← hmap, map_measureReal_apply measurable_neg measurableSet_Iio]
+  congr 1
+  ext t
+  simp
+
+/-- The right tail above the gap costs at most **half** the gap exponential.
+The prefactor is sharp as `q` decreases to zero. -/
+theorem gaussianNegativeFrequencyCutoff_le_half_exp_of_gap
+    {q Δ ω : ℝ} (hq : 0 < q) (hΔ : 0 < Δ) (hω : Δ ≤ ω) :
+    gaussianNegativeFrequencyCutoff q Δ ω ≤ Real.exp (-q / 2) / 2 := by
+  have hv : (Δ ^ 2 / q).toNNReal ≠ 0 := ne_of_gt (Real.toNNReal_pos.mpr (by positivity))
+  refine (measureReal_mono (Set.Ici_subset_Ici.mpr hω)).trans ?_
+  rw [← integral_kernel_eq_measureReal hv, integral_Ici_eq_integral_Ioi]
+  simpa only [gaussian_gap_rate hq hΔ] using integral_Ioi_kernel_le hv hΔ.le
+
 /-- Above the positive gap, the Gaussian selector is at most `e^{-q/2}`. Source: Hastings–Koma,
 arXiv:math-ph/0507008, Lemma 3.1, equation (3.7). -/
 theorem gaussianNegativeFrequencyCutoff_le_exp_of_gap
     {q Δ ω : ℝ} (hq : 0 < q) (hΔ : 0 < Δ) (hω : Δ ≤ ω) :
-    gaussianNegativeFrequencyCutoff q Δ ω ≤ Real.exp (-q / 2) := by
-  let v := (Δ ^ 2 / q).toNNReal
-  calc
-    (gaussianReal 0 v).real (Set.Ici ω) ≤
-        (gaussianReal 0 v).real {x : ℝ | Δ ≤ x} :=
-      measureReal_mono fun _ hx ↦ hω.trans hx
-    _ ≤ Real.exp (-(Δ ^ 2) / (2 * (v : ℝ))) :=
-      (GaussianFilter.hasSubgaussianMGF_gaussianReal v).measure_ge_le hΔ.le
-    _ = _ := gaussian_gap_rate hq hΔ
+    gaussianNegativeFrequencyCutoff q Δ ω ≤ Real.exp (-q / 2) :=
+  (gaussianNegativeFrequencyCutoff_le_half_exp_of_gap hq hΔ hω).trans
+    (half_le_self (Real.exp_pos _).le)
 
 /-- Below the negative gap, the Gaussian selector differs from one
 by at most `e^{-q/2}`. Source: Hastings–Koma,
-arXiv:math-ph/0507008, Lemma 3.1, equation (3.7). -/
+arXiv:math-ph/0507008, equation (3.7). -/
 theorem abs_one_sub_gaussianNegativeFrequencyCutoff_le_exp_of_gap
     {q Δ ω : ℝ} (hq : 0 < q) (hΔ : 0 < Δ) (hω : ω ≤ -Δ) :
     |1 - gaussianNegativeFrequencyCutoff q Δ ω| ≤ Real.exp (-q / 2) := by
-  let v := (Δ ^ 2 / q).toNNReal
-  rw [abs_of_nonneg (sub_nonneg.mpr (gaussianNegativeFrequencyCutoff_le_one q Δ ω))]
-  calc
-    1 - (gaussianReal 0 v).real (Set.Ici ω) =
-        (gaussianReal 0 v).real ((Set.Ici ω)ᶜ) :=
-      (probReal_compl_eq_one_sub measurableSet_Ici).symm
-    _ ≤ (gaussianReal 0 v).real {x : ℝ | Δ ≤ -x} := by
-      refine measureReal_mono ?_ (measure_ne_top _ _)
-      intro x hx
-      have hx' : x < ω := by simpa only [Set.mem_compl_iff, Set.mem_Ici, not_le] using hx
-      change Δ ≤ -x
-      linarith
-    _ ≤ Real.exp (-(Δ ^ 2) / (2 * (v : ℝ))) := by
-      simpa only [Pi.neg_apply, id_eq] using
-        (GaussianFilter.hasSubgaussianMGF_gaussianReal v).neg.measure_ge_le hΔ.le
-    _ = _ := gaussian_gap_rate hq hΔ
+  rw [one_sub_gaussianNegativeFrequencyCutoff hq hΔ,
+    abs_of_nonneg (gaussianNegativeFrequencyCutoff_nonneg _ _ _)]
+  exact gaussianNegativeFrequencyCutoff_le_exp_of_gap hq hΔ (le_neg.mpr hω)
 
 end GaussianFilter
 

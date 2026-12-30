@@ -96,7 +96,8 @@ $\tau_h(T)=\exp(-T^2/(2h))$ for $h>0$, and $\tau_0(T)=1$.
 
 \begin{theorem}[Discarded Gaussian mass]
     \label{thm:gaussian_tail}
-    \lean{GaussianFilter.measure_compl_Icc_le,
+    \lean{GaussianFilter.integral_Ioi_zero_kernel, GaussianFilter.integral_Ioi_kernel_le,
+        GaussianFilter.measure_compl_Icc_le,
         GaussianFilter.integral_kernel_compl_Icc_le}
     \leanok
     \uses{def:gaussian_time_density}
