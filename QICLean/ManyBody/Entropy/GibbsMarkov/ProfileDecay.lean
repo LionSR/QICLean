@@ -103,7 +103,9 @@ theorem medGap_neg (hpart : IsTripartition A B C) (β : ℝ) (Φ : Interaction X
     Matrix.trace_neg, mul_neg, Complex.neg_re, ← neg_add, neg_mul, neg_neg]
 
 omit [∀ x, Nonempty (X x)] in
-private theorem split_hamiltonian_props (Φ : Interaction X S)
+/-- The canonical assignment of terms to the left whenever possible
+preserves support and Hermiticity on both sides. -/
+theorem split_hamiltonian_props (Φ : Interaction X S)
     (hHerm : ∀ i, (Φ.term i).IsHermitian)
     (hsplit : ∀ i, S i ⊆ A ∪ B ∨ S i ⊆ B ∪ C) :
     let H_L := Φ.partialHamiltonian (Finset.univ.filter fun i ↦ S i ⊆ A ∪ B)

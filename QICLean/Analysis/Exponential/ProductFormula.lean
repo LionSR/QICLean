@@ -188,11 +188,42 @@ private theorem norm_taylor_left {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (fun u _ ↦ (hd u).continuousAt.continuousWithinAt)
     (fun u _ ↦ (hd u).hasDerivWithinAt) (by simp) hB hbound (right_mem_Icc.2 hs)
 
-private theorem hasDerivAt_bridge (x y : 𝔸) (s u : ℝ) :
+/-- Differentiating an operator inserted between two exponentials
+of fixed total duration inserts its commutator with the generator. -/
+theorem hasDerivAt_bridge (x y : 𝔸) (s u : ℝ) :
     HasDerivAt (fun v : ℝ ↦ exp ((s - v) • y) * x * exp (v • y))
       (exp ((s - u) • y) * (x * y - y * x) * exp (u • y)) u :=
   (((hasDerivAt_exp_sub_smul y s u).mul_const x).mul (hasDerivAt_exp_smul_const' y u)).congr_deriv
     (by noncomm_ring)
+
+/-- A tested version of Duhamel's commutator estimate. The two
+exponential times add up to `s`. This form allows estimates inside
+a trace that would lose a dimension in operator norm. -/
+theorem norm_map_mul_exp_sub_exp_mul_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (T : 𝔸 →L[ℝ] E) (x y : 𝔸) {C s : ℝ} (hs : 0 ≤ s)
+    (h : ∀ u ∈ Icc 0 s,
+      ‖T (exp ((s - u) • y) * (x * y - y * x) * exp (u • y))‖ ≤ C) :
+    ‖T (x * exp (s • y) - exp (s • y) * x)‖ ≤ C * s := by
+  have hd (u : ℝ) := (T.hasFDerivAt.comp_hasDerivAt u (hasDerivAt_bridge x y s u))
+  simpa [Function.comp_def] using norm_image_sub_le_of_norm_deriv_le_segment' (a := 0) (b := s)
+    (fun u _ ↦ (hd u).hasDerivWithinAt) (fun u hu ↦ h u ⟨hu.1, hu.2.le⟩) s ⟨hs, le_rfl⟩
+
+/-- Semigroup bound with a single growth factor for the entire duration,
+allowing either sign of the rate. -/
+theorem norm_mul_exp_sub_exp_mul_le_growth (x y : 𝔸) {s a : ℝ} (hs : 0 ≤ s)
+    (hy : ∀ u ∈ Icc 0 s, ‖exp (u • y)‖ ≤ Real.exp (a * u)) :
+    ‖x * exp (s • y) - exp (s • y) * x‖ ≤ Real.exp (a * s) * ‖x * y - y * x‖ * s := by
+  refine norm_map_mul_exp_sub_exp_mul_le (ContinuousLinearMap.id ℝ 𝔸) x y hs ?_
+  intro u hu
+  have hv := hy (s - u) ⟨sub_nonneg.mpr hu.2, sub_le_self _ hu.1⟩
+  simp only [ContinuousLinearMap.id_apply]
+  calc
+    _ ≤ ‖exp ((s - u) • y)‖ * ‖x * y - y * x‖ * ‖exp (u • y)‖ :=
+      (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+    _ ≤ Real.exp (a * (s - u)) * ‖x * y - y * x‖ * Real.exp (a * u) := by
+      gcongr
+      exact hy _ hu
+    _ = _ := by rw [mul_right_comm, ← Real.exp_add, ← mul_add, sub_add_cancel]
 
 omit [CompleteSpace 𝔸] in
 private theorem norm_bridge_le (x : 𝔸) {y : 𝔸} {M : ℝ}

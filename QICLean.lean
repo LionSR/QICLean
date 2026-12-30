@@ -302,6 +302,7 @@ public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
 public import QICLean.Analysis.Exponential.DiamagneticTrace
 public import QICLean.Analysis.Exponential.DuhamelDerivative
+public import QICLean.Analysis.Exponential.DuhamelTrace
 public import QICLean.Analysis.Exponential.EntrywiseNonneg
 public import QICLean.Analysis.Exponential.ExpConjugation
 public import QICLean.Analysis.Exponential.ExponentialSeries
@@ -324,6 +325,8 @@ public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.RelativeExponential
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import QICLean.Analysis.Exponential.TraceProductPowers
+public import QICLean.Analysis.Exponential.TraceSplitting
 public import QICLean.Analysis.Exponential.TransportComposition
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
@@ -700,6 +703,7 @@ public import QICLean.Analysis.TraceInequality.TraceCompression
 public import QICLean.Analysis.TraceInequality.TraceHolder
 public import QICLean.Analysis.TraceInequality.TraceHolderSchatten
 public import QICLean.Analysis.TraceInequality.TraceMulBound
+public import QICLean.Analysis.TraceInequality.TracePowerBound
 public import QICLean.Analysis.TraceInequality.TracePurity
 public import QICLean.Analysis.TraceInequality.WeightedSesquilinear
 public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
@@ -1546,6 +1550,8 @@ public import QICLean.Entropy.Recovery.SSAEqualityPetzRecovery
 public import QICLean.Entropy.Recovery.WeylSupportPetzRecovery
 public import QICLean.Entropy.Recovery.WeylSupportRelativeEntropyEquality
 public import QICLean.Entropy.Relative.EffectRelativeEntropy
+public import QICLean.Entropy.Relative.GoldenThompson
+public import QICLean.Entropy.Relative.GoldenThompsonGap
 public import QICLean.Entropy.Relative.HiaiPetz
 public import QICLean.Entropy.Relative.KleinInequality
 public import QICLean.Entropy.Relative.LiebTraceExponential
@@ -1881,8 +1887,11 @@ public import QICLean.ManyBody.Entropy.Filter.ZeroFloor
 public import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ArityDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.BoxDecay
+public import QICLean.ManyBody.Entropy.GibbsMarkov.CommutatorBound
+public import QICLean.ManyBody.Entropy.GibbsMarkov.Commuting
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
+public import QICLean.ManyBody.Entropy.GibbsMarkov.EntropySplit
 public import QICLean.ManyBody.Entropy.GibbsMarkov.FieldDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GraphDecay
