@@ -78,7 +78,8 @@ variable {p : ℝ} (hP : P.IsHermitian) (hs : P * P = P) (hp : p ∈ Set.Icc (0 
 
 include ha in
 omit [∀ v, Nonempty (X v)] in
-private theorem trace_projection_of_flat :
+/-- A scalar regional expectation determines the normalized full trace. -/
+theorem trace_projection_of_flat :
     P.trace.re = Fintype.card (Config X) * p := by
   rw [← trace_regionExpectation (D := A), ha, trace_smul, trace_one, Complex.smul_re,
     Complex.natCast_re, smul_eq_mul, mul_comm]

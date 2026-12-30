@@ -81,7 +81,8 @@ theorem norm_bond (x y : V) (T : Finset G) : ‖bond x y T‖ = 1 := by
   module
 
 omit [DecidableEq V] [Fintype G] in
-private theorem projection_comm (x y : V) (T : Finset G) :
+/-- The two spins in the test can be exchanged. -/
+theorem projection_comm (x y : V) (T : Finset G) :
     projection x y T = projection y x T := by
   simp only [projection, add_comm]
 

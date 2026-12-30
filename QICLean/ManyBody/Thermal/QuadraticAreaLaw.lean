@@ -5,15 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Thermal.AreaLaw
-public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.ManyBody.Thermal.MarginalInformation
 public import QICLean.ManyBody.Sites.Lattice.BoundarySmoothing
 import QICLean.Algebra.Combinatorics.GateIncidence
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Entropy.MutualInformation.CorrelationBound
-import QICLean.Entropy.Relative.Pinsker
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.ManyBody.Entropy.MixedRegionEntropy
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -37,45 +34,6 @@ namespace ManyBody
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {ρ : Matrix (Config X) (Config X) ℂ}
-
-/-- In cut coordinates the product of regional states is the
-Kronecker product of the two partial traces. -/
-theorem productOfMarginals_compl_eq (ρ : Matrix (Config X) (Config X) ℂ) (A : Finset V) :
-    let e := (cutEquiv X A).symm
-    let ω := ρ.submatrix e e
-    productOfMarginals ρ A Aᶜ =
-      (partialTraceRight ω ⊗ₖ partialTraceLeft ω).reindex e e := by
-  rw [productOfMarginals, regionMatrix_compl_eq_partialTraceLeft,
-    place_mul_place_compl_reindex]
-  rfl
-
-/-- Pinsker's inequality for the correlations across a region cut. -/
-theorem half_traceNorm_sq_le_stateMutualInformation (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1)
-    (A : Finset V) :
-    1 / 2 * traceNorm (productOfMarginals ρ A Aᶜ - ρ) ^ 2 ≤
-      stateMutualInformation ρ hρ.isHermitian A Aᶜ := by
-  let e := (cutEquiv X A).symm
-  let ω := ρ.submatrix e e
-  have hω : ω.PosSemidef := hρ.submatrix e
-  have he : ω.reindex e e = ρ := by ext; simp [ω]
-  have hn : traceNorm (productOfMarginals ρ A Aᶜ - ρ) =
-      traceNorm (ω - partialTraceRight ω ⊗ₖ partialTraceLeft ω) := by
-    rw [traceNorm_sub_comm, ← traceNorm_reindex e e
-      (ω - partialTraceRight ω ⊗ₖ partialTraceLeft ω)]
-    change _ = traceNorm (ω.reindex e e -
-      (partialTraceRight ω ⊗ₖ partialTraceLeft ω).reindex e e)
-    rw [he, productOfMarginals_compl_eq]
-  have hc : regionEntropyOf ρ hρ.isHermitian Aᶜ =
-      vonNeumannEntropy (partialTraceLeft ω) hω.partialTraceLeft.isHermitian := by
-    have h := regionMatrix_compl_eq_partialTraceLeft X ρ A
-    exact (vonNeumannEntropy_congr (h.trans (Matrix.reindex_apply _ _ _)) _
-      ((isHermitian_submatrix_equiv _).mpr hω.partialTraceLeft.isHermitian)).trans
-        (vonNeumannEntropy_submatrix_equiv _ _ _)
-  rw [hn, stateMutualInformation, union_compl, regionEntropyOf_univ, hc]
-  have hp := half_mul_traceNorm_sub_sq_le_mutualInformation hω
-    (by rw [show ω = ρ.submatrix e e from rfl, trace_submatrix_equiv, hρ1])
-  rw [vonNeumannEntropy_submatrix_equiv e ρ hρ.isHermitian] at hp
-  exact hp
 
 /-- The product of the marginals factorizes on products of local observables. -/
 theorem trace_productOfMarginals_mul_mul {A B : Finset V} (hAB : Disjoint A B)
