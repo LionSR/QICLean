@@ -137,7 +137,16 @@ Choi-certificate soundness bridge (`QICLean/Channel/Entanglement/ChoiCertificate
    transpose and Schmidt number five, given by a rational matrix and a
    witness, which would refute `PPTSchmidtNumberConjecture`.
 
-## Problems that need no certificate
+## Proved product-kernel criterion
 
-1. A criterion for a positive semidefinite matrix not to be separable from
-   product vectors in its kernel, as used in item 1 above.
+In local dimensions $a,b>0$, any $a+b-1$ product vectors in the kernel
+of a nonzero positive operator certify entanglement if the two lists of
+local factors have full spark. The threshold is necessary for any such
+criterion based only on the specified kernel vectors. See
+`Matrix.not_isSeparable_of_product_kernel` and
+`Matrix.productUnextendible_iff_separable_probe`. For $N$ probes the
+sharp minimum number of detections in general position is
+$\max(0,N+2-a-b)$. The minimum count and the optimal lower bound on the
+summed expectation of a separable state both multiply under parallel
+tests (`Matrix.productDistance_tensorTests`, `Matrix.productGap_tensorTests`).
+The channel version is in [ProductChoi](../QICLean/Channel/Entanglement/ProductChoi.lean).

@@ -13,7 +13,7 @@ public import QICLean.Algebra.PartialTrace
 import Mathlib.Algebra.Order.Algebra
 
 /-!
-# Kronecker products of complex vectors
+# Kronecker products of vectors
 
 The Kronecker product `vecKronecker a b` of two vectors, its outer products, the action of a
 Kronecker product of matrices on it, and the partial trace of its outer products.
@@ -37,11 +37,12 @@ to `Matrix`.
 open scoped Kronecker
 
 /-- Kronecker product of two vectors: `(vecKronecker a b) (i, j) = a i * b j`. -/
-def Matrix.vecKronecker {α β : Type*} (a : α → ℂ) (b : β → ℂ) : α × β → ℂ :=
+def Matrix.vecKronecker {α β R : Type*} [Mul R] (a : α → R) (b : β → R) : α × β → R :=
   fun p => a p.1 * b p.2
 
 @[simp]
-theorem Matrix.vecKronecker_apply {α β : Type*} (a : α → ℂ) (b : β → ℂ) (i : α) (j : β) :
+theorem Matrix.vecKronecker_apply {α β R : Type*} [Mul R]
+    (a : α → R) (b : β → R) (i : α) (j : β) :
     Matrix.vecKronecker a b (i, j) = a i * b j := rfl
 
 /-- The outer product of two Kronecker vectors is the Kronecker product of their outer products. -/

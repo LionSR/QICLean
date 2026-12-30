@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.Positive.NPositivityChainStrict
 public import QICLean.Channel.Entanglement.Separable
+import QICLean.Channel.Schmidt.ProductVector
 public import QICLean.Channel.Schwarz.ChoiCompression
 import QICLean.Channel.Positive.ReductionCriterion
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
@@ -227,26 +228,8 @@ theorem convex_setOf_hasSchmidtNumberLE {n : ℕ} :
 hence separable. -/
 theorem isSeparable_vecMulVec_of_hasSchmidtRankLE_one {ψ : Fin d × Fin d' → ℂ}
     (hψ : HasSchmidtRankLE 1 ψ) : IsSeparable (vecMulVec ψ (star ψ)) := by
-  classical
-  -- A Schmidt rank ≤ 1 coefficient matrix factors as a product `u vᵀ`.
-  have hrank : (schmidtCoeffMatrix ψ).rank ≤ 1 := hψ
-  obtain ⟨B, C, hBC⟩ := exists_mul_eq_of_rank_le (schmidtCoeffMatrix ψ) hrank
-  -- The factorization yields ψ (i, j) = u i * v j with u = B(·,0), v = C(0,·).
-  set u : Fin d → ℂ := fun i => B i 0 with hu
-  set v : Fin d' → ℂ := fun j => C 0 j with hv
-  have hψuv : ∀ i j, ψ (i, j) = u i * v j := by
-    intro i j
-    have hentry : schmidtCoeffMatrix ψ i j = (B * C) i j := by rw [hBC]
-    rw [schmidtCoeffMatrix_apply] at hentry
-    rw [hentry, Matrix.mul_apply, Fin.sum_univ_one, hu, hv]
-  -- |ψ⟩⟨ψ| = (|u⟩⟨u|) ⊗ (|v⟩⟨v|), a Kronecker product of PSD matrices.
-  have hkron : vecMulVec ψ (star ψ)
-      = vecMulVec u (star u) ⊗ₖ vecMulVec v (star v) := by
-    ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    simp only [vecMulVec_apply, kroneckerMap_apply, Pi.star_apply, hψuv]
-    rw [star_mul']
-    ring
-  rw [hkron]
+  obtain ⟨u, v, rfl⟩ := hasSchmidtRankLE_one_iff_exists_vecKronecker.mp hψ
+  rw [vecMulVec_vecKronecker]
   exact isSeparable_kronecker (posSemidef_vecMulVec_self_star u) (posSemidef_vecMulVec_self_star v)
 
 /-- **Schmidt number one implies separability** (Wolf §3.2).  A state of Schmidt

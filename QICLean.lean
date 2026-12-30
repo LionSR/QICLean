@@ -126,6 +126,7 @@ public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Algebra.Kronecker.PiKroneckerProducts
 public import QICLean.Algebra.Kronecker.PiKroneckerRange
 public import QICLean.Algebra.Kronecker.PiTensorProductPhase
+public import QICLean.Algebra.Kronecker.ProductDistanceTensor
 public import QICLean.Algebra.Kronecker.SupportAlgebra
 public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 public import QICLean.Algebra.Kronecker.TensorMap
@@ -160,6 +161,8 @@ public import QICLean.Algebra.Matrix.MinkowskiReduction
 public import QICLean.Algebra.Matrix.MonomialFixedSubspace
 public import QICLean.Algebra.Matrix.MonomialMatrix
 public import QICLean.Algebra.Matrix.OrthogonalRowSupport
+public import QICLean.Algebra.Matrix.ProductDistance
+public import QICLean.Algebra.Matrix.ProductUnextendible
 public import QICLean.Algebra.Matrix.RankOneFactorization
 public import QICLean.Algebra.Matrix.RankOneSandwich
 public import QICLean.Algebra.Matrix.SkewSymmetricMatrix
@@ -1138,7 +1141,12 @@ public import QICLean.Channel.Entanglement.PPTSwitch
 public import QICLean.Channel.Entanglement.PartialMeasurement
 public import QICLean.Channel.Entanglement.PerronFilter
 public import QICLean.Channel.Entanglement.PositiveMapDetection
+public import QICLean.Channel.Entanglement.ProductChoi
 public import QICLean.Channel.Entanglement.ProductFidelity
+public import QICLean.Channel.Entanglement.ProductGap
+public import QICLean.Channel.Entanglement.ProductGapTensor
+public import QICLean.Channel.Entanglement.ProductKernel
+public import QICLean.Channel.Entanglement.ProductWitness
 public import QICLean.Channel.Entanglement.QubitBellPreparation
 public import QICLean.Channel.Entanglement.QubitCanonicalCost
 public import QICLean.Channel.Entanglement.QubitCost
@@ -1425,6 +1433,7 @@ public import QICLean.Channel.Schmidt.NormalizedApproximation
 public import QICLean.Channel.Schmidt.NumericalRadiusTraceFunctional
 public import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 public import QICLean.Channel.Schmidt.ProductOverlapPurity
+public import QICLean.Channel.Schmidt.ProductVector
 public import QICLean.Channel.Schmidt.PureInputIsometryDiscrimination
 public import QICLean.Channel.Schmidt.Rank
 public import QICLean.Channel.Schmidt.ReferenceTraceNorm

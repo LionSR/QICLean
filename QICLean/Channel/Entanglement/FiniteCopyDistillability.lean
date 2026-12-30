@@ -7,8 +7,7 @@ module
 
 public import QICLean.Channel.Entanglement.BipartiteCopies
 public import QICLean.Algebra.Kronecker.PartialTranspose
-public import QICLean.Algebra.Kronecker.Vectors
-public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Channel.Schmidt.ProductVector
 import QICLean.Channel.Schmidt.Decomposition
 
 /-!
@@ -177,15 +176,9 @@ theorem quadForm_partialTransposeLeft_nonneg_of_hasSchmidtRankLE_one
     {σ : Matrix (X × Y) (X × Y) ℂ} (hσ : σ.PosSemidef)
     {ψ : X × Y → ℂ} (hψ : Matrix.HasSchmidtRankLE 1 ψ) :
     0 ≤ (star ψ ⬝ᵥ Matrix.partialTransposeLeft σ *ᵥ ψ).re := by
-  obtain ⟨P, Q, hPQ⟩ := Matrix.exists_mul_eq_of_rank_le (Matrix.schmidtCoeffMatrix ψ) hψ
-  have hprod : ψ = Matrix.vecKronecker (fun x => P x 0) (fun y => Q 0 y) := by
-    ext ⟨x, y⟩
-    have hxy := congrFun (congrFun hPQ x) y
-    simpa [Matrix.schmidtCoeffMatrix_apply, Matrix.mul_apply, Matrix.vecKronecker_apply]
-      using hxy.symm
-  rw [hprod, quadForm_partialTransposeLeft_vecKronecker]
-  have hge := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hσ).2
-    (Matrix.vecKronecker (star (fun x => P x 0)) (fun y => Q 0 y))
+  obtain ⟨u, v, rfl⟩ := Matrix.hasSchmidtRankLE_one_iff_exists_vecKronecker.mp hψ
+  rw [quadForm_partialTransposeLeft_vecKronecker]
+  have hge := hσ.dotProduct_mulVec_nonneg (Matrix.vecKronecker (star u) v)
   exact (Complex.le_def.mp hge).1
 
 /-- For a positive semidefinite matrix `σ`, any Schmidt-rank-`≤ 2` negative witness for `σ^{T_A}`
