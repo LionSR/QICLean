@@ -596,6 +596,7 @@ public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import QICLean.Analysis.Real.PermutationSmoothing
 public import QICLean.Analysis.Real.PolynomialGrowth
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 public import QICLean.Analysis.Real.PowerExponential
@@ -2169,9 +2170,12 @@ public import QICLean.ManyBody.Sites.FermionPermutation
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+public import QICLean.ManyBody.Sites.Lattice.BoundarySmoothing
+public import QICLean.ManyBody.Sites.Lattice.BoxCrossing
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
 public import QICLean.ManyBody.Sites.Lattice.ChainCut
+public import QICLean.ManyBody.Sites.Lattice.CirculantCrossing
 public import QICLean.ManyBody.Sites.Lattice.CirculantGrowth
 public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 public import QICLean.ManyBody.Sites.Lattice.Diamond
@@ -2292,10 +2296,12 @@ public import QICLean.ManyBody.Thermal.ConnectingDistance
 public import QICLean.ManyBody.Thermal.CovarianceBound
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance
 public import QICLean.ManyBody.Thermal.KMS
+public import QICLean.ManyBody.Thermal.LatticeAreaLaw
 public import QICLean.ManyBody.Thermal.Locality
 public import QICLean.ManyBody.Thermal.MutualInformation
 public import QICLean.ManyBody.Thermal.PerturbationFormula
 public import QICLean.ManyBody.Thermal.ProductApproximation
+public import QICLean.ManyBody.Thermal.QuadraticAreaLaw
 public import QICLean.ManyBody.Thermal.RingEntropy
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein

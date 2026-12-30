@@ -1,0 +1,184 @@
+\section{A sharp range bound for crossing weights}
+\label{sec:sites_crossing_weights}
+
+Let $G$ be a finite graph, $A$ a region and $\delta A$ the set of
+undirected edges with exactly one endpoint in $A$. Write $\partial A$
+for the inner vertex boundary. For a family of supports $S_i$ and
+nonnegative weights $w_i$, suppose that
+\[
+    \operatorname{diam}_G S_i\le r,\qquad
+    \sum_{i\,:\,x\in S_i}w_i\le J\quad\text{for every site }x .
+\]
+Write $i\in I_A$ when $S_i$ meets both sides. We will obtain the
+bound $rJ|\delta A|$ on boxes and abelian Cayley graphs. The estimate
+also pays for a multiplicity on each support, which will give a
+quadratic temperature bound in Section~\ref{sec:thermal_quadratic}.
+
+\begin{definition}[Multiplicity of a crossing]
+    \label{def:sites_cut_multiplicity}
+    \lean{ManyBody.cutMultiplicity, ManyBody.cutMultiplicity_pos}
+    \leanok
+    \uses{def:sites_crossing_terms}
+    Set $m_A(Z)=\min(|Z\cap A|,|Z\setminus A|)$. This is the maximum
+    number of disjoint pairs in $Z$ separated by the cut, and it is
+    positive exactly on the crossing supports.
+\end{definition}
+
+\begin{lemma}[A fractional cover by sites]
+    \label{lem:sites_cut_cover}
+    \lean{ManyBody.cutMultiplicity_mul_le,
+        ManyBody.sum_weight_crossing_le_mul_cutMultiplicity,
+        ManyBody.sum_weight_crossing_mul_le,
+        ManyBody.sum_weight_crossing_le_of_edist_le_one,
+        ManyBody.card_innerBoundary_le_card_edgeBoundary}
+    \leanok
+    \uses{def:sites_cut_multiplicity, def:sites_vertex_boundary}
+    Suppose $c(x)\ge0$ and $c(x)+c(y)\ge a$ whenever $x,y$ belong
+    to the same support and lie on opposite sides. Then
+    \[
+        a\sum_{i\in I_A} w_i m_A(S_i)\le J\sum_x c(x).
+    \]
+    Dropping the multiplicities decreases the weighted sum. For $r=1$
+    the sum with multiplicities is at most $J|\partial A|\le J|\delta A|$.
+\end{lemma}
+\begin{proof}\leanok
+    On each side pick a site of minimum cost in the support. The
+    sum of their costs is at least $a$. Each side has at least
+    $m_A(S_i)$ sites, so the total site cost of the support is at
+    least $a m_A(S_i)$. Multiply by $w_i$, exchange the sums and apply
+    the site budget. For $r=1$ use the indicator of $\partial A$ and
+    $a=1$. Each inside endpoint can be assigned a different cut edge.
+\end{proof}
+
+\begin{lemma}[Smoothing a cut]
+    \label{lem:sites_smoothing_test}
+    \lean{ManyBody.sum_weight_crossing_le_of_smoothing,
+        ManyBody.sum_weight_crossing_le_of_graph_smoothing}
+    \leanok
+    \uses{def:sites_cut_multiplicity}
+    Put $f=\mathbf 1_A$. Suppose a real function $F$ has oscillation
+    at most $r/(2r+1)$ on every support and
+    \[
+        \|F-f\|_1\le \frac{r(r+1)}{2r+1}\,P .
+    \]
+    Then $\sum_{i\in I_A}w_i m_A(S_i)\le rJP$. It suffices that
+    the change of $F$ across every edge is at most $1/(2r+1)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:sites_cut_cover}
+    The two errors $|F-f|$ at a separated pair sum to at least
+    $1-r/(2r+1)=(r+1)/(2r+1)$. Apply Lemma~\ref{lem:sites_cut_cover}
+    with this lower bound. For the last assertion sum along a shortest
+    path between the two sites.
+\end{proof}
+
+\begin{definition}[Moving average on a permutation orbit]
+    \label{def:sites_orbit_average}
+    \lean{Equiv.Perm.variation, Equiv.Perm.orbitShift, Equiv.Perm.orbitAverage}
+    \leanok
+    For a permutation $p$ of a finite set define
+    \[
+        V_p(f)=\sum_x|f(px)-f(x)|,\qquad
+        P_p f(x)=\frac1{2r+1}\sum_{k=0}^{2r} f(p^{k-r}x).
+    \]
+    Shifts count with multiplicities even on short cycles.
+\end{definition}
+
+\begin{lemma}[Smoothing in commuting directions]
+    \label{lem:sites_orbit_average}
+    \lean{Equiv.Perm.orbitAverage_mem_Icc, Equiv.Perm.abs_orbitAverage_sub_le,
+        Equiv.Perm.abs_orbitAverage_sub_le_of_commute,
+        Equiv.Perm.sum_abs_orbitAverage_sub_le,
+        Equiv.Perm.sum_abs_orbitAverage_sub_self_le,
+        Equiv.Perm.variation_indicator_eq, Equiv.Perm.exists_orbit_smoothing}
+    \leanok
+    \uses{def:sites_orbit_average}
+    Apply $P_p$ once for each of a finite family of commuting
+    permutations to $0\le f\le1$. The result $0\le F\le1$ satisfies
+    \[
+        |F(px)-F(x)|\le\frac1{2r+1},\qquad
+        \|F-f\|_1\le\frac{r(r+1)}{2r+1}\sum_p V_p(f).
+    \]
+    For an indicator $V_p(\mathbf1_A)=2|\{x\in A:px\notin A\}|$.
+\end{lemma}
+\begin{proof}\leanok
+    On moving one step, all but the two endpoints of the average
+    cancel. Commutation preserves the oscillation bound in every
+    direction already treated. Each $P_p$ contracts $\ell^1$ by
+    reindexing. Telescoping gives $\|f\circ p^j-f\|_1\le |j|V_p(f)$.
+    Average this bound, using $\sum_{j=-r}^r |j|=r(r+1)$, and sum the
+    resulting displacements by contraction. A permutation has as many
+    exits as entries.
+\end{proof}
+
+\begin{lemma}[Counting edges on a finite cover]
+    \label{lem:sites_cut_lift}
+    \lean{ManyBody.sum_variation_cut_le, ManyBody.sum_weight_crossing_le_of_lift}
+    \leanok
+    \uses{def:sites_edge_boundary, def:sites_orbit_average}
+    On $V\times\Omega$, with $\Omega$ finite and nonempty, let commuting
+    permutations realize each edge at each fixed auxiliary state in
+    one direction. If the total variation of the lifted indicator is
+    at most $|\Omega|P$, the crossing sum with multiplicities is at most
+    $rJP$. One may take $P=|\delta A|$ if, at fixed auxiliary state,
+    the nonstationary projected steps traverse distinct edges.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:sites_orbit_average, lem:sites_smoothing_test}
+    Smooth the lifted indicator and restrict to a slice whose total
+    error is at most the mean over slices. The required edge oscillation
+    holds on each slice. In the last assertion every nonzero summand
+    of the variation on a slice charges a different edge of $\delta A$.
+\end{proof}
+
+\begin{theorem}[Linear range on open boxes]
+    \label{thm:sites_open_cut}
+    \lean{ManyBody.integerBoxGraph.innerBoundary_eq, ManyBody.integerBoxGraph.card_edgeBoundary_le,
+        ManyBody.integerBoxGraph.sum_weight_mul_cutMultiplicity_le_edgeBoundary,
+        ManyBody.integerBoxGraph.sum_weight_crossing_le_edgeBoundary,
+        ManyBody.integerBoxGraph.sum_weight_crossing_le_linear,
+        ManyBody.integerBoxGraph.exists_sharp_crossing}
+    \leanok
+    \uses{def:sites_cut_multiplicity, thm:gm_box_graph}
+    For every region in a finite $d$-dimensional integer box,
+    \[
+        \sum_{i\in I_A}w_i\le\sum_{i\in I_A}w_i m_A(S_i)
+        \le rJ|\delta A|\le 2drJ|\partial A|.
+    \]
+    The coefficient $r$ per cut edge is optimal at every positive range.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_cut_lift, lem:sites_vertex_boundary, thm:sites_lattice_quotients}
+    Give each coordinate an orientation bit. A step in that coordinate
+    moves one site along the bit, reversing the bit in place when it
+    would leave the box. This is a permutation since each interval
+    with its two orientations is a cycle. The steps commute. At any
+    fixed bit string each undirected edge is traversed once, so
+    Lemma~\ref{lem:sites_cut_lift} applies. The degree is at most $2d$.
+    For equality cut the chain $\{0,\ldots,2r-1\}$ in half and give
+    each pair $\{i,i+r\}$, $0\le i<r$, weight one. There is one cut
+    edge and $J=1$.
+\end{proof}
+
+\begin{theorem}[Linear range on abelian Cayley graphs]
+    \label{thm:sites_cayley_cut}
+    \lean{ManyBody.exists_circulant_smoothing,
+        ManyBody.sum_weight_mul_cutMultiplicity_le_circulant,
+        ManyBody.rectangularTorusGraph.sum_weight_mul_cutMultiplicity_le_edgeBoundary}
+    \leanok
+    \uses{def:sites_cut_multiplicity, def:sites_edge_boundary}
+    For every finite abelian group with any set of jumps,
+    $\sum_{i\in I_A}w_i m_A(S_i)\le rJ|\delta A|$.
+    This includes rectangular tori with arbitrary positive periods.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_orbit_average, lem:sites_smoothing_test, lem:sites_cut_cover}
+    Range zero gives no crossings. For range one use the inner
+    boundary. For $r\ge2$, group jumps into pairs $\{g,-g\}$.
+    Translation by $g$ realizes the edges in this direction once when
+    $g\ne-g$. When $g=-g$, replace the moving average by the mean of
+    the identity and translation. It makes the oscillation zero and
+    costs at most half the variation, exactly one charge per crossing
+    edge for a nonzero jump. This is affordable since $r(r+1)/(2r+1)\ge1$.
+    Distinct directions use disjoint edge sets, so the costs add.
+\end{proof}

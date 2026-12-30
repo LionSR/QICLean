@@ -305,7 +305,7 @@ nearest-neighbor ($\ell^1$) graph metric
 \begin{theorem}[Ball cardinality and boundary crossing weight bound]
     \label{thm:gm_ball_card_and_crossing}
     \lean{ManyBody.card_l1Ball_le, ManyBody.card_subset_le_of_diam_le,
-        ManyBody.sum_weight_crossing_le}
+        ManyBody.sum_weight_crossing_le_delannoy, ManyBody.sum_weight_crossing_le}
     \leanok
     \uses{def:gm_integer_box}
     Every $\ell^1$ ball of radius $r$ in $\Lambda$, and hence every subset
@@ -320,7 +320,11 @@ nearest-neighbor ($\ell^1$) graph metric
         w_i \le (2 r_H + 1)^D J\,|\partial A|.
         \label{eq:gm_crossing_weight_sum}
     \end{align}
-    Counted are the sets that cross the boundary of $A$, here red:
+    The ball factor may be reduced to $D(D,r_H-1)$, the Delannoy
+    volume in dimension $D$ at radius $\max(0,r_H-1)$.
+    Theorem~\ref{thm:sites_open_cut} gives a further estimate
+    $r_H J|\delta A|$ in terms of the actual boundary edges.
+    The red supports in the diagram cross the cut.
     \begin{tnmath}
         \[
             \tn[lattice, gap=1.2]{ A : region, blue, below \on (3,1)..(8,3) \\
@@ -332,11 +336,12 @@ nearest-neighbor ($\ell^1$) graph metric
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:gm_integer_box, thm:gm_box_boundary_geodesic}
-    The ball lies in the cube $\prod_k [x_k - r, x_k + r]$ of $(2r + 1)^D$ sites. By
-    Theorem~\ref{thm:gm_box_boundary_geodesic} a crossing $S_i$ contains some $x\in A$ within $r_H$ of some
-    $u \in \partial A$. Exchange the sums in
-    $w_i\le\sum_{u \in \partial A}\sum_{x \in B(u, r_H)} \mathbf{1}_{x \in S_i} w_i$.
+    \uses{def:gm_integer_box, thm:gm_box_boundary_geodesic, thm:sites_lattice_quotients}
+    A shortest path from the inside endpoint of a crossing to its
+    outside endpoint uses at least one step after reaching the inner
+    boundary. Thus every crossing meets the union of balls of radius
+    $r_H-1$ around that boundary. Sum the site budgets there and bound
+    each ball by its full lattice volume. For $r_H=0$ there is no crossing.
 \end{proof}
 
 \begin{theorem}[Graph distance in a finite box]

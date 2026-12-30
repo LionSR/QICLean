@@ -1,0 +1,149 @@
+\section{Quadratic thermal area laws}
+\label{sec:thermal_quadratic}
+
+We can retain the reverse relative entropy in
+Theorem~\ref{thm:thermal_area_law_exact}. It gives a quadratic
+bound in the inverse temperature. A second argument applies it
+on the smaller side of each individual crossing support and keeps
+the dependence on boundary area linear.
+
+Throughout, $\sigma$ denotes the Gibbs state of $H$ at any real
+inverse temperature $\beta$. The state $\rho$ can be arbitrary.
+Write $\tau_A=\rho_A\otimes\rho_{A^c}$ on the full system,
+$I_A(\rho)=I(A:A^c)_\rho$ and $\Delta=D(\rho\|\sigma)$.
+
+\begin{lemma}[Correlations across a cut]
+    \label{lem:thermal_cut_product}
+    \lean{ManyBody.GlobalMarkov.place_mul_place_compl_reindex,
+        ManyBody.productOfMarginals_compl_eq,
+        ManyBody.trace_productOfMarginals_mul_mul,
+        ManyBody.trace_productOfMarginals_mul_inter,
+        ManyBody.productOfMarginals_compl,
+        ManyBody.half_traceNorm_sq_le_stateMutualInformation,
+        ManyBody.half_traceNorm_sq_le_relativeEntropy_gibbsState}
+    \leanok
+    \uses{lem:product_of_marginals, def:state_mutual_information}
+    In coordinates adapted to the cut, $\tau_A$ is the Kronecker
+    product of the two partial traces. We have
+    \[
+        \tfrac12\|\tau_A-\rho\|_1^2\le I_A(\rho),\qquad
+        \tfrac12\|\rho-\sigma\|_1^2\le\Delta.
+    \]
+    For every observable $K$ on $Z$,
+    \[
+        \tr(\tau_A K)=\tr(\tau_{Z\cap A}K)=\tr(\tau_{Z\setminus A}K).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:bipartite_correlation_mutual_information, thm:quantum_pinsker,
+        cor:sites_product_induction}
+    Reindex across the cut and apply Pinsker's inequality. The Gibbs
+    state has full rank. If $K=LR$ with factors supported on $Z\cap A$
+    and $Z\setminus A$, all three expectations equal
+    $\tr(\rho L)\tr(\rho R)$. Such products span the operators on $Z$.
+    Interchanging the two complementary regions preserves $\tau_A$.
+\end{proof}
+
+\begin{theorem}[Quadratic bound with free-energy error]
+    \label{thm:thermal_quadratic}
+    \lean{ManyBody.stateMutualInformation_add_relativeEntropy_eq,
+        ManyBody.stateMutualInformation_le_relativeEntropy_add_quadratic,
+        ManyBody.stateMutualInformation_gibbsState_le_sq,
+        ManyBody.traceNorm_productOfMarginals_sub_gibbsState_le,
+        ManyBody.traceNorm_productOfMarginals_sub_le_of_relativeEntropy}
+    \leanok
+    \uses{lem:product_of_marginals, def:quantum_relative_entropy}
+    For $H=H_A+H_\partial+H_{A^c}$ put $b=|\beta|\,\|H_\partial\|$.
+    Then
+    \begin{align*}
+        I_A(\rho)+D(\tau_A\|\sigma)
+            &=\Delta+\beta\tr(H_\partial(\tau_A-\rho)),\\
+        I_A(\rho)&\le \Delta+b\|\rho-\sigma\|_1+b^2/2,\\
+        \|\tau_A-\rho\|_1&\le\sqrt{2\Delta}+b .
+    \end{align*}
+    In particular $I_A(\sigma)\le b^2/2$ and
+    $\|\sigma_A\otimes\sigma_{A^c}-\sigma\|_1\le b$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_cut_product, thm:gm_gibbs_variational}
+    Subtract the free energies of $\tau_A$ and $\rho$. The marginals
+    agree, so only the crossing energy remains. Write
+    $u=\|\tau_A-\sigma\|_1$. The trace inequality and the triangle
+    inequality bound the energy contribution by
+    $b(u+\|\rho-\sigma\|_1)$. Subtract $u^2/2$ using Pinsker and use
+    $bu-u^2/2\le b^2/2$. Lemma~\ref{lem:thermal_cut_product} now bounds
+    the square of $\|\tau_A-\rho\|_1$ by $(\sqrt{2\Delta}+b)^2$.
+\end{proof}
+
+\begin{theorem}[Local quadratic estimate]
+    \label{thm:thermal_local_quadratic}
+    \lean{ManyBody.Interaction.sum_norm_crossingTerms_le_card,
+        ManyBody.Interaction.traceNorm_productOfMarginals_sub_le,
+        ManyBody.Interaction.crossing_energy_le_mul_cutMultiplicity,
+        ManyBody.Interaction.stateMutualInformation_le_relativeEntropy_add_sum_cutMultiplicity,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_sum_cutMultiplicity,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_min}
+    \leanok
+    \uses{def:dynamics_interaction, def:sites_cut_multiplicity}
+    Write $H=\sum_i h_i$ for an interaction with Hermitian total
+    Hamiltonian, supports $S_i$, and
+    $\sum_{i:x\in S_i}\|h_i\|\le J$ at each site.
+    Put $W_A=\sum_{i\in I_A}\|h_i\|$ and
+    $M_A=\sum_{i\in I_A}m_A(S_i)\|h_i\|$. Then
+    \[
+        I_A(\rho)\le\Delta+|\beta|\sqrt{2\Delta}\,W_A+\beta^2 J M_A.
+    \]
+    If $M_A\le JP(A)$ then
+    $I_A(\sigma)\le\min(2|\beta|J,(\beta J)^2)P(A)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_cut_product, thm:thermal_quadratic, cor:thermal_area_law_interaction}
+    For each region $R$, every crossing term meets $R$, so
+    $W_R\le J|R|$. Theorem~\ref{thm:thermal_quadratic} gives
+    $\|\tau_R-\rho\|_1\le\sqrt{2\Delta}+|\beta|J|R|$.
+    In the expectation of a term on $S_i$, replace $A$ by the
+    smaller of $S_i\cap A$ and $S_i\setminus A$ using
+    Lemma~\ref{lem:thermal_cut_product}. The absolute energy change is
+    at most $\|h_i\|(\sqrt{2\Delta}+|\beta|Jm_A(S_i))$. Sum over
+    crossing terms in the free-energy identity and use nonnegativity
+    of $D(\tau_A\|\sigma)$. At equilibrium combine this with the
+    linear bound and $W_A\le M_A$.
+\end{proof}
+
+\begin{theorem}[Area law with the smaller end boundary]
+    \label{thm:thermal_lattice_area}
+    \lean{ManyBody.GlobalMarkov.IsTripartition.swap, ManyBody.GlobalMarkov.mixedCMI_comm,
+        ManyBody.mixedCMI_le_stateMutualInformation,
+        ManyBody.Interaction.stateMutualInformation_le_relativeEntropy_add_of_cut,
+        ManyBody.Interaction.mixedCMI_le_relativeEntropy_add_of_cut,
+        ManyBody.Interaction.mixedCMI_gibbsState_le_of_cut,
+        ManyBody.Interaction.sum_crossing_mul_cutMultiplicity_le_box,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_box,
+        ManyBody.Interaction.mixedCMI_gibbsState_le_box,
+        ManyBody.Interaction.mixedCMI_le_relativeEntropy_add_box,
+        ManyBody.Interaction.sum_crossing_mul_cutMultiplicity_le_circulant,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_circulant,
+        ManyBody.Interaction.mixedCMI_gibbsState_le_circulant,
+        ManyBody.Interaction.mixedCMI_le_relativeEntropy_add_circulant}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:sites_edge_boundary}
+    On an open integer box or a finite abelian Cayley graph assume
+    all terms have graph diameter at most $r$. Set $P(R)=r|\delta R|$,
+    $P_*=\min(P(A),P(C))$ and $s=|\beta|J$. Then
+    \begin{align*}
+        I_A(\sigma)&\le\min(2s,s^2)P(A),\\
+        I(A:C\mid B)_\sigma&\le\min(2s,s^2)P_*,\\
+        I(A:C\mid B)_\rho&\le\Delta+(s\sqrt{2\Delta}+s^2)P_* .
+    \end{align*}
+    The conditional estimates apply to any tripartition. There is no
+    restriction on the size of a term or the local Hilbert dimensions.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_local_quadratic, thm:sites_open_cut, thm:sites_cayley_cut}
+    For any $P$ satisfying $M_R\le JP(R)$, apply
+    Theorem~\ref{thm:thermal_local_quadratic}. Subtracting the
+    nonnegative $I(A:B)_\rho$ from $I_A(\rho)$ gives
+    $I(A:C\mid B)_\rho$. Exchange the end regions to get both
+    bounds. Theorems~\ref{thm:sites_open_cut} and
+    \ref{thm:sites_cayley_cut} give the required geometric estimate.
+\end{proof}
