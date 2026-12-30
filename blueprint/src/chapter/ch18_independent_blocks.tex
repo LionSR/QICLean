@@ -147,7 +147,7 @@ blocks is within a factor of two of this example at high temperature.
 
 \begin{lemma}[Temperature dependence of a binary bond]
     \label{lem:thermal_ising_expansion}
-    \lean{Real.hasDerivAt_tanh, Real.strictMono_tanh, Real.tanh_le_self,
+    \lean{Real.nonneg_of_hasDerivAt_Icc, Real.hasDerivAt_tanh, Real.strictMono_tanh, Real.tanh_le_self,
         Real.div_one_add_sq_le_tanh_sq, Real.isingInformation_zero, Real.isingInformation_neg,
         Real.hasDerivAt_isingInformation, Real.tanh_sq_le_isingInformation,
         Real.quartic_le_isingInformation_deficit, Real.isingInformation_deficit_le_quartic,

@@ -43,7 +43,8 @@ theorem hasDerivAt_isingInformation (x : ℝ) :
   rw [← tanh_eq_sinh_div_cosh]
   ring
 
-private theorem nonneg_of_deriv {f d : ℝ → ℝ} {x : ℝ} (hx : 0 ≤ x)
+/-- Compare with the value at zero using a prescribed derivative on a finite interval. -/
+theorem nonneg_of_hasDerivAt_Icc {f d : ℝ → ℝ} {x : ℝ} (hx : 0 ≤ x)
     (h0 : f 0 = 0) (hd : ∀ y, HasDerivAt f (d y) y)
     (h : ∀ y, 0 ≤ y → y ≤ x → 0 ≤ d y) : 0 ≤ f x := by
   have hm : MonotoneOn f (Set.Icc 0 x) := by
@@ -63,7 +64,7 @@ theorem tanh_sq_le_isingInformation (x : ℝ) : tanh x ^ 2 / 2 ≤ isingInformat
     simpa only [isingInformation_neg, tanh_neg, neg_sq,
       show (-x) ^ 4 = x ^ 4 by ring] using this (-x) (neg_nonneg.mpr h)
   intro z hz
-  refine sub_nonneg.mp (nonneg_of_deriv (f := fun x ↦ isingInformation x - tanh x ^ 2 / 2)
+  refine sub_nonneg.mp (nonneg_of_hasDerivAt_Icc (f := fun x ↦ isingInformation x - tanh x ^ 2 / 2)
     hz (by simp) (fun y ↦ (hasDerivAt_isingInformation y).fun_sub
       (((hasDerivAt_tanh y).fun_pow 2).div_const 2)) ?_)
   intro y hy _
@@ -75,7 +76,7 @@ private theorem fourth_bound {x c : ℝ} (hx : 0 ≤ x) :
     (∀ y, 0 ≤ y → y ≤ x → c * y ^ 2 ≤ tanh y ^ 2) →
     c * x ^ 4 / 4 ≤ x ^ 2 / 2 - isingInformation x := by
   intro h
-  refine sub_nonneg.mp (nonneg_of_deriv
+  refine sub_nonneg.mp (nonneg_of_hasDerivAt_Icc
     (f := fun y ↦ y ^ 2 / 2 - isingInformation y - c * y ^ 4 / 4) hx (by simp)
     (fun y ↦ (((hasDerivAt_id' y).fun_pow 2).div_const 2 |>.fun_sub
       (hasDerivAt_isingInformation y)).fun_sub
@@ -109,7 +110,7 @@ theorem isingInformation_deficit_le_quartic (x : ℝ) :
     simpa only [isingInformation_neg, tanh_neg, neg_sq,
       show (-x) ^ 4 = x ^ 4 by ring] using this (-x) (neg_nonneg.mpr h)
   intro z hz
-  refine sub_nonneg.mp (nonneg_of_deriv
+  refine sub_nonneg.mp (nonneg_of_hasDerivAt_Icc
     (f := fun y ↦ y ^ 4 / 4 - (y ^ 2 / 2 - isingInformation y)) hz (by simp)
     (fun y ↦ (((hasDerivAt_id' y).fun_pow 4).div_const 4).fun_sub
       ((((hasDerivAt_id' y).fun_pow 2).div_const 2).fun_sub (hasDerivAt_isingInformation y))) ?_)

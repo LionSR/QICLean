@@ -95,7 +95,8 @@ theorem vonNeumannEntropy_regionExpectation (hρ : ρ.PosSemidef) (ht : ρ.trace
   rfl
 
 omit [∀ v, DecidableEq (X v)] in
-private theorem log_compl_add (hp : IsTripartition A B C) :
+/-- Complement log dimensions add across a tripartition. -/
+theorem log_compl_add (hp : IsTripartition A B C) :
     Real.log (Fintype.card (ComplConfig X (A ∪ B))) +
       Real.log (Fintype.card (ComplConfig X (B ∪ C))) =
       Real.log (Fintype.card (ComplConfig X B)) := by

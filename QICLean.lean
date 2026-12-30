@@ -314,6 +314,7 @@ public import QICLean.Analysis.Exponential.HermitianDilation
 public import QICLean.Analysis.Exponential.HermitianProductFormula
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import QICLean.Analysis.Exponential.InvariantExponentialComparison
+public import QICLean.Analysis.Exponential.Involution
 public import QICLean.Analysis.Exponential.KroneckerExponential
 public import QICLean.Analysis.Exponential.LayeredConjugation
 public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
@@ -590,6 +591,7 @@ public import QICLean.Analysis.Real.CubicExponential
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.DistinguishabilityNorm
+public import QICLean.Analysis.Real.EffectiveField
 public import QICLean.Analysis.Real.EntropyTaylor
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
@@ -622,6 +624,7 @@ public import QICLean.Analysis.Real.OptimizedPureTraceError
 public import QICLean.Analysis.Real.PathEstimate
 public import QICLean.Analysis.Real.PathPower
 public import QICLean.Analysis.Real.PermutationSmoothing
+public import QICLean.Analysis.Real.PolarizationBounds
 public import QICLean.Analysis.Real.PolynomialGrowth
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 public import QICLean.Analysis.Real.PowerExponential
@@ -639,6 +642,7 @@ public import QICLean.Analysis.Real.SinePowerSums
 public import QICLean.Analysis.Real.SinhIntegral
 public import QICLean.Analysis.Real.SinhMoment
 public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Analysis.Real.SpinPair
 public import QICLean.Analysis.Real.StretchedBallKernel
 public import QICLean.Analysis.Real.StretchedExponential
 public import QICLean.Analysis.Real.StretchedExponentialSummability
@@ -1894,6 +1898,7 @@ public import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
 public import QICLean.ManyBody.Entropy.Filter.Stationarity
 public import QICLean.ManyBody.Entropy.Filter.ZeroFloor
 public import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
+public import QICLean.ManyBody.Entropy.GibbsMarkov.Anticommutation
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ArityDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.BoxDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.CommutatorBound
@@ -1903,11 +1908,14 @@ public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Entropy.GibbsMarkov.EntropySplit
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ExpectedEntropy
 public import QICLean.ManyBody.Entropy.GibbsMarkov.FieldDecay
+public import QICLean.ManyBody.Entropy.GibbsMarkov.FlatOverlap
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GraphDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.HighTemperature
+public import QICLean.ManyBody.Entropy.GibbsMarkov.Involution
 public import QICLean.ManyBody.Entropy.GibbsMarkov.MarginalExtension
 public import QICLean.ManyBody.Entropy.GibbsMarkov.MomentLimits
+public import QICLean.ManyBody.Entropy.GibbsMarkov.PauliChain
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ProfileDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.RegionEntropy
 public import QICLean.ManyBody.Entropy.GibbsMarkov.RegionalLog
