@@ -56,15 +56,13 @@ theorem pencilMap_transpose (X : M) : pencilMap Xᵀ = pencilMap X :=
   gramBlockMap_transpose blocks_hermitian_symm X
 
 /-- Every output is complex symmetric. -/
-theorem transpose_pencilMap (X : M) : (pencilMap X)ᵀ = pencilMap X := by
-  simp only [pencilMap, gramBlockMap_apply, transpose_sum, transpose_smul,
-    blocks_conjTranspose, blocks_gram_transpose]
+theorem transpose_pencilMap (X : M) : (pencilMap X)ᵀ = pencilMap X :=
+  transpose_gramBlockMap blocks_conjTranspose blocks_hermitian_symm X
 
 /-- On every pure input the output is the Gram matrix of the pencil. -/
 theorem pencilMap_pure (x : Fin 4 → ℂ) :
-    pencilMap (vecMulVec x (star x)) = (pencil x)ᴴ * pencil x := by
-  rw [← pencilMap_transpose]
-  exact gramBlockMap_transpose_pure blocks x
+    pencilMap (vecMulVec x (star x)) = (pencil x)ᴴ * pencil x :=
+  gramBlockMap_pure blocks_hermitian_symm x
 
 /-- A right null vector of the pencil belongs to the kernel of the output. -/
 theorem pencilMap_mulVec {x y : Fin 4 → ℂ} (h : pencil x *ᵥ y = 0) :

@@ -6,9 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.MatrixPencil.Eliminant
-public import QICLean.Algebra.Polynomial.RootReduction
+public import QICLean.Algebra.Polynomial.SymmetricParameters
 public import QICLean.Algebra.Polynomial.FullSymmetry
-import Mathlib.FieldTheory.SplittingField.Construction
 
 /-!
 # All permutations of the twenty algebraic parameters
@@ -52,32 +51,8 @@ theorem exists_symmetric_parameters :
     ∃ (K : Type) (_ : Field K) (_ : NumberField K) (t : Fin 20 → K),
       Function.Injective t ∧
         (∀ i, (leading : K) * t i ^ 20 = IntHorner.value (t i) lowerTerms) ∧
-          ∀ π : Perm (Fin 20), ∃ σ : K ≃+* K, ∀ i, σ (t i) = t (π i) := by
-  classical
-  let f := eliminant.map (algebraMap ℤ ℚ)
-  let K := f.SplittingField
-  let : NumberField K := NumberField.of_module_finite ℚ K
-  let : IsSplittingField ℚ K f := IsSplittingField.splittingField f
-  let : IsGalois ℚ K := IsGalois.of_separable_splitting_field (p := f) eliminant_separable
-  have hp : (eliminant.map (algebraMap ℤ K)).Splits := by
-    have h := SplittingField.splits f
-    unfold f at h
-    rwa [Polynomial.map_map, ← IsScalarTower.algebraMap_eq ℤ ℚ K] at h
-  have hc := (RootAction.card_rootSet_int eliminant_monic eliminant_separable hp).trans
-    eliminant_degree
-  let e : Fin 20 ≃ eliminant.rootSet K := (Fintype.equivFinOfCardEq hc).symm
-  refine ⟨K, inferInstance, inferInstance, fun i => (e i : K) / leading, ?_,
-    fun i => equation_of_root (e i).property, ?_⟩
-  · intro i j he
-    have hd : (leading : K) ≠ 0 := by exact_mod_cast (by decide : leading ≠ 0)
-    exact e.injective (Subtype.ext ((div_left_inj₀ hd).mp he))
-  · intro π
-    obtain ⟨σ, hσ⟩ := eliminant_full_symmetric hp ((e.symm.trans π).trans e)
-    refine ⟨σ.toRingEquiv, fun i => ?_⟩
-    rw [map_div₀, map_intCast]
-    have h := congrArg (fun q : Perm (eliminant.rootSet K) => (q (e i) : K)) hσ
-    change σ (e i : K) = (e (π (e.symm (e i))) : K) at h
-    rw [e.symm_apply_apply] at h
-    exact congrArg (fun z : K => z / leading) h
+          ∀ π : Perm (Fin 20), ∃ σ : K ≃+* K, ∀ i, σ (t i) = t (π i) :=
+  IntHorner.exists_symmetric_parameters (v := lowerTerms) (by decide : leading ≠ 0)
+    eliminant_separable (fun hp => eliminant_full_symmetric hp)
 
 end MatrixPencil

@@ -229,7 +229,8 @@ parameters is induced by a field automorphism.
 \end{proof}
 
 \begin{lemma}[The kernel equations]\label{lem:ppt_bilinear}
-    \lean{MatrixPencil.kernelEquation, MatrixPencil.value_kernelEquation,
+    \lean{MatrixPencil.blockProduct, MatrixPencil.value_blockProduct,
+        MatrixPencil.kernelEquation, MatrixPencil.value_kernelEquation,
         MatrixPencil.pencil_mulVec_kernelPoint}
     \leanok
     \uses{def:ppt_pencil, lem:ppt_horner_product, thm:ppt_parameters}
@@ -246,6 +247,7 @@ parameters is induced by a field automorphism.
     \lean{Polynomial.IntHorner.surjective_of_mod_rightInverse,
         Polynomial.IntHorner.coefficientMatrix, Polynomial.IntHorner.evaluation_eq_mul,
         Polynomial.IntHorner.surjective_evaluation, MatrixPencil.symmetricPairs,
+        MatrixPencil.symmetricRemainders, MatrixPencil.padInverse, MatrixPencil.quadratic_surjective,
         MatrixPencil.quadratic, MatrixPencil.quadraticRemainders, MatrixPencil.input_surjective,
         MatrixPencil.inputQuadratic_surjective, MatrixPencil.kernel_surjective,
         MatrixPencil.kernelQuadratic_surjective}

@@ -35,13 +35,16 @@ noncomputable def gramBlockMap (C : m → Matrix (Fin r) n ℂ) :
 theorem gramBlockMap_apply (C : m → Matrix (Fin r) n ℂ) (X : Matrix m m ℂ) :
     gramBlockMap C X = ∑ i, ∑ j, X i j • ((C i)ᴴ * C j) := rfl
 
-/-- Reading the Gram factor row by row yields `r` Kraus operators. -/
-theorem gramBlockMap_isCPMap (C : m → Matrix (Fin r) n ℂ) : IsCPMap (gramBlockMap C) := by
-  let A (k : Fin r) : Matrix n m ℂ := of fun a i => star (C i k a)
-  refine ⟨r, A, fun X => ?_⟩
+/-- A column of the Kraus factor in the Gram representation. -/
+def gramKraus {R : Type*} [Star R] (C : m → Matrix (Fin r) n R) (k : Fin r) :
+    Matrix n m R := of fun a i => star (C i k a)
+
+/-- An explicit Kraus representation obtained by rearranging the factors. -/
+theorem gramBlockMap_kraus (C : m → Matrix (Fin r) n ℂ) (X : Matrix m m ℂ) :
+    gramBlockMap C X = ∑ k, gramKraus C k * X * (gramKraus C k)ᴴ := by
   ext a b
   simp only [gramBlockMap_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
-    conjTranspose_apply, A, of_apply, star_star, Finset.sum_mul, Finset.mul_sum]
+    conjTranspose_apply, gramKraus, of_apply, star_star, Finset.sum_mul, Finset.mul_sum]
   conv_rhs =>
     rw [Finset.sum_comm]
     arg 2
@@ -51,6 +54,10 @@ theorem gramBlockMap_isCPMap (C : m → Matrix (Fin r) n ℂ) : IsCPMap (gramBlo
   refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
     Finset.sum_congr rfl fun _ _ => ?_
   ring
+
+/-- Reading the Gram factor row by row yields `r` Kraus operators. -/
+theorem gramBlockMap_isCPMap (C : m → Matrix (Fin r) n ℂ) : IsCPMap (gramBlockMap C) :=
+  ⟨r, gramKraus C, gramBlockMap_kraus C⟩
 
 /-- The map evaluated on a transposed pure input is the Gram matrix
 of the linear pencil. -/
@@ -69,6 +76,20 @@ theorem gramBlockMap_transpose (h : ∀ i j, (C i)ᴴ * C j = (C j)ᴴ * C i)
   rw [gramBlockMap_apply, gramBlockMap_apply, Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ =>
     congrArg (fun B => X j i • B) (h i j)
+
+/-- Input symmetry turns the pure output directly into a Gram matrix. -/
+theorem gramBlockMap_pure (h : ∀ i j, (C i)ᴴ * C j = (C j)ᴴ * C i) (x : m → ℂ) :
+    gramBlockMap C (vecMulVec x (star x)) = (∑ i, x i • C i)ᴴ * (∑ i, x i • C i) := by
+  rw [← gramBlockMap_transpose h]
+  exact gramBlockMap_transpose_pure C x
+
+/-- Reality and input symmetry imply output symmetry, even on complex inputs. -/
+theorem transpose_gramBlockMap (hr : ∀ i, (C i)ᴴ = (C i)ᵀ)
+    (h : ∀ i j, (C i)ᴴ * C j = (C j)ᴴ * C i) (X : Matrix m m ℂ) :
+    (gramBlockMap C X)ᵀ = gramBlockMap C X := by
+  simp only [gramBlockMap_apply, transpose_sum, transpose_smul]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [transpose_mul, hr, transpose_transpose, ← hr j, h j i, hr i]
 
 /-- In particular the map is completely copositive. -/
 theorem gramBlockMap_isCompletelyCopositiveMap
