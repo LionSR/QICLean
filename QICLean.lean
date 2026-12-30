@@ -65,6 +65,7 @@ public import QICLean.Algebra.Combinatorics.OverlapGraph
 public import QICLean.Algebra.Combinatorics.PathGraphConnected
 public import QICLean.Algebra.Combinatorics.SuccessorGrowth
 public import QICLean.Algebra.Combinatorics.SupportChain
+public import QICLean.Algebra.Combinatorics.SymmetricSweeps
 public import QICLean.Algebra.Combinatorics.TimedPaths
 public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import QICLean.Algebra.Combinatorics.TwoWindowCounts
@@ -310,6 +311,7 @@ public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 public import QICLean.Analysis.Exponential.MatrixCommutator
 public import QICLean.Analysis.Exponential.MatrixFilter
 public import QICLean.Analysis.Exponential.ProductFormula
+public import QICLean.Analysis.Exponential.ProductFormulaGrowth
 public import QICLean.Analysis.Exponential.ProjectedEvolution
 public import QICLean.Analysis.Exponential.ProjectionCompression
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
@@ -410,6 +412,7 @@ public import QICLean.Analysis.Norm.BipartiteDecomposition
 public import QICLean.Analysis.Norm.BlockDiagonalNorm
 public import QICLean.Analysis.Norm.CStarCompletion
 public import QICLean.Analysis.Norm.CStarMatrixKronecker
+public import QICLean.Analysis.Norm.Commutator
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.Norm.ExpectationOverlap
 public import QICLean.Analysis.Norm.FrobeniusHilbert
@@ -567,6 +570,7 @@ public import QICLean.Analysis.Real.DistinguishabilityNorm
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.Analysis.Real.FactorialCutoff
 public import QICLean.Analysis.Real.FalkBruchFunction
 public import QICLean.Analysis.Real.GammaRatio
 public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
@@ -1443,6 +1447,8 @@ public import QICLean.Circuit.Protocol.ZeroRegister.Selected
 public import QICLean.Circuit.Simulation.LocalExpansion
 public import QICLean.Circuit.Simulation.LocalQueries
 public import QICLean.Circuit.Simulation.PrecisionQueries
+public import QICLean.Circuit.Simulation.RegionalProductFormula
+public import QICLean.Circuit.Simulation.StrangCircuit
 public import QICLean.Circuit.Simulation.TruncatedProductFormula
 public import QICLean.Entropy.Classical.CappedBinaryEntropy
 public import QICLean.Entropy.Classical.MutualInformation
@@ -1740,6 +1746,7 @@ public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.DyadicShell
 public import QICLean.ManyBody.Dynamics.Echo
+public import QICLean.ManyBody.Dynamics.FactorialPropagation
 public import QICLean.ManyBody.Dynamics.FermionPropagation
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
@@ -1750,6 +1757,7 @@ public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.LocalInteraction
 public import QICLean.ManyBody.Dynamics.LocalInteractionOperations
+public import QICLean.ManyBody.Dynamics.LocalProductFormula
 public import QICLean.ManyBody.Dynamics.LocalProgram
 public import QICLean.ManyBody.Dynamics.LocalizedPath
 public import QICLean.ManyBody.Dynamics.MetricGraph
