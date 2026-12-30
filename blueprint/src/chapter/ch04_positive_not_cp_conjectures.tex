@@ -254,6 +254,95 @@ $\mathcal A_R(X)=RXR^*$.
     the others take equal maps, then restrict to channels.
 \end{proof}
 
+\subsection{Normalization in the original dimension}
+
+The previous reduction combines two different maps. For a power of
+one map we can keep the original dimension, even when the effect of
+that map is singular.
+
+\begin{lemma}[Closed cones and stable failure]\label{lem:ppt_closed}
+    \lean{Matrix.hasSchmidtNumberLE_zero, Matrix.PosSemidef.trace_re_pos_of_ne_zero,
+        Matrix.isClosed_setOf_hasSchmidtNumberLE, Matrix.isClosed_setOf_isSeparable,
+        Matrix.isEntanglementBreaking_of_tendsto_units,
+        Matrix.eventually_not_isEntanglementBreaking, Matrix.continuous_channelPower_line,
+        Matrix.eventually_not_isEntanglementBreaking_pow}
+    \leanok
+    \uses{thm:compact_setOf_has_schmidt_number_le_trace_one,
+        thm:has_schmidt_number_le_one_iff_separable,
+        thm:entanglement_breaking_separable_choi}
+    The cone of positive matrices of Schmidt number at most $n$ is
+    closed for every $n$. In particular the separable cone is closed.
+    Entanglement breaking passes to limits on matrix units. If $T^k$
+    is not entanglement breaking then $(T+tR)^k$ also fails to break
+    entanglement for all sufficiently small positive $t$, for each
+    fixed perturbation $R$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The zero matrix has the empty decomposition. A nonzero limit is
+    positive with positive real trace. Normalize by that trace, use
+    compactness of the trace-one slice, then scale back. Apply this
+    to the Choi matrices. Each power along an affine line depends
+    continuously on the parameter, by induction on $k$.
+\end{proof}
+
+\begin{lemma}[Normalization by an eigenmatrix]\label{lem:ppt_perron}
+    \lean{IsCompletelyCopositiveMap.smul_nonneg, Matrix.filtered_pow_apply,
+        Matrix.filtered_eq_inverse, Matrix.isEntanglementBreaking_pow_filtered,
+        Matrix.isEntanglementBreaking_pow_filtered_iff,
+        Matrix.exists_posDef_eigenmatrix_of_strict, Matrix.posDef_of_filtered,
+        Matrix.exists_pptChannel_of_posDef_eigenmatrix}
+    \leanok
+    \uses{lem:ppt_filters, thm:pf_eigenvector_existence}
+    Suppose $T$ is PPT and $T^*(H)=rH$ for $H>0$ and $r>0$. Put
+    $C=\sqrt H$ and $D=C^{-1}$. Then
+    \[
+        L=r^{-1}\mathcal A_C T\mathcal A_D
+        \quad\text{is a PPT channel},\qquad
+        L^k=r^{-k}\mathcal A_C T^k\mathcal A_D .
+    \]
+    The powers $L^k,T^k$ break entanglement at exactly the same times.
+    If $T$ improves positivity then so does $L$. Such an eigenmatrix
+    exists whenever the dimension is positive and $T^*$ improves
+    positivity.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The effect is $r^{-1}DT^*(H)D=I$. The filters cancel between
+    successive factors and the inverse similarity has the same form.
+    Invertible congruences preserve positive definiteness and nonzero
+    positive inputs. Finally a nonzero positive eigenmatrix of the
+    improving adjoint becomes positive definite on applying the map,
+    so is itself positive definite.
+\end{proof}
+
+\begin{theorem}[No cost for trace preservation at any fixed power]
+    \label{thm:ppt_power_same_dim}
+    \lean{Matrix.traceAdjointMap_tracePrepare_one, Matrix.posDef_add_tracePrepare_one,
+        Matrix.exists_strict_pptChannel_not_entanglementBreaking_pow,
+        Matrix.filteredBranch_pow_frame, Matrix.isEntanglementBreaking_pow_of_frame,
+        QuantumInfo.exists_strict_pptChannel_pow_of_le, QuantumInfo.pptPower_iff_strict_channels,
+        QuantumInfo.pptChannelSquare_iff, QuantumInfo.PPTChannelSquare.of_le}
+    \leanok
+    \uses{lem:ppt_closed, lem:ppt_perron, lem:ppt_branch, thm:ppt_squared_iff}
+    Fix $d$ and $k$. If some PPT map on $\MN{d}$ has a power $T^k$
+    that does not break entanglement, the same failure occurs for a
+    positivity-improving PPT channel on $\MN{a}$ for every $a\ge d$.
+    In particular, at $k=2$ the least counterexample dimension is
+    unchanged by imposing both restrictions.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Embed into a corner by an isometry. The powers agree after
+    compression. Add $t\,\tr(\cdot)I$ with $t>0$ small enough to
+    preserve failure at the specified power, by Lemma~\ref{lem:ppt_closed}.
+    The perturbation is self-adjoint and PPT, so both the new map and
+    its adjoint improve positivity. Now apply Lemma~\ref{lem:ppt_perron}.
+    In zero dimension all maps break entanglement.
+\end{proof}
+
+
+
 \begin{conjecture}[Schmidt number of states with positive partial transpose]
     \label{conj:ppt_schmidt_number}
     \lean{QuantumInfo.PPTSchmidtNumberConjecture}

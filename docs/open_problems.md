@@ -63,6 +63,11 @@ trace-preserving counterexample in every dimension
 $d\ge \max(a,c,b+\min(a,c))$. The proof uses only two sectors and also
 handles singular maps. For $10\to6\to10$ the threshold is $16$.
 
+At each fixed dimension and power, `QuantumInfo.pptPower_iff_strict_channels`
+shows that the universal test can be restricted to positivity-improving
+PPT channels. In particular the least counterexample dimension for the
+square is independent of these extra requirements.
+
 The library also proves `NPTBoundEntanglementConjecture` from
 `WernerQutritUndistillabilityConjecture`.
 

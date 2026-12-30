@@ -1069,7 +1069,9 @@ public import QICLean.Channel.Entanglement.DistillationNonadditivity
 public import QICLean.Channel.Entanglement.DistillationWitness
 public import QICLean.Channel.Entanglement.EnsembleFidelity
 public import QICLean.Channel.Entanglement.EntanglementBreaking
+public import QICLean.Channel.Entanglement.EntanglementBreakingLimit
 public import QICLean.Channel.Entanglement.EntanglementWitness
+public import QICLean.Channel.Entanglement.FilteredPowers
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
 public import QICLean.Channel.Entanglement.FullDimension
 public import QICLean.Channel.Entanglement.GeneralCoherence
@@ -1087,9 +1089,12 @@ public import QICLean.Channel.Entanglement.PPTComposition
 public import QICLean.Channel.Entanglement.PPTIndecomposable
 public import QICLean.Channel.Entanglement.PPTNormalization
 public import QICLean.Channel.Entanglement.PPTPostselection
+public import QICLean.Channel.Entanglement.PPTRegularization
+public import QICLean.Channel.Entanglement.PPTSameDimension
 public import QICLean.Channel.Entanglement.PPTSquare
 public import QICLean.Channel.Entanglement.PPTSwitch
 public import QICLean.Channel.Entanglement.PartialMeasurement
+public import QICLean.Channel.Entanglement.PerronFilter
 public import QICLean.Channel.Entanglement.PositiveMapDetection
 public import QICLean.Channel.Entanglement.ProductFidelity
 public import QICLean.Channel.Entanglement.QubitBellPreparation
@@ -1113,6 +1118,7 @@ public import QICLean.Channel.Entanglement.Repeater.TerminalRigidity
 public import QICLean.Channel.Entanglement.Repeater.WeightedReturn
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 public import QICLean.Channel.Entanglement.SchmidtNumber
+public import QICLean.Channel.Entanglement.SchmidtNumberClosed
 public import QICLean.Channel.Entanglement.SchmidtNumberCompact
 public import QICLean.Channel.Entanglement.SchmidtRankSupermultiplicative
 public import QICLean.Channel.Entanglement.SchmidtRankTwoMargin
