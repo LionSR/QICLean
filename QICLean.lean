@@ -3034,6 +3034,7 @@ public import QICLean.ManyBody.Thermal.LatticeResponse
 public import QICLean.ManyBody.Thermal.LocalResponse
 public import QICLean.ManyBody.Thermal.Locality
 public import QICLean.ManyBody.Thermal.MarginalInformation
+public import QICLean.ManyBody.Thermal.MatrixEnergyEntropy
 public import QICLean.ManyBody.Thermal.MutualInformation
 public import QICLean.ManyBody.Thermal.NoncommutingAreaLaw
 public import QICLean.ManyBody.Thermal.OptimalAreaLaw

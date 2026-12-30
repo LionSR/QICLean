@@ -1978,3 +1978,104 @@ for one dimension and are not taken from there.
     $e^{-\beta H}Be^{\beta H}\rho=\rho B$, so $e^{\beta H}\rho$ commutes with every $B$ and is a scalar,
     fixed by the trace.
 \end{proof}
+
+\subsection{Energy--entropy balance}
+
+\begin{definition}[Correlations of a family of transitions]
+    \label{def:thermal_transition_correlations}
+    \lean{ManyBody.forwardCorrelation, ManyBody.backwardCorrelation, ManyBody.energyChange}
+    \leanok
+    Let $H$ and $K$ act on finite-dimensional spaces $\mathcal H$ and
+    $\mathcal K$. For operators $a_i\colon\mathcal H\to\mathcal K$ and
+    weights $\rho$ on $\mathcal H$ and $\sigma$ on $\mathcal K$, set
+    \begin{align}
+        A_{ij}&=\tr(\rho\, a_i^\dagger a_j),\\
+        B_{ij}&=\tr(\sigma\, a_j a_i^\dagger),\\
+        C_{ij}&=\tr\bigl(\rho\, a_i^\dagger(K a_j-a_j H)\bigr).
+    \end{align}
+    For $K=H$ and $\sigma=\rho$ these are the matrices in
+    \cite[arXiv version, (37)]{Fawzi2024Certified}.
+\end{definition}
+
+\begin{theorem}[Hermiticity of the energy matrix]
+    \label{thm:thermal_energy_hermitian}
+    \lean{ManyBody.energyChange_isHermitian}
+    \leanok
+    \uses{def:thermal_transition_correlations}
+    If $\rho,H,K$ are Hermitian and $\rho H=H\rho$, then $C$ is Hermitian.
+\end{theorem}
+\begin{proof}\leanok
+    Cyclically permuting $H$ in the second term gives
+    $C_{ij}=\tr\bigl(\rho (K a_i-a_i H)^\dagger a_j\bigr)=\overline{C_{ji}}$.
+\end{proof}
+
+\begin{definition}[Generator of relative time evolution]
+    \label{def:thermal_transition_generator}
+    \lean{ManyBody.transitionGenerator, ManyBody.thermalColumns}
+    \leanok
+    \uses{def:thermal_transition_correlations}
+    Stack the columns of $a$ to form the vector $\operatorname{vec}(a)$.
+    On the space of these vectors set
+    \begin{align}
+        L&=\Id\otimes K-H^{\mathsf T}\otimes\Id,\\
+        V e_i&=\operatorname{vec}(e^{-\beta K/2}a_i).
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Thermal Gram matrices]
+    \label{thm:thermal_transition_gram}
+    \lean{ManyBody.transitionGenerator_isHermitian, ManyBody.transitionGenerator_mulVec,
+        ManyBody.exp_transitionGenerator_mulVec, ManyBody.thermalColumns_gram}
+    \leanok
+    \uses{def:thermal_transition_generator}
+    Set $\Delta=e^{\beta L}$. For any $H,K$ one has
+    \begin{align}
+        L\operatorname{vec}(a)&=\operatorname{vec}(Ka-aH),\\
+        \Delta\operatorname{vec}(a)&=\operatorname{vec}(e^{\beta K}a e^{-\beta H}).
+    \end{align}
+    For Hermitian $H,K$ the matrix $L$ is Hermitian. If $K$ is Hermitian,
+    the correlations for $\rho=e^{-\beta H}$ and $\sigma=e^{-\beta K}$ satisfy
+    \begin{align}
+        A&=V^\dagger\Delta V,\\
+        B&=V^\dagger V,\\
+        C&=V^\dagger\Delta L V.
+        \label{eq:thermal_energy_gram}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:exponential_kronecker_sum}
+    The two terms of $L$ act on different tensor factors and exponentiate
+    separately. For $S=e^{-\beta K/2}$ the identities
+    $S e^{\beta K}S=\Id$ and $S^2=e^{-\beta K}$ give the two Gram matrices
+    by the Hilbert--Schmidt inner product. Replacing $a_j$ by $K a_j-a_j H$
+    in the first gives (\ref{eq:thermal_energy_gram}) since $KS=SK$.
+\end{proof}
+
+\begin{theorem}[Matrix energy--entropy inequality in finite dimension]
+    \label{thm:thermal_matrix_energy_entropy}
+    \lean{ManyBody.energyEntropyBound_exp, ManyBody.energyEntropyBound_smul_exp,
+        ManyBody.energyEntropyBound_gibbsState, ManyBody.energyEntropyBound_of_kms}
+    \leanok
+    \uses{def:thermal_transition_correlations, def:matrix_energy_entropy_bound}
+    Let $H,K$ be Hermitian, $\beta\in\R$ and $c\ge0$. For the common
+    normalization $\rho=c e^{-\beta H}$ and $\sigma=c e^{-\beta K}$ the
+    triple $(A,B,C)$ satisfies the energy--entropy bound at $\beta$.
+    In particular, if $K=H$ and $\rho=\sigma$ is a Gibbs state or any
+    matrix of trace one satisfying (\ref{eq:thermal_kms}), then
+    $A,B\ge0$, $A\ll B$, $C=C^\dagger$ and
+    $D_{\mathrm{op}}(A\|B)\le\beta C$ for every finite family of observables.
+    This last assertion is the full matrix algebra case of
+    \cite[arXiv version, Theorem~3.4]{Fawzi2024Certified}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_energy_hermitian, thm:thermal_transition_gram,
+        thm:operator_entropy_transformer, thm:energy_entropy_bound_map, thm:thermal_kms}
+    First take $c=1$. The Gram matrices give positivity and $\ker B=\ker V
+    \subseteq\ker A$. Since $\log\Delta=\beta L$, the transformer inequality
+    (\ref{eq:ch06_entropy_gram}) gives
+    \begin{align}
+        D_{\mathrm{op}}(A\|B)&\le V^\dagger\Delta\log(\Delta)V=\beta C.
+    \end{align}
+    The unnormalized weight $e^{-\beta H}$ commutes with $H$, so $C$ is Hermitian.
+    Scale by $c$ and use Theorem~\ref{thm:thermal_kms} for the last assertion.
+\end{proof}
