@@ -1918,6 +1918,10 @@ public import QICLean.ManyBody.ChargeTransport.CurrentEvolution
 public import QICLean.ManyBody.ChargeTransport.CurrentMoment
 public import QICLean.ManyBody.ChargeTransport.CurrentWeight
 public import QICLean.ManyBody.ChargeTransport.CutCover
+public import QICLean.ManyBody.ChargeTransport.DimerChain
+public import QICLean.ManyBody.ChargeTransport.DimerGround
+public import QICLean.ManyBody.ChargeTransport.DimerModes
+public import QICLean.ManyBody.ChargeTransport.DimerSpin
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.FluxGenerator
 public import QICLean.ManyBody.ChargeTransport.GappedIndex
@@ -2268,6 +2272,7 @@ public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
 public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
+public import QICLean.ManyBody.Hamiltonian.DisjointProjectors
 public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 public import QICLean.ManyBody.Hamiltonian.ExcitationGap
 public import QICLean.ManyBody.Hamiltonian.ExponentialClustering

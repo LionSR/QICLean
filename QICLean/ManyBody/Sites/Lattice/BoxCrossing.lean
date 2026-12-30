@@ -279,13 +279,15 @@ end integerBoxGraph
 
 namespace integerBoxGraph
 
-/-- A cut of a finite chain with one boundary edge and a matching
+/-- A cut of a finite chain with one boundary edge and a perfect matching
 of `r` disjoint pairs crossing it, all at distance exactly `r`. -/
-theorem exists_cut_matching (r : ℕ) (hr : 0 < r) :
+theorem exists_perfect_cut_matching (r : ℕ) (hr : 0 < r) :
     ∃ (l u : Fin 1 → ℤ) (A : Finset (integerBox l u)) (p q : Fin r → integerBox l u),
       (edgeBoundary (integerBoxGraph l u) A).card = 1 ∧
       (∀ i, p i ∈ A) ∧ (∀ i, q i ∉ A) ∧
       (∀ i, l1Dist (p i).val (q i).val = r) ∧
+      (∀ i, (q i).val 0 = (p i).val 0 + (r : ℤ)) ∧
+      univ.biUnion (fun i ↦ ({p i, q i} : Finset (integerBox l u))) = univ ∧
       Pairwise (fun i j ↦ Disjoint ({p i, q i} : Finset _) {p j, q j}) := by
   let l (_ : Fin 1) := (0 : ℤ)
   let u (_ : Fin 1) := 2 * (r : ℤ) - 1
@@ -307,7 +309,8 @@ theorem exists_cut_matching (r : ℕ) (hr : 0 < r) :
   have hd (i : Fin r) : l1Dist (p i).val (q i).val = r := by
     simp only [p, q, l1Dist, Fin.sum_univ_one]
     omega
-  refine ⟨l, u, A, p, q, ?_, fun i ↦ by simp [A, p], fun i ↦ by simp [A, q], hd, ?_⟩
+  refine ⟨l, u, A, p, q, ?_, fun i ↦ by simp [A, p], fun i ↦ by simp [A, q], hd,
+    fun _ ↦ rfl, ?_, ?_⟩
   · refine le_antisymm (card_le_one.mpr ?_) ?_
     · intro e he' f hf
       obtain ⟨hxy, x, hx, y, hy, rfl⟩ := mem_edgeBoundary.mp he'
@@ -322,6 +325,16 @@ theorem exists_cut_matching (r : ℕ) (hr : 0 < r) :
     obtain ⟨x, y, -, -, hm, -⟩ := exists_edgeBoundary_near (A := A)
       (by simp [A, p, hr]) (by simp [A, q]) hdist
     exact card_pos.mpr ⟨_, hm⟩
+  · refine eq_univ_iff_forall.mpr fun x ↦ mem_biUnion.mpr ?_
+    have hx := mem_integerBox.mp x.property 0
+    simp only [l, u] at hx
+    by_cases h : x.val 0 < r
+    · let i : Fin r := ⟨(x.val 0).toNat, by omega⟩
+      exact ⟨i, mem_univ _, mem_insert.mpr (.inl
+        (hcoord x (p i) (by simp only [p, i]; omega)))⟩
+    let i : Fin r := ⟨(x.val 0 - r).toNat, by omega⟩
+    exact ⟨i, mem_univ _, mem_insert.mpr (.inr (mem_singleton.mpr
+      (hcoord x (q i) (by simp only [q, i]; omega))))⟩
   intro i j hij
   refine disjoint_left.mpr fun x hi hj ↦ hij (Fin.ext ?_)
   have hx (k : Fin r) (hk : x ∈ S k) : x.val 0 = k.val ∨ x.val 0 = k.val + (r : ℤ) := by
@@ -331,6 +344,17 @@ theorem exists_cut_matching (r : ℕ) (hr : 0 < r) :
   have := hx i hi
   have := hx j hj
   omega
+
+/-- A cut of a finite chain with one boundary edge and a matching
+of `r` disjoint pairs crossing it, all at distance exactly `r`. -/
+theorem exists_cut_matching (r : ℕ) (hr : 0 < r) :
+    ∃ (l u : Fin 1 → ℤ) (A : Finset (integerBox l u)) (p q : Fin r → integerBox l u),
+      (edgeBoundary (integerBoxGraph l u) A).card = 1 ∧
+      (∀ i, p i ∈ A) ∧ (∀ i, q i ∉ A) ∧
+      (∀ i, l1Dist (p i).val (q i).val = r) ∧
+      Pairwise (fun i j ↦ Disjoint ({p i, q i} : Finset _) {p j, q j}) := by
+  obtain ⟨l, u, A, p, q, he, hp, hq, hd, -, -, h⟩ := exists_perfect_cut_matching r hr
+  exact ⟨l, u, A, p, q, he, hp, hq, hd, h⟩
 
 /-- **Sharpness for every positive range.** Cut a chain of length `2 r`
 in half. The matching between the halves has budget one, exactly one
