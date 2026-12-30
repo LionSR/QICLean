@@ -8,6 +8,7 @@ module
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+import Mathlib.Data.Nat.Log
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
@@ -118,6 +119,24 @@ theorem two_mul_sub_one_le_krausRank_of_isPositivityImproving {ι : Type*} [Fint
   rw [LinearMap.mulRight_one, Submodule.map_id, rank_one_mat] at h
   change _ ≤ krausRank K + 1 at h
   omega
+
+/-- A positivity-improving power requires at least `2D-1` words, counted
+using only linearly independent letters. No trace preservation is required. -/
+theorem two_mul_sub_one_le_krausRank_pow_of_isPositivityImproving
+    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
+    (h : IsPositivityImproving (mapLM K ^ n)) : 2 * D - 1 ≤ krausRank K ^ n := by
+  rw [← transferMap_block] at h
+  have hdim := two_mul_sub_one_le_krausRank_of_isPositivityImproving (block K n) h
+  rw [krausRank, wordSpan_block_one] at hdim
+  exact hdim.trans (wordSpan_finrank_le_krausRank_pow K n)
+
+/-- A logarithmic lower bound on the first positivity-improving power.
+An admissible power is required since the index of the empty set is zero. -/
+theorem clog_le_positivityImprovingIndex {ι : Type*} [Fintype ι] (K : ι → Mat)
+    (h : ∃ q : ℕ, IsPositivityImproving (mapLM K ^ q)) :
+    Nat.clog (krausRank K) (2 * D - 1) ≤ positivityImprovingIndex (mapLM K) :=
+  Nat.clog_le_of_le_pow (two_mul_sub_one_le_krausRank_pow_of_isPositivityImproving K
+    (isPositivityImproving_pow_positivityImprovingIndex h))
 
 /-! ### Low-rank Kraus element bound and universal confusability-span sharpening -/
 

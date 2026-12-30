@@ -1,0 +1,75 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amssymb,xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\input{command}
+
+\title{The Schwarz Hypothesis in a Bound on the Primitivity Index}
+\author{}
+\date{2026-12-28}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Which maps satisfy the bound?}
+
+Write $p(T)$ for the least $n$ such that $T^n(X)$ is positive definite
+for every nonzero positive semidefinite $X$. In the subsection
+``Wielandt inequalities'', immediately after the question on the best
+upper bound on $p(T)$, Cirac, Garre-Rubio and P\'erez-Garc\'ia
+\cite{CiracGarreRubioPerezGarcia2019} report $p(T)\le 2(D-1)^2$ for
+primitive quantum channels on $D\times D$ matrices. There a quantum
+channel is a trace-preserving completely positive map.
+
+The cited corollary in the section ``A new Wielandt bound for positive
+maps'' of Rahaman \cite{Rahaman2018Wielandt} assumes a trace-preserving
+primitive \emph{Schwarz} map. This requires
+$T(X^*X)\ge T(X)^*T(X)$ for every $X$.
+At $X=I$ this gives $T(I)\ge T(I)^2$. The eigenvalues of $T(I)$ then
+belong to $[0,1]$, and their sum is $D$. Thus $T(I)=I$.
+Complete positivity and trace preservation alone allow $T(I)\ne I$.
+
+\section{A qubit channel with index three}
+
+Use the orthonormal basis $e_0,e_1$ and the unit vector
+$u=(3e_0+4e_1)/5$. Set $A=u e_0^*$ and $B=e_0 e_1^*$.
+The completely positive map $T(X)=A X A^*+B X B^*$ preserves the trace
+since $A^*A+B^*B=I$. It satisfies $T(I)=uu^*+e_0 e_0^*\ne I$.
+
+A density matrix with upper left entry $x$ goes to
+$x u u^*+(1-x)e_0e_0^*$. Its new upper left entry is
+$f(x)=1-16x/25$. Since $9/25\le f(x)\le1$,
+\begin{align}
+    0<9/25\le f(f(x))\le 481/625<1. \notag
+\end{align}
+Hence the third output is a strictly positive mixture of projections
+onto two linearly independent vectors. Conversely, the pure state
+$e_1 e_1^*$ goes to $e_0 e_0^*$ and then to $u u^*$. Thus $T$ is
+primitive and $p(T)=3>2(2-1)^2$.
+
+The same threshold holds for the full word span. The four products
+$BAA$, $BAB$, $ABA$ and $AAB$ are nonzero multiples of the four
+outer products with left vectors $e_0,u$ and right vectors $e_0,e_1$.
+They span the full matrix algebra.\footnote{The construction is
+\leanid{Kraus.qubitPreparation}. The declarations
+\leanid{Kraus.qubitPreparation_isTP},
+\leanid{Kraus.qubitPreparation_irreducible_primitive},
+\leanid{Kraus.qubitPreparation_indices} and
+\leanid{Kraus.qubitPreparation_not_schwarz} verify the channel
+hypotheses, both indices and failure of the Schwarz property. The
+universal qubit threshold is
+\leanid{Kraus.forall_isPositivityImproving_pow_fin_two_iff}.}
+
+\section{Conclusion}
+
+The bound as reported for all primitive channels in
+\cite{CiracGarreRubioPerezGarcia2019} fails in dimension two.
+Retaining the Schwarz hypothesis restores the scope of the cited
+corollary of \cite{Rahaman2018Wielandt}. The example lies outside
+that scope.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

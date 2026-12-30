@@ -12,6 +12,7 @@ public import QICLean.Kraus.Blocking
 public import QICLean.Algebra.Hermitian.HermitianPartSum
 public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Algebra.Module.ImageDimension
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
@@ -629,11 +630,7 @@ lemma finrank_map_add_inf_ker {E F : Type*} [AddCommGroup E] [AddCommGroup F]
     [Module ℂ E] [Module ℂ F] [Module.Finite ℂ E] (S : Submodule ℂ E) (f : E →ₗ[ℂ] F) :
     Module.finrank ℂ (S.map f) + Module.finrank ℂ (S ⊓ LinearMap.ker f : Submodule ℂ E) =
       Module.finrank ℂ S := by
-  have hrn := LinearMap.finrank_range_add_finrank_ker (f.domRestrict S)
-  rwa [show LinearMap.range (f.domRestrict S) = S.map f by ext M; simp,
-    ← Submodule.finrank_map_subtype_eq S (LinearMap.ker (f.domRestrict S)),
-    show (LinearMap.ker (f.domRestrict S)).map S.subtype =
-      (S ⊓ LinearMap.ker f : Submodule ℂ E) by ext M; simp [and_comm]] at hrn
+  exact S.finrank_map_add_inf_ker f
 
 /-- An injective linear map preserves the dimension of every submodule. -/
 lemma finrank_map_of_inj {E F : Type*} [AddCommGroup E] [AddCommGroup F]

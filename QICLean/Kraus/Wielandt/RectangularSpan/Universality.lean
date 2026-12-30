@@ -11,7 +11,7 @@ public import QICLean.Spectral.Jordan.FittingDecomposition
 import QICLean.Kraus.Wielandt.RectangularSpan.Growth
 import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
 import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
-import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 import Mathlib.Algebra.Order.Ring.Star
 import QICLean.Algebra.Matrix.MatrixMulRange
 import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
@@ -70,45 +70,7 @@ open Matrix Module Wielandt
 
 variable {ι : Type*} {D : ℕ}
 
-/-! ### Part 1: Combinatorial strict-growth-to-ceiling -/
-
-/-- **Strict growth below ceiling: lower bound.**
-
-If `a : ℕ → ℕ` is non-decreasing, bounded by `C`, and strictly increasing
-whenever below `C`, then `a k ≥ a 0 + k` for all `k` with `a k < C`.
-Combined with the bound, `a` must reach `C` by step `C - a 0` at latest. -/
-private theorem strict_growth_ge_of_lt
-    {a : ℕ → ℕ} {C : ℕ}
-    (hmono : ∀ n, a n ≤ a (n + 1))
-    (hstrict : ∀ n, a n < C → a n < a (n + 1))
-    (k : ℕ) (hk : a k < C) :
-    a k ≥ a 0 + k := by
-  induction k with
-  | zero => omega
-  | succ n ih =>
-    have han_lt : a n < C := by
-      have := hmono n; omega
-    have := ih han_lt
-    have := hstrict n han_lt
-    omega
-
-/-- **Ceiling reached within `C - a 0` steps.**
-
-A non-decreasing integer sequence bounded by `C` that strictly increases
-below `C` reaches `C` by step `C - a 0`. -/
-theorem strict_growth_reaches_ceiling
-    {a : ℕ → ℕ} {C : ℕ}
-    (hmono : ∀ n, a n ≤ a (n + 1))
-    (hbound : ∀ n, a n ≤ C)
-    (hstrict : ∀ n, a n < C → a n < a (n + 1)) :
-    a (C - a 0) = C := by
-  by_contra hne
-  have hlt : a (C - a 0) < C := lt_of_le_of_ne (hbound _) hne
-  have hge := strict_growth_ge_of_lt hmono hstrict (C - a 0) hlt
-  have := hbound 0
-  omega
-
-/-! ### Part 2: rectSpan reaches ceiling from strict growth -/
+/-! ### The rectSpan reaches ceiling from strict growth -/
 
 /-- **rectSpan at nilpIndex power reaches range under strict growth.**
 
@@ -240,7 +202,7 @@ variable {ι : Type*} {D : ℕ}
 
 /-! ### Part 1: One-letter words -/
 
-/-! ### Part 2: rectSpan right-expansion -/
+/-! ### The rectSpan right-expansion -/
 
 /-- **Right-expansion of rectSpan**: `rectSpan P K (n+1)` is the supremum
 over generators `j` of `map(mulRight(K j))(rectSpan P K n)`.

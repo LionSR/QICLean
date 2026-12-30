@@ -143,4 +143,26 @@ theorem comp_eval_eq_zero_of_earlier_prefix
     · exact ((not_lt_of_ge hvu) (hprefix v ⟨hvlen, hv.2⟩ heq)).elim
   simpa using hrange ⟨1, by ext x; rfl⟩
 
+/-- A multiplier annihilating the earlier heads annihilates every word
+strictly before the common extension, even if its head is also earlier. -/
+theorem comp_eval_eq_zero_of_lt_common_prefix
+    (P : V →ₗ[F] W) {w u v : List ι} {e : ℕ} (hwu : w <+: u)
+    (hfull : Submodule.span F (Set.range A) ^ e = ⊤)
+    (hkill : ∀ z : List ι, z.length = w.length → z < w → P.comp (wordEval A z) = 0)
+    (hprefix : ∀ z ∈ wordsAt {z | IsBasicWord (F := F) A z} (u.length + e),
+      z.take w.length = w → z.take u.length = u)
+    (hlen : v.length = u.length) (hlt : v < u) : P.comp (wordEval A v) = 0 := by
+  have hle := hwu.length_le.trans_eq hlen.symm
+  have ht : v.take w.length ≤ w := by
+    obtain ⟨t, rfl⟩ := hwu
+    exact take_le_of_le_of_length hlen hlt.le
+  rcases ht.lt_or_eq with hlt' | heq
+  · have hlen' : (v.take w.length).length = w.length := by simp [hle]
+    nth_rw 1 [← List.take_append_drop w.length v]
+    rw [postcomp_eval_append, hkill _ hlen' hlt', LinearMap.zero_comp]
+  · apply comp_eval_eq_zero_of_earlier_prefix P hle hfull heq hkill
+    rw [hlen]
+    intro z hz hw
+    rwa [hprefix z hz hw]
+
 end Wielandt

@@ -65,15 +65,39 @@ The notions needed are in the library unless the entry says otherwise.
 
 | Problem | Source | Status |
 |---|---|---|
-| The largest primitivity index of a quantum channel on $D$ levels, and the largest injectivity length of a normal family of $D$-by-$D$ matrices | [Cirac, Garre-Rubio and Pérez-García, Question 2](https://arxiv.org/pdf/1903.09439) and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf) | Open in general. For $D\ge2$ both lie in $[D^2-D+1,D^2-1]$. The lower endpoint is sharp among families whose span contains a rank-one matrix. See the [proof and examples](new-results/exact-word-length.md). |
+| The largest injectivity length of a normal family of $D$-by-$D$ matrices | [Cirac, Garre-Rubio and Pérez-García, Question 3](https://arxiv.org/pdf/1903.09439) and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf) | For $D\ge4$ the maximum lies in $[D^2-D+1,D^2-1]$. See the [proved thresholds](#proved-wielandt-thresholds) and [proof and examples](new-results/exact-word-length.md). |
 | The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open; at least $4$. |
 | Undistillability of every two-qudit Werner state with non-positive partial transpose that is one-copy undistillable, for every $d\ge3$ | arXiv:quant-ph/9910026; arXiv:quant-ph/9910022 | Open. Two-copy undistillability of the whole range was announced in July 2026 (arXiv:2607.21367 and three independent manuscripts). |
-| The optimal bound on the least length at which the words of a normal family of $D\times D$ matrices span $\mathcal{M}_D$ | arXiv:quant-ph/0608197, Appendix A; arXiv:1903.09439 | The bound $D^2+2D-3$ is proved (`Kraus.wordSpan_eq_top_of_shitov_bound`). The optimum is open already for $D=2$, where it lies between $3$ and $5$, and for $D=3$, between $7$ and $12$; see the TNLean file. |
-| The optimal bound on the primitivity index of a primitive channel on $\mathcal{M}_D$ | arXiv:1903.09439 | Open; between $D^2-2D+2$ and $2(D-1)^2$ according to the source. |
 | Whether a positive map that is neither completely positive nor completely copositive can have all its tensor powers positive | A. Müller-Hermes, D. Reeb, M. M. Wolf, arXiv:1502.05630 | Open. |
 | Whether every absolutely PPT state on $\mathbb{C}^3\otimes\mathbb{C}^3$ is absolutely separable | S. Arunachalam, N. Johnston, V. Russo, arXiv:1405.5853 | Open. |
 | The number of mutually unbiased bases in $\mathbb{C}^6$ | G. Zauner, 1999; open problem 13 of the IQOQI Vienna list | "At most three" announced with interval-arithmetic certificates (arXiv:2611.06917). The library has no definition of mutually unbiased bases. |
 | The quantum PCP conjecture | D. Aharonov, I. Arad, T. Vidick, arXiv:1309.7495, Section 1.2 | Open. The library has no complexity classes. |
+
+## Proved Wielandt thresholds
+
+Here primitivity includes irreducibility. The positivity-improving index
+tests all nonzero positive semidefinite inputs. The word-span index tests
+when the products of exactly the given length span the matrix algebra,
+equivalently when the Choi matrix of the power is positive definite.
+
+| Dimension | Optimal universal power for each test | Lean declarations in `Kraus` |
+|---|---|---|
+| 2 | 3 | `forall_wordSpan_eq_top_fin_two_iff` and `forall_isPositivityImproving_pow_fin_two_iff` |
+| 3 | 7 | `forall_wordSpan_eq_top_fin_three_iff` and `forall_isPositivityImproving_pow_fin_three_iff` |
+
+For every $D\ge2$, `Kraus.exists_rank_two_indices` gives a trace-preserving
+example attaining $D^2-D+1$ for both indices. This is the exact maximum
+for primitivity by [`isGreatest_positivityImprovingIndex`](../QICLean/Kraus/Wielandt/ExactLength/StrictPositivity.lean).
+The older bound $2(D-1)^2$ quoted in the survey requires a
+[Schwarz hypothesis](paper-gaps/cgp19_primitivity_schwarz.tex).
+
+For injectivity the universal bound
+`Kraus.wielandtIndex_le_sq_sub_one` gives $D^2-1$. The shorter bound
+$D^2-D+1$ holds if the one-letter span consists of singular matrices,
+contains a singular nonnilpotent matrix, or has dimension at least $D$.
+It also holds whenever the span contains a rank-one matrix. Thus a larger index would require an invertible combination, fewer
+than $D$ independent generators and nilpotence of every singular
+combination. See the [proofs](../QICLean/Kraus/Wielandt/Inequality).
 
 ## Problems suited to a finite certificate
 

@@ -447,16 +447,59 @@ theorem wordSpan_finrank_strict_mono_of_isUnit_of_isNormal
     exact hconst
   omega
 
-private theorem wordSpan_finrank_lt_of_ne_top
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) (hneq : wordSpan K n ≠ ⊤) :
-    Module.finrank ℂ (wordSpan K n) < D ^ 2 := by
-  have hle := wordSpan_finrank_le K n
-  by_contra h
-  have hfin : Module.finrank ℂ (wordSpan K n) = D ^ 2 := by
+/-- **Strict growth below ceiling: lower bound.**
+
+If `a : ℕ → ℕ` is non-decreasing, bounded by `C`, and strictly increasing
+whenever below `C`, then `a k ≥ a 0 + k` for all `k` with `a k < C`.
+Combined with the bound, `a` must reach `C` by step `C - a 0` at latest. -/
+private theorem strict_growth_ge_of_lt
+    {a : ℕ → ℕ} {C : ℕ}
+    (hmono : ∀ n, a n ≤ a (n + 1))
+    (hstrict : ∀ n, a n < C → a n < a (n + 1))
+    (k : ℕ) (hk : a k < C) :
+    a k ≥ a 0 + k := by
+  induction k with
+  | zero => omega
+  | succ n ih =>
+    have han_lt : a n < C := by
+      have := hmono n; omega
+    have := ih han_lt
+    have := hstrict n han_lt
     omega
-  exact hneq (Submodule.eq_top_of_finrank_eq (by
-    rw [hfin]
-    simp [Module.finrank_matrix, Fintype.card_fin, pow_two]))
+
+/-- **Ceiling reached within `C - a 0` steps.**
+
+A non-decreasing integer sequence bounded by `C` that strictly increases
+below `C` reaches `C` by step `C - a 0`. -/
+theorem strict_growth_reaches_ceiling
+    {a : ℕ → ℕ} {C : ℕ}
+    (hmono : ∀ n, a n ≤ a (n + 1))
+    (hbound : ∀ n, a n ≤ C)
+    (hstrict : ∀ n, a n < C → a n < a (n + 1)) :
+    a (C - a 0) = C := by
+  by_contra hne
+  have hlt : a (C - a 0) < C := lt_of_le_of_ne (hbound _) hne
+  have hge := strict_growth_ge_of_lt hmono hstrict (C - a 0) hlt
+  have := hbound 0
+  omega
+
+/-- The remaining number of steps is bounded by the codimension of
+*any* exact word span when the family contains an invertible matrix.
+This allows the initial rapid growth to be used in full. -/
+theorem wordSpan_eq_top_of_isNormal_of_isUnit_at
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (hU : IsUnit (K i₀))
+    (hFull : IsNormal K) (n : ℕ) :
+    wordSpan K (n + (D ^ 2 - Module.finrank ℂ (wordSpan K n))) = ⊤ := by
+  let a (m : ℕ) := Module.finrank ℂ (wordSpan K (n + m))
+  have hmono (m : ℕ) : a m ≤ a (m + 1) :=
+    wordSpan_finrank_mono_of_isUnit K i₀ hU (n + m)
+  have hstrict (m : ℕ) (h : a m < D ^ 2) : a m < a (m + 1) :=
+    wordSpan_finrank_strict_mono_of_isUnit_of_isNormal K i₀ hU hFull (n + m) h
+  have ht := strict_growth_reaches_ceiling hmono (fun m ↦ wordSpan_finrank_le K (n + m)) hstrict
+  apply Submodule.eq_top_of_finrank_eq
+  dsimp [a] at ht
+  rw [ht]
+  simp [Module.finrank_matrix, Fintype.card_fin, pow_two]
 
 /-- **Sharp invertible-case bound**: if one family element is invertible and
 word spans are eventually full, then the exact word span at level
@@ -468,62 +511,7 @@ theorem wordSpan_eq_top_of_isNormal_of_isUnit
     (i₀ : ι) (hU : IsUnit (K i₀))
     (hFull : IsNormal K) :
     wordSpan K (D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1) = ⊤ := by
-  let k : ℕ := D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1
-  change wordSpan K k = ⊤
-  by_contra htop
-  have hkraus_le : Module.finrank ℂ (wordSpan K 1) ≤ D ^ 2 := by
-    simpa only using wordSpan_finrank_le K 1
-  have hk_pos : 1 ≤ k := by
-    dsimp [k]
-    omega
-  have hltk : Module.finrank ℂ (wordSpan K k) < D ^ 2 :=
-    wordSpan_finrank_lt_of_ne_top K k htop
-  have hlt_all : ∀ m : ℕ, m ≤ k → Module.finrank ℂ (wordSpan K m) < D ^ 2 := by
-    intro m hm
-    exact lt_of_le_of_lt (wordSpan_finrank_mono_of_isUnit' K i₀ hU hm) hltk
-  have hlower :
-      ∀ t : ℕ, t ≤ k - 1 →
-        Module.finrank ℂ (wordSpan K 1) + t ≤ Module.finrank ℂ (wordSpan K (t + 1)) := by
-    intro t ht
-    induction t with
-    | zero =>
-        simpa only [Nat.add_zero, Nat.zero_add] using
-          (le_rfl : Module.finrank ℂ (wordSpan K 1) ≤
-            Module.finrank ℂ (wordSpan K 1))
-    | succ t ih =>
-        have htle : t ≤ k - 1 := by omega
-        have ih' := ih htle
-        have hlt_t1 : Module.finrank ℂ (wordSpan K (t + 1)) < D ^ 2 :=
-          hlt_all (t + 1) (by omega)
-        have hstrict : Module.finrank ℂ (wordSpan K (t + 1)) <
-            Module.finrank ℂ (wordSpan K (t + 2)) := by
-          simpa [Nat.add_assoc] using
-            wordSpan_finrank_strict_mono_of_isUnit_of_isNormal
-              K i₀ hU hFull (t + 1) hlt_t1
-        have hsucc : Module.finrank ℂ (wordSpan K (t + 1)) + 1 ≤
-            Module.finrank ℂ (wordSpan K (t + 2)) := by
-          simpa [Nat.add_assoc] using Nat.succ_le_of_lt hstrict
-        calc
-          Module.finrank ℂ (wordSpan K 1) + (t + 1) =
-              (Module.finrank ℂ (wordSpan K 1) + t) + 1 := by omega
-          _ ≤ Module.finrank ℂ (wordSpan K (t + 1)) + 1 :=
-            Nat.add_le_add_right ih' 1
-          _ ≤ Module.finrank ℂ (wordSpan K (t + 2)) := hsucc
-  have hlast := hlower (k - 1) (le_rfl)
-  have hk_eq : (k - 1) + 1 = k := by
-    omega
-  rw [hk_eq] at hlast
-  have hbound : D ^ 2 ≤ Module.finrank ℂ (wordSpan K k) := by
-    have hkcalc : Module.finrank ℂ (wordSpan K 1) + (k - 1) = D ^ 2 := by
-      dsimp [k]
-      omega
-    omega
-  have hle : Module.finrank ℂ (wordSpan K k) ≤ D ^ 2 :=
-    wordSpan_finrank_le K k
-  have hfin : Module.finrank ℂ (wordSpan K k) = D ^ 2 := by
-    omega
-  exact htop (Submodule.eq_top_of_finrank_eq (by
-    rw [hfin]
-    simp [Module.finrank_matrix, Fintype.card_fin, pow_two]))
+  rw [Nat.add_comm]
+  exact wordSpan_eq_top_of_isNormal_of_isUnit_at K i₀ hU hFull 1
 
 end Kraus

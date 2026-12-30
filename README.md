@@ -60,7 +60,7 @@ import QICLean
 
 - **Operator inequalities:** the Kadison–Schwarz inequality (`kadison_schwarz`), multiplicative domains, conditional expectations, operator convexity, operator Jensen's inequality, matrix means, and Lieb concavity.
 - **Quantum Perron–Frobenius theory and asymptotics:** irreducibility, primitivity, strictly positive stationary states (`exists_posDef_traceAdjoint_stationaryState`), peripheral spectra, fixed-point algebras, and asymptotic channel decompositions.
-- **Quantum Wielandt theory** gives a $D^2-1$ bound for normal families and a sharp $D^2-D+1$ bound when the span contains a rank-one matrix. A [shift and coherent reset](docs/new-results/exact-word-length.md) attains the latter for both injectivity and strict positivity.
+- **Quantum Wielandt theory** gives a $D^2-1$ bound for normal families and a sharp $D^2-D+1$ bound when the span contains a rank-one matrix. A [shift and coherent reset](docs/new-results/exact-word-length.md) attains the latter for both injectivity and strict positivity. This length is the maximum for strict positivity in every dimension $D\ge2$, and for injectivity on [qubits](QICLean/Kraus/Wielandt/Inequality/QubitChannel.lean) and [qutrits](QICLean/Kraus/Wielandt/Inequality/Qutrit.lean).
 
 ```lean
 theorem Kraus.wielandtIndex_le_sq_sub_one
