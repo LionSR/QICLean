@@ -1,0 +1,27 @@
+QICLean.Kraus.Wielandt.ExactLength.Balanced 2
+QICLean.Kraus.Wielandt.ExactLength.Commutator 4
+QICLean.Kraus.Wielandt.ExactLength.Compression 11
+QICLean.Kraus.Wielandt.ExactLength.Cycle 22
+QICLean.Kraus.Wielandt.ExactLength.Cyclic 29
+QICLean.Kraus.Wielandt.ExactLength.Heads 23
+QICLean.Kraus.Wielandt.ExactLength.Intertwiners 7
+QICLean.Kraus.Wielandt.ExactLength.Kraus 11
+QICLean.Kraus.Wielandt.ExactLength.Matrix 10
+QICLean.Kraus.Wielandt.ExactLength.Normalizer 4
+QICLean.Kraus.Wielandt.ExactLength.PencilTraces 11
+QICLean.Kraus.Wielandt.ExactLength.Populations 59
+QICLean.Kraus.Wielandt.ExactLength.ProjectivePowers 7
+QICLean.Kraus.Wielandt.ExactLength.RankOne 30
+QICLean.Kraus.Wielandt.ExactLength.Restriction 4
+QICLean.Kraus.Wielandt.ExactLength.Return 24
+QICLean.Kraus.Wielandt.ExactLength.Rotation 12
+QICLean.Kraus.Wielandt.ExactLength.Sharp 6
+QICLean.Kraus.Wielandt.ExactLength.ShiftReset 75
+QICLean.Kraus.Wielandt.ExactLength.Singular 15
+QICLean.Kraus.Wielandt.ExactLength.StrictPositivity 18
+QICLean.Kraus.Wielandt.ExactLength.Support 10
+QICLean.Algebra.Module.PencilKernel 6
+QICLean.Algebra.Module.CommutatorRank 12
+66 direct independent dependencies
+410 declarations, 399 new, 399 safe total
+PASS 24 modules / 399 declarations / zero new axioms

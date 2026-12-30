@@ -1,0 +1,10 @@
+n= 2  first full span=  3  previous rank=  3  all populations=  2  delay=1
+  step 1  scaled output=((2, 0), (0, 0))  scaled adjoint output=((0, 0), (0, 2))
+  step 2  scaled output=((2, -2), (-2, 2))  scaled adjoint output=((2, 0), (0, 0))
+  step 3  scaled output=((6, -2), (-2, 2))  scaled adjoint output=((2, 0), (0, 4))
+n= 3  first full span=  7  previous rank=  8  all populations=  5  delay=2
+n= 4  first full span= 13  previous rank= 15  all populations= 10  delay=3
+n= 5  first full span= 21  previous rank= 24  all populations= 17  delay=4
+n= 6  first full span= 31  previous rank= 35  all populations= 26  delay=5
+n= 7  first full span= 43  previous rank= 48  all populations= 37  delay=6
+n= 8  first full span= 57  previous rank= 63  all populations= 50  delay=7

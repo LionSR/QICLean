@@ -30,16 +30,18 @@ open Module LinearMap
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V] [Module.Finite F V]
   {S : Submodule F (End F V)} {N k : ℕ}
 
-/-- Count dimensions in the range of the Sylvester operator `X ↦ B X - X A`.
-If the translates by the two letters never agree, the span fills in at most
-one step more than the rank of this operator. -/
-theorem pow_eq_top_of_sylvester {A B : End F V} (hA : A ∈ S) (hu : IsUnit A) (hB : B ∈ S)
-    (hmove : ∀ j : ℕ, 0 < j → j ≤ k → S ^ j ≠ ⊤ →
+/-- Start the Sylvester count at an arbitrary positive length. Each subsequent
+step increases the dimension by at least one unless the translates agree. -/
+theorem finrank_inter_add_le_sylvester {A B : End F V}
+    (hA : A ∈ S) (hu : IsUnit A) (hB : B ∈ S)
+    (hmove : ∀ j : ℕ, 0 < j → j ≤ k →
       ¬ ∀ X ∈ S ^ j, B * X ∈ (S ^ j).map (mulRight F A))
-    (hk : finrank F (range (mulLeft F B - mulRight F A)) < k) : S ^ k = ⊤ := by
+    {i : ℕ} (hi : i ≤ k) :
+    finrank F ↥(S ^ (i + 1) ⊓ range (mulLeft F B - mulRight F A)) + k ≤
+      finrank F (range (mulLeft F B - mulRight F A)) + i := by
   let D := range (mulLeft F B - mulRight F A)
   let C (j : ℕ) := S ^ j ⊓ D
-  have hinc (j : ℕ) (hj : 0 < j) (hj' : j ≤ k) (hne : S ^ j ≠ ⊤) :
+  have hinc (j : ℕ) (hj : 0 < j) (hj' : j ≤ k) :
       finrank F (C j) < finrank F (C (j + 1)) := by
     have hi : Function.Injective (mulRight F A) := (IsUnit.isUnit_iff_mulRight_bijective.mp hu).1
     have hdim : finrank F ((C j).map (mulRight F A)) = finrank F (C j) := by
@@ -53,7 +55,7 @@ theorem pow_eq_top_of_sylvester {A B : End F V} (hA : A ∈ S) (hu : IsUnit A) (
       change B * (Y * A) - Y * A * A = (B * Y - Y * A) * A
       rw [sub_mul, mul_assoc B]
     · intro he
-      apply hmove j hj hj' hne
+      apply hmove j hj hj'
       intro X hX
       have hmem : B * X - X * A ∈ C (j + 1) := by
         refine ⟨Submodule.sub_mem _ ?_ ?_, X, rfl⟩
@@ -64,15 +66,30 @@ theorem pow_eq_top_of_sylvester {A B : End F V} (hA : A ∈ S) (hu : IsUnit A) (
       obtain ⟨Y, hY, hYX⟩ := he.ge hmem
       refine ⟨Y + X, Submodule.add_mem _ hY.1 hX, ?_⟩
       rw [map_add, hYX, mulRight_apply, sub_add_cancel]
+  have hdim (r : ℕ) (hr : r ≤ k) (hri : i ≤ r) :
+      finrank F (C (i + 1)) + r ≤ finrank F (C (r + 1)) + i := by
+    induction r with
+    | zero => rw [show i = 0 by omega]
+    | succ r ih =>
+      rcases eq_or_lt_of_le hri with he | hl
+      · rw [he]
+      have h := hinc (r + 1) (Nat.succ_pos _) hr
+      have h' := ih (by omega) (by omega)
+      omega
+  exact (hdim k le_rfl hi).trans (Nat.add_le_add_right (Submodule.finrank_mono inf_le_right) _)
+
+/-- Count dimensions in the range of the Sylvester operator `X ↦ B X - X A`.
+If the translates by the two letters never agree, the span fills in at most
+one step more than the rank of this operator. -/
+theorem pow_eq_top_of_sylvester {A B : End F V} (hA : A ∈ S) (hu : IsUnit A) (hB : B ∈ S)
+    (hmove : ∀ j : ℕ, 0 < j → j ≤ k → S ^ j ≠ ⊤ →
+      ¬ ∀ X ∈ S ^ j, B * X ∈ (S ^ j).map (mulRight F A))
+    (hk : finrank F (range (mulLeft F B - mulRight F A)) < k) : S ^ k = ⊤ := by
   by_contra hbad
-  have hdim (j : ℕ) (hj : j ≤ k) : j ≤ finrank F (C (j + 1)) := by
-    induction j with
-    | zero => exact Nat.zero_le _
-    | succ j ih =>
-      have hm : S ^ (j + 1) ≠ ⊤ :=
-        fun h ↦ hbad (submodule_pow_eq_top_of_le (Nat.succ_pos j) h hj)
-      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih (by omega)) (hinc _ (Nat.succ_pos _) hj hm))
-  exact (Nat.not_le_of_gt hk) ((hdim k le_rfl).trans (Submodule.finrank_mono inf_le_right))
+  have h (j : ℕ) (hj : 0 < j) (hj' : j ≤ k) :=
+    hmove j hj hj' (fun he ↦ hbad (submodule_pow_eq_top_of_le hj he hj'))
+  have hb := finrank_inter_add_le_sylvester hA hu hB h (Nat.zero_le _)
+  omega
 
 /-- If conjugation by a fixed invertible letter moves every proper positive power,
 the first full power is at most one more than the rank of its commutator map. -/

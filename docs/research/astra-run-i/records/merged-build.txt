@@ -1,0 +1,6 @@
+✔ [14703/14729] Built QICLean.Kraus.Wielandt.ExactLength.Commutator (1.1s)
+✔ [14711/14729] Built QICLean.Kraus.Wielandt.ExactLength.Intertwiners (998ms)
+✔ [14713/14729] Built QICLean.Kraus.Wielandt.ExactLength.Normalizer (1.3s)
+✔ [14715/14729] Built QICLean.Kraus.Wielandt.ExactLength.Compression (1.8s)
+✔ [14717/14729] Built QICLean.Kraus.Wielandt.ExactLength.ProjectivePowers (5.7s)
+Build completed successfully (14729 jobs).

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Kraus.Wielandt.ExactLength.Compression
 public import QICLean.Kraus.Wielandt.ExactLength.Normalizer
+public import QICLean.Kraus.Wielandt.ExactLength.Conjugation
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -62,6 +63,18 @@ private theorem isClosed_missing (W : Submodule ℂ (End ℂ V)) :
   obtain ⟨w, hw⟩ := ((End.isUnit_iff _).mp he).2 y
   exact ⟨(R w).val, (R w).property, hw⟩
 
+private theorem commute_limit_of_powers {A B : End ℂ V} {a : ℕ → ℂ} {r : ℕ → ℕ}
+    {P : V →L[ℂ] V} (hc : Commute B A)
+    (ht : Tendsto (fun i ↦ a i • toContinuousLinearMap (B ^ r i)) atTop (𝓝 P)) :
+    Commute P.toLinearMap A := by
+  have he : P * toContinuousLinearMap A = toContinuousLinearMap A * P := by
+    apply tendsto_nhds_unique (ht.mul tendsto_const_nhds)
+    refine (tendsto_const_nhds.mul ht).congr' (Eventually.of_forall fun i ↦ ?_)
+    apply ContinuousLinearMap.coe_injective
+    simp only [ContinuousLinearMap.toLinearMap_mul, ContinuousLinearMap.toLinearMap_smul,
+      coe_toContinuousLinearMap, smul_mul_assoc, mul_smul_comm, (hc.pow_left (r i)).eq]
+  exact congrArg ContinuousLinearMap.toLinearMap he
+
 private theorem limit_of_normalizing_powers {A B : End ℂ V} {a : ℕ → ℂ} {r : ℕ → ℕ}
     {P : V →L[ℂ] V} (hc : Commute B A)
     (hs : ∀ z : V, (¬ ∀ y : V, ∃ T ∈ W, T z = y) → ¬ ∀ y : V, ∃ T ∈ W, T (B z) = y)
@@ -69,13 +82,7 @@ private theorem limit_of_normalizing_powers {A B : End ℂ V} {a : ℕ → ℂ} 
     Commute P.toLinearMap A ∧
     ∀ z : V, (¬ ∀ y : V, ∃ T ∈ W, T z = y) → ¬ ∀ y : V, ∃ T ∈ W, T (P z) = y := by
   constructor
-  · have he : P * toContinuousLinearMap A = toContinuousLinearMap A * P := by
-      apply tendsto_nhds_unique (ht.mul tendsto_const_nhds)
-      refine (tendsto_const_nhds.mul ht).congr' (Eventually.of_forall fun i ↦ ?_)
-      apply ContinuousLinearMap.coe_injective
-      simp only [ContinuousLinearMap.toLinearMap_mul, ContinuousLinearMap.toLinearMap_smul,
-        coe_toContinuousLinearMap, smul_mul_assoc, mul_smul_comm, (hc.pow_left (r i)).eq]
-    exact congrArg ContinuousLinearMap.toLinearMap he
+  · exact commute_limit_of_powers hc ht
   · intro z hz
     have hp (t : ℕ) : ¬ ∀ y : V, ∃ T ∈ W, T ((B ^ t) z) = y := by
       induction t with
@@ -177,5 +184,53 @@ theorem exists_cond_bound_of_missing {A : (End ℂ V)ˣ} (hA : A.val ∈ S)
     (show P.toLinearMap.comp Q.toLinearMap = 0 from hpq))
   have hd := P.toLinearMap.finrank_range_add_finrank_ker
   omega
+
+private theorem limit_conjugation {A : (End ℂ V)ˣ} {a b : ℕ → ℂ} {r : ℕ → ℕ}
+    {P Q : V →L[ℂ] V} (hn : ConjInvariant W A)
+    (ht : Tendsto (fun i ↦ a i • toContinuousLinearMap (A.val ^ r i)) atTop (𝓝 P))
+    (ht' : Tendsto (fun i ↦ b i • toContinuousLinearMap ((A⁻¹).val ^ r i)) atTop (𝓝 Q))
+    (T : End ℂ V) (hT : T ∈ W) : P.toLinearMap * T * Q.toLinearMap ∈ W := by
+  have hp (m : ℕ) : ConjInvariant W (A ^ m) := by
+    induction m with
+    | zero => rw [pow_zero]; exact fun T ↦ by simp
+    | succ m ih => rw [pow_succ]; exact ih.mul hn
+  let E : Submodule ℂ (V →L[ℂ] V) := W.map toContinuousLinearMap.toLinearMap
+  have hm : P * toContinuousLinearMap T * Q ∈ E := by
+    apply E.isClosed_of_finiteDimensional.mem_of_tendsto
+      ((ht.mul (tendsto_const_nhds (x := toContinuousLinearMap T))).mul ht')
+    refine Eventually.of_forall fun i ↦ ?_
+    have he := (hp (r i) T).mpr hT
+    rw [← inv_pow, Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val] at he
+    refine ⟨_, W.smul_mem (b i) (W.smul_mem (a i) he), ?_⟩
+    apply ContinuousLinearMap.coe_injective
+    simp only [LinearEquiv.coe_toLinearMap, coe_toContinuousLinearMap,
+      ContinuousLinearMap.toLinearMap_mul, ContinuousLinearMap.toLinearMap_smul, mul_smul_comm,
+      smul_mul_assoc]
+  obtain ⟨X, hX, he⟩ := hm
+  have hx : X = P.toLinearMap * T * Q.toLinearMap :=
+    congrArg ContinuousLinearMap.toLinearMap he
+  rwa [← hx]
+
+/-- Unbounded condition numbers produce two opposite limiting maps. The
+smaller map has at most half rank and conjugation becomes a two-sided
+compression of any invariant subspace. -/
+theorem exists_opposite_compression {A : (End ℂ V)ˣ} (hn : ConjInvariant W A)
+    (h : ¬ ∃ M : ℝ, ∀ t : ℕ, ‖toContinuousLinearMap (A.val ^ t)‖ *
+      ‖toContinuousLinearMap ((A⁻¹).val ^ t)‖ ≤ M) :
+    ∃ P Q : End ℂ V, P ≠ 0 ∧ Q ≠ 0 ∧ Commute P A.val ∧ Commute Q A.val ∧
+      2 * finrank ℂ (range P) ≤ finrank ℂ V ∧ finrank ℂ (range P) ≤ finrank ℂ (range Q) ∧
+      ∀ T ∈ W, P * T * Q ∈ W := by
+  obtain ⟨P, Q, hp, hq, hpq, a, b, r, ht, ht'⟩ := normalized_pair h
+  have hc := commute_limit_of_powers (Commute.refl _) ht
+  have hcomm : Commute (A⁻¹).val A.val := by
+    rw [Commute, SemiconjBy, Units.inv_mul, Units.mul_inv]
+  have hd := commute_limit_of_powers hcomm ht'
+  have hr := Submodule.finrank_mono (range_le_ker_iff.mpr
+    (show P.toLinearMap.comp Q.toLinearMap = 0 from hpq))
+  have hdim := P.toLinearMap.finrank_range_add_finrank_ker
+  rcases le_total (finrank ℂ (range P.toLinearMap)) (finrank ℂ (range Q.toLinearMap)) with l | l
+  · exact ⟨_, _, hp, hq, hc, hd, by omega, l, limit_conjugation hn ht ht'⟩
+  exact ⟨_, _, hq, hp, hd, hc, by omega, l,
+    limit_conjugation (b := a) hn.inv ht' (by simpa using ht)⟩
 
 end Wielandt

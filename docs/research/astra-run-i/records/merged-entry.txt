@@ -1,0 +1,110 @@
+'Wielandt.trace_pow_bound_of_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_eq_top_of_sylvester' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_eq_top_of_not_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_eq_top_of_algebra_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.exists_spreading_compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_eq_top_of_head_transitions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.wordSpan_eq_top_of_sq_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_eq_top_of_cycle_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.headMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.IsPersistentPrefix.headMap_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.sum_finrank_headMap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.HeadStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.HeadStep.exists_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.HeadStep.rowTransition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.PersistentHead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.exists_head_transitions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.exists_cyclic_basis_of_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.exists_pow_translate_of_charpoly_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.wordSpan_eq_top_of_isNormal_of_sq_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.wielandtIndex_le_sq_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.wordSpan_eq_top_of_isNormal_of_singular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.wielandtIndex_le_of_singular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.wordSpan_eq_top_of_isNormal_of_rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.wielandtIndex_le_of_rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.wielandtIndex_le_of_algebra_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.wielandtIndex_le_of_pvm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.choiMatrix_mapLM_pow_posDef_iff_primitive_of_sq_sub_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Wielandt.endSubmodule_pow_eq_top_of_sq_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.matrixSubmodule_pow_eq_top_of_sq_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.matrixSubmodule_pow_eq_top_of_singular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.matrixSubmodule_pow_eq_top_of_rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.matrixSubmodule_pow_eq_top_of_algebra_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.matrixSpan_pow_eq_top_of_sq_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.exists_long_normalized_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.missing_apply_iff_of_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.infinite_charpoly_fiber_of_trace_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.populationMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.populationMatrix_mem_colStochastic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.diag_mapLM_pow_eq_stochasticFamily_of_row_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_diag_mapLM_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_stochastic_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_population_delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.exists_cond_bound_of_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_eq_top_of_rank_one_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.endSubmodule_pow_eq_top_of_rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_restrict_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.lt_finrank_mul_of_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.RowTransition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.RowTransition.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.RowTransition.finrank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.RowTransition.map_eq_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.RowTransition.min_le_finrank_map_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.RowTransition.map_pow_eq_range_of_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.RowTransition.map_pow_eq_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.finrank_pow_lt_of_isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_eq_top_of_isUnit_of_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.finrank_or_growth_of_rotation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.exists_pow_apply_eq_of_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_isTP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_has_rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_mem_return_times' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_wordSpan_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_isNormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_return_times_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_vectorSpreadSpan_ne_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_wielandtIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.wordSpan_eq_top_of_first_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.endSubmodule_pow_eq_top_of_singular_letter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.endSubmodule_pow_eq_top_of_singular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IsPositivityImproving.traceAdjointMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'isPositivityImproving_traceAdjointMap_pow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.vectorSpreadSpan_eq_top_of_sq_sub_dim_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.isPositivityImproving_pow_of_sq_sub_dim_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_isPositivityImproving_pow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.shiftReset_positivityImprovingIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kraus.exists_qubit_unital_schwarz_index_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IsChannel.positivityImprovingIndex_le_sq_sub_dim_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'isGreatest_positivityImprovingIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.not_smul_le_of_pow_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.pow_smul_eq_top_of_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wielandt.RowTransition.pow_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearMap.finrank_ker_le_of_surjective_intertwiner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearMap.finrank_le_ker_commutator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearMap.finrank_range_commutator_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LinearMap.mapsTo_ker_range_of_maximal_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+IsChannel.positivityImprovingIndex_le_sq_sub_dim_add_one {D : ℕ} [NeZero D]
+  {E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hE : IsChannel E) (h : ∃ n, IsPositivityImproving (E ^ n)) :
+  positivityImprovingIndex E ≤ D ^ 2 - D + 1
+isGreatest_positivityImprovingIndex {D : ℕ} (hD : 2 ≤ D) :
+  IsGreatest {q | ∃ E, IsChannel E ∧ (∃ n, IsPositivityImproving (E ^ n)) ∧ positivityImprovingIndex E = q}
+    (D ^ 2 - D + 1)
+Wielandt.exists_pow_apply_eq_of_sharp.{u_1} {V : Type u_1} [NormedAddCommGroup V] [NormedSpace ℂ V]
+  [FiniteDimensional ℂ V] {N k : ℕ} {x : V} (S : Submodule ℂ (Module.End ℂ V)) (hN : 0 < N) (hfull : S ^ N = ⊤)
+  (hk : Module.finrank ℂ V ^ 2 - Module.finrank ℂ V + 1 ≤ k) (hx : x ≠ 0) (y : V) : ∃ T ∈ S ^ k, T x = y
+Kraus.wielandtIndex_le_of_pvm {D m : ℕ} (P : PVM D m) (A : Matrix (Fin D) (Fin D) ℂ) (hA : IsUnit A)
+  (hK : Kraus.IsNormal fun i => P.ops i * A) : (Kraus.wielandtIndex fun i => P.ops i * A) ≤ D ^ 2 - D + 1
+Kraus.choiMatrix_mapLM_pow_posDef_iff_primitive_of_sq_sub_one.{u_1} {ι : Type u_1} {D k : ℕ} [Fintype ι] [NeZero D]
+  (K : ι → Matrix (Fin D) (Fin D) ℂ) (hTP : Kraus.IsTP K) (hk : D ^ 2 - 1 ≤ k) :
+  (ChoiRectangular.choiMatrix (Kraus.mapLM K ^ k)).PosDef ↔
+    IsIrreducibleMap (Kraus.mapLM K) ∧ IsPrimitive (Kraus.mapLM K)
+Kraus.exists_qubit_unital_schwarz_index_three :
+  ∃ E,
+    E 1 = 1 ∧
+      IsCPMap E ∧
+        IsSchwarzMap E ∧
+          Is2PositiveMap E ∧
+            IsPositivityImproving (E ^ 3) ∧ ¬IsPositivityImproving (E ^ 2) ∧ positivityImprovingIndex E = 3

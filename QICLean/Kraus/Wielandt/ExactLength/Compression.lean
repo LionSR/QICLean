@@ -158,4 +158,36 @@ theorem exists_spreading_compression [IsAlgClosed F]
         ⟨mem_range_self _ _, hzero⟩ (hmiss Y hY)))
   exact (not_lt_of_ge hupp) (finrank_postcomp_pow_lower hA hu hc hp hN hfull hl)
 
+/-- If the row space of `P` returns in one step and has dimension at least two,
+some nonzero `P X` at length `n` has image inside a proper invariant subspace
+of the image of `P`. -/
+theorem exists_compressed_word [IsAlgClosed F]
+    (hA : A ∈ S) (hu : IsUnit A) (hc : Commute P A) (hp : P ≠ 0)
+    (hN : 0 < N) (hfull : S ^ N = ⊤)
+    (hd : finrank F V + 1 ≤ finrank F V * finrank F (range P)) :
+    ∃ U : Submodule F V, U < range P ∧ (∀ z ∈ U, A z ∈ U) ∧
+      ∃ X ∈ S ^ finrank F V, P * X ≠ 0 ∧ range (P * X) ≤ U := by
+  have hinv : ∀ z ∈ range P, A z ∈ range P := by
+    rintro _ ⟨w, rfl⟩
+    exact ⟨A w, LinearMap.congr_fun hc.eq w⟩
+  obtain ⟨f, hf, hf'⟩ := exists_functional_of_invariant (mt range_eq_bot.mp hp) hinv
+  refine ⟨_, hf, hf', ?_⟩
+  let H := (S ^ finrank F V).map (postcomp V P)
+  let L := (postcomp V f).domRestrict H
+  by_contra! h
+  have hi : Function.Injective L := by
+    apply LinearMap.ker_eq_bot.mp
+    apply LinearMap.ker_eq_bot'.mpr
+    rintro ⟨_, X, hX, rfl⟩ he
+    apply Subtype.ext
+    change P * X = 0
+    by_contra hn
+    apply h X hX hn
+    apply le_inf
+    · exact range_comp_le_range X P
+    exact range_le_ker_iff.mpr he
+  have hd' := finrank_le_finrank_of_injective hi
+  rw [finrank_linearMap, finrank_self, mul_one] at hd'
+  exact (not_lt_of_ge hd') (finrank_postcomp_pow_lower hA hu hc hp hN hfull hd)
+
 end Wielandt
