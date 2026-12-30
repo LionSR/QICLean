@@ -1,0 +1,86 @@
+\section{Smooth synthesis of an ordered product}
+
+\begin{theorem}[Two spectral values]
+    \label{thm:dynamics_quadratic_exp}
+    \lean{NormedSpace.exp_smul_mul_of_mul_eq_smul, NormedSpace.exp_smul_of_quadratic,
+        NormedSpace.exp_smul_of_quadratic_double, NormedSpace.exp_smul_of_idempotent,
+        NormedSpace.exp_smul_of_sq_eq_one}
+    \leanok
+    In a real or complex Banach algebra let $(X-a1)(X-b1)=0$.
+    Then
+    \[
+      e^{zX}=e^{zb}1+f_z[a,b](X-b1),\qquad
+      f_z[a,b]=
+        \begin{cases}
+          (e^{za}-e^{zb})/(a-b)&a\ne b,\\
+          ze^{zb}&a=b.
+        \end{cases}
+    \]
+    In particular $e^{zP}=1+(e^z-1)P$ for $P^2=P$ and
+    $e^{zS}=\cosh(z)1+\sinh(z)S$ for $S^2=1$.
+\end{theorem}
+\begin{proof}\leanok
+    If $XY=cY$, the exponential series gives $e^{zX}Y=e^{zc}Y$.
+    For distinct roots apply this with $Y=X-b1$ and $Y=X-a1$
+    and subtract. At a repeated root the exponential series of
+    $z(X-a1)$ terminates after the linear term.
+\end{proof}
+
+\begin{definition}[Unit pulse]
+    \label{def:dynamics_pulse}
+    \lean{Real.IsUnitPulse}
+    \leanok
+    A pulse of peak at most $K$ has smooth speed $0\le v\le K$,
+    zero outside $(0,1)$, and primitive $u$ equal to $0$ before
+    the slot and $1$ afterwards.
+\end{definition}
+
+\begin{lemma}[Arbitrarily small overhead]
+    \label{lem:dynamics_pulse}
+    \lean{Real.exists_isUnitPulse}
+    \leanok
+    \uses{def:dynamics_pulse}
+    There is a unit pulse for every $K>1$.
+\end{lemma}
+\begin{proof}\leanok
+    Take $\delta=(1-K^{-1})/2$. Multiply a smooth step rising
+    over $[0,\delta]$ by its reflection about $1/2$. The product
+    stays between zero and one and has area at least $1-2\delta$.
+    Normalize the area to one and integrate from zero.
+\end{proof}
+
+\begin{definition}[Schedule for a word]
+    \label{def:dynamics_word_schedule}
+    \lean{NormedSpace.IsWordSchedule}
+    \leanok
+    For a word $i_1\ldots i_N$, take smooth nonnegative controls
+    $\beta_i$ vanishing outside $(0,1)$, at most one active at any time,
+    with integral equal to the multiplicity of $i$ and
+    $\sum_i\beta_i(s)\le M$. They must implement the word for
+    every assignment $i\mapsto A_i$ in the given Banach algebra,
+    \[
+      U(0)=1,\qquad
+      U'(s)=\Big(\sum_i\beta_i(s)A_i\Big)U(s),\qquad
+      U(1)=e^{A_{i_1}}\cdots e^{A_{i_N}} .
+    \]
+\end{definition}
+
+\begin{theorem}[Sharp peak for smooth gates]
+    \label{thm:dynamics_word_schedule}
+    \lean{NormedSpace.exists_word_schedule, NormedSpace.exists_word_schedule_iff}
+    \leanok
+    \uses{def:dynamics_word_schedule}
+    For $N>0$ a schedule exists exactly when $M>N$.
+    The empty word admits zero controls.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dynamics_pulse}
+    The sum of the controls has integral $N$ and vanishes at zero,
+    forcing a strictly larger peak if $N>0$.
+    Run a unit pulse of peak at most $M/N$ in each slot, in reverse
+    word order, then compress time by $N$. When a new exponential
+    starts multiplying on the left, all earlier factors have finished.
+    Differentiating the product proves the equation even at slot
+    boundaries, where all controls vanish. Setting some $A_i$ to zero
+    implements deletion with the same controls.
+\end{proof}

@@ -180,8 +180,8 @@ from optimizing the relative entropy of a tilted two-point distribution.
     information is $B(p,w)$. For the Hamiltonian $1-2P$ take $w=2\beta$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:gm_flat}
-    Spectral calculus gives $e^{wP}=1+(e^w-1)P$, of trace $d Z(p,w)$.
+    \uses{thm:gm_flat, thm:dynamics_quadratic_exp}
+    The quadratic identity gives $e^{wP}=1+(e^w-1)P$, of trace $d Z(p,w)$.
     Compute the expectation of $P$ and substitute in the Gibbs
     entropy formula. The regional expectations of the normalized
     exponential are $1/d$ times the identity. A scalar energy shift

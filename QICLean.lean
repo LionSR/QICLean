@@ -267,6 +267,7 @@ public import QICLean.Analysis.Calculus.SinhRatioDensity
 public import QICLean.Analysis.Calculus.SinhRatioFourier
 public import QICLean.Analysis.Calculus.SinhRatioShift
 public import QICLean.Analysis.Calculus.SpectralCornerRamp
+public import QICLean.Analysis.Calculus.UnitPulse
 public import QICLean.Analysis.Calculus.Volterra
 public import QICLean.Analysis.Calculus.VolterraComparison
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
@@ -330,6 +331,8 @@ public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.Analysis.Exponential.ProductFormulaGrowth
 public import QICLean.Analysis.Exponential.ProjectedEvolution
 public import QICLean.Analysis.Exponential.ProjectionCompression
+public import QICLean.Analysis.Exponential.PulseSequence
+public import QICLean.Analysis.Exponential.Quadratic
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.RelativeExponential

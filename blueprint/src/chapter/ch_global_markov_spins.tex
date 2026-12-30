@@ -68,10 +68,10 @@ $d$ is the full Hilbert space dimension.
     $f(t)=t\tanh t-\log\cosh t$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:gm_spin_pair, def:gm_gibbs_and_med}
+    \uses{def:gm_spin_pair, def:gm_gibbs_and_med, thm:dynamics_quadratic_exp}
     The mixed terms in $H^2$ cancel, and the trace preserves both
-    conditional means. Functional calculus reduces the exponential
-    to interpolation on $\{-1,1\}$. Taking traces gives
+    conditional means. The quadratic identity gives the exponential
+    by interpolation on $\{-1,1\}$. Taking traces gives
     $\Tr(\sigma_K K)=-\tanh\beta$, hence the stated entropy.
 \end{proof}
 
