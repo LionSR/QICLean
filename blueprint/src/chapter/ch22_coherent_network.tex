@@ -1,0 +1,335 @@
+\section{Coherent routing with a common multiplier}
+\label{sec:coherent_network}
+
+A nonzero contraction can certify a stochastic protocol.
+A deterministic protocol must also control all the other outcomes.
+In this section a register can be passed around a closed walk, with
+a coherent choice of the places at which it is exchanged for a fresh
+input. The local measurement at the end of the walk has the same
+outcome probabilities for all these choices.
+
+\begin{lemma}[Paths for the multiplier]
+    \label{lem:coherent_strands}
+    \lean{DimensionFlow.Strand, DimensionFlow.Strand.demand_sum,
+        DimensionFlow.Strands, DimensionFlow.UnitFlow.strands,
+        DimensionFlow.UnitFlow.strands_single, DimensionFlow.Strands.owner,
+        DimensionFlow.Strands.mem_owner, DimensionFlow.Strands.owner_eq,
+        DimensionFlow.Strands.subset}
+    \uses{lem:dimension_multiplier}
+    \leanok
+    A minimum-support unit flow of value $c$ from $s$ to $t$ is the
+    disjoint union of $c$ directed trails from $s$ to $t$.
+    Every active edge belongs to exactly one trail.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Walk from $s$ and remove each edge traversed. Until the current
+    vertex is $t$, it has positive remaining excess and therefore
+    has an available exit. This process must terminate. Subtract
+    the demand of the trail and repeat. Minimality excludes any
+    remaining circulation.
+\end{proof}
+
+\begin{lemma}[Closing a multiplicative circulation]
+    \label{lem:coherent_circulation}
+    \lean{DimensionFlow.Circulation.Wires, DimensionFlow.Circulation.Family,
+        DimensionFlow.Circulation.Family.mul,
+        DimensionFlow.Circulation.Family.prod,
+        DimensionFlow.Circulation.Family.single,
+        DimensionFlow.Circulation.Family.close,
+        DimensionFlow.Balanced.circulation}
+    \uses{lem:dimension_multiplier}
+    \leanok
+    Suppose that directed registers have equal incoming and outgoing
+    products of dimensions at each vertex. Label them in a commutative
+    monoid, multiplicatively under splitting a register. Suppose
+    prime-dimensional wires can be joined end to end, multiplying
+    their labels. Then the product of all labels can be obtained by
+    multiplying labels of closed walks of prime-dimensional wires.
+    For a two-terminal flow of constant dimension $m$, adjoining a
+    return register of dimension $m$ gives such a circulation.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Split into primes. Take a wire with prime dimension $p$.
+    If its two endpoints coincide, remove the wire and apply induction.
+    Otherwise the product of dimensions leaving its receiving vertex
+    is divisible by $p$. Select a wire of dimension $p$ in that product.
+    Join the two wires. This removes one wire while preserving the
+    balance and the product of labels. Apply induction.
+\end{proof}
+
+\begin{lemma}[Bell measurements with uniform overlap]
+    \label{lem:coherent_flat}
+    \lean{QuantumInfo.Repeater.FlatBell, QuantumInfo.Repeater.FlatBell.reindex,
+        QuantumInfo.Repeater.FlatBell.exists_prime,
+        QuantumInfo.Repeater.FlatBell.measure,
+        QuantumInfo.Repeater.FlatBell.measure_tp}
+    \leanok
+    For every prime $p$ there is a complete Bell measurement with
+    rows $p^{-1/2}V_o(r,x)$, where each $V_o$ is unitary and satisfies
+    $|\operatorname{Tr} V_o|=1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For odd $p$, fix a primitive $p$th root $\zeta$. Use
+    $V_{a,b}(r,x)=[r+x=a]\zeta^{bx}$ over the residue field.
+    The reflection has just one fixed point, and the character sum
+    gives completeness. For $p=2$, set $z=(1+i)/2$ and let
+    $w$ be $z$ or $\overline z$. Use the four matrices
+    \begin{align*}
+        \begin{pmatrix}w&\varepsilon w\\
+          -\varepsilon\overline{w}&\overline{w}\end{pmatrix},
+        \qquad \varepsilon&\in\{-1,1\}.
+    \end{align*}
+    The rows are orthonormal. Summing first over $w$ and then over
+    the sign gives orthogonality of the measurement columns.
+\end{proof}
+
+\begin{theorem}[A closed wire with optional exchanges]
+    \label{thm:coherent_wire}
+    \lean{QuantumInfo.Repeater.thread, QuantumInfo.Repeater.Wire,
+        QuantumInfo.Repeater.Wire.keep, QuantumInfo.Repeater.Wire.exchange,
+        QuantumInfo.Repeater.Wire.seq, QuantumInfo.Repeater.FlatBell.close,
+        QuantumInfo.Repeater.FlatBell.action, QuantumInfo.Repeater.FlatBell.close_eq,
+        QuantumInfo.Repeater.FlatBell.action_unitary}
+    \uses{lem:coherent_flat, lem:qutrit_link}
+    \leanok
+    Prepare a maximally entangled pair of dimension $p$ at one
+    vertex, pass one end around a closed walk, and exchange it at
+    any subset of steps for a new external input. Keep each
+    displaced register as an external output. At the end measure
+    the returning register and the stored end using
+    Lemma~\ref{lem:coherent_flat}. Each outcome implements $U_o/p$
+    on the external data for a unitary $U_o$. The formula includes
+    the case of an empty subset.
+\end{theorem}
+\begin{proof}
+    \uses{lem:coherent_flat}
+    \leanok
+    In a fixed sector the permutation $f$ of the circulating letter
+    $u$ and the external data $x$ is a composition of identities
+    and swaps. The matrix of outcome $o$, multiplied by $p$, is
+    \begin{align*}
+        U_o(y,x)&=\sum_{u} [f_2(u,x)=y]\,V_o(u,f_1(u,x)).
+    \end{align*}
+    Without exchanges it is $\operatorname{Tr}(V_o)I$.
+    Otherwise $f_1(u,x)$ depends only on $x$, and equality
+    $f_2(u,x)=f_2(v,x')$ holds exactly when $u=v$ and
+    $f_2(w,x)=f_2(w,x')$ for every $w$. These properties are
+    preserved under concatenation. Taking the inner product of
+    two columns now gives zero unless the external outputs with
+    equal circulating input agree. In the remaining case it gives
+    the inner product of columns of $V_o$. Injectivity of $f$
+    yields $U_o^*U_o=I$.
+\end{proof}
+
+\begin{definition}[Local sector controls]
+    \label{def:coherent_schedule}
+    \lean{QuantumCircuit.Coherent.Shape, QuantumCircuit.Coherent.Price,
+        QuantumCircuit.Coherent.Bill, QuantumCircuit.Coherent.Layout,
+        QuantumCircuit.Coherent.slot, QuantumCircuit.Coherent.pay,
+        QuantumCircuit.Coherent.Same, QuantumCircuit.Coherent.Visible,
+        QuantumCircuit.Coherent.Visible.one, QuantumCircuit.Coherent.Visible.mul,
+        QuantumCircuit.Coherent.Visible.single, QuantumCircuit.Coherent.Visible.terminal,
+        QuantumCircuit.Coherent.Visible.endpoint, QuantumCircuit.Coherent.forward,
+        QuantumCircuit.Coherent.reverse, QuantumCircuit.Coherent.exchange,
+        QuantumCircuit.Coherent.Walk, QuantumCircuit.Coherent.Walk.visible,
+        QuantumCircuit.Coherent.jointSlots, QuantumCircuit.Coherent.EdgeCode,
+        QuantumCircuit.Coherent.Program, QuantumCircuit.Coherent.Program.visible,
+        QuantumCircuit.Coherent.Runs, QuantumCircuit.Coherent.Runs.one,
+        QuantumCircuit.Coherent.Runs.parallel, QuantumCircuit.Coherent.Runs.seq,
+        QuantumCircuit.Coherent.Runs.prod}
+    \uses{thm:coherent_wire, thm:dimension_message}
+    \leanok
+    Each edge has a flag in $\{0,1\}$ determined by the sector $z$.
+    Its endpoints have coherent copies of this flag. The source and
+    sink have the full sector. All local dimensions are functions of
+    the locally available flags. Two consecutive or parallel uses of
+    an edge multiply the required dimensions separately for each flag.
+    A schedule may retain data, send a register on an edge, or use a
+    closed walk as in Theorem~\ref{thm:coherent_wire}. Each step of
+    the walk is a forward transmission, a backward transmission
+    replaced by an exchange for flag zero, or an unconditional
+    exchange. At an exchange the present register is a local output
+    and the next register a local input. No message is sent.
+    A different allowed operation is a one-way change of dimensions
+    $(m,n)\mapsto(n,m)$ on two fixed slots. The local encoding,
+    message and decoding in Theorem~\ref{thm:dimension_message}
+    are identical for all sectors.
+\end{definition}
+
+\begin{lemma}[Constant registers]
+    \label{lem:coherent_constants}
+    \lean{QuantumCircuit.Coherent.cutSlot, QuantumCircuit.Coherent.constantPrice,
+        QuantumCircuit.Coherent.start, QuantumCircuit.Coherent.finish,
+        QuantumCircuit.Coherent.constants}
+    \uses{def:coherent_schedule, lem:coherent_circulation}
+    \leanok
+    Suppose $p_e,q_e$ balance a constant input of size $m$ at $s$
+    with a constant output of size $m$ at $t$. On each edge with
+    flag zero supply an extra input of size $q_e$ at its tail and
+    require an extra output of the same size at its head. A single
+    schedule fulfils all these requirements with edge costs $p_e$
+    at flag zero and $p_eq_e$ at flag one.
+\end{lemma}
+\begin{proof}
+    \uses{lem:coherent_circulation, thm:coherent_wire}
+    \leanok
+    Use forward registers $p_e$ unconditionally and backward
+    registers $q_e$ only for flag one. Replace an omitted backward
+    transmission by an exchange. Close the constant flow by an
+    unconditional exchange from $t$ to $s$, which supplies the
+    original pair of data slots. Apply
+    Lemma~\ref{lem:coherent_circulation}, keeping track of both the
+    external slots and the edge costs in the labels. Use a single
+    Bell measurement for each closed prime wire.
+\end{proof}
+
+\begin{lemma}[Carrier registers]
+    \label{lem:coherent_carrier}
+    \lean{QuantumCircuit.Coherent.Around, QuantumCircuit.Coherent.Around.run,
+        QuantumCircuit.Coherent.Around.insert, QuantumCircuit.Coherent.Around.parallel,
+        QuantumCircuit.Coherent.Around.prod, QuantumCircuit.Coherent.letter,
+        QuantumCircuit.Coherent.send_path, QuantumCircuit.Coherent.around_path,
+        QuantumCircuit.Coherent.Sector, QuantumCircuit.Coherent.layout,
+        QuantumCircuit.Coherent.flag_on, QuantumCircuit.Coherent.payload,
+        QuantumCircuit.Coherent.total_payload, QuantumCircuit.Coherent.around}
+    \uses{def:coherent_schedule, lem:coherent_strands,
+        lem:dimension_multiplier_split}
+    \leanok
+    Let $z$ give one bit per path and take the flag of each edge
+    on the path to be this bit. Give unused edges flag one. The
+    input consists of a register of size $m$ and one letter
+    $K\oplus R$ per path. Assume $\prod_e q_e\mid K$.
+    There are schedules before and after the constant registers
+    of Lemma~\ref{lem:coherent_constants} which supply and collect
+    exactly the extra slots there. Their combined costs on each
+    active edge are $K/q_e$ at flag zero and $R$ at flag one.
+    Unused edges have cost one. The full dimension is $m(K+R)^c$
+    for $c$ paths.
+\end{lemma}
+\begin{proof}
+    \uses{lem:coherent_strands}
+    \leanok
+    On a path with flag zero set aside one distinct factor of size
+    $q_e$ per edge. Send that factor to the tail of $e$ along the
+    preceding edges before the constant operation. Take the returned
+    factor at the head and send it along the following edges
+    afterwards. Each factor crosses every edge of its path except
+    its own. Send the remaining factor all the way to $t$. The
+    other summand, of size $R$, only traverses the path.
+    Multiply the costs along each trail and combine the edge-disjoint
+    trails. Summing the sector dimensions is the distributive law.
+\end{proof}
+
+\begin{theorem}[Coherent schedule at the full cut]
+    \label{thm:coherent_schedule}
+    \lean{QuantumCircuit.Coherent.spent, QuantumCircuit.Coherent.spent_le,
+        QuantumCircuit.Coherent.Routing, QuantumCircuit.Coherent.routing,
+        QuantumCircuit.Coherent.eventually_routing}
+    \uses{lem:dimension_multiplier, lem:dimension_multiplier_split,
+        lem:coherent_constants, lem:coherent_carrier,
+        cor:dimension_multiplier_encoded}
+    \leanok
+    For every sufficiently large integer $k$, the entire minimum
+    cut of $(G,kd)$ admits a schedule of
+    Definition~\ref{def:coherent_schedule}. The dimension charged on
+    an active edge is the sum of its two conditional costs. On an
+    inactive edge only the cost for flag one is charged.
+\end{theorem}
+\begin{proof}
+    \uses{lem:dimension_multiplier, lem:dimension_multiplier_split,
+        lem:coherent_constants, lem:coherent_carrier}
+    \leanok
+    Write the eventual minimum cut as $mk^c$. Split the flow into
+    the $c$ paths and the constant registers. Take the partition
+    $k=K+R$ of Lemma~\ref{lem:dimension_multiplier_split}, retaining
+    the divisibility by the product of all denominators.
+    Compose the three schedules of
+    Lemmas~\ref{lem:coherent_constants} and~\ref{lem:coherent_carrier}.
+    Each active edge costs $p_e(K/q_e+Rq_e)\le kd_e$ and each
+    inactive edge costs $p_eq_e\le kd_e$.
+\end{proof}
+
+\begin{lemma}[Common branch amplitudes]
+    \label{lem:coherent_branches}
+    \lean{QuantumCircuit.Coherent.Board, QuantumCircuit.Coherent.Board.single,
+        QuantumCircuit.Coherent.Board.split, QuantumCircuit.Coherent.Board.endpoints,
+        QuantumCircuit.Coherent.Motion,
+        QuantumCircuit.Coherent.Motion.pass, QuantumCircuit.Coherent.Motion.change,
+        QuantumCircuit.Coherent.Motion.join, QuantumCircuit.Coherent.Walk.motion,
+        QuantumCircuit.Coherent.Instrument, QuantumCircuit.Coherent.Instrument.idle,
+        QuantumCircuit.Coherent.Instrument.send,
+        QuantumCircuit.Coherent.Instrument.trade,
+        QuantumCircuit.Coherent.Instrument.loop,
+        QuantumCircuit.Coherent.Instrument.loop_branch,
+        QuantumCircuit.Coherent.Instrument.normalized_mul,
+        QuantumCircuit.Coherent.Instrument.parallel,
+        QuantumCircuit.Coherent.Instrument.seq,
+        QuantumCircuit.Coherent.Program.eval,
+        QuantumCircuit.Coherent.Instrument.joint,
+        QuantumCircuit.Coherent.Instrument.joint_isometry,
+        QuantumCircuit.Coherent.Instrument.joint_tp}
+    \uses{def:coherent_schedule, thm:coherent_wire}
+    \leanok
+    Every scheduled operation has a finite report set $J$ and a
+    scalar $\gamma$ with $|J||\gamma|^2=1$. For each report $j$
+    the branch on the direct sum of the data registers is
+    $\gamma\bigoplus_z U_{j,z}$ for isometries $U_{j,z}$.
+    In particular the complete instrument is trace preserving.
+\end{lemma}
+\begin{proof}
+    \uses{thm:coherent_wire}
+    \leanok
+    Follow the circulating register by concatenating permutations
+    of it and the external slots in each sector. Closing a walk of
+    dimension $p$ gives $p^2$ reports with amplitude $1/p$ by
+    Theorem~\ref{thm:coherent_wire}, even without exchanges.
+    An ideal transfer only reindexes a basis. The fixed change
+    of dimensions has $n^2$ reports with amplitude $1/n$ by the
+    defining property of its two local matrices.
+    Both parallel and sequential composition multiply the scalar
+    and take the Cartesian product of the report sets. The Gram
+    matrix of the direct sum is block diagonal with identity blocks.
+\end{proof}
+
+\begin{theorem}[Exact delivery at the common multiplier]
+    \label{thm:coherent_delivery}
+    \lean{QuantumCircuit.Coherent.Erase.sign, QuantumCircuit.Coherent.Erase.row,
+        QuantumCircuit.Coherent.Erase.row_tp, QuantumCircuit.Coherent.Erase.phase,
+        QuantumCircuit.Coherent.Erase.phase_norm,
+        QuantumCircuit.Coherent.Erase.entry,
+        QuantumCircuit.Coherent.Instrument.erase,
+        QuantumCircuit.Coherent.Routing.sink_flag,
+        QuantumCircuit.Coherent.Routing.copies,
+        QuantumCircuit.Coherent.Routing.record,
+        QuantumCircuit.Coherent.Routing.alphabet,
+        QuantumCircuit.Coherent.Routing.transform,
+        QuantumCircuit.Coherent.Routing.transform_unitary,
+        QuantumCircuit.Coherent.Routing.kraus,
+        QuantumCircuit.Coherent.Routing.kraus_tp,
+        QuantumCircuit.Coherent.Routing.recover, QuantumCircuit.Coherent.Delivers,
+        QuantumCircuit.Coherent.eventually_delivers}
+    \uses{thm:coherent_schedule, lem:coherent_branches}
+    \leanok
+    In the conditional register model, for all sufficiently large
+    $k$, the whole minimum-cut alphabet is transmitted exactly.
+    There is one unitary correction at the receiver per report.
+    For every finite reference and every input operator $\rho$,
+    the corrected channel tensored with the reference identity
+    sends $\rho$ to $\rho$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:coherent_schedule, lem:coherent_branches}
+    \leanok
+    Every trail reaches the sink, so the receiver has the full
+    sector label. Keep one such label and erase all other copies
+    of the flags in the sign basis. Each copied bit contributes
+    $(-1)^{rx}/\sqrt{2}$ for report $r$ and bit $x$. Absorb these
+    phases into the sector isometries and the common factors into
+    $\gamma$. The input and output alphabets have equal cardinality,
+    so each assembled isometry is unitary. After applying its
+    adjoint and leaving the reference untouched, each branch
+    contributes $|\gamma|^2\rho$. Sum over the reports.
+\end{proof}

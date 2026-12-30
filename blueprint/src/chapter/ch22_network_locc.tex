@@ -1,0 +1,592 @@
+\section{Local implementation of coherent network operations}
+\label{sec:network_locc}
+
+\begin{definition}[One circuit on a family of inputs]
+    \label{def:packet_circuit}
+    \lean{QuantumCircuit.PureLOCC.Bundle, QuantumCircuit.PureLOCC.Bundle.Label,
+        QuantumCircuit.PureLOCC.Bundle.Ket, QuantumCircuit.PureLOCC.Bundle.prod,
+        QuantumCircuit.PureLOCC.pair, QuantumCircuit.PureLOCC.tensor,
+        QuantumCircuit.PureLOCC.ket, QuantumCircuit.PureLOCC.Implements,
+        QuantumCircuit.PureLOCC.Sends}
+    \leanok
+    Write $x\to(y_i)_i$ when one finite-round LOCC circuit on the
+    site geometry has the following property. For each branch $q$
+    there exist a response $i$ and a scalar $c$ such that
+    $K_q x_a=c y_{i,a}$ for every input label $a$. A single response
+    is denoted by $x\to y$. All local instruments are trace preserving.
+\end{definition}
+
+\begin{lemma}[Composition and local columns]
+    \label{lem:packet_circuit}
+    \lean{QuantumCircuit.PureLOCC.Implements.append,
+        QuantumCircuit.PureLOCC.Implements.mono,
+        QuantumCircuit.PureLOCC.Implements.pull,
+        QuantumCircuit.PureLOCC.Implements.linear,
+        QuantumCircuit.PureLOCC.Implements.mul_tensor,
+        QuantumCircuit.PureLOCC.Implements.right,
+        QuantumCircuit.PureLOCC.Implements.onsite,
+        QuantumCircuit.PureLOCC.Sends.refl, QuantumCircuit.PureLOCC.Sends.trans,
+        QuantumCircuit.PureLOCC.Sends.thenDo,
+        QuantumCircuit.PureLOCC.Implements.columns,
+        QuantumCircuit.PureLOCC.Sends.relabel,
+        QuantumCircuit.PureLOCC.tensor_sum_left,
+        QuantumCircuit.PureLOCC.tensor_sum_right,
+        QuantumCircuit.PureLOCC.tensor_smul_left,
+        QuantumCircuit.PureLOCC.tensor_smul_right,
+        QuantumCircuit.PureLOCC.tensor_ket, QuantumCircuit.PureLOCC.ket_expand,
+        QuantumCircuit.PureLOCC.Sends.swap, QuantumCircuit.PureLOCC.Implements.left,
+        QuantumCircuit.PureLOCC.Implements.parallel,
+        QuantumCircuit.PureLOCC.Sends.parallel, QuantumCircuit.PureLOCC.site,
+        QuantumCircuit.PureLOCC.pin, QuantumCircuit.PureLOCC.pin_eq,
+        QuantumCircuit.PureLOCC.localInstrument,
+        QuantumCircuit.PureLOCC.Implements.atSite,
+        QuantumCircuit.PureLOCC.Sends.isometry,
+        QuantumCircuit.PureLOCC.Implements.control,
+        QuantumCircuit.PureLOCC.Sends.control}
+    \uses{def:packet_circuit}
+    \leanok
+    Implementations compose adaptively, admit spectators depending
+    on the label and act on all linear combinations with the same
+    coefficients. A local instrument specified only on the basis
+    symbols that occur in the input may be used whenever its columns
+    agree on equal symbols and have total Gram matrix equal to the
+    identity on distinct symbols. Local instruments controlled by
+    a retained label can use a common outcome set.
+\end{lemma}
+\begin{proof}
+    \uses{def:packet_circuit}
+    \leanok
+    Append the circuit chosen using the first response, multiplying
+    the scalars. Tensoring each local Kraus operator with the identity
+    preserves the equations for any spectator family. Linearity
+    gives the assertion on sums. For a local instrument take one
+    representative of each symbol, form the prescribed columns and
+    extend on missing inputs by extra Kraus operators which vanish
+    on the code. For a retained control use a direct sum of the
+    corresponding matrices. Its Gram matrix is block diagonal.
+\end{proof}
+
+\begin{lemma}[Sharing a control and a conditional pair]
+    \label{lem:packet_distribute}
+    \lean{QuantumCircuit.PureLOCC.Spread.select,
+        QuantumCircuit.PureLOCC.Spread.select_tp,
+        QuantumCircuit.PureLOCC.Spread.before, QuantumCircuit.PureLOCC.Spread.after,
+        QuantumCircuit.PureLOCC.Spread.distribute}
+    \uses{lem:packet_circuit}
+    \leanok
+    Suppose the sender holds a coherent control $b$ and shares a
+    maximally entangled pair of size $d$ with another site.
+    For nonempty alphabets $H_b$ of sizes $h_b$ with $\sum_b h_b\le d$,
+    a single report suffices to share $b$ and a normalized maximally
+    entangled pair over $H_b$ coherently.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_circuit}
+    \leanok
+    Embed the disjoint union of the $H_b$ into a group of order $d$
+    by $e$. In the block $b$ the sender uses the matrices
+    \begin{align*}
+        M_r^b(j,k)=h_b^{-1/2}\,\mathbf 1_{\{r+e(b,j)=k\}}.
+    \end{align*}
+    The Gram sum over $r,j$ vanishes off the diagonal and is one
+    on the diagonal, since for fixed $j,k$ exactly one $r$ works.
+    In branch $r$ the receiver relabels $r+e(b,j)$ as $(b,j)$ by
+    injectivity. The output is the desired pair times $d^{-1/2}$ in
+    every block.
+\end{proof}
+
+\begin{lemma}[Conditional teleportation]
+    \label{lem:packet_teleport}
+    \lean{QuantumCircuit.PureLOCC.Teleport.Report,
+        QuantumCircuit.PureLOCC.Teleport.split,
+        QuantumCircuit.PureLOCC.Teleport.row,
+        QuantumCircuit.PureLOCC.Teleport.row_tp,
+        QuantumCircuit.PureLOCC.Teleport.input,
+        QuantumCircuit.PureLOCC.Teleport.output,
+        QuantumCircuit.PureLOCC.Teleport.transfer}
+    \uses{lem:packet_circuit, lem:qutrit_link}
+    \leanok
+    Given coherent copies of a bit $b$ at both endpoints and the
+    corresponding maximally entangled pair over $H_b$, a register
+    over $H_b$ can be teleported with its bit retained at both sites.
+    The classical report has $h_0^2h_1^2$ possible values and no
+    dependence on $b$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_circuit, lem:qutrit_link}
+    \leanok
+    Index the rows by pairs of ordinary Bell reports. In block $b$
+    take the Bell row for the selected entry divided by $h_{1-b}$,
+    independent of the other entry. Summing over the unused index
+    cancels this factor in the Gram sum. The controlled Weyl
+    correction gives the same amplitude $1/(h_0 h_1)$ in both blocks,
+    also if one dimension is one.
+\end{proof}
+
+\begin{lemma}[Local storage of shared registers]
+    \label{lem:packet_repack}
+    \lean{QuantumCircuit.PureLOCC.Packet, QuantumCircuit.PureLOCC.Packet.alphabet,
+        QuantumCircuit.PureLOCC.Packet.label,
+        QuantumCircuit.PureLOCC.Packet.label_eq,
+        QuantumCircuit.PureLOCC.Packet.point, QuantumCircuit.PureLOCC.Packet.prod,
+        QuantumCircuit.PureLOCC.Packet.pull, QuantumCircuit.PureLOCC.Packet.observe,
+        QuantumCircuit.PureLOCC.Packet.observe_eq,
+        QuantumCircuit.PureLOCC.Packet.prod_eq,
+        QuantumCircuit.PureLOCC.Packet.state,
+        QuantumCircuit.PureLOCC.Packet.state_point,
+        QuantumCircuit.PureLOCC.Packet.state_prod,
+        QuantumCircuit.PureLOCC.Packet.state_pull,
+        QuantumCircuit.PureLOCC.Packet.repack}
+    \uses{lem:packet_circuit}
+    \leanok
+    Suppose a logical symbol $a$ is represented by
+    $|H_a|^{-1/2}\sum_{j\in H_a}|x(a,j)\rangle$ with finite nonempty
+    $H_a$. A bijection on each hidden alphabet may be implemented
+    by local operations whenever it preserves and reflects equality
+    of the local symbols across all pairs $(a,j),(a',j')$ at each site.
+    Products of such representations give tensor products.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_circuit}
+    \leanok
+    Represent each local symbol by the set of labels giving it.
+    Equality and its converse give local orthonormal columns in
+    Lemma~\ref{lem:packet_circuit}. Take linear combinations with
+    the stated coefficients. The bijection preserves cardinality.
+    For a product use the product of hidden alphabets and distribute
+    the sum.
+\end{proof}
+
+\begin{lemma}[Splitting the pairs according to the schedule]
+    \label{lem:network_stock}
+    \lean{QuantumCircuit.Coherent.Network.Near,
+        QuantumCircuit.Coherent.Network.flags,
+        QuantumCircuit.Coherent.Network.flags_eq,
+        QuantumCircuit.Coherent.Network.Coins, QuantumCircuit.Coherent.Network.look,
+        QuantumCircuit.Coherent.Network.look_eq,
+        QuantumCircuit.Coherent.Network.stock,
+        QuantumCircuit.Coherent.Network.stock_eq,
+        QuantumCircuit.Coherent.Network.load,
+        QuantumCircuit.Coherent.Network.load_eq,
+        QuantumCircuit.Coherent.Network.load_state,
+        QuantumCircuit.Coherent.Network.digits,
+        QuantumCircuit.Coherent.Network.divide,
+        QuantumCircuit.Coherent.Network.relabel,
+        QuantumCircuit.Coherent.Network.unload,
+        QuantumCircuit.Coherent.Network.reserve,
+        QuantumCircuit.Coherent.Network.split, QuantumCircuit.Coherent.Network.take,
+        QuantumCircuit.Coherent.Network.transfer,
+        QuantumCircuit.Coherent.Network.pull, QuantumCircuit.Coherent.Network.keep,
+        QuantumCircuit.Coherent.Network.frame}
+    \uses{def:coherent_schedule, lem:packet_repack, lem:packet_teleport}
+    \leanok
+    Retain the prescribed flags and put one maximally entangled
+    pair of size $r_e(b_e)$ on each edge. For a product of prices
+    $rq$ these pairs may be split into independent factors of
+    prices $r$ and $q$. With a charge only on one edge a single
+    corresponding data register may be moved along that edge,
+    in either direction. Unused data and reserved pairs can be
+    retained at every site.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_repack, lem:packet_teleport}
+    \leanok
+    A site sees its local data, its flags and the basis values on
+    its incident edges. For two equal local views the size of each
+    incident factor is the same. Splitting the index of a product
+    into two digits therefore preserves and reflects equality,
+    giving the first assertion by Lemma~\ref{lem:packet_repack}.
+    For a single edge, present the local input and both halves of
+    its pair to Lemma~\ref{lem:packet_teleport}, with the remaining
+    symbols as spectators. Repack the output.
+\end{proof}
+
+\begin{lemma}[Implementation of an open walk]
+    \label{lem:network_walk}
+    \lean{QuantumCircuit.Coherent.Network.Letters,
+        QuantumCircuit.Coherent.Network.tag, QuantumCircuit.Coherent.Network.tag_eq,
+        QuantumCircuit.Coherent.Network.sheet,
+        QuantumCircuit.Coherent.Network.sheet_eq,
+        QuantumCircuit.Coherent.Network.sheet_one,
+        QuantumCircuit.Coherent.Network.sheet_slot,
+        QuantumCircuit.Coherent.Network.sheet_split,
+        QuantumCircuit.Coherent.Network.Ticket,
+        QuantumCircuit.Coherent.Network.ticket,
+        QuantumCircuit.Coherent.Network.ticket_eq,
+        QuantumCircuit.Coherent.Network.step,
+        QuantumCircuit.Coherent.Network.Carries,
+        QuantumCircuit.Coherent.Network.carries_send,
+        QuantumCircuit.Coherent.Network.carries_swap,
+        QuantumCircuit.Coherent.Network.carries_back,
+        QuantumCircuit.Coherent.Network.carries_join,
+        QuantumCircuit.Coherent.Network.carries}
+    \uses{lem:network_stock, def:coherent_schedule}
+    \leanok
+    Each open walk has one finite-round LOCC implementation
+    giving the prescribed permutation of the circulating register
+    and the external slots on every sector.
+\end{lemma}
+\begin{proof}
+    \uses{lem:network_stock}
+    \leanok
+    On a forward step transfer the register using the charged
+    pair. On a reverse step of size $p$, when the flag is one,
+    send the register and put trivial data slots at the endpoints.
+    When the flag is zero, send a trivial register. The input at
+    the destination is now the circulating register and its former
+    value stays at the departure site as the output. Both sectors
+    are realized by one conditional transmission. For a permanent
+    exchange only local relabelling is needed. Concatenate by
+    reserving the second walk's pairs and carrying its input slots
+    through the first walk. Carry the first outputs through the
+    second walk.
+\end{proof}
+
+\begin{theorem}[Finite-round implementation of the data operations]
+    \label{thm:network_execute}
+    \lean{QuantumCircuit.PureLOCC.Implements.factor,
+        QuantumCircuit.PureLOCC.Sends.uniform,
+        QuantumCircuit.PureLOCC.Implements.measure,
+        QuantumCircuit.Coherent.Network.launch,
+        QuantumCircuit.Coherent.Network.readout,
+        QuantumCircuit.Coherent.Network.Executes,
+        QuantumCircuit.Coherent.Network.execute_loop,
+        QuantumCircuit.Coherent.Network.execute_idle,
+        QuantumCircuit.Coherent.Network.execute_send,
+        QuantumCircuit.Coherent.Network.execute_trade,
+        QuantumCircuit.Coherent.Network.execute_seq,
+        QuantumCircuit.Coherent.Network.execute_parallel,
+        QuantumCircuit.Coherent.Network.execute}
+    \uses{lem:network_walk, lem:network_stock, lem:packet_circuit,
+        lem:coherent_branches}
+    \leanok
+    With locally distributed flags and the normalized conditional
+    pairs charged by a schedule, a finite-round LOCC circuit acts
+    on the distributed data as follows. For each physical branch
+    there are a report $j$ of the schedule and a scalar $c$ such that
+    the action on sector $z$ is $c U_{j,z}$, simultaneously for
+    all $z$. The outgoing data retain the local flags.
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_walk, lem:network_stock, lem:packet_circuit,
+        lem:coherent_branches}
+    \leanok
+    Prepare a uniform superposition of $p$ basis labels at the base
+    of a walk and coherently copy each label into the circulating
+    register. Use Lemma~\ref{lem:network_walk} with the stored half
+    as a spectator. Apply the Bell rows to the returned register and
+    the stored half. The sum over initial labels, including both
+    normalization factors, gives the closed walk matrix of
+    Lemma~\ref{lem:coherent_branches} times $1/p$. An ordinary send
+    uses Lemma~\ref{lem:network_stock}. For a fixed dimension
+    exchange the tail writes its new output and the message.
+    Teleport the message alone and apply the decoding instrument
+    at the head. Summing over the message index gives the required
+    branch, with the local flags unchanged.
+    In sequence, reserve the
+    second program's pairs and expand the sum over intermediate
+    basis values. In parallel, split pairs and data at each site.
+    The independence of the amplitude from all inputs permits
+    these compositions on arbitrary superpositions.
+\end{proof}
+
+\begin{definition}[Network of shared pairs]
+    \label{def:pair_network}
+    \lean{QuantumCircuit.PairNetwork.Index, QuantumCircuit.PairNetwork.systems,
+        QuantumCircuit.PairNetwork.ends, QuantumCircuit.PairNetwork.ends_eq,
+        QuantumCircuit.PairNetwork.resource}
+    \uses{def:packet_circuit}
+    \leanok
+    Each vertex holds one half of each incident maximally entangled
+    pair, counting a loop twice. Write $D=\prod_e d_e$ and let $x_v(l)$
+    record the incident symbols at $v$ of an edge assignment $l$.
+    The joint input in site order is
+    \begin{align*}
+        |\Psi_d\rangle=D^{-1/2}\sum_l \bigotimes_v |x_v(l)\rangle.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Initializing the schedule]
+    \label{lem:network_setup}
+    \lean{QuantumCircuit.Coherent.Network.Knows,
+        QuantumCircuit.Coherent.Network.Ready, QuantumCircuit.Coherent.Network.size,
+        QuantumCircuit.Coherent.Network.memory,
+        QuantumCircuit.Coherent.Network.Info, QuantumCircuit.Coherent.Network.stage,
+        QuantumCircuit.Coherent.Network.stage_eq,
+        QuantumCircuit.Coherent.Network.start_stage,
+        QuantumCircuit.Coherent.Network.advance,
+        QuantumCircuit.Coherent.Network.available,
+        QuantumCircuit.Coherent.Network.distribute,
+        QuantumCircuit.Coherent.Network.finish_stage,
+        QuantumCircuit.Coherent.Network.setup}
+    \uses{def:pair_network, def:coherent_schedule, lem:packet_distribute,
+        lem:packet_repack, lem:coherent_strands}
+    \leanok
+    From $|\Psi_d\rangle$ and the data at $s$ one can prepare the
+    distributed input for Theorem~\ref{thm:network_execute}, including
+    all the control bits and the charged conditional pairs.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_distribute, lem:packet_repack, lem:coherent_strands}
+    \leanok
+    At each stage retain the source symbol at $s$, the flags on
+    processed incident edges and the original or conditional pair
+    halves. Process an edge whose tail already determines its bit,
+    using Lemma~\ref{lem:packet_distribute} and repacking the local
+    data. An inactive edge has a single summand. If an active edge
+    remains, the first unprocessed edge on its trail is available,
+    as its tail is the source or the head of a preceding processed
+    edge with the same bit. Each trail ends at $t$, which therefore
+    knows every bit at the end. Local equality of symbols now agrees
+    with that of the schedule input.
+\end{proof}
+
+\begin{lemma}[Coherent collection at the sink]
+    \label{lem:network_collect}
+    \lean{QuantumCircuit.PureLOCC.Sends.phase,
+        QuantumCircuit.PureLOCC.Sends.collect,
+        QuantumCircuit.Coherent.Network.decode,
+        QuantumCircuit.Coherent.Network.sends,
+        QuantumCircuit.PairNetwork.input, QuantumCircuit.PairNetwork.encode,
+        QuantumCircuit.PairNetwork.Transmits,
+        QuantumCircuit.PureLOCC.Sends.undo}
+    \uses{lem:packet_circuit, lem:network_setup, thm:network_execute,
+        lem:coherent_branches}
+    \leanok
+    If the local symbol at $t$ distinguishes all words of a distributed
+    computational basis, they can be collected at $t$ by finite-round
+    LOCC. In particular, for any schedule of size $m$, the circuit
+    implements $|i\rangle_s|\Psi_d\rangle\to |i\rangle_t$
+    simultaneously for all $i\in[m]$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_circuit, lem:network_setup, thm:network_execute,
+        lem:coherent_branches}
+    \leanok
+    At every site of local dimension $a$, use the Fourier coefficients
+    $a^{-1/2}\exp(2\pi\mathrm{i}rx/a)$ on symbol $x$ and report $r$.
+    At the sink also retain the word as a new local basis vector.
+    Fourier orthogonality verifies the local Gram condition even
+    when several input words have identical local symbols. The sink
+    knows every symbol coherently and can cancel their product phase.
+    Apply this to the output words of the schedule. For each program
+    report the direct sum over sectors is an isometry between spaces
+    of equal dimension $m$. Apply its adjoint at $t$.
+\end{proof}
+
+\begin{theorem}[All large common multipliers by finite-round LOCC]
+    \label{thm:network_pairs}
+    \lean{QuantumCircuit.PairNetwork.word, QuantumCircuit.PairNetwork.bell,
+        QuantumCircuit.PairNetwork.create, QuantumCircuit.PureLOCC.Sends.outer,
+        QuantumCircuit.PureLOCC.uniform_norm,
+        QuantumCircuit.PairNetwork.resource_norm,
+        QuantumCircuit.PairNetwork.bell_norm, QuantumCircuit.PairNetwork.Creates,
+        QuantumCircuit.PairNetwork.Transmits.creates,
+        QuantumCircuit.PairNetwork.eventually_creates}
+    \uses{def:pair_network, thm:coherent_schedule, lem:network_collect}
+    \leanok
+    Let $M(k)$ be the minimum product of crossing dimensions in the
+    network with edge dimensions $kd_e$. For every sufficiently large
+    integer $k$ there exists a finite-round LOCC channel taking
+    $|\Psi_{kd}\rangle$ to a normalized maximally entangled pair of
+    dimension $M(k)$ between the two terminals, deterministically.
+\end{theorem}
+\begin{proof}
+    \uses{thm:coherent_schedule, lem:network_collect, lem:packet_circuit}
+    \leanok
+    Prepare a pair of dimension $M(k)$ locally at $s$ and send one
+    half with Lemma~\ref{lem:network_collect}. The circuit acts on
+    each matrix unit by the prescribed transformation times the
+    sum of the squared branch amplitudes. The input and output are
+    normalized uniform superpositions of distinct computational
+    words. Trace preservation therefore gives sum one.
+\end{proof}
+
+\begin{lemma}[An upper bound for all terminal states]
+    \label{lem:network_schmidt_number}
+    \lean{QuantumCircuit.PairNetwork.target, QuantumCircuit.PairNetwork.flatten,
+        QuantumCircuit.PairNetwork.branch_factor,
+        QuantumCircuit.PairNetwork.rank_bound,
+        QuantumCircuit.PairNetwork.branch_rank, QuantumCircuit.PairNetwork.outputs,
+        QuantumCircuit.PairNetwork.output_rank,
+        QuantumCircuit.PairNetwork.closure_rank}
+    \uses{def:pair_network, thm:dimension_multiplier_open,
+        thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    Let $R_1$ be the largest rank of the open contraction with
+    independent interior tensors, and $M$ the minimum cut.
+    For any two terminal dimensions, every state in the closure
+    of the finite-round LOCC outputs has trace one and Schmidt
+    number at most $R_1\le M$.
+\end{lemma}
+\begin{proof}
+    \uses{thm:dimension_multiplier_open, def:has_schmidt_number_le,
+        thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    A fine-grained local branch is a product of matrices, one per
+    site. Evaluate on the edge expansion of $|\Psi_d\rangle$.
+    Each interior party contributes a covector on its incident
+    symbols. The coefficient matrix of the output, listed with $t$
+    first, equals $U C L$, where $C$ is their open contraction and
+    $U,L$ come from the two remaining parties, including the input
+    normalization in $L$. Its rank is bounded by that of $C$.
+    Applying the cut bound gives a finite upper bound on the
+    nonempty set of these integer ranks. Summing the branch
+    projectors gives a Schmidt-number decomposition. Use trace
+    preservation and compactness of the trace-one set.
+\end{proof}
+
+\begin{theorem}[Approximate and exact pair limits]
+    \label{thm:network_pair_converse}
+    \lean{QuantumCircuit.PairNetwork.rank_overlap,
+        QuantumCircuit.PairNetwork.closure_overlap,
+        QuantumCircuit.PairNetwork.bell_flat,
+        QuantumCircuit.PairNetwork.creates_iff,
+        QuantumCircuit.PairNetwork.creates_le,
+        QuantumCircuit.PairNetwork.eventually_maximal}
+    \uses{lem:network_schmidt_number, thm:qutrit_source_cut, thm:network_pairs}
+    \leanok
+    For a target pair of size $a$ and any attainable output or
+    limit $\rho$ the overlap $F=\langle\Omega_a|\rho|\Omega_a\rangle$
+    obeys $aF\le R_1\le M$. Consequently, if $Q_1$ denotes the
+    largest dimension of a pair created deterministically by
+    finite-round LOCC, then for all large integers $k$,
+    \begin{align*}
+        Q_1(kd)=R_1(kd)=M(k).
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_schmidt_number, thm:qutrit_source_cut, thm:network_pairs}
+    \leanok
+    The pure overlap estimate of Theorem~\ref{thm:qutrit_source_cut}
+    bounds $aF$ for each vector by its Schmidt rank times its
+    squared norm. Sum over a Schmidt-number decomposition. For the
+    exact target $F=1$, and Theorem~\ref{thm:network_pairs} attains
+    the upper bound eventually.
+\end{proof}
+
+\begin{theorem}[Entire terminal state set]
+    \label{thm:network_state_set}
+    \lean{QuantumCircuit.IsFiniteRoundLOCC.sample,
+        QuantumCircuit.PairNetwork.convex_outputs,
+        QuantumCircuit.PairNetwork.compress,
+        QuantumCircuit.PairNetwork.Transmits.restrict,
+        QuantumCircuit.PairNetwork.pure_output,
+        QuantumCircuit.PairNetwork.mixed_output,
+        QuantumCircuit.PairNetwork.outputs_cut,
+        QuantumCircuit.PairNetwork.eventually_outputs,
+        QuantumCircuit.PairNetwork.send_half}
+    \uses{thm:coherent_schedule, lem:network_collect, lem:network_schmidt_number,
+        thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    For all sufficiently large common multipliers $k$, simultaneously
+    for all terminal dimensions $a,b$, the attainable states are
+    exactly the trace-one matrices on $\mathbb{C}^a\otimes\mathbb{C}^b$
+    of Schmidt number at most $M(k)$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_schmidt_number, thm:coherent_schedule,
+        lem:network_collect, thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    For sufficiency, take a normalized pure state of Schmidt rank
+    at most $D=M(k)$ with coefficient matrix $A$. Factor $A=BC$
+    through dimension $r=\min(D,a)$. The matrix
+    $X=(B^*B)^{1/2}C$ satisfies $X^*X=A^*A$. Thus $A=UX$ for an
+    isometry $U$ from $r$ to $a$. Prepare the normalized state
+    with coefficients $X$ at the source, send its first factor
+    using $r$ letters of the schedule and apply $U$ at the sink.
+    A finite random choice among these circuits is implemented
+    by one extra local measurement at the source with operators
+    $\sqrt{p_i}I$ and a classical report. This includes the convex
+    hull of the pure states, hence the entire stated set.
+    Lemma~\ref{lem:network_schmidt_number} gives necessity.
+\end{proof}
+
+\begin{theorem}[Entire set of channels between the terminals]
+    \label{thm:network_channel_set}
+    \lean{QuantumCircuit.PureLOCC.localWith, QuantumCircuit.PairNetwork.Realizes,
+        QuantumCircuit.PairNetwork.operator_rank,
+        QuantumCircuit.PairNetwork.Realizes.choi_rank,
+        QuantumCircuit.PairNetwork.Realizes.isChannel,
+        QuantumCircuit.PairNetwork.realizes_kraus,
+        QuantumCircuit.PairNetwork.realizes_of_choi,
+        QuantumCircuit.PairNetwork.channels_cut,
+        QuantumCircuit.PairNetwork.eventually_channels}
+    \uses{lem:network_schmidt_number, thm:network_state_set,
+        thm:choi_rect_cp, thm:choi_rect_tp}
+    \leanok
+    Use the normalized Choi matrix $J(\Phi)$ with the output factor
+    first. For all sufficiently large common multipliers $k$ and all
+    finite input and output dimensions, a linear map $\Phi$ from
+    the source to the sink is realizable by finite-round LOCC on
+    the network if and only if $\Phi$ is a channel and
+    \begin{align*}
+        \operatorname{SN}(J(\Phi))\le M(k).
+    \end{align*}
+    Realization means agreement on every input matrix unit with
+    the original shared pairs as ancillary inputs.
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_schmidt_number, lem:network_collect,
+        thm:network_state_set, thm:choi_rect_cp, thm:choi_rect_tp}
+    \leanok
+    On any network transpose the source input index of a product
+    branch to an extra output leg at the source. The resulting
+    vector has Schmidt rank at most $R_1$ by
+    Lemma~\ref{lem:network_schmidt_number}. Scale the vectors by
+    the inverse square root of the input dimension. Summing their
+    outer products gives the Choi matrix. Trace preservation of
+    the physical circuit gives the correct Choi marginal because
+    the encoded input basis is orthonormal.
+
+    Conversely, decompose the Choi matrix into rank-bounded
+    vectors and reshape them into Kraus matrices $K_i$. Compress
+    to $K_i=U_i X_i$ as in Theorem~\ref{thm:network_state_set}.
+    Since $\sum_i X_i^*X_i=\sum_i K_i^*K_i=I$, the source applies
+    the instrument with operators $X_i$ while preserving its halves
+    of all network pairs. Send the compressed output and let the
+    receiver apply $U_i$ given the report $i$. This is the
+    single-pair channel construction of \cite{Namiki2013Partial}
+    applied to the network transmission, with possibly different
+    input and output dimensions.
+\end{proof}
+
+\begin{theorem}[Deterministic saturation on tensor powers]
+    \label{thm:network_power_set}
+    \lean{QuantumCircuit.Coherent.fixed, QuantumCircuit.Coherent.fixed_single,
+        QuantumCircuit.Coherent.Runs.of_route,
+        QuantumCircuit.Coherent.Routing.of_route,
+        QuantumCircuit.PairNetwork.Transmits.of_route,
+        QuantumCircuit.PairNetwork.eventually_transmits_power,
+        QuantumCircuit.PairNetwork.eventually_maximal_power,
+        QuantumCircuit.PairNetwork.eventually_outputs_power,
+        QuantumCircuit.PairNetwork.eventually_channels_power}
+    \uses{cor:dimension_flow_cut, def:pair_network,
+        thm:network_state_set, thm:network_channel_set}
+    \leanok
+    For fixed positive integer dimensions $d_e$ write $M$ for the
+    minimum cut. Every sufficiently large power $d_e^j$ satisfies
+    \begin{align*}
+        Q_1(d^j)=R_1(d^j)=M^j.
+    \end{align*}
+    Simultaneously in all finite dimensions the attainable states
+    are exactly those of Schmidt number at most $M^j$, and the
+    realizable channels are exactly those whose normalized Choi
+    matrix has Schmidt number at most $M^j$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:dimension_message, cor:dimension_flow_cut, thm:network_execute,
+        thm:network_pairs, thm:network_pair_converse,
+        thm:network_state_set, thm:network_channel_set}
+    \leanok
+    Lift every profile of a route to one independent of the
+    sector. Replace a dimension exchange with the one-way operation
+    of Theorem~\ref{thm:dimension_message}, charged at its message
+    dimension on either flag. Sequential and parallel compositions
+    preserve the budget by multiplication. For terminal transfer
+    choose zero active paths, hence one sector. The compiler of
+    Theorems~\ref{thm:network_execute} and~\ref{thm:network_pairs}
+    gives finite-round LOCC transmission of the route's full alphabet.
+    Apply Corollary~\ref{cor:dimension_flow_cut} and the rank converse,
+    then the two state and channel characterizations at a saturated cut.
+\end{proof}

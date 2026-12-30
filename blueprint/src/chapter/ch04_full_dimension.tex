@@ -1,0 +1,437 @@
+\section{Full Schmidt number from independent singlet fractions}
+\label{sec:full_schmidt_products}
+
+A state of Schmidt number below the local dimension admits
+an ensemble of singular coefficient matrices. Their null vectors
+can vary with the ensemble member. We use each of them to project
+out part of the trace functional before summing.
+
+\begin{lemma}[A weighted projection]
+    \label{lem:full_weight}
+    \uses{def:has_schmidt_number_le}
+    \lean{Matrix.FullDimension.eye, Matrix.FullDimension.projector,
+        Matrix.FullDimension.eye_norm, Matrix.FullDimension.projector_trace,
+        Matrix.FullDimension.projector_kernel, Matrix.FullDimension.singular,
+        Matrix.FullDimension.projector_bound, Matrix.FullDimension.ensemble_iff,
+        Matrix.FullDimension.test, Matrix.FullDimension.deficient}
+    \leanok
+    In local dimension $D$ write $E=\operatorname{vec}(I_D)$
+    and $W_u=\operatorname{vec}(uu^*)$. Suppose $C\ge0$,
+    $B=B^*$, $BE=E$ and $CB=vI$ with $v>0$.
+    Let $s>0$ bound $D\langle W_u,BW_u\rangle$ for unit $u$.
+    For any vector $x$ of Schmidt rank below $D$,
+    \begin{align*}
+      sv|\langle E,x\rangle|^2
+      &\le D(s-1)\langle x,Cx\rangle .
+    \end{align*}
+    A sufficient condition on $s$ is
+    $D\sum_{j,k}|B_{ij,kl}|\le s$ for every $i,l$.
+    Under this condition every $\rho$ of Schmidt number below
+    $D$ satisfies
+    $sv\langle E,\rho E\rangle\le D(s-1)\operatorname{Tr}(C\rho)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Choose a unit right null vector $u$ of the coefficient matrix
+    of $x$. Thus $\langle W_u,x\rangle=0$. Put
+    $z=sE-DBW_u$. Then $Cz=v(sE-DW_u)$ and
+    \begin{align*}
+      \langle z,Cz\rangle
+      &=v(s^2D-2sD+D^2\langle W_u,BW_u\rangle)
+        \le svD(s-1).
+    \end{align*}
+    Apply Cauchy--Schwarz in the form defined by $C$ to $z,x$
+    and divide by $sv$. For the sufficient condition, use
+    $2|u_i u_j u_k u_l|\le |u_i u_l|^2+|u_j u_k|^2$.
+    The two sums agree by Hermiticity and are bounded by
+    the assumed row sums. Sum the vector inequality over
+    any ensemble witnessing the Schmidt number.
+\end{proof}
+
+\begin{theorem}[Product witness]
+    \label{thm:full_product}
+    \lean{Matrix.FullDimension.Pair, Matrix.FullDimension.inverseTest,
+        Matrix.FullDimension.directTest, Matrix.FullDimension.test_letter,
+        Matrix.FullDimension.Word, Matrix.FullDimension.gather,
+        Matrix.FullDimension.gather_apply, Matrix.FullDimension.gather_mul,
+        Matrix.FullDimension.gather_trace, Matrix.FullDimension.gather_test,
+        Matrix.FullDimension.gather_posSemidef, Matrix.FullDimension.score,
+        Matrix.FullDimension.product_witness,
+        Matrix.FullDimension.two_le_of_deficient, Matrix.FullDimension.obstruction,
+        Matrix.FullDimension.ratio, Matrix.FullDimension.ratio_spec,
+        Matrix.FullDimension.full, Matrix.FullDimension.upper}
+    \leanok
+    Suppose $\rho=\bigotimes_i \rho_i$ with the local registers
+    of each party collected into words. Let $d_i\ge2$ be the
+    local dimensions, $D=\prod_i d_i$ and $P_i$ the normalized
+    maximally entangled projectors. Write
+    $F_i=\operatorname{Tr}(P_i\rho_i)$ and take each $\rho_i$
+    of unit trace. If the Schmidt number of $\rho$ is below $D$,
+    then for every $0<t_i\le1$, with $s=\prod_i(1+(d_i-1)t_i)$,
+    \begin{align*}
+       s\prod_i t_i F_i \le (s-1)\prod_i(1-F_i+t_iF_i).
+    \end{align*}
+    In particular when $1/d_i\le F_i\le1$ a necessary condition is
+    \begin{align*}
+      2\le S := \prod_i \left(1+\sqrt{(d_i-1)(1-F_i)/F_i}\right).
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \uses{lem:full_weight}
+    \leanok
+    Use the products of $B_i=t_i I+(1-t_i)P_i$ and
+    $C_i=(I-P_i)+t_iP_i$. Then $v=\prod_i t_i$ and the
+    relevant absolute row sums of $B_i$ are all
+    $(1+(d_i-1)t_i)/d_i$. The products factor, and
+    $\langle E,\rho E\rangle=D\prod_i F_i$.
+    If $1-F_i\le(d_i-1)F_i t_i^2$, the right side of the
+    product inequality is at most $(s-1)s\prod_i t_i F_i$.
+    Cancellation gives $s\ge2$. Take
+    $t_i=\sqrt{(1-F_i)/((d_i-1)F_i)}$, replacing each parameter
+    by its maximum with $\epsilon>0$ and taking
+    $\epsilon\downarrow0$ when needed.
+\end{proof}
+
+\begin{corollary}[Isotropic tensor powers]
+    \label{cor:full_isotropic}
+    \lean{Matrix.FullDimension.isotropic, Matrix.FullDimension.isotropic_two,
+        Matrix.FullDimension.isotropic_posSemidef,
+        Matrix.FullDimension.trace_isotropic,
+        Matrix.FullDimension.fraction_isotropic,
+        Matrix.FullDimension.isotropic_full, Matrix.FullDimension.isotropic_copies,
+        Matrix.FullDimension.two_qubit_copies}
+    \leanok
+    For independent isotropic states
+    $\rho_F=FP+(1-F)(I-P)/(d^2-1)$ with $F\ge1/d$, the
+    product has full Schmidt number if $S<2$.
+    In particular two copies with $d=2$ and $F=\sqrt{3}/2$
+    have Schmidt number four.
+\end{corollary}
+\begin{proof}
+    \uses{thm:full_product}
+    \leanok
+    Positivity gives the upper bound $D$. Each state has unit
+    trace and the indicated singlet fraction. At the indicated
+    two-copy point $F\ge25/29$, so
+    $\sqrt{(1-F)/F}\le2/5$ and $S\le49/25<2$.
+    This excludes the rank-three ensemble suggested on numerical
+    grounds in \cite[arXiv version, following Eq.~(16) and
+    Fig.~1]{Terhal2000Schmidt}.
+\end{proof}
+
+\subsection{The converse for dephased letters}
+
+We use the polygon condition on square roots of eigenvalues.
+This condition is sufficient for general Gram matrices by
+\cite[Theorems~3.2 and~5.2]{Johnston2025Tight} and
+\cite[Theorem~8]{Johnston2022Absolute}, and exact for circulant
+matrices. We give the flat-basis construction explicitly to keep
+one column per word. Compare the PBR state exclusion problem in
+\cite{Bandyopadhyay2014Exclusion} for identical binary letters.
+
+\begin{lemma}[Omitting one word]
+    \label{lem:full_omit}
+    \lean{Matrix.FullDimension.close_polygon, Matrix.FullDimension.Flat,
+        Matrix.FullDimension.Flat.omit_one, Matrix.FullDimension.Flat.rows,
+        Matrix.FullDimension.exists_flat, Matrix.FullDimension.Flat.product,
+        Matrix.FullDimension.Flat.omit_product}
+    \leanok
+    Let $U$ be a unitary matrix of size $D$ with every entry
+    of modulus $D^{-1/2}$. If $a_j\ge0$ and
+    $2\max_j a_j\le\sum_j a_j$, then
+    $U\operatorname{diag}(a_j^2)U^*$ has a square factor
+    $BB^*$ with $B$ of zero diagonal. In particular it has
+    coherence number at most $D-1$. The hypothesis is a single
+    inequality of products for a tensor product of such spectra.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Remove one longest side. Choose signs on the others
+    successively to keep the signed sum in the interval
+    $[-\max a_j,\max a_j]$. Rotate the negative group back to
+    the positive axis. By continuity of the modulus, at some
+    angle the sum has modulus $\max a_j$. Close the polygon
+    with the removed side. This gives $z_j$ with $|z_j|=a_j$
+    and $\sum_j z_j=0$. Every diagonal entry of
+    $B=U\operatorname{diag}(z_j)U^*$ equals
+    $D^{-1}\sum_j z_j=0$ and $BB^*$ is the required matrix.
+    Use the columns of $B$ and tensor the unitaries for products.
+\end{proof}
+
+\begin{theorem}[Sharp threshold for dephasing]
+    \label{thm:full_dephasing}
+    \lean{Matrix.FullDimension.tailWeight, Matrix.FullDimension.source,
+        Matrix.FullDimension.twinned, Matrix.FullDimension.twinned_eq,
+        Matrix.FullDimension.trace_twinned, Matrix.FullDimension.fraction_twinned,
+        Matrix.FullDimension.gather_twinned, Matrix.FullDimension.omit_word,
+        Matrix.FullDimension.twinned_iff, Matrix.FullDimension.source_iff,
+        Matrix.FullDimension.two_fraction}
+    \lean{Matrix.Dephasing.fraction, Matrix.Dephasing.fraction_spec,
+        Matrix.Dephasing.source_fraction, Matrix.Dephasing.state_eq_source,
+        Matrix.Dephasing.pairs_eq_twinned, Matrix.Dephasing.coherence_threshold,
+        Matrix.Dephasing.schmidt_threshold, Matrix.Dephasing.two_coherence_three,
+        Matrix.Dephasing.two_pairs_three}
+    \leanok
+    Let the $i$th letter have constant diagonal $1/d_i$,
+    uniform eigenvector of eigenvalue $F_i\in[1/d_i,1]$
+    and eigenvalue $(1-F_i)/(d_i-1)$ on its orthogonal
+    complement. Its maximally correlated embedding has singlet
+    fraction $F_i$. For the product, coherence number and the
+    Schmidt number of the embedding are below $D$ if and only
+    if $S\ge2$ in Theorem~\ref{thm:full_product}. In the notation
+    of Section~\ref{sec:dephased_cost},
+    $F_i=(1+(d_i-1)p_i)/d_i$. For two identical qubit letters
+    the criterion for number at most three is $2p^2\le1$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:full_omit, thm:full_product, lem:dephased_coherence}
+    \leanok
+    Take a Fourier eigenbasis on each letter with one constant
+    column. Its largest square-root eigenvalue is $\sqrt{F_i}$.
+    The sum of square-root eigenvalues divided by this maximum
+    equals $1+\sqrt{(d_i-1)(1-F_i)/F_i}$. Multiplication gives
+    $S$. The lemma gives sufficiency and the product witness
+    gives necessity on the maximally correlated embedding.
+    For two qubits the equivalent inequality
+    $2(2F-1)^2\le1$ follows by squaring nonnegative terms.
+\end{proof}
+
+\subsection{Isotropic pairs and exact asymptotic cost}
+
+\begin{lemma}[A finite basis randomization]
+    \label{lem:iso_mixer}
+    \lean{QuantumInfo.SeparableOperation.rank_le,
+        QuantumInfo.SeparableOperation.schmidt_le,
+        QuantumInfo.SeparableOperation.shared,
+        QuantumInfo.SeparableOperation.shared_map,
+        QuantumInfo.SeparableOperation.shared_tp,
+        QuantumInfo.SeparableOperation.independent,
+        QuantumInfo.SeparableOperation.independent_op,
+        QuantumInfo.SeparableOperation.independent_map,
+        QuantumInfo.SeparableOperation.independent_tp,
+        Matrix.FullDimension.Matched.aligned,
+        Matrix.FullDimension.Matched.exists_mixer,
+        Matrix.FullDimension.Matched.exists_product,
+        Matrix.FullDimension.Matched.transfer}
+    \leanok
+    Write $\Delta=\sum_j|jj\rangle\langle jj|$,
+    $g=(1-F)/(d-1)$ and $P$ for the normalized singlet
+    projector. There is a single trace-preserving separable
+    operation, independent of $F$, which maps
+    $g\Delta+(F-g)P$ to $\rho_F=FP+(1-F)(I-P)/(d^2-1)$.
+    Applying such operations independently to a product
+    preserves an upper bound on its Schmidt number.
+\end{lemma}
+\begin{proof}
+    \uses{lem:full_omit}
+    \leanok
+    Conjugate by $V\otimes\overline V$. Use $V=I$ with
+    probability $1/(d+1)$ and otherwise a flat unitary
+    followed by a diagonal unitary with independent uniform
+    fourth roots of unity on the diagonal. This fixes $P$.
+    In the flat part the phase average kills the $(ij,kl)$
+    entry unless $i=j,k=l$ or $i=k,j=l$. Indeed rotating one
+    phase by $i=\sqrt{-1}$ permutes the sample space. On either
+    surviving pattern the image of $\Delta$ has entry $1/d$.
+    This gives $(I+dP-\Delta)/d$ for the flat part. With the
+    identity choice the image is $(I+dP)/(d+1)$. Substitution
+    yields the assertion. The product construction uses the
+    whole tuple of records, one local tensor product per party.
+    On each Kraus branch the coefficient matrix transforms as
+    $X\mapsto LXR^{\mathsf T}$, so its rank cannot increase.
+\end{proof}
+
+\begin{theorem}[Sharp threshold for isotropic pairs]
+    \label{thm:iso_full_exact}
+    \lean{Matrix.FullDimension.isotropic_iff, Matrix.FullDimension.qubit_threshold,
+        Matrix.FullDimension.low_fraction}
+    \lean{Matrix.FullDimension.preprocess, Matrix.FullDimension.costFactor,
+        Matrix.FullDimension.raise_fraction}
+    \lean{Matrix.FullDimension.retention, Matrix.FullDimension.retention_spec,
+        Matrix.FullDimension.prepares, Matrix.FullDimension.prepare_product,
+        Matrix.FullDimension.isotropic_all}
+    \leanok
+    For independent isotropic pairs, with arbitrary $d_i\ge2$
+    and $F_i\in[0,1]$, put $b_i=\max(1,d_iF_i)$.
+    Their Schmidt number is below $D$ exactly when
+    $S\ge2$, with $F_i$ replaced by $b_i/d_i$ in the
+    definition of $S$. In particular for two qubit copies
+    with $F\ge1/2$, the Schmidt number is at most three
+    exactly when $2(2F-1)^2\le1$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:full_product, thm:full_dephasing, lem:iso_mixer}
+    \leanok
+    For $F_i\ge1/d_i$, use the product witness in one direction
+    and randomize the dephased construction in the other.
+    If $dF\le1$, prepare a diagonal mixture giving each
+    aligned word probability $F$ and each of the other words
+    probability $(1-dF)/(d(d-1))$. The same randomization takes
+    this separable input to $\rho_F$. Thus a letter anywhere in
+    this interval can be replaced freely by any other one there.
+\end{proof}
+
+\begin{theorem}[Asymptotic Schmidt characteristic of isotropic states]
+    \label{thm:iso_cost}
+    \lean{Matrix.FullDimension.test_bound, Matrix.FullDimension.overlap_cost}
+    \lean{Matrix.FullDimension.cost_lower}
+    \lean{Matrix.FullDimension.block, Matrix.FullDimension.block_copies,
+        Matrix.FullDimension.block_lower, Matrix.FullDimension.block_iff,
+        Matrix.FullDimension.block_bounds, Matrix.FullDimension.isotropic_rate}
+    \leanok
+    Let $K$ be the Schmidt number of the product and
+    $T=\prod_i\max(1,d_iF_i)$. Then $T\le K$.
+    In a common dimension $d$ we have
+    \begin{align*}
+      K\le d^r &\quad\Longleftrightarrow\quad T\le d^r,
+      &T&\le K<dT.
+    \end{align*}
+    For copies of a single state the asymptotic Schmidt
+    characteristic \cite[Eq.~(17)]{Terhal2000Schmidt}
+    in bits is $\log_2\max(1,dF)$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:iso_mixer, thm:iso_full_exact, thm:dephased_cost}
+    \leanok
+    Replace the free letters by letters on the threshold.
+    A pure coefficient matrix satisfies
+    $|\operatorname{Tr}X|^2\le\operatorname{rank}(X)
+    \operatorname{Tr}(X^*X)$. Summing and using the product
+    singlet overlap gives the lower bound. For the upper bound
+    use dephased letters with $p_i=(b_i-1)/(d-1)$, and then
+    randomize or replace each letter. Apply the dephasing
+    budget theorem. The constant multiplicative overhead
+    disappears in the normalized logarithm.
+\end{proof}
+
+\subsection{The fidelity cost of losing one Schmidt dimension}
+
+\begin{lemma}[Ensemble approximation and fidelity]
+    \label{lem:schmidt_ensemble_fidelity}
+    \lean{Matrix.FullDimension.lengthSq, Matrix.FullDimension.lengthSq_eq,
+        Matrix.FullDimension.lengthSq_nonneg, Matrix.FullDimension.lengthSq_trace}
+    \lean{Matrix.FullDimension.EnsembleErrorLE,
+        Matrix.FullDimension.EnsembleErrorLE.nonneg,
+        Matrix.FullDimension.EnsembleErrorLE.of_number}
+    \lean{Matrix.FullDimension.lengthSq_sub, Matrix.FullDimension.lengthSq_scale,
+        Matrix.FullDimension.EnsembleErrorLE.of_fidelity,
+        Matrix.FullDimension.EnsembleErrorLE.to_fidelity,
+        Matrix.FullDimension.error_iff_fidelity,
+        Matrix.FullDimension.squaredFidelities,
+        Matrix.FullDimension.isGreatest_of_error,
+        Matrix.FullDimension.EnsembleErrorLE.map,
+        Matrix.FullDimension.EnsembleErrorLE.positive}
+    \leanok
+    A state $\rho$ has ensemble error at most $\epsilon$ at rank
+    $k$ if there are vectors $x_j,y_j$ with
+    $\rho=\sum_j x_j x_j^*$, $\operatorname{SR}(y_j)\le k$
+    and $\sum_j\|x_j-y_j\|^2\le\epsilon$.
+    For $\epsilon<1$ this holds if and only if some normalized
+    $\sigma$ of Schmidt number at most $k$ satisfies
+    $F_{\mathrm{root}}(\rho,\sigma)^2\ge1-\epsilon$.
+    A trace-preserving separable operation preserves the
+    ensemble error upper bound.
+\end{lemma}
+\begin{proof}
+    \uses{thm:uhlmann_isometry_padded, lem:iso_mixer}
+    \leanok
+    Stack the columns as purifications $x,y$. We have $\|x\|=1$
+    and $\|x-y\|^2\le\epsilon<1$. Thus $r=\|y\|>0$. With $\sigma$
+    given by $y/r$, the fidelity is at least the modulus of the
+    overlap, so $1+r^2-2rF_{\mathrm{root}}\le\epsilon$.
+    Complete the square. Conversely choose any rank-bounded
+    ensemble for $\sigma$. Pad it by zeros and align a purification
+    of $\rho$ to have inner product $F_{\mathrm{root}}$ with
+    this fixed purification of $\sigma$. Rescaling the latter by
+    $F_{\mathrm{root}}$ gives total squared error
+    $1-F_{\mathrm{root}}^2$. For the last assertion apply the
+    same product Kraus branches to both families and use trace
+    preservation on the outer products of their differences.
+\end{proof}
+
+\begin{lemma}[A robust null-vector test]
+    \label{lem:schmidt_residual}
+    \lean{Matrix.FullDimension.near_singular}
+    \lean{Matrix.FullDimension.near_deficient, Matrix.FullDimension.error_lower}
+    \leanok
+    In Lemma~\ref{lem:full_weight}, let $s\le2$, put
+    $q=2-s$, and take $y$ of Schmidt rank below $D$. Then
+    \begin{align*}
+      2qv|\langle E,x\rangle|^2
+      &\le qD\langle x,Cx\rangle + vD^2\|x-y\|^2 .
+    \end{align*}
+    In the setting of Theorem~\ref{thm:full_product}, every
+    approximation of ensemble error $\epsilon$ at rank $D-1$
+    therefore satisfies
+    $D\epsilon\ge \max(0,2-S)^2\prod_i F_i$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:full_weight, thm:full_product, lem:schmidt_ensemble_fidelity}
+    \leanok
+    With $u$ a unit right null vector of the coefficient matrix
+    of $y$, put $z=2E-DBW_u$. The same calculation gives
+    $\langle z,Cz\rangle\le vDs$. By Cauchy--Schwarz,
+    $a=2\langle E,x\rangle-D\langle W_u,x\rangle$ satisfies
+    $v|a|^2\le Ds\langle x,Cx\rangle$, and
+    $b=D\langle W_u,x\rangle$ satisfies $|b|\le D\|x-y\|$.
+    Use $sq|a+b|^2\le 2(q|a|^2+s|b|^2)$.
+    Sum over the ensemble. For the product parameters from
+    Theorem~\ref{thm:full_product} the two traces are
+    $D\prod_iF_i$ and at most $vs\prod_iF_i$, respectively.
+    Cancel $vD$ and again take limits from positive parameters.
+\end{proof}
+
+\begin{theorem}[Exact maximum over deficient Schmidt number]
+    \label{thm:schmidt_product_fidelity}
+    \lean{Matrix.FullDimension.Flat.factor,
+        Matrix.FullDimension.Flat.factor_product,
+        Matrix.FullDimension.source_factor}
+    \lean{Matrix.FullDimension.diagonal_error, Matrix.FullDimension.loss,
+        Matrix.FullDimension.loss_lt_one, Matrix.FullDimension.loss_le,
+        Matrix.FullDimension.twinned_error, Matrix.FullDimension.isotropic_error,
+        Matrix.FullDimension.product_fidelity,
+        Matrix.FullDimension.twinned_fidelity,
+        Matrix.FullDimension.isotropic_fidelity,
+        Matrix.FullDimension.copies_fidelity,
+        Matrix.FullDimension.isotropic_all_fidelity,
+        Matrix.FullDimension.two_qubit_gap}
+    \leanok
+    Let $D\ge2$. For either the dephased or the isotropic
+    products above, with $1/d_i\le F_i\le1$,
+    \begin{align*}
+      \max_{\operatorname{SN}(\sigma)\le D-1}
+        F_{\mathrm{root}}(\rho,\sigma)^2
+      &=1-\frac{\prod_i F_i}{D}\max(0,2-S)^2 .
+    \end{align*}
+    The maximum is over normalized states. The right hand side
+    is an upper bound for all independent pairs with the same
+    fractions. In the isotropic case fractions below $1/d_i$
+    can again be clipped to $1/d_i$. In particular the two-copy
+    point of Corollary~\ref{cor:full_isotropic} has maximal
+    squared fidelity at most $1599/1600$ with Schmidt number
+    at most three.
+\end{theorem}
+\begin{proof}
+    \uses{lem:schmidt_residual, lem:full_omit, lem:iso_mixer, thm:iso_full_exact}
+    \leanok
+    The residual lemma gives the upper bound. Use the phases
+    from Lemma~\ref{lem:full_omit} when $S\ge2$. Otherwise
+    choose the largest length positive and all other lengths
+    negative. The factor $B$ of the single-party matrix
+    then has diagonal entries of modulus
+    $\max(0,2-S)\prod_i\sqrt{F_i}/D$. Embed each column as
+    the diagonal of a Schmidt matrix and erase its own diagonal
+    coordinate. The sum of squared errors is exactly the claimed
+    loss. The basis randomization transfers the construction to
+    isotropic pairs. A free factor forces $S\ge2$ after clipping.
+    The rational bound follows from $\sqrt{3}/2\ge433/500$,
+    which gives $2F-1-2\sqrt{F(1-F)}\ge1/20$.
+\end{proof}
+
+For one isotropic pair this specializes to the last Vidal tail
+in \cite[Eq.~(25)]{Girard2017Monotones}. For the dephased
+product the loss also equals the optimal minimum-error state
+exclusion value for the associated group-generated Gram matrix
+in \cite[Eq.~(5)]{Diebra2026Exclusion}. Here the converse
+applies to arbitrary ensembles of the isotropic product, on
+the entire bipartite space.
