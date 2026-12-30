@@ -143,4 +143,36 @@ theorem IsHermitian.hermitianUnitaryPath_le_exp_tangent_error (hA : A.IsHermitia
   exact h
 
 
+/-- A signed sum of exponentially weighted squares can be estimated
+simultaneously. The right side after division by the exponential is a
+linear combination of one, the spectral variable and its negative exponential. -/
+theorem IsHermitian.cfc_sum_le_affine_exp (hA : A.IsHermitian)
+    {κ : Type*} [Fintype κ] (f : κ → ℂ → ℂ) (w : κ → ℝ) (u v b : ℝ)
+    (hf : ∀ x ∈ spectrum ℝ A, ∑ i, w i * ‖f i x‖ ^ 2 ≤ u + v * x + b * Real.exp (-x)) :
+    let Y := fun i ↦ _root_.cfc (f i) A
+    ∑ i, w i • ((Y i)ᴴ * NormedSpace.exp A * Y i) ≤
+      u • NormedSpace.exp A + v • (NormedSpace.exp A * A) + b • (1 : Matrix n n ℂ) := by
+  let g := fun i (x : ℝ) ↦ w i * (‖f i x‖ ^ 2 * Real.exp x)
+  let h := fun x : ℝ ↦ u * Real.exp x + v * (Real.exp x * x) + b
+  have hc (p : ℝ → ℝ) := A.finite_real_spectrum.continuousOn p
+  have h1 (x : ℝ) (hx : x ∈ spectrum ℝ A) : (∑ i, g i) x ≤ h x := by
+    have hh := mul_le_mul_of_nonneg_right (hf x hx) (Real.exp_pos x).le
+    rw [add_mul, add_mul, mul_assoc b, ← Real.exp_add, neg_add_cancel, Real.exp_zero,
+      mul_one, Finset.sum_mul] at hh
+    simpa only [Finset.sum_apply, g, h, mul_assoc, mul_comm x (Real.exp x)] using hh
+  have h2 := cfc_mono h1 (hc _) (hc _)
+  rw [cfc_sum _ _ _ (fun i _ ↦ hc _)] at h2
+  have h3 (i : κ) : _root_.cfc (g i) A =
+      w i • ((_root_.cfc (f i) A)ᴴ * NormedSpace.exp A * _root_.cfc (f i) A) := by
+    dsimp only [g]
+    rw [cfc_const_mul _ _ _ (hc _), cfc_norm_sq_weight hA,
+      CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint]
+  simp only [h3] at h2
+  unfold h at h2
+  rw [cfc_add .., cfc_add .., cfc_const_mul .., cfc_const_mul .., _root_.cfc_mul .., cfc_id' ℝ A,
+    cfc_const .., Algebra.algebraMap_eq_smul_one,
+    CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint] at h2
+  exact h2
+
+
 end Matrix
