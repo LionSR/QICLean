@@ -76,7 +76,7 @@ theorem Kraus.wielandtIndex_le_sq_sub_one
 
 ### Entropy, recovery, and matrix probability
 
-- **Entropy and information:** trace distance, pinching and majorization, Von Neumann, conditional, mutual, relative, and Rényi entropies, Pinsker-type bounds, typical states, and strong subadditivity (`QICLean/Entropy/StrongSubadditivity/Basic.lean`):
+- **Entropy and information:** trace distance, pinching and majorization, Von Neumann, conditional, mutual, relative, operator relative, and Rényi entropies, Umegaki vs. Belavkin–Staszewski equality (`quantumRelativeEntropy_le_trace_operatorRelativeEntropy_and_eq_iff`), matrix energy–entropy balance and partition-function comparisons between Gibbs states ([summary](docs/new-results/matrix-energy-entropy-balance.md)), Pinsker-type bounds, typical states, and strong subadditivity (`QICLean/Entropy/StrongSubadditivity/Basic.lean`):
 
 ```lean
 theorem strongSubadditivity
