@@ -1,0 +1,177 @@
+\subsection{Index of a drive with an averaged tail}
+\label{sec:averaged_index}
+
+The error in localizing a charge correction can grow with both
+the norm and the support of that correction. The long-range
+tail is already a sum over the full system. It must be paid
+only once, even for a source of macroscopic size.
+
+\begin{lemma}[One approximant for all cutoffs]
+    \label{lem:averaged_best}
+    \lean{ManyBody.exists_norm_conj_sub_le_all_cutoffs,
+        ManyBody.exists_norm_conj_sub_le_averagedError, ManyBody.averagedEnvelope_le_card_mul}
+    \leanok
+    \uses{def:averaged_cost}
+    Take an observable $A$ on $S$ and a region $D\supseteq N_l(S)$
+    on any finite graph of $N$ sites. Under the two profiles, there
+    is one $B$ supported in $D$ such that for every $K\ge1$,
+    \[
+       \lVert U(t)^*AU(t)-B\rVert
+       \le\lVert A\rVert t\bigl(2N|f(K)|+|S|P_K(l+1)\bigr).
+    \]
+    In particular the error is at most $\lVert A\rVert t N E_0(l)$.
+    For positive $L$ one has $E_{d,j}(L,l+1)\le L^d E_j(l)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:cutoff_locality, thm:averaged_cost}
+    A best approximant exists since the local algebra is closed
+    and the space is finite dimensional. Compare with the scaled
+    regional evolution at each cutoff and use convexity in time.
+    Bound $|S|$ by $N$ and take the infimum. In the last estimate
+    $1\le L^d$ suffices to factor out the volume.
+\end{proof}
+
+\begin{lemma}[Localized increments]
+    \label{lem:regional_index}
+    \lean{ManyBody.IsOnSiteCharge.chargeIncrement_inter,
+        ManyBody.IsOnSiteCharge.chargeIncrement_mem,
+        ManyBody.IsOnSiteCharge.isHermitian_chargeIncrement,
+        ManyBody.IsOnSiteCharge.hermitianUnitaryPath_add_chargeIncrement,
+        ManyBody.IsOnSiteCharge.norm_chargeIncrement_le,
+        ManyBody.IsOnSiteCharge.exists_int_norm_chargeIncrement_sub_le}
+    \leanok
+    \uses{def:transport_cover}
+    For unitary $Y$ on $D$ the Hermitian increment
+    $T(Y)=Y^*Q_\Gamma Y-Q_\Gamma$ is unchanged if $\Gamma$
+    is replaced by $\Gamma\cap D$. It is supported on $D$,
+    has norm at most $2m|\Gamma\cap D|$, and
+    $\exp(2\pi i(Q_\Gamma+T(Y)))=1$.
+    For disjoint $D,E$ and regional unitaries $Y,Z$,
+    take $T_1=T(Y)$ and $T_2=T(Z)$. The mixed index estimate
+    applies with $\varepsilon_c=0$ and
+    $M\ge\max\{2m|\Gamma\cap D|,\lVert K_1\rVert\}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:region_charge, cor:transport_index_rates}
+    $Q_{\Gamma\setminus D}$ commutes with $Y$, and conjugation
+    preserves the period. Use the one-sided bound of
+    Corollary~\ref{cor:transport_index_rates}.
+\end{proof}
+
+\begin{definition}[Size-dependent index error]
+    \label{def:averaged_index}
+    \lean{ManyBody.regionalIndexError, ManyBody.averagedIndexError}
+    \leanok
+    \uses{def:averaged_cost}
+    Let $N=L^d$. With state errors $\nu,\kappa,\zeta$ evaluated at $L$
+    and operator contribution $e$, put
+    \[
+       I_L(e)=e+\nu^2+90\kappa^2+10mN\nu+(2+8mN)\zeta .
+    \]
+    At observation radius $r(L)$ the averaged index error is
+    $I_L(13mtN^2 E_0(r(L)))$.
+\end{definition}
+
+\begin{theorem}[Finite index under volume-averaged decay]
+    \label{thm:averaged_index}
+    \lean{ManyBody.two_mul_card_halfTorus_le, ManyBody.IsChargeDrive.exists_int_of_averagedBound}
+    \leanok
+    \uses{def:averaged_index, def:transport_cover, def:torus_strips}
+    Take the half torus $\Gamma$ with the two strips $D,E$ of
+    half width $w$, where $r(L)\le w$ and $2w<\lfloor L/2\rfloor$.
+    Suppose the drive of Theorem~\ref{thm:averaged_cost} acts on
+    a unit vector $\Omega$ with
+    \[
+       \sigma_{U(t)}\le\nu,\qquad
+       \sigma_{Q_\Gamma-K_1-K_2}\le\kappa .
+    \]
+    The Hermitian corrections have norm at most $mN$ and the
+    $r(L)$-neighbourhoods of their supports lie in the respective
+    strips. Assume clustering with coefficient $\zeta$ between the strips.
+    For the evolution $Y_D$ restricted to the first strip there is
+    an integer $k$ with
+    \[
+       |\omega(T(Y_D(t)))-k|\le I_L(13mtN^2 E_0(r(L))).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:averaged_best, lem:regional_index, thm:averaged_cost, lem:transport_circle}
+    Translation by $\lfloor L/2\rfloor$ in direction $j$
+    maps $\Gamma$ into its complement, so $2|\Gamma|\le N$.
+    Take $M=mN$ in Lemma~\ref{lem:regional_index}.
+    Theorem~\ref{thm:averaged_cost} bounds the splitting error
+    by $mtN E_{d,0}(L,w+1)\le mtN^2 E_0(r(L))$.
+    Lemma~\ref{lem:averaged_best} gives the same bound for
+    the localization error of either correction. The two
+    coefficients add to $4+9=13$.
+\end{proof}
+
+\begin{lemma}[Products of decay profiles]
+    \label{lem:averaged_products}
+    \lean{ManyBody.HasPowerDecay.mul, ManyBody.HasPowerDecay.sq, ManyBody.HasStretchedRate.sq,
+        ManyBody.HasPowerDecay.nat_pow_mul, ManyBody.HasStretchedRate.nat_pow_mul,
+        ManyBody.HasRapidDecay.nat_pow_mul}
+    \leanok
+    \uses{lem:averaged_rescale}
+    Power exponents add under multiplication. Squaring preserves
+    a stretched-exponential rate. Multiplication by $L^d$ costs at
+    most $d$ powers and preserves rapid and stretched-exponential decay.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:averaged_rescale}
+    Multiply the defining inequalities and use $L^d\le(L+1)^d$.
+\end{proof}
+
+\begin{theorem}[Index exponents]
+    \label{thm:averaged_index_rates}
+    \lean{ManyBody.power_regionalIndexError, ManyBody.rapid_regionalIndexError,
+        ManyBody.stretched_regionalIndexError, ManyBody.HasStrengthPower.power_index,
+        ManyBody.HasStrengthPower.power_index_div, ManyBody.HasStrengthPower.rapid_index,
+        ManyBody.HasStrengthPower.stretched_index}
+    \leanok
+    \uses{def:averaged_index}
+    For $q\ge0$, $I_L(e)=O((L+1)^{-q})$ if $e$ has power $q$,
+    $\nu,\zeta$ have power $q+d$ and $\kappa$ has power $q/2$.
+    Write $|g(K)|\le bK^a$, let $f$ have power $p\ge0$ and
+    $(L+1)^\rho\le C(r(L)+1)$. The averaged index error has power
+    $q$ whenever these state assumptions hold and
+    \[
+        q\le\frac{\rho p}{1+z}-2d,\qquad z>0,\quad z\ge a.
+    \]
+    For $r(L)=\lfloor L/n\rfloor$, $n\ge1$, use $\rho=1$.
+    For $\rho>0$ rapid decay of the tail and state errors gives
+    rapid decay. A stretched tail with exponent $\alpha>0$
+    gives exponent $\rho\alpha/(1+\max(\alpha,a))$ if the
+    state errors have at least that exponent.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:averaged_products, thm:averaged_rates, lem:averaged_rescale}
+    Apply the cutoff estimate to $E_0$, dilate the argument and
+    pay for the two explicit volume factors. The variance squares
+    the standard deviation, doubling its power. Take arbitrary powers
+    for rapid decay or use the stretched-exponential rescaling directly.
+\end{proof}
+
+\begin{corollary}[Directional clustering]
+    \label{cor:averaged_torus_index}
+    \lean{ManyBody.torus_index_neighborhoods, ManyBody.torusIndexClustering,
+        ManyBody.stretched_torusIndexClustering, ManyBody.IsChargeDrive.halfTorus_index}
+    \leanok
+    \uses{thm:averaged_index, thm:charge_transport_torus}
+    In the geometry of Theorem~\ref{thm:charge_transport_torus}
+    use $w=\lfloor L/8\rfloor$ and corrections on the
+    $\lfloor L/16\rfloor$-neighbourhoods of the two boundary slices.
+    For $L\ge8$ the preceding theorem applies with
+    $r(L)=\lfloor L/32\rfloor$ and
+    $\zeta(L)=|C| L^{2d}\exp(-c\lfloor L/4\rfloor)$.
+    This coefficient decays exponentially for $c>0$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:torus_strips, lem:averaged_products, lem:averaged_rescale}
+    The far slice is displaced by one. Even after adding that
+    step both enlarged supports fit, since
+    $1+\lfloor L/16\rfloor+\lfloor L/32\rfloor\le\lfloor L/8\rfloor$.
+    The strips are separated by at least $\lfloor L/4\rfloor$
+    in the distinguished coordinate. Apply directional clustering
+    and bound each strip size by $L^d$.
+\end{proof}

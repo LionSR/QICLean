@@ -1,0 +1,287 @@
+\section{The stretched-exponential transition width}
+\label{sec:decaying_front}
+
+For fixed $a>0$ and $0<\alpha<1$, a cone travelling at speed two
+requires a sublinear correction to its radius. We determine both
+the power of time and the sharp leading coefficient. The proof of
+necessity uses a homogeneous chain, a single spin at the origin
+and a second single spin as detector.
+
+\begin{definition}[Signal at the first missing site]
+    \label{def:decaying_edge_signal}
+    \lean{ManyBody.SpinTransfer.signal, SpinRotation.uniformWeights, SpinRotation.edgeAmplitude}
+    \leanok
+    \uses{def:decaying_drift, def:decaying_spin_detector}
+    Write $x(t)=e^{t L_w}e_0$ and
+    $S_w(k,t)=\lVert\sum_{j\ge k}x_j(t)C_j\rVert$.
+    For the homogeneous chain $w_i=1$ write $x_j(t)=X_j(t)$.
+\end{definition}
+
+\begin{theorem}[Exact edge signal]
+    \label{thm:decaying_edge_signal}
+    \lean{ManyBody.SpinTransfer.signal_nonneg, ManyBody.SpinTransfer.signal_sq,
+        ManyBody.SpinTransfer.edge_evolution, ManyBody.SpinTransfer.edge_commutator,
+        ManyBody.SpinTransfer.signal_le_error, ManyBody.SpinTransfer.optimal_edge_error,
+        ManyBody.SpinTransfer.HasBudget.signal_le, ManyBody.SpinTransfer.signal_le_one,
+        ManyBody.SpinTransfer.hasBudget_uniform, ManyBody.SpinTransfer.edgeAmplitude_le_signal,
+        SpinRotation.row_uniform, SpinRotation.abs_edgeAmplitude_le,
+        SpinRotation.abs_edgeAmplitude_le_one, ManyBody.SpinTransfer.signal_le_of_cone}
+    \leanok
+    \uses{def:decaying_edge_signal, def:decaying_spin_budget}
+    The evolution of the first spin flip is
+    $A=\sum_j x_j(t)C_j$. If the first site missing from $D$
+    is $k$, then
+    \[
+       \min_{B\text{ on }D}\lVert A-B\rVert
+       = S_w(k,t)=\tfrac12\lVert[A,Y_k]\rVert
+       =\sqrt{\sum_{j\ge k} x_j(t)^2}
+       \le \min(1,e^{2J|t|\sinh s-sk})\quad(s\ge0).
+    \]
+    A regional cone gives its corresponding bound on $S_w$
+    for $k>0$ and unit budget at $t\ge1$.
+    The homogeneous chain has unit budget and
+    $|X_k(t)|\le S_w(k,t)$. Omitting $k$ alone suffices for the
+    lower bound, irrespective of earlier gaps.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_drift, thm:decaying_spin_detector, thm:decaying_flux,
+        lem:decaying_spin_budget}
+    The shorter strings give a supported approximation. Their
+    commutator with $Y_k$ vanishes, whereas all remaining strings
+    anticommute with $Y_k$. Their norm follows by squaring.
+    Tilt by $q_j=sj$ and apply the energy estimate.
+\end{proof}
+
+\begin{definition}[Reflected moment]
+    \label{def:decaying_reflection}
+    \lean{SpinRotation.reflected, SpinRotation.reflectedMoment, SpinRotation.horizon}
+    \leanok
+    \uses{def:decaying_edge_signal}
+    For $s\ge0$ let
+    \[
+      W_j=e^{sj}+(-1)^j e^{-s(j+2)},\qquad
+      M_s(t)=\sum_{j=0}^n X_j(t)W_j,\qquad
+      H_s=4+s+2\sinh(s+1).
+    \]
+\end{definition}
+
+\begin{lemma}[Cancellation at the left boundary]
+    \label{lem:decaying_reflection}
+    \lean{SpinRotation.reflected_zero, SpinRotation.one_le_reflected_zero,
+        SpinRotation.abs_reflected_le, SpinRotation.reflected_one,
+        SpinRotation.reflected_recurrence, SpinRotation.reflectedMoment_zero,
+        SpinRotation.hasDerivAt_reflectedMoment, SpinRotation.horizon_mono,
+        SpinRotation.reflectedMoment_lower, SpinRotation.exists_tilted_edgeAmplitude}
+    \leanok
+    \uses{def:decaying_reflection}
+    The weights satisfy $W_0=1+e^{-2s}$, $|W_j|\le 2e^{sj}$
+    and $W_{j+1}-W_{j-1}=2\sinh(s)W_j$ with $W_{-1}=0$.
+    Hence
+    \[
+      M_s(0)=W_0,\qquad M_s'=2\sinh(s)M_s-X_n W_{n+1}.
+    \]
+    The horizon $H_s$ is nondecreasing. For $t\ge1$, $n\ge H_s t$,
+    \[
+      M_s(t)\ge\tfrac12 e^{2t\sinh s},\qquad
+      \max_j |X_j(t)|e^{sj}\ge \frac{e^{2t\sinh s}}{4(n+1)} .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_drift, thm:decaying_edge_signal}
+    The two geometric sequences satisfy the same recurrence and
+    cancel at $-1$. Shift the finite sums in the derivative.
+    At $0\le u\le t$ use tilt $s+1$ to bound
+    $|X_n(u)W_{n+1}|\le 2e^{-4t}$. The integrating factor
+    $e^{-2u\sinh s}$ is at most one and $2te^{-4t}\le1/2$.
+    Bound the signed sum by twice the number of sites times the
+    largest tilted absolute amplitude.
+\end{proof}
+
+\begin{definition}[Tilted peak and growth]
+    \label{def:decaying_peak}
+    \lean{SpinRotation.excess, SpinRotation.peak, SpinRotation.volumeLog}
+    \leanok
+    \uses{def:decaying_edge_signal}
+    Let $j_s$ maximize $|X_j(t)|e^{sj}$ and set
+    $G(s)=2\sinh s-2s$, $B_n=\log(4(n+1))$.
+\end{definition}
+
+\begin{lemma}[Secant inequality]
+    \label{lem:decaying_peak}
+    \lean{SpinRotation.le_peak, SpinRotation.peak_lower, SpinRotation.edgeAmplitude_upper,
+        SpinRotation.peak_secant, SpinRotation.excess_lower, SpinRotation.excess_upper,
+        SpinRotation.tendsto_excess, SpinRotation.tendsto_of_cubic_secants}
+    \leanok
+    \uses{def:decaying_peak}
+    Under the hypotheses of Lemma~\ref{lem:decaying_reflection},
+    \begin{align*}
+      G(s)t-s(j_s-2t)-B_n &\le\log |X_{j_s}(t)|,\\
+      |X_j(t)| &\le e^{G(r)t-r(j-2t)}\quad(r\ge0),\\
+      (r-s)(j_s-2t)&\le t(G(r)-G(s))+B_n .
+    \end{align*}
+    For $0\le s\le1$,
+    $s^5/60\le G(s)-s^3/3\le s^5/30$, with the lower
+    bound valid for all $s\ge0$. For $b\ge0$ this gives
+    $G(bu)/u^3\to b^3/3$ as $u\downarrow0$.
+    The two limiting secants at $b>0$ squeeze the slope to $b^2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_reflection, thm:decaying_edge_signal, lem:decaying_sinh_bounds}
+    Compare the lower estimate at $s$ with the upper estimate at
+    any second tilt $r$. Integrate the cubic bounds twice for the
+    remainder. For the slope let $c\to b$ from both sides in
+    $(c^3-b^3)/(3(c-b))$.
+\end{proof}
+
+\begin{definition}[Moderate deviations]
+    \label{def:decaying_moderate}
+    \lean{SpinRotation.ModerateTilt, SpinRotation.testSize, SpinRotation.frontSite,
+        SpinRotation.displacement}
+    \leanok
+    \uses{def:decaying_peak}
+    Take $u=u(t)>0$ eventually with $u\to0$ and
+    $\log(t)/(tu^3)\to0$ as $t\to\infty$.
+    On the chain with $n=\lceil14t\rceil$ edges set
+    $j=j_{bu}$ and $z=(j-2t)/(tu^2)$.
+\end{definition}
+
+\begin{theorem}[Position and rate of a detectable coefficient]
+    \label{thm:decaying_moderate}
+    \lean{SpinRotation.horizon_le_testSize, SpinRotation.testSize_le,
+        SpinRotation.ModerateTilt.eventually, SpinRotation.ModerateTilt.volume,
+        SpinRotation.ModerateTilt.position, SpinRotation.ModerateTilt.amplitude_pos,
+        SpinRotation.ModerateTilt.log_amplitude}
+    \leanok
+    \uses{def:decaying_moderate}
+    For fixed $b>0$, eventually $H_{bu}t\le n$ and $n+1\le16t$.
+    The selected coefficient is nonzero and
+    \[
+      z\longrightarrow b^2,\qquad
+      \frac{\log |X_j(t)|}{tu^3}\longrightarrow-\frac{2b^3}3 .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_peak, lem:decaying_sinh_bounds}
+    Use $bu\le1$ and $H_1\le14$. Since $B_n/(tu^3)\to0$,
+    testing $r=cu$ bounds $(c-b)z$ from above by
+    $(c^3-b^3)/3+o(1)$. The secants give the position.
+    Substitute this limit into both amplitude bounds at $s=bu$.
+\end{proof}
+
+\begin{definition}[Balanced scale and critical coefficient]
+    \label{def:decaying_width}
+    \lean{SpinRotation.widthPower, SpinRotation.width, SpinRotation.frontTilt,
+        SpinRotation.criticalTilt, SpinRotation.criticalWidth, SpinRotation.frontSpeed,
+        ManyBody.SpinTransfer.AdmitsFront}
+    \leanok
+    \uses{def:decaying_linear_cone}
+    Fix $a>0$ and $0<\alpha<1$. Write
+    \begin{align*}
+      \gamma&=1/(3-2\alpha),& R&=t^\gamma,& u&=R^{\alpha-1},\\
+      b&=\left(\frac{3a}{2}
+          \left(\frac{2\alpha}3\right)^\alpha\right)^\gamma,&
+      C_*&=(1-2\alpha/3)b^2,& V_C(t)&=2+CR/t .
+    \end{align*}
+    The radius $V_C(t)t$ is taken to be zero at the origin.
+    A function $V$ is admissible if the uniform unit-budget
+    regional estimates hold with radius $V(|t|)|t|$.
+\end{definition}
+
+\begin{lemma}[Balance and tangency]
+    \label{lem:decaying_tangency}
+    \lean{SpinRotation.widthPower_pos, SpinRotation.widthPower_lt_one,
+        SpinRotation.one_third_lt_widthPower, SpinRotation.width_pos, SpinRotation.width_ge_one,
+        SpinRotation.width_mono, SpinRotation.frontTilt_pos, SpinRotation.frontTilt_le_one,
+        SpinRotation.frontTilt_mul_width, SpinRotation.time_mul_frontTilt_sq,
+        SpinRotation.time_mul_frontTilt_cube, SpinRotation.tendsto_width,
+        SpinRotation.tendsto_width_div, SpinRotation.tendsto_log_div_width,
+        SpinRotation.tendsto_frontTilt, SpinRotation.criticalTilt_pos,
+        SpinRotation.criticalWidth_pos, SpinRotation.contact_distance, SpinRotation.contact_value,
+        SpinRotation.front_tangent, SpinRotation.beyond_contact,
+        SpinRotation.moderateTilt_frontTilt, SpinRotation.frontSpeed_mul,
+        SpinRotation.tendsto_frontSpeed, SpinRotation.log_polynomial_div_width,
+        SpinRotation.tendsto_tilted_excess}
+    \leanok
+    \uses{def:decaying_width}
+    We have $1/3<\gamma<1$. For $t>0$, $R,u>0$ and
+    $tu^2=R$, $tu^3=uR=R^\alpha$. The increasing width $R$ tends
+    to infinity with $R/t\to0$ and $V_C(t)\to2$.
+    For $t\ge1$, $R\ge1$ and $u\le1$. This tilt satisfies
+    Definition~\ref{def:decaying_moderate}, and for $K>0$, $p\in\N$,
+    \[
+       \frac{\log(Kt^p)}{R^\alpha}\to0,\qquad
+       \frac{G(bu)t}{R^\alpha}\to b^3/3.
+    \]
+    Both $b$ and $C_*$ are positive. For every $x\ge0$,
+    \[
+       ax^\alpha\le b(x+C_*)-b^3/3 .
+    \]
+    At $x=b^2-C_*=2\alpha b^2/3$ both sides equal $2b^3/3$.
+    For $C<C_*$, $a(b^2-C)^\alpha>2b^3/3$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_peak}
+    Combine powers and use logarithmic growth relative to a positive
+    power. Put $y=2\alpha b^2/3$. The defining equation for $b$
+    gives $ay^\alpha=2b^3/3$. Use
+    $(x/y)^\alpha\le 1+\alpha(x/y-1)$ and strict monotonicity.
+\end{proof}
+
+\begin{theorem}[Uniform shifted upper bound]
+    \label{thm:decaying_front_upper}
+    \lean{SpinRotation.critical_profile, ManyBody.SpinTransfer.exists_stretched_amplification,
+        ManyBody.SpinTransfer.exists_critical_cone, ManyBody.SpinTransfer.admitsFront_of_lt}
+    \leanok
+    \uses{def:decaying_width}
+    For $C>C_*$, $s=bu$, every fixed $K>0$ and $p\in\N$,
+    eventually for every $l$,
+    \[
+      \min(1,Kt^p e^{2t\sinh s-sl})
+        \le \exp(-a(l-2t-CR)_+^\alpha).
+    \]
+    The function $V_C$ is admissible. More generally the estimate
+    holds with $t$ replaced by $L=J|t|$ for every $J>0$, including
+    the factor $\min(1,L)$ at short times.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_tangency, thm:decaying_exponential_upper}
+    Outside the radius put $x=(l-2t-CR)/R$ in the tangent bound.
+    The spare exponent $b(C-C_*)R^\alpha$ absorbs the growth
+    remainder and the polynomial. The open-boundary factor costs
+    at most $4/s\le4t/b$ for large times. On bounded time intervals
+    use tilt one and boundedness of $a x^\alpha-x$.
+\end{proof}
+
+\begin{theorem}[Sharp leading width and the speed endpoint]
+    \label{thm:decaying_optimal_front}
+    \lean{SpinRotation.frontSite_limit, SpinRotation.frontAmplitude_limit,
+        SpinRotation.front_witness, ManyBody.SpinTransfer.signal_beyond_front,
+        ManyBody.SpinTransfer.AdmitsFront.eventually_lt,
+        ManyBody.SpinTransfer.isRotationSpeed_stretched_iff,
+        ManyBody.SpinTransfer.isGLB_frontWidth}
+    \leanok
+    \uses{def:decaying_width, def:decaying_rotation_speed}
+    The admissible strictly stretched velocities are exactly
+    $(2,\infty)$. The greatest lower bound of the admissible
+    coefficients in $2t+Ct^\gamma$ is $C_*$. More precisely, any
+    admissible $V$ satisfies $V(t)t>2t+Ct^\gamma$ eventually for
+    each $C<C_*$. On the homogeneous test paths, for any $K>0$ and
+    $p\in\N$, the sites from Theorem~\ref{thm:decaying_moderate}
+    eventually satisfy $j>2t+CR$ and
+    \[
+       S_w(j,t)\ge |X_j(t)|>
+         K(n+1)^p\exp(-a(j-2t-CR)^\alpha).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_moderate, lem:decaying_tangency, thm:decaying_edge_signal,
+        thm:decaying_front_upper, thm:decaying_rotation_speed}
+    With the balanced tilt,
+    $(j-2t)/R\to b^2$ and $\log|X_j(t)|/R^\alpha\to-2b^3/3$.
+    The proposed exponent divided by $R^\alpha$ converges to
+    $-a(b^2-C)^\alpha$, strictly smaller. The logarithm of the
+    prefactor is negligible. A cone of any smaller radius at the
+    same time would contradict the single-site test. Take $C=0$
+    to exclude speed two, and use the upper theorem for coefficients
+    arbitrarily close to $C_*$ from above.
+\end{proof}

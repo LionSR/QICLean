@@ -428,10 +428,12 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
     See \cite[Equation~(67)]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:root_fidelity_variational,lem:classical_fidelity_total_variation}
-    No measurement decreases the fidelity, and one in an eigenbasis of the operator geometric mean attains it;
-    use Lemma~\ref{lem:classical_fidelity_total_variation}. Purifications with overlap $F(\rho,\sigma)$ have trace distance
-    $\sqrt{1-F(\rho,\sigma)^2}$, which the partial trace does not increase.
+    \uses{thm:weighted_fidelity,lem:classical_fidelity_total_variation}
+    No measurement decreases the fidelity, and one in an eigenbasis
+    of the operator geometric mean attains it. Use
+    Lemma~\ref{lem:classical_fidelity_total_variation} for the lower bound.
+    The upper bound follows from Theorem~\ref{thm:weighted_fidelity}
+    at unit masses.
 \end{proof}
 
 \begin{lemma}[Fidelity of probability distributions]

@@ -1,0 +1,172 @@
+\subsection{Transport at the full strip scale}
+\label{sec:transport_moments}
+
+A short crossing pair identifies the boundary carrying its current.
+It also constrains how far that current can propagate towards the
+edge of the strip. The same spatial moment pays for both effects.
+This yields an error proportional to volume and permits arbitrary
+rapid pair kernels.
+
+\begin{definition}[Pair cover and regional flows]
+    \label{def:transport_cover}
+    \lean{ManyBody.IsCutCover, ManyBody.IsChargeDrive,
+        ManyBody.chargeIncrement, ManyBody.regionalCurrent, ManyBody.termMoment}
+    \leanok
+    \uses{def:charge_current, def:rapid_moment, def:cutoff_flow}
+    Two disjoint regions $D,E$ cover the cut $\Gamma$ up to $R$ if
+    each pair on opposite sides at distance strictly below $R$ lies
+    together in $D$ or together in $E$. Take a continuous Hermitian
+    drive $\Phi$ conserving the total on-site charge term by term.
+    Write $U$ for its propagator, $Y_D,Y_E$ for the flows of the terms
+    retained in the two regions and $Q=Q_\Gamma$. Let
+    $T(V)=V^*QV-Q$, $J_i=-i[\Phi_i,Q]$ and $J_D=\sum_{i:T_i\subseteq D}J_i$
+    for interaction supports $T_i$. Write $a_i=\lVert\Phi_i\rVert$
+    on multi-site terms and zero otherwise. For a radial weight $W$
+    define the contribution of one term by
+    \[
+        B_i=a_i\sum_{x,y\in T_i} W(d_R(x,y)).
+    \]
+\end{definition}
+
+\begin{lemma}[One budget for retained and omitted currents]
+    \label{lem:transport_moment}
+    \lean{ManyBody.chargeCurrent_compl_eq_neg, ManyBody.norm_chargeCurrent_le_inter,
+        ManyBody.norm_chargeCurrent_le_sdiff, ManyBody.norm_chargeCurrent_le_opposite,
+        ManyBody.IsCutCover.symm, ManyBody.IsCutCover.near, ManyBody.IsCutCover.far,
+        ManyBody.IsCutCover.escape, ManyBody.IsCutCover.weight, ManyBody.termMoment_nonneg,
+        ManyBody.HasSiteMoment.sum_termMoment_le, ManyBody.IsCutCover.norm_current_missed,
+        ManyBody.IsCutCover.escape_mul_norm_current}
+    \leanok
+    \uses{def:transport_cover, def:rapid_moment}
+    Suppose the on-site charges have norm at most $m$. Then
+    \begin{align*}
+        T_i\subseteq D\quad &\Longrightarrow\quad
+        \lVert J_i\rVert\sum_{x\in T_i} w_D(x)\le 2m B_i/W(R),\\
+        T_i\not\subseteq D,\quad T_i\not\subseteq E\quad &\Longrightarrow\quad
+        \lVert J_i\rVert\le 2m B_i/W(R).
+    \end{align*}
+    Here $w_D(x)=1/W(d_R(x,D^c))$. An incidence moment bound $M$
+    implies $\sum_i B_i\le |V|M$ on the site set $V$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:charge_current, thm:rapid_moment}
+    Charge conservation changes the sign of $J_i$ upon taking
+    the complement. Hence its norm is at most $2ma_i$ times the
+    number of sites of $T_i$ on either chosen side.
+    For $x\in T_i\subseteq D$ choose the side opposite $x$. If
+    $y$ is on this side, $z\notin D$, and $d(x,y)+d(x,z)<R$,
+    the pair cover puts $y$ in $D$. Pairing $z$ with whichever
+    of $x,y$ lies opposite it now puts $z$ in $D$ as well.
+    Thus $w_D(x) W(R)\le W(d_R(x,y))$.
+    Sum over $y$ and $x$.
+
+    In a missed support, every site on at least one side has
+    an opposite partner at distance at least $R$. Otherwise
+    one site on each side would see all sites opposite it at
+    distance below $R$, forcing the whole support into one
+    region. Use the charge estimate on the side with distant
+    partners. Finally interchange the term and site sums.
+\end{proof}
+
+\begin{theorem}[Extensive two-boundary estimate]
+    \label{thm:transport_moment}
+    \lean{ManyBody.IsChargeDrive.unitary, ManyBody.IsChargeDrive.exists_regionalFlow,
+        ManyBody.IsRegionalFlow.unitary, ManyBody.IsRegionalFlow.mem,
+        ManyBody.IsRegionalFlow.deriv_charge, ManyBody.IsChargeDrive.norm_increment_sub_le,
+        ManyBody.IsCutCover.norm_current_term_sub_le,
+        ManyBody.IsCutCover.norm_regionalCurrent_sub_le,
+        ManyBody.IsCutCover.norm_total_current_sub_le, ManyBody.IsCutCover.norm_transport_sub_le}
+    \leanok
+    \uses{def:transport_cover, def:rapid_moment}
+    Suppose $M$ bounds the spatial moment at each time and
+    $\lVert q_x\rVert\le m$. For $0\le t\le1$, at time $t$,
+    \begin{align*}
+        \lVert Y_D^*J_DY_D-U^*J_DU\rVert
+          &\le 2mM |V|(e^{2Mt}-1)/W(R),\\
+        \lVert T(U)-T(Y_D)-T(Y_E)\rVert
+          &\le m |V|(e^{2Mt}-1)/W(R).
+    \end{align*}
+    Both regional propagators exist and are supported in their regions.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:transport_moment, thm:rapid_moment, thm:decaying_unitary_evolution}
+    On a retained term use the restricted evolution bound with the
+    escape weights. It costs $(e^{2Mt}-1)2m B_i/W(R)$. Differentiate
+    the transport difference. A retained term occurs in just one
+    boundary comparison, except for empty supports whose current
+    vanishes. An omitted term costs $2m B_i/W(R)$ directly. Bound
+    both contributions using $e^{2Mt}$ and integrate
+    $2M e^{2Ms}$ from zero to $t$. Regional support follows by
+    solving the differential equation in the local algebra.
+\end{proof}
+
+\begin{lemma}[Half-circle cover]
+    \label{lem:transport_circle}
+    \lean{ManyBody.circle_crossing_pair, ManyBody.isCutCover_circleStrip,
+        ManyBody.isCutCover_torusStrip, ManyBody.card_edist_eq_torusGraph_le_sharp}
+    \leanok
+    \uses{def:torus_strips, def:transport_cover, lem:rectangular_torus_geometry}
+    For a circle coordinate that does not increase distances, the
+    two strips of half width $l$ at $0,\lfloor L/2\rfloor$ cover
+    the half-circle cut up to $R=l+1$ if $2l<\lfloor L/2\rfloor$.
+    Torus spheres have size at most
+    $\max(1,2d)(1+r)^{d-1}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:torus_strips, lem:rectangular_torus_geometry}
+    A shortest arc joining opposite sites goes through one of
+    the two cuts. Its length bounds both distances from that cut.
+    The inequality on $l$ makes the strips disjoint. For spheres
+    lift a shortest displacement to the integer lattice.
+\end{proof}
+
+\begin{definition}[Torus envelopes]
+    \label{def:transport_profiles}
+    \lean{ManyBody.torusPropagation, ManyBody.torusTransport}
+    \leanok
+    \uses{def:rapid_envelope}
+    Use the envelope $E$ of Definition~\ref{def:rapid_envelope}
+    with $K=\max(1,2d)$, $k=d-1$ and strength ceiling $b_1+1/2$.
+    Put $P(l)=E(l)$ and $T(L)=|m|L^dP(\lfloor L/8\rfloor)$.
+\end{definition}
+
+\begin{theorem}[Rapid pair transport]
+    \label{thm:transport_rapid}
+    \lean{ManyBody.torusPropagation_nonneg, ManyBody.torusTransport_nonneg,
+        ManyBody.hasRapidDecay_torusPropagation, ManyBody.hasRapidDecay_torusTransport,
+        ManyBody.HasStretchedRate.div_two_pow, ManyBody.hasStretchedRate_torusPropagation,
+        ManyBody.hasStretchedRate_torusTransport, ManyBody.torusTransport_le_stretched,
+        ManyBody.hasStretchedRate_stretchedDecayFunction,
+        ManyBody.IsCutCover.norm_regionalCurrent_sub_le_rapid,
+        ManyBody.IsCutCover.norm_transport_sub_le_rapid, ManyBody.IsChargeDrive.torus,
+        ManyBody.norm_regionTransport_le_rapid}
+    \leanok
+    \uses{def:transport_profiles, def:decay_bound, def:transport_cover}
+    Assume the instantaneous multi-site weights obey the pair bound
+    $bF$ with $F(\infty)=0$ and rapid decay. Let $0\le b\le b_1$,
+    $\lVert q_x\rVert\le m$. On the torus, for the half cut and
+    strips of half width $\lfloor L/8\rfloor$, the three errors of
+    localizing $A$ to $N_l(S)$, splitting the transported charge and
+    comparing a boundary current are bounded respectively by
+    \[
+       b\lVert A\rVert |S|P(l),\qquad b T(L)/2,\qquad b^2 T(L).
+    \]
+    For a static interaction with $b|t|\le b_1$, multiply each
+    bound by $|t|$. Both profiles have rapid decay and retain
+    every stretched exponent $0<\alpha\le1$ of $F$. In particular
+    $|F(r)|\le C e^{-c r^\alpha}$ gives
+    \[
+       T(L)\le C_a |m| L^d
+          e^{-a(\lfloor L/8\rfloor+1)^\alpha}\qquad (0<a<c).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:transport_moment, thm:rapid_envelope, lem:transport_circle}
+    For each admissible test with row bound $u$, take $M=bu$.
+    Bound $e^{2M t}-1$ by $2bu e^{2b_1u}$ on the unit interval.
+    In the current estimate absorb the extra $u$ using $u\le e^u$.
+    Take the infimum and apply the half-circle cover. At $L=1$
+    the cut is empty. For signed static time rescale the interaction
+    by $-t$ and cancel one factor of $|t|$ in the current estimate.
+    The zero-time estimates hold by equality.
+\end{proof}

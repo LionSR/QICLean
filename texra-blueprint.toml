@@ -25,6 +25,7 @@ require_verdict = true
 # external source. Enforced by `texra-blueprint paper-gaps check`.
 [paper_gaps.sources]
 ekblad26 = "Ekblad, A note on the quantum Wielandt inequality, Linear Algebra Appl. 731 (2026) 205–214, arXiv:2504.21638v3"
+cgp19 = "Cirac, Garre-Rubio and Pérez-García, Mathematical open problems in projected entangled pair states, arXiv:1903.09439"
 spwc10 = "Sanz, Pérez-García, Wolf and Cirac, A quantum version of Wielandt’s inequality, arXiv:0909.5347"
 hastings05 = "Hastings, Solving gapped Hamiltonians locally, Phys. Rev. B 73 (2006) 085115, arXiv:cond-mat/0508554"
 trivedi26 = "Trivedi, NAT3045 lecture notes, Preliminaries (2026)"

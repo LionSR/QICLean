@@ -1,0 +1,133 @@
+\subsection{Double commutators and growth of the exponentials}
+
+\begin{definition}[Double commutators for the symmetric step]
+    \label{def:product_nested_comm}
+    \lean{ProductFormula.strangDefect, ProductFormula.nestedCommSum,
+        ProductFormula.nestedCommSum_nil, ProductFormula.nestedCommSum_cons}
+    \leanok
+    With $B_j=\sum_{k>j} A_{o_k}$, put
+    \begin{align}
+        d(x,y)&=\lVert[[x,y],x]\rVert+2\lVert[[x,y],y]\rVert,\notag\\
+        d(o)&=\sum_{j=1}^N d(A_{o_j},B_j). \notag
+    \end{align}
+    The sum is zero for the empty order. Prepending $x$ adds
+    $d(x,A)$, where $A$ is the previous sum.
+\end{definition}
+
+\begin{theorem}[Scaling and comparison]
+    \label{thm:product_nested_scaling}
+    \lean{ProductFormula.strangDefect_nonneg, ProductFormula.strangDefect_le,
+        ProductFormula.strangDefect_smul, ProductFormula.nestedCommSum_nonneg,
+        ProductFormula.nestedCommSum_le_commSum_mul_normSum,
+        ProductFormula.nestedCommSum_smul}
+    \leanok
+    \uses{def:product_nested_comm}
+    Both quantities are nonnegative and scale by $|z|^3$ when all
+    arguments are multiplied by $z$. They satisfy
+    $d(x,y)\le4\lVert[x,y]\rVert(\lVert x\rVert+\lVert y\rVert)$
+    and $d(o)\le4c(o)a(o)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:dynamics_commutator_ring}
+    Apply the commutator norm inequality once, retaining the inner
+    commutator. Expand each tail and sum.
+\end{proof}
+
+\begin{theorem}[Expansion at both endpoints]
+    \label{thm:product_endpoints}
+    \lean{ProductFormula.norm_exp_commutator_remainders_le,
+        ProductFormula.norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le_nested}
+    \leanok
+    \uses{def:product_nested_comm}
+    Assume $\lVert e^{uy}\rVert\le M$ on $[0,1]$. For $0\le s\le1$,
+    $C=[x,y]$ and $D_s=[x,e^{sy}]$, each of
+    $D_s-se^{sy}C$ and $D_s-sCe^{sy}$ has norm at most
+    $M^2 s^2\lVert[C,y]\rVert/2$.
+    If $M\ge1$ also bounds $e^{ux}$ and $e^{u(x+y)}$, then
+    \begin{align}
+        \lVert e^{x/2}e^y e^{x/2}-e^{x+y}\rVert
+        &\le \frac{M^5}{24}d(x,y). \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    Differentiate $e^{(s-u)y}x e^{uy}$ twice and expand at either
+    endpoint. For $h=x/2$ the derivative of
+    $e^{sh}e^{sy}e^{sh}e^{(1-s)(x+y)}$ contains
+    $[h,e^{sy}]e^{sh}+e^{sy}[y,e^{sh}]$.
+    Subtract $s e^{sy}[h,y]e^{sh}$ in the first term and add it in the
+    second. Integrate $M^5 s^2 d(x,y)/8$.
+\end{proof}
+
+\begin{theorem}[Symmetric formula with exact tail sums]
+    \label{thm:product_strang_nested}
+    \lean{ProductFormula.norm_symmStep_sub_exp_le_nested,
+        ProductFormula.norm_strang_sub_exp_le_nested,
+        ProductFormula.norm_strang_sub_exp_le_commSum}
+    \leanok
+    \uses{def:product_nested_comm, thm:product_formula}
+    Under the exponential bound at $z/n$,
+    \begin{align}
+        \lVert S_2(z/n)^n-e^{zA}\rVert
+        &\le\frac{M^{2Nn+3}|z|^3}{24n^2}d(o)
+        \le\frac{M^{2Nn+3}|z|^3}{6n^2}c(o)a(o). \notag
+    \end{align}
+    For one step take $n=1$. At $M=1$ the two coefficients of the
+    double commutators are $1/24$ and $1/12$, as in the second-order
+    estimate of~\cite{ChildsSuTranWiebeZhu2021TrotterError}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:product_endpoints, thm:product_nested_scaling,
+        lem:product_formula_telescoping}
+    Split off each first letter against its entire tail.
+    The outer half-steps cost at most $M^2$ per split.
+    Telescoping multiplies the one-step error by at most $nM^{2N(n-1)}$.
+\end{proof}
+
+\begin{theorem}[Contractive sums]
+    \label{thm:product_contract}
+    \lean{ProductFormula.norm_exp_gen_le_one, ProductFormula.expBound_one_of_forall}
+    \leanok
+    \uses{thm:product_formula}
+    Let $\lVert1\rVert=1$. If $\lVert e^{s A_i}\rVert\le1$ for all
+    listed terms and $0\le s\le1$, the same holds for every sum
+    along a sublist.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:product_formula}
+    Each Lie product is contractive. At step size $s/n$ use
+    $M=e^{s a(o)/n}$. The error is bounded by a fixed constant
+    divided by $n$.
+\end{proof}
+
+\begin{theorem}[A single growth factor]
+    \label{thm:product_growth}
+    \lean{ProductFormula.norm_lie_sub_exp_le_of_growth,
+        ProductFormula.norm_strang_sub_exp_le_of_growth,
+        ProductFormula.norm_lie_sub_exp_le_exp_normSum,
+        ProductFormula.norm_strang_sub_exp_le_exp_normSum}
+    \leanok
+    \uses{def:product_nested_comm, thm:product_formula}
+    Let $\lVert1\rVert=1$. Assume
+    $\lVert e^{s z A_i}\rVert\le e^{s g_i}$ on $0\le s\le1$ for real
+    $g_i$ and put $G=\sum_j g_{o_j}$. Then
+    \begin{align}
+        \lVert S_1(z/n)^n-e^{zA}\rVert
+          &\le e^G |z|^2 c(o)/(2n), \notag\\
+        \lVert S_2(z/n)^n-e^{zA}\rVert
+          &\le e^G |z|^3 d(o)/(24n^2). \notag
+    \end{align}
+    In particular one may always take $G=|z|a(o)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:product_contract, thm:product_strang_nested,
+        thm:product_formula, thm:product_nested_scaling}
+    Apply the contractive bounds to $z A_i-g_i1$.
+    Each approximant and the exact exponential acquire the same
+    scalar $e^{-G}$, while the scalar shifts disappear from every
+    commutator.
+\end{proof}

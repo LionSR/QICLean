@@ -654,27 +654,7 @@ Hermitian terms, supports $T_k$ and anchors $a_k\in T_k$. We assume that every
 support has $d_G$-diameter at most $R$ and at most $v_R$ sites, and that
 $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 
-\begin{lemma}[Weighted Volterra comparison]
-    \label{lem:dynamics_volterra}
-    \lean{le_mul_exp_of_le_const_add_integral, finite_volterra_le_weight_mul_exp,
-        finite_volterra_zero_le_weight_mul_exp_sub_one,
-        finite_rectangular_volterra_zero_le_weight_mul_exp_sub_one}
-    \leanok
-    Let $f_i$, $i$ in a finite set, be continuous nonnegative functions on
-    $[0,T]$ with $f_i(t)\leq b_i+\sum_ja_{ij}\int_0^tf_j(s)\,ds$, where
-    $a_{ij}\geq0$. If $w_i>0$, $\sum_ja_{ij}w_j\leq v\,w_i$ and $b_i\leq c\,w_i$,
-    then $f_i(t)\leq c\,w_ie^{vt}$ on $[0,T]$; if moreover $b_i=0$ and $v>0$,
-    then $f_i(t)\leq c\,w_i(e^{vt}-1)$. The last bound holds also when the
-    generators carry their own index set: if
-    $f_i(t)\leq b_i+\sum_{k}a_{ik}\int_0^tf_{e(k)}(s)\,ds$ for a map $e$ from
-    the generators to the indices, with $\sum_ka_{ik}w_{e(k)}\leq v\,w_i$, so
-    that generators with the same index are counted separately.
-\end{lemma}
-\begin{proof}\leanok
-    Apply Gr\"onwall's inequality to $M=\max_if_i/w_i$, for which $M(t)\leq c+v\int_0^tM$. For $b_i=0$,
-    integrate the first bound once more. With a separate index set, sum $a_{ik}$ over the $k$ with
-    $e(k)=j$.
-\end{proof}
+\input{chapter/ch16_weighted_comparison}
 
 \begin{theorem}[Lieb--Robinson bound of Hastings and Koma]
     \label{thm:dynamics_lieb_robinson_hastings_koma}
@@ -704,15 +684,46 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:dynamics_recursion, lem:dynamics_volterra, lem:dynamics_commutator_norm,
-        thm:dynamics_closed_region}
-    If $S=\emptyset$, $A$ is a multiple of the identity. Let $S\ne\emptyset$, $t\geq0$ and $s>0$; for $s=0$ let $s$ decrease to $0$, for $t<0$ use $-\Phi$.
-    In the recursion of Theorem~\ref{thm:dynamics_recursion} give a region $Z$ the weight
-    $w_Z=\lvert Z\rvert e^{-\mu\min(n,d_G(Z,Y))}$. If $T_k$ meets $Z$, then
-    $d_G(Z,Y)\leq d_G(T_k,Y)+D_k$, so
-    $w_{T_k}\leq\lvert T_k\rvert e^{\mu D_k}e^{-\mu\min(n,d_G(Z,Y))}$. Hence
-    Lemma~\ref{lem:dynamics_volterra} applies with $v=2s$. The initial values are at most
-    $2\lVert B\rVert w_Z$ and vanish at $Z=S$.
+    \uses{lem:dynamics_weighted_growth}
+    Take $u_Z=|Z|$. Sum the site bound over $Z$ to get the row bound
+    in Lemma~\ref{lem:dynamics_weighted_growth}. Now $F_S(0)=0$.
+\end{proof}
+
+\begin{theorem}[Propagation with a normalized support size]
+    \label{thm:dynamics_normalized}
+    \lean{ManyBody.heisenbergCommutatorNorm_le_graphDistance_normalized,
+        ManyBody.norm_heisenberg_commutator_le_graphDistance_normalized_of_disjoint,
+        ManyBody.norm_heisenberg_commutator_le_graphDistance_min}
+    \leanok
+    \uses{def:dynamics_interaction, def:dynamics_commutator_norm, def:sites_observable_net}
+    Let $\mu\geq0$, $s=v_R|b_0|e^{\mu R}$ and $d_G(S,Y)\geq n$. For
+    $B\in\mathcal F_Y$ one has
+    \[
+        F_S(t)\leq 2\lVert B\rVert\max(1,|S|/v_R)\exp(2s|t|-\mu n).
+    \]
+    When $S$ and $Y$ are disjoint, for $A\in\mathcal A_S$ one has
+    \[
+        \lVert[\tau_t(A),B]\rVert
+        \leq 2\lVert A\rVert\lVert B\rVert\frac{|S|}{v_R}
+            e^{-\mu n}(e^{2s|t|}-1).
+    \]
+    If both operators are from the local observable net one may replace
+    $|S|$ by $\min(|S|,|Y|)$. With $v_R=0$ the quotient is interpreted as
+    zero. The disjoint bound gains a factor $v_R$ over the direct use of
+    the site budget in Theorem~\ref{thm:dynamics_lieb_robinson_hastings_koma}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:dynamics_weighted_growth}
+    For $v_R>0$ set $u_Z=|Z|/v_R$ when $Z$ misses $Y$ and
+    $u_Z=\max(1,|Z|/v_R)$ otherwise. Then $u_{T_j}\leq1$ and
+    \[
+        \sum_{j:\,T_j\cap Z\ne\emptyset}u_{T_j}\lVert h_j\rVert e^{\mu R}
+        \leq |Z|\,|b_0|e^{\mu R}\leq s u_Z .
+    \]
+    Apply Lemma~\ref{lem:dynamics_weighted_growth}. At $S$ disjoint from
+    $Y$ the initial commutator vanishes. Otherwise $n=0$ and
+    $F_S(0)\leq2\lVert B\rVert$. Time reversal exchanges the two observable
+    supports. For $v_R=0$ all the terms have empty support and the row sums vanish.
 \end{proof}
 
 \begin{theorem}[Lieb--Robinson bound in graph distance]
@@ -743,14 +754,12 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     in~\cite{Hastings2007AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:dynamics_recursion, lem:dynamics_volterra, lem:dynamics_commutator_norm,
-        thm:dynamics_lieb_robinson_hastings_koma}
-    Let $t\geq0$; otherwise use $-\Phi$. Anchors of supports that meet have distance at most $2R$, so the
-    weights $w_k=e^{-\mu\min(n,d_G(a_k,Y))}$ satisfy the row bound of Lemma~\ref{lem:dynamics_volterra}
-    with $v=2v_Rb_0e^{2\mu R}$ for the recursion of Theorem~\ref{thm:dynamics_recursion}, whose initial
-    values are at most $2\lVert B\rVert e^{\mu R}w_k$. If $S\cap Y\neq\emptyset$, then $n=0$ and
-    $F_S(t)\leq2\lVert B\rVert$; otherwise use
-    Theorem~\ref{thm:dynamics_lieb_robinson_hastings_koma} with $D_k=R$ and $s=v_R|b_0|e^{\mu R}$.
+    \uses{thm:dynamics_normalized}
+    A support containing the anchor has size at most $v_R$ and lies at
+    distance at least $\max(n-R,0)$ from $y$. Use
+    Theorem~\ref{thm:dynamics_normalized} and enlarge the velocity.
+    For $S\ne\emptyset$ use $\max(1,|S|/v_R)\leq |S|$ and enlarge the
+    constants. The empty support gives zero by the disjoint estimate.
 \end{proof}
 
 \begin{theorem}[Exact vanishing at infinite distance]
@@ -765,8 +774,9 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_closed_region}
-    The sites not joined to $y$ form a region closed under the interaction that
-    contains $S$ and not $y$; apply Theorem~\ref{thm:dynamics_closed_region}.
+    Inside the finite region $S\cup\bigcup_k T_k$, take all sites disconnected
+    from $y$. This region is closed under the interaction, contains $S$ and
+    excludes $y$. Apply Theorem~\ref{thm:dynamics_closed_region}.
 \end{proof}
 
 \begin{corollary}[Constants fixed in advance]
@@ -775,7 +785,7 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     \leanok
     \uses{def:dynamics_interaction, def:dynamics_heisenberg}
     For given $R$, $v_R$ and $b_0$ there are $C,v,c>0$ such that for every
-    finite graph, every observable net and every interaction as above,
+    graph, every observable net and every interaction as above,
     $\lVert[\tau_t(A),B]\rVert\leq C\lVert A\rVert\lVert B\rVert e^{v|t|-cn}$
     whenever $A\in\mathcal A_{T_i}$, $B\in\mathcal F_{\{y\}}$ and
     $n\leq d_G(a_i,y)$, and the commutator vanishes when $d_G(a_i,y)=\infty$.
@@ -1161,6 +1171,10 @@ $e^{itH'}e^{-itH}$.
     measure; the expectation $E_{B_{\mathrm{out}}}$ fixes the integrands and commutes with the integral.
 \end{proof}
 
+\input{chapter/ch16_factorial_propagation}
+
+\input{chapter/ch16_word_schedule}
+
 \section{Product formulas}
 \label{sec:dynamics_product_formulas}
 
@@ -1184,9 +1198,10 @@ sum $B$ of the elements along a sublist of $o$. If $\lVert1\rVert=1$, then
 $M=e^{\lvert z\rvert a(o)}$ will do; for skew-adjoint elements of a C*-algebra
 and real $z$, $M=1$. The first-order bound is the
 pairwise-commutator form of the first-order bound
-of~\cite{ChildsSuTranWiebeZhu2021TrotterError}. The second-order bound here, in
-first-order commutators times the total norm, is weaker than their
-nested-commutator bound.
+of~\cite{ChildsSuTranWiebeZhu2021TrotterError}. We give the pairwise form
+first. Theorem~\ref{thm:product_strang_nested} retains the double
+commutators and Theorem~\ref{thm:product_growth} uses a single
+exponential growth factor.
 
 \begin{lemma}[Telescoping]
     \label{lem:product_formula_telescoping}
@@ -1223,14 +1238,12 @@ nested-commutator bound.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The function $F(s)=e^{sx}e^{sy}e^{(1-s)(x+y)}$ has $F'(s)=e^{sx}[x,e^{sy}]e^{(1-s)(x+y)}$, where
-    $[x,e^{sy}]=\int_0^se^{(s-u)y}[x,y]e^{uy}\,du$ has norm at most $M^2\lVert[x,y]\rVert s$. Integrate
-    $M^4\lVert[x,y]\rVert s$ over $[0,1]$. For the second bound let $h=x/2$ and
-    $F(s)=e^{sh}e^{sy}e^{sh}e^{(1-s)(x+y)}$, with derivative
-    $e^{sh}\bigl([h,e^{sy}]e^{sh}+e^{sy}[y,e^{sh}]\bigr)e^{(1-s)(x+y)}$. The first-order terms $s[h,y]$ and
-    $-s[h,y]$ cancel, so the bracket has norm at most
-    $3M^3\lVert[h,y]\rVert(\lVert h\rVert+\lVert y\rVert)s^2$. The integral is at most
-    $M^5\lVert[h,y]\rVert(\lVert h\rVert+\lVert y\rVert)$.
+    \uses{thm:product_endpoints, thm:product_nested_scaling}
+    Differentiate $e^{sx}e^{sy}e^{(1-s)(x+y)}$. The commutator
+    $[x,e^{sy}]=\int_0^se^{(s-u)y}[x,y]e^{uy}\,du$ costs at most
+    $M^2\lVert[x,y]\rVert s$. Integrate the derivative bound.
+    The symmetric estimate follows from
+    Theorems~\ref{thm:product_endpoints} and~\ref{thm:product_nested_scaling}.
 \end{proof}
 
 \begin{theorem}[Lie and Strang product formulas]
@@ -1270,10 +1283,13 @@ nested-commutator bound.
     $z/n$ by $nM^{N(n-1)}$ or $nM^{2N(n-1)}$.
 \end{proof}
 
+\input{chapter/ch16_product_growth}
+
+\subsection{Unitary propagation}
 \begin{definition}[Trotter propagators]
     \label{def:dynamics_trotter}
     \lean{ProductFormula.lieEvolution, ProductFormula.strangEvolution,
-        ProductFormula.lieEvolution_eq}
+        ProductFormula.lieEvolution_eq, ProductFormula.strangEvolution_eq}
     \leanok
     \uses{def:dynamics_interaction, thm:product_formula}
     Let $h_k$ be square matrices of one size, listed in an order $o$; for an
@@ -1323,6 +1339,26 @@ nested-commutator bound.
     $U$ and $W=e^{-itH}$, $U^*AU-W^*AW=U^*A(U-W)+(U-W)^*AW$ has norm at most
     $2\lVert A\rVert\lVert U-W\rVert$.
 \end{proof}
+
+\begin{theorem}[Lie product limits]
+    \label{thm:dynamics_trotter_limit}
+    \lean{ProductFormula.tendsto_lieEvolution, ProductFormula.tendsto_unitary_add}
+    \leanok
+    \uses{def:dynamics_trotter}
+    For any fixed finite list of Hermitian generators, $U_1(t)$ tends
+    to $e^{-itH}$ in operator norm as $n\to\infty$. In particular,
+    $(e^{itA/n}e^{itB/n})^n\to e^{it(A+B)}$ for Hermitian $A,B$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_trotter_error}
+    The commutator sum is independent of $n$, so $t^2 c(o)/(2n)\to0$.
+    Take the list $(B,A)$ and time $-t$ for the second assertion.
+\end{proof}
+
+
+\input{chapter/ch16_local_products}
+\input{chapter/ch16_observable_product_formulas}
+\input{chapter/ch16_polynomial_propagation}
 
 \section{Comparison with a spatially truncated Hamiltonian}
 

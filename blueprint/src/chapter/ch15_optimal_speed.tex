@@ -1,0 +1,155 @@
+\section{Optimal exponential speed for rotation chains}
+\label{sec:decaying_optimal_speed}
+
+The lower test from Theorem~\ref{thm:decaying_spin_velocity}
+uses extended strings. The matching upper estimate applies to
+arbitrary observables. It is uniform in the signs, the spatial
+variation of the couplings and the chain length.
+
+\begin{definition}[Incident budget and open-boundary factor]
+    \label{def:decaying_spin_budget}
+    \lean{ManyBody.SpinTransfer.HasBudget, ManyBody.SpinTransfer.amplification,
+        ManyBody.SpinTransfer.cutNorm, ManyBody.SpinTransfer.coneConstant}
+    \leanok
+    \uses{def:decaying_spin_chain, def:decaying_flux}
+    A chain has budget $J$ if $\sum_{i\ni j}|w_i|\le 2J$ at
+    each site $j$. Write $B_D=\tfrac12\sum_{i\text{ crossing }D}|w_i|$.
+    For $s>0$, $L=J|t|$ set
+    \begin{align*}
+      F_s(L,l)&=\frac{1+e^s}{\sinh s}e^{-sl}(e^{2L\sinh s}-1),\\
+      K_s&=\left(1+\frac{1+e^s}{\sinh s}\right)\max(1,2\sinh s).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Cost of removing the boundary]
+    \label{lem:decaying_spin_budget}
+    \lean{ManyBody.SpinTransfer.hasBudget_iff, ManyBody.SpinTransfer.hasBudget_weights,
+        ManyBody.SpinTransfer.amplification_nonneg,
+        ManyBody.SpinTransfer.HasBudget.cutNorm_compl_le,
+        ManyBody.SpinTransfer.HasBudget.flux_linear,
+        ManyBody.SpinTransfer.HasBudget.norm_sub_inside_le,
+        ManyBody.SpinTransfer.one_le_coneConstant}
+    \leanok
+    \uses{def:decaying_spin_budget}
+    The budget is equivalent to the incident sum of interaction
+    norms being at most $J$. The perfect transfer chain has budget
+    one. We have $K_s\ge1$, $F_s\ge0$ for $L\ge0$ and
+    $B_D\le J|D^c|$. The coordinate $q_j=sj$ has flux bound
+    $2J\sinh s$. If $J>0$, $A$ is supported on $S\subseteq D$ and
+    $d(S,D^c)\ge l$, then
+    \[
+      \lVert\tau_t^H(A)-\tau_t^{H_D}(A)\rVert
+        \le \lVert A\rVert (B_D/J) F_s(L,l).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_spin_chain, thm:decaying_cut_flux}
+    Each crossing bond is charged at its exterior endpoint.
+    Insert the linear coordinate and distance $sl$ in the
+    open-boundary estimate. All nonempty intervals have at most
+    two crossing bonds.
+\end{proof}
+
+\begin{lemma}[Two tests for a regional cone]
+    \label{lem:decaying_cone_tests}
+    \lean{ManyBody.HasLinearCone.of_commutator, ManyBody.HasLinearCone.of_profile}
+    \leanok
+    \uses{def:decaying_linear_cone}
+    A commutator estimate with constant $C$ in place of $2C$
+    implies both regional estimates. A pointwise upper bound on
+    the product of the constant and the profile permits changing
+    all profile parameters simultaneously.
+\end{lemma}
+\begin{proof}\leanok
+    Apply the bound to every unitary supported on the complement
+    and average. For the second assertion multiply the profile
+    comparison by the common nonnegative factors.
+\end{proof}
+
+\begin{theorem}[Sharp exponential upper bound]
+    \label{thm:decaying_exponential_upper}
+    \lean{ManyBody.SpinTransfer.min_amplification_le,
+        ManyBody.SpinTransfer.HasBudget.norm_commutator_le,
+        ManyBody.SpinTransfer.HasBudget.linear_cone_of_amplification,
+        ManyBody.SpinTransfer.HasBudget.linear_cone}
+    \leanok
+    \uses{def:decaying_linear_cone, def:decaying_spin_budget}
+    In the notation above let $v_s=2\sinh(s)/s$.
+    For all disjoint supports separated by $l$,
+    \[
+      \lVert[\tau_t^H(A_S),B_D]\rVert
+      \le 2\lVert A_S\rVert\lVert B_D\rVert
+        \min(|S|,|D|)\min(1,F_s(L,l)).
+    \]
+    The last minimum is bounded by
+    $K_s\min(1,L)e^{-s(l-v_s L)_+}$.
+    This gives a regional cone with constant $2K_s$.
+    More generally the tilt may be selected separately at each
+    distance before applying the two tests.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_spin_budget, lem:decaying_cone_tests}
+    Remove the boundary of $D^c$ and use commutation with
+    $B_D$. Reversing time exchanges the supports. Cap by the
+    trivial norm bound, with the empty-support case following
+    directly. For $x=2L\sinh s$ extract $1-e^{-x}$ from the
+    exponential difference. Inside the cone write the minimum as
+    its products with $e^{-x}$ and $1-e^{-x}$, added together.
+    Bound the first using $F_s$ and the second using one.
+    Finally $1-e^{-x}\le\min(1,x)$.
+\end{proof}
+
+\begin{definition}[Uniform rotation speed]
+    \label{def:decaying_rotation_speed}
+    \lean{ManyBody.SpinTransfer.IsRotationSpeed}
+    \leanok
+    \uses{def:decaying_linear_cone, def:decaying_spin_budget}
+    A speed $v\ge0$ is admissible for $(a,\alpha)$ if the
+    regional estimates with profile
+    $\exp(-a(l-v|t|)_+^\alpha)$ hold for some fixed constant
+    across all unit-budget rotation chains.
+\end{definition}
+
+\begin{lemma}[Small tilts]
+    \label{lem:decaying_sinh_bounds}
+    \lean{SpinRotation.exp_le_three, SpinRotation.sinh_le_two_mul, SpinRotation.sinh_upper,
+        SpinRotation.sinh_lower, SpinRotation.speed_bounds, SpinRotation.two_le_speed,
+        SpinRotation.exists_speed_lt, SpinRotation.exists_power_le_linear,
+        SpinRotation.exists_exponential_profile}
+    \leanok
+    For $0<s\le1$, $e^s\le3$, $\sinh s\le 2s$ and
+    \[
+       s+s^3/6\le\sinh s\le s+s^3/3,\qquad
+       2+s^2/3\le v_s\le2+2s^2/3.
+    \]
+    The two lower bounds hold for every $s>0$.
+    Given $v>2$, $a>0$ and $0<\alpha<1$, there are $s>0$
+    and $K$ such that $v_s<v$ and
+    $e^{-s(l-v_s L)_+}\le K\exp(-a(l-vL)_+^\alpha)$ for all $L\ge0$.
+\end{lemma}
+\begin{proof}\leanok
+    Integrate $\cosh s\le2$ twice to get $\cosh s\le 1+s^2$,
+    then integrate again. Similarly integrate $\sinh s\ge s$
+    twice. Choose a small positive $s$ and use boundedness of
+    $ax^\alpha-sx$ for $x\ge0$.
+\end{proof}
+
+\begin{theorem}[Optimal exponential velocity]
+    \label{thm:decaying_rotation_speed}
+    \lean{ManyBody.SpinTransfer.IsRotationSpeed.speed_le,
+        ManyBody.SpinTransfer.isRotationSpeed_exponential_iff,
+        ManyBody.SpinTransfer.isRotationSpeed_stretched}
+    \leanok
+    \uses{def:decaying_rotation_speed}
+    For $a>0$ the exponential speeds are exactly
+    $[2\sinh(a)/a,\infty)$. For $0<\alpha<1$ every $v>2$ is
+    admissible and every admissible speed is at least two.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_exponential_upper, thm:decaying_spin_velocity,
+        lem:decaying_sinh_bounds, lem:decaying_cone_tests}
+    Apply the uniform exponential bound and the profile comparison.
+    Restrict the resulting tests to the perfect transfer family
+    for the converse. The endpoint for strictly stretched profiles
+    is resolved by Theorem~\ref{thm:decaying_optimal_front}.
+\end{proof}

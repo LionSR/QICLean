@@ -1,0 +1,124 @@
+\subsection{Controlling the duration of a filter}
+\label{sec:short_filter}
+
+For a time integral of a local current, the average duration of the
+experiment also matters. We can keep it bounded as $T\to\infty$ by
+reserving an arbitrarily small part of the gap.
+
+\begin{lemma}[Changing and compressing a positive rule]
+    \label{lem:telegraph_compression}
+    \lean{Telegraph.Window.exists_reduction, Telegraph.Window.avg_exp, Telegraph.Window.re_avg,
+        Telegraph.Window.im_avg, Telegraph.Window.exists_match, Telegraph.Window.avg_mono,
+        Telegraph.Window.avg_nonneg, Telegraph.Window.avg_sum, Telegraph.Window.avg_smul,
+        Telegraph.Window.avg_mul, Telegraph.Window.avg_sq_le_of_cos,
+        Telegraph.Window.avg_abs_le_of_sq, Telegraph.Window.tilt, Telegraph.Window.avg_tilt,
+        Telegraph.Window.laplace_tilt, Telegraph.Window.HasGrowth.tilt_bound,
+        Telegraph.Window.growth_of_tilts}
+    \leanok
+    \uses{lem:laplace_quadrature,lem:telegraph_growth}
+    A finite probability rule $\mu$ can be reduced to at most $2m+3$
+    of its nodes while preserving $m$ complex Laplace values and two
+    arbitrary real statistics. For $f\ge0$ with positive mean, the tilt
+    by $f$ satisfies $[g]_{\mu_f}=[fg]_\mu/[f]_\mu$. In particular it
+    increases the bound on the mean of any nonnegative function by
+    at most $\sup f/[f]_\mu$. If $a>0$, $aT\le\pi$, $\theta\ge0$ and
+    $[\cos(at)]_\mu\ge\cos\theta$, then
+    \[
+       [|t|]_\mu^2\le[t^2]_\mu\le (\pi\theta/(2a))^2.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Apply Carathéodory's theorem to the finite set of values in real
+    dimension $2m+2$. The tilt formula follows from normalization.
+    Use positivity, Cauchy--Schwarz and the two inequalities
+    $\cos(at)\le1-2(at/\pi)^2$ and $\cos\theta\ge1-\theta^2/2$.
+\end{proof}
+
+\begin{lemma}[A finite sine taper]
+    \label{lem:telegraph_sine}
+    \lean{Telegraph.Sine.angle, Telegraph.Sine.coeff, Telegraph.Sine.freq, Telegraph.Sine.poly,
+        Telegraph.Sine.angle_pos, Telegraph.Sine.coeff_pos, Telegraph.Sine.freq_bound,
+        Telegraph.Sine.freq_bound_interior, Telegraph.Sine.boundary_identity,
+        Telegraph.Sine.abs_poly_le, Telegraph.Sine.PositiveBand, Telegraph.Sine.poly_mul_avg,
+        Telegraph.Sine.PositiveBand.mass, Telegraph.Sine.PositiveBand.mass_pos,
+        Telegraph.Sine.PositiveBand.cos_tilt, Telegraph.Sine.shift, Telegraph.Sine.shift_bound,
+        Telegraph.Sine.PositiveBand.avg_sq_tilt, Telegraph.Sine.PositiveBand.growth_tilt,
+        Telegraph.Sine.PositiveBand.laplace_tilt}
+    \leanok
+    \uses{lem:telegraph_compression}
+    For $n\ge1$ set $\theta=\pi/(n+1)$, $c_j=\sin(j\theta)$,
+    $x_j=a(j-(n+1)/2)$ and $p(t)=\sum_{j=1}^n c_j\cos(x_jt)$.
+    Suppose the cosine averages at $x_i\pm x_j$ are nonnegative for
+    $1\le i\le n$, $0\le j\le n+1$. Then
+    \[
+       [p^2]_\mu\ge\frac{(\sum_{i=1}^n c_i)^2}{2n}>0,\qquad
+       [\cos(at)]_{\mu_{p^2}}\ge\cos\theta.
+    \]
+    The growth bound increases by a factor at most $2n$. The tilted
+    Laplace value at $i\omega$ is bounded in modulus by $2n$ times the
+    maximum modulus at $i(\omega\pm x_j\pm x_k)$ for $1\le j,k\le n$.
+\end{lemma}
+\begin{proof}\leanok
+    The diagonal constant terms in $p^2$ contribute $\sum c_i^2/2$,
+    and all other terms have nonnegative average. Apply Cauchy--Schwarz.
+    The sine and cosine recurrences give
+    \[
+      2(\cos(at)-\cos\theta)p(t)
+          =c_n\cos(x_{n+1}t)+c_1\cos(x_0t).
+    \]
+    Indeed the left side telescopes with successive boundary terms
+    $c_j\cos(x_{j+1}t)-c_{j+1}\cos(x_jt)$.
+    Multiply by $p$, average and use the sign assumptions at both
+    endpoints. The last estimates follow from $|p|\le\sum c_i$ and
+    the exponential expansion of $p^2$.
+\end{proof}
+
+\begin{theorem}[A uniform duration budget at an exponential rate]
+    \label{thm:short_filter}
+    \lean{Telegraph.taperLoss, Telegraph.shortTime, Telegraph.taperLoss_pos,
+        Telegraph.shortTime_pos, Telegraph.transform_imag_low, Telegraph.exists_short_window,
+        ManyBody.IsLowEnergyPatch.exists_groundFrequencies, Telegraph.timeBudget,
+        Telegraph.filterLoss, Telegraph.filterLoss_pos, Telegraph.timeBudget_le,
+        Telegraph.timeBudget_le_shortTime, Telegraph.Window.HasFilterBounds,
+        Telegraph.Window.avg_abs_le, ManyBody.IsLowEnergyPatch.exists_timeFilter}
+    \leanok
+    \uses{lem:telegraph_sine,thm:telegraph_transform,thm:telegraph_blocks}
+    Let $T,v\ge0$, $0\le\varepsilon\le\gamma$ and
+    $\rho=\sqrt{\gamma^2+v^2}$. Put
+    \[
+       (L,F)=
+       \begin{cases}
+         (T,1)&\varepsilon=0,\\
+         (\min(T,\pi^2/(2\varepsilon)),\,2(1+\varepsilon T/\pi))
+             &\varepsilon>0.
+       \end{cases}
+    \]
+    For a flat band $P$ with gap $\delta\ge\gamma+\varepsilon$ on
+    a space of dimension $d$ there is a rule on $[-T,T]$ of size
+    at most $2d+3$ satisfying
+    \begin{align*}
+      [|t|]_\mu &\le L,\qquad
+      [e^{v|t|}-1]_\mu\le F e^{T\rho}/\cosh(T\gamma),\\
+      \lVert\bar A P-PAP\rVert
+          &\le F\lVert(1-P)AP\rVert/\cosh(T\gamma)
+           \qquad\text{for every } A.
+    \end{align*}
+    At positive margin the scalar filter for $m$ frequencies can even
+    preserve the root mean square bound $\pi^2/(2\varepsilon)$ with
+    at most $2m+3$ nodes.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:telegraph_compression,lem:telegraph_growth}
+    For zero margin recompress the rule of Lemma~\ref{lem:telegraph_growth}.
+    Otherwise take $n=1+\lfloor\varepsilon T/\pi\rfloor$ and
+    $a=\varepsilon/n$. Then $aT\le\pi$. Include all frequencies from
+    Lemma~\ref{lem:telegraph_sine} in the original quadrature. Those
+    needed for positivity have absolute value at most $na\le\gamma$,
+    where $F_{\rm raw}(i\omega)=\cosh(T\sqrt{\gamma^2-\omega^2})$.
+    Those needed for suppression shift the target by at most $na$,
+    leaving absolute frequency at least $\gamma$. Tilt by $p^2$ and
+    apply the duration lemma. The cost is $2n\le F$. Recompress,
+    retaining only the target frequencies, second moment and growth.
+    The flat-band conclusion uses the same row frequencies as
+    Theorem~\ref{thm:telegraph_blocks}.
+\end{proof}

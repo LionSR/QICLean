@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Tactic.Abel
-public import QICLean.Analysis.Calculus.CauchyTransform
+public import QICLean.Analysis.Calculus.CauchyProfile
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -448,6 +448,59 @@ theorem norm_gaussianNegativeFrequencyOperator_le
   simpa using norm_integral_le_of_norm_le_const (μ := gaussianReal 0 h)
     (Filter.Eventually.of_forall (norm_gaussianNegativeFrequencyIntegrand_le hH A hε))
 
+/-- Shift all energy differences by `μ` using a scalar phase in the integral. -/
+def shiftedFrequencyOperator (h : ℝ≥0) (ε μ : ℝ) (H A : Matrix n n ℂ) : Matrix n n ℂ :=
+  (kernel h⁻¹ 0 : ℂ) • ∫ t : ℝ, Complex.exp (Complex.I * (t * μ : ℝ)) •
+    gaussianNegativeFrequencyIntegrand H A ε t ∂gaussianReal 0 h
+
+@[simp]
+theorem shiftedFrequencyOperator_zero (h : ℝ≥0) (ε : ℝ) (H A : Matrix n n ℂ) :
+    shiftedFrequencyOperator h ε 0 H A = gaussianNegativeFrequencyOperator h ε H A := by
+  simp [shiftedFrequencyOperator, gaussianNegativeFrequencyOperator]
+
+private theorem integrable_shifted (h : ℝ≥0) {H : Matrix n n ℂ} (hH : H.IsHermitian)
+    (A : Matrix n n ℂ) {ε : ℝ} (hε : 0 < ε) (μ : ℝ) :
+    Integrable (fun t : ℝ ↦ Complex.exp (Complex.I * (t * μ : ℝ)) •
+      gaussianNegativeFrequencyIntegrand H A ε t) (gaussianReal 0 h) := by
+  have hc := continuous_gaussianNegativeFrequencyIntegrand H A hε
+  refine (integrable_gaussianNegativeFrequencyIntegrand h hH A hε).mono
+    (Continuous.aestronglyMeasurable (by fun_prop)) (Filter.Eventually.of_forall fun t ↦ ?_)
+  rw [norm_smul, Complex.norm_exp_I_mul_ofReal, one_mul]
+
+private theorem dotProduct_integral_shifted (h : ℝ≥0) {H : Matrix n n ℂ} (hH : H.IsHermitian)
+    (A : Matrix n n ℂ) {ε : ℝ} (hε : 0 < ε) (μ : ℝ) {v w : n → ℂ} {E E' : ℝ}
+    (hv : H *ᵥ v = (E : ℂ) • v) (hw : H *ᵥ w = (E' : ℂ) • w) :
+    star v ⬝ᵥ ((∫ t : ℝ, Complex.exp (Complex.I * (t * μ : ℝ)) •
+      gaussianNegativeFrequencyIntegrand H A ε t ∂gaussianReal 0 h) *ᵥ w) =
+      gaussianCauchyTransform h ε (E + μ - E') * (star v ⬝ᵥ (A *ᵥ w)) := by
+  let Lin : Matrix n n ℂ →ₗ[ℂ] ℂ :=
+    (dotProductBilin ℂ ℂ (star v)).comp ((Matrix.mulVecBilin ℂ ℂ).flip w)
+  let L : Matrix n n ℂ →L[ℂ] ℂ := LinearMap.toContinuousLinearMap Lin
+  have hL : ∀ M, L M = star v ⬝ᵥ (M *ᵥ w) := fun M ↦ rfl
+  rw [← hL, ← L.integral_comp_comm (integrable_shifted h hH A hε μ),
+    gaussianCauchyTransform, ← integral_mul_const]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun t ↦ ?_)
+  have hphase : ((E + μ - E' : ℝ) : ℂ) * t * Complex.I =
+      Complex.I * (t * μ : ℝ) + (t : ℂ) * ((E : ℂ) - E') * Complex.I := by
+    push_cast
+    ring
+  simp_rw [gaussianNegativeFrequencyIntegrand, map_smul, hL,
+    heisenbergEvolution,
+    SpectralFilter.dotProduct_conj_mulVec hH A hv hw, hphase, Complex.exp_add]
+  simp only [smul_eq_mul]
+  ring
+
+/-- The modulation translates the Gaussian–Cauchy transform by exactly `μ`. -/
+theorem dotProduct_shiftedFrequencyOperator_mulVec
+    (h : ℝ≥0) {H : Matrix n n ℂ} (hH : H.IsHermitian) (A : Matrix n n ℂ)
+    {ε : ℝ} (hε : 0 < ε) (μ : ℝ) {v w : n → ℂ} {E E' : ℝ}
+    (hv : H *ᵥ v = (E : ℂ) • v) (hw : H *ᵥ w = (E' : ℂ) • w) :
+    star v ⬝ᵥ (shiftedFrequencyOperator h ε μ H A *ᵥ w) =
+      (kernel h⁻¹ 0 : ℂ) * gaussianCauchyTransform h ε (E + μ - E') *
+        (star v ⬝ᵥ (A *ᵥ w)) := by
+  rw [shiftedFrequencyOperator, Matrix.smul_mulVec, dotProduct_smul,
+    smul_eq_mul, dotProduct_integral_shifted h hH A hε μ hv hw, mul_assoc]
+
 /-- Between energy eigenvectors at energies `E` and `E'`, the matrix element of the operator
 integral is the Gaussian–Cauchy transform at `E - E'` times the matrix element of `A`.
 Source: Hastings–Koma, arXiv:math-ph/0507008, Lemma 3.1,
@@ -459,21 +512,7 @@ theorem dotProduct_integral_gaussianNegativeFrequencyIntegrand_mulVec
     star v ⬝ᵥ ((∫ t : ℝ, gaussianNegativeFrequencyIntegrand H A ε t
         ∂gaussianReal 0 h) *ᵥ w) =
       gaussianCauchyTransform h ε (E - E') * (star v ⬝ᵥ (A *ᵥ w)) := by
-  let Lin : Matrix n n ℂ →ₗ[ℂ] ℂ :=
-    (dotProductBilin ℂ ℂ (star v)).comp ((Matrix.mulVecBilin ℂ ℂ).flip w)
-  let L : Matrix n n ℂ →L[ℂ] ℂ := LinearMap.toContinuousLinearMap Lin
-  have hL : ∀ M, L M = star v ⬝ᵥ (M *ᵥ w) := fun M ↦ rfl
-  rw [← hL, ← L.integral_comp_comm
-    (integrable_gaussianNegativeFrequencyIntegrand h hH A hε)]
-  simp_rw [gaussianNegativeFrequencyIntegrand, heisenbergEvolution, map_smul, hL,
-    SpectralFilter.dotProduct_conj_mulVec hH A hv hw, smul_eq_mul]
-  have hphase (t : ℝ) : (t : ℂ) * ((E : ℂ) - E') * Complex.I =
-      ((E - E' : ℝ) : ℂ) * t * Complex.I := by
-    push_cast
-    ring
-  simp_rw [hphase, ← mul_assoc]
-  rw [integral_mul_const]
-  rfl
+  simpa using dotProduct_integral_shifted h hH A hε 0 hv hw
 
 /-- Exact eigenvector matrix elements of the normalized regularized
 observable. Source: Hastings–Koma, arXiv:math-ph/0507008,
@@ -534,18 +573,84 @@ namespace ManyBody
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-private theorem norm_inv_cauchyDenominator_le_abs_time (ε : ℝ) {t : ℝ} (ht : t ≠ 0) :
-    ‖((ε : ℂ) - Complex.I * t)⁻¹‖ ≤ |t|⁻¹ := by
-  have hnorm : |t| ≤ ‖(ε : ℂ) - Complex.I * t‖ := by
-    simpa using Complex.abs_im_le_norm ((ε : ℂ) - Complex.I * t)
-  rw [norm_inv]
-  simpa only [one_div] using one_div_le_one_div_of_le (abs_pos.mpr ht) hnorm
+/-- A phase shift costs nothing in the time estimate. Keep the full short-time
+integral for optimization over the width of the Gaussian. -/
+theorem norm_commutator_shiftedFrequencyOperator_le_profile
+    (h : ℝ≥0) {H : Matrix n n ℂ} (hH : H.IsHermitian) (A B : Matrix n n ℂ) (μ : ℝ)
+    {ε T C v : ℝ} (hε : 0 < ε) (hT : 0 < T)
+    (hLR : ∀ t : ℝ, ‖heisenbergEvolution H t A * B - B * heisenbergEvolution H t A‖ ≤
+      C * (Real.exp (v * |t|) - 1)) :
+    ‖shiftedFrequencyOperator h ε μ H A * B - B * shiftedFrequencyOperator h ε μ H A‖ ≤
+      kernel h⁻¹ 0 * (C * (∫ t in Set.Icc (-T) T, cauchyProfile ε v t ∂gaussianReal 0 h) +
+        (2 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * (h : ℝ)))) := by
+  let ν := gaussianReal 0 h
+  let f := fun t : ℝ ↦ Complex.exp (Complex.I * (t * μ : ℝ)) •
+    gaussianNegativeFrequencyIntegrand H A ε t
+  let L := GaussianFilter.commutatorCLM B
+  let a t := heisenbergEvolution H t A
+  let D := 2 * ‖A‖ * ‖B‖
+  have hnorm (t : ℝ) : ‖L (f t)‖ =
+      ‖((ε : ℂ) - Complex.I * t)⁻¹‖ * ‖a t * B - B * a t‖ := by
+    simp only [L, f, gaussianNegativeFrequencyIntegrand, map_smul, norm_smul,
+      Complex.norm_exp_I_mul_ofReal, one_mul, GaussianFilter.commutatorCLM_apply, a]
+    rw [norm_sub_rev]
+  have hshort (t : ℝ) : ‖L (f t)‖ ≤ C * cauchyProfile ε v t := by
+    rw [hnorm, cauchyProfile, mul_left_comm C]
+    exact mul_le_mul_of_nonneg_left (hLR t) (norm_nonneg _)
+  have hglob (t : ℝ) : ‖a t * B - B * a t‖ ≤ D := by
+    calc
+      _ ≤ ‖a t * B‖ + ‖B * a t‖ := norm_sub_le _ _
+      _ ≤ ‖a t‖ * ‖B‖ + ‖B‖ * ‖a t‖ :=
+        add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
+      _ = D := by
+        simp only [a, heisenbergEvolution, SpectralFilter.norm_hermitianUnitaryPath_conj hH hH]
+        dsimp only [D]
+        ring
+  have hlong (t : ℝ) (ht : t ∈ (Set.Icc (-T) T)ᶜ) : ‖L (f t)‖ ≤ D / T := by
+    have hs : T < |t| := by
+      by_contra hs
+      exact ht (abs_le.mp (le_of_not_gt hs))
+    have ht0 : t ≠ 0 := abs_pos.mp (hT.trans hs)
+    have hi : ‖((ε : ℂ) - Complex.I * t)⁻¹‖ ≤ T⁻¹ :=
+      (norm_inv_cauchyDenominator_le_abs_time ε ht0).trans (by
+        simpa only [one_div] using one_div_le_one_div_of_le hT hs.le)
+    rw [hnorm]
+    calc
+      _ ≤ T⁻¹ * D := mul_le_mul hi (hglob t) (norm_nonneg _) (inv_nonneg.mpr hT.le)
+      _ = D / T := by rw [div_eq_mul_inv, mul_comm]
+  have hint := integrable_shifted h hH A hε μ
+  have hmap : Integrable (fun t ↦ L (f t)) ν := L.integrable_comp hint
+  have hs : ‖∫ t in Set.Icc (-T) T, L (f t) ∂ν‖ ≤
+      C * (∫ t in Set.Icc (-T) T, cauchyProfile ε v t ∂ν) := by
+    rw [← integral_const_mul]
+    exact norm_integral_le_of_norm_le
+      (((continuous_cauchyProfile hε v).integrableOn_Icc).const_mul C)
+      (Filter.Eventually.of_forall hshort)
+  have hl : ‖∫ t in (Set.Icc (-T) T)ᶜ, L (f t) ∂ν‖ ≤
+      (D / T) * Real.exp (-T ^ 2 / (2 * (h : ℝ))) :=
+    (norm_setIntegral_le_of_norm_le_const (by finiteness) hlong).trans
+      (mul_le_mul_of_nonneg_left (measure_compl_Icc_le h hT.le) (by unfold D; positivity))
+  rw [norm_sub_rev]
+  change ‖L (shiftedFrequencyOperator h ε μ H A)‖ ≤ _
+  rw [shiftedFrequencyOperator, map_smul, norm_smul, Complex.norm_real,
+    Real.norm_of_nonneg (kernel_nonneg _ _), ← L.integral_comp_comm hint]
+  refine mul_le_mul_of_nonneg_left ?_ (kernel_nonneg _ _)
+  rw [← integral_add_compl measurableSet_Icc hmap]
+  exact (norm_add_le _ _).trans (add_le_add hs hl)
 
-private theorem exp_sub_one_le_mul_exp (x : ℝ) :
-    Real.exp x - 1 ≤ x * Real.exp x := by
-  have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-x)) (Real.exp_pos x).le
-  rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h
-  linarith
+/-- Elementary time-window estimate with arbitrary frequency shift. -/
+theorem norm_commutator_shiftedFrequencyOperator_le
+    (h : ℝ≥0) {H : Matrix n n ℂ} (hH : H.IsHermitian) (A B : Matrix n n ℂ) (μ : ℝ)
+    {ε T C v : ℝ} (hε : 0 < ε) (hT : 0 < T) (hC : 0 ≤ C) (hv : 0 ≤ v)
+    (hLR : ∀ t : ℝ, ‖heisenbergEvolution H t A * B - B * heisenbergEvolution H t A‖ ≤
+      C * (Real.exp (v * |t|) - 1)) :
+    ‖shiftedFrequencyOperator h ε μ H A * B - B * shiftedFrequencyOperator h ε μ H A‖ ≤
+      kernel h⁻¹ 0 * (C * v * Real.exp (v * T) +
+        (2 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * (h : ℝ)))) := by
+  refine (norm_commutator_shiftedFrequencyOperator_le_profile h hH A B μ hε hT hLR).trans ?_
+  rw [mul_assoc C]
+  exact mul_le_mul_of_nonneg_left (add_le_add_left
+    (mul_le_mul_of_nonneg_left (integral_cauchyProfile_le _ hv _) hC) _) (kernel_nonneg _ _)
 
 /-- If `‖[A(t), B]‖ ≤ C (e^{v|t|} - 1)` for all `t`, then the commutator of the regularized
 negative-frequency operator with `B` is bounded by
@@ -562,86 +667,8 @@ theorem norm_commutator_gaussianNegativeFrequencyOperator_le
         B * gaussianNegativeFrequencyOperator h ε H A‖ ≤
       kernel h⁻¹ 0 * (C * v * Real.exp (v * T) +
         (2 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * (h : ℝ)))) := by
-  simp only [heisenbergEvolution] at hLR
-  let μ : Measure ℝ := gaussianReal 0 h
-  let f := gaussianNegativeFrequencyIntegrand H A ε
-  let L := GaussianFilter.commutatorCLM B
-  let a : ℝ → Matrix n n ℂ := fun t ↦
-    hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t)
-  let M := C * v * Real.exp (v * T)
-  let D := 2 * ‖A‖ * ‖B‖
-  have hM : 0 ≤ M := mul_nonneg (mul_nonneg hC hv) (Real.exp_pos _).le
-  have hnorm (t : ℝ) : ‖L (f t)‖ =
-      ‖((ε : ℂ) - Complex.I * t)⁻¹‖ * ‖a t * B - B * a t‖ := by
-    simp only [L, f, gaussianNegativeFrequencyIntegrand, heisenbergEvolution, map_smul,
-      norm_smul, GaussianFilter.commutatorCLM_apply, a]
-    rw [norm_sub_rev]
-  have hglob (t : ℝ) : ‖a t * B - B * a t‖ ≤ D := by
-    calc
-      _ ≤ ‖a t * B‖ + ‖B * a t‖ := norm_sub_le _ _
-      _ ≤ ‖a t‖ * ‖B‖ + ‖B‖ * ‖a t‖ :=
-        add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-      _ = D := by
-        rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH A t]
-        dsimp only [D]
-        ring
-  have hshort (t : ℝ) (ht : t ∈ Set.Icc (-T) T) : ‖L (f t)‖ ≤ M := by
-    rw [hnorm]
-    by_cases ht0 : t = 0
-    · subst t
-      have hz : ‖a 0 * B - B * a 0‖ = 0 := le_antisymm
-        (by simpa only [abs_zero, mul_zero, Real.exp_zero, sub_self, mul_zero] using hLR 0)
-        (norm_nonneg _)
-      rw [hz, mul_zero]
-      exact hM
-    have hs : 0 < |t| := abs_pos.mpr ht0
-    have hsT : |t| ≤ T := abs_le.mpr ht
-    have hcomm : ‖a t * B - B * a t‖ ≤ |t| * M := by
-      calc
-        _ ≤ C * (Real.exp (v * |t|) - 1) := hLR t
-        _ ≤ C * ((v * |t|) * Real.exp (v * |t|)) :=
-          mul_le_mul_of_nonneg_left (exp_sub_one_le_mul_exp _) hC
-        _ ≤ C * ((v * |t|) * Real.exp (v * T)) := by
-          gcongr
-        _ = _ := by dsimp only [M]; ring
-    calc
-      _ ≤ |t|⁻¹ * (|t| * M) :=
-        mul_le_mul (norm_inv_cauchyDenominator_le_abs_time ε ht0) hcomm
-          (norm_nonneg _) (inv_nonneg.mpr hs.le)
-      _ = M := by rw [← mul_assoc, inv_mul_cancel₀ hs.ne', one_mul]
-  have hlong (t : ℝ) (ht : t ∈ (Set.Icc (-T) T)ᶜ) : ‖L (f t)‖ ≤ D / T := by
-    have hs : T < |t| := by
-      by_contra hs
-      exact ht (abs_le.mp (le_of_not_gt hs))
-    have ht0 : t ≠ 0 := abs_pos.mp (hT.trans hs)
-    have hi : ‖((ε : ℂ) - Complex.I * t)⁻¹‖ ≤ T⁻¹ :=
-      (norm_inv_cauchyDenominator_le_abs_time ε ht0).trans (by
-        simpa only [one_div] using one_div_le_one_div_of_le hT hs.le)
-    rw [hnorm]
-    calc
-      _ ≤ T⁻¹ * D := mul_le_mul hi (hglob t) (norm_nonneg _) (inv_nonneg.mpr hT.le)
-      _ = D / T := by rw [div_eq_mul_inv, mul_comm]
-  have hint := integrable_gaussianNegativeFrequencyIntegrand h hH A hε
-  have hmap : Integrable (fun t ↦ L (f t)) μ := L.integrable_comp hint
-  have hmass : ‖∫ t, L (f t) ∂μ‖ ≤ M + (D / T) * μ.real (Set.Icc (-T) T)ᶜ := by
-    calc
-      _ ≤ ‖∫ t in Set.Icc (-T) T, L (f t) ∂μ‖ +
-          ‖∫ t in (Set.Icc (-T) T)ᶜ, L (f t) ∂μ‖ := by
-        rw [← integral_add_compl measurableSet_Icc hmap]
-        exact norm_add_le _ _
-      _ ≤ M * μ.real (Set.Icc (-T) T) + (D / T) * μ.real (Set.Icc (-T) T)ᶜ :=
-        add_le_add (norm_setIntegral_le_of_norm_le_const (by finiteness) hshort)
-          (norm_setIntegral_le_of_norm_le_const (by finiteness) hlong)
-      _ ≤ _ := add_le_add (mul_le_of_le_one_right hM measureReal_le_one) le_rfl
-  rw [norm_sub_rev]
-  change ‖L (gaussianNegativeFrequencyOperator h ε H A)‖ ≤ _
-  rw [gaussianNegativeFrequencyOperator, map_smul, norm_smul, Complex.norm_real,
-    Real.norm_of_nonneg (kernel_nonneg _ _), ← L.integral_comp_comm hint]
-  apply mul_le_mul_of_nonneg_left ?_ (kernel_nonneg _ _)
-  apply hmass.trans
-  dsimp only [M, D, μ]
-  gcongr
-  exact measure_compl_Icc_le h hT.le
+  simpa only [shiftedFrequencyOperator_zero] using
+    norm_commutator_shiftedFrequencyOperator_le h hH A B 0 hε hT hC hv hLR
 
 end ManyBody
 

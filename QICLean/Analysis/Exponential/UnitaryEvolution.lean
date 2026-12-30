@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+import QICLean.Analysis.Calculus.PowerRemainder
 public import Mathlib.Analysis.CStarAlgebra.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
@@ -322,6 +323,29 @@ theorem norm_sub_le_abs_integral_norm
     (intervalIntegral.norm_integral_le_abs_integral_norm
       (f := fun s => star (U s) * (Complex.I • (H s - G s)) * V s)
       (a := (0 : ℝ)) (b := t) (μ := volume))
+
+/-- A Duhamel comparison that integrates a power exactly. The generators
+may be discontinuous, provided both solutions are differentiable. -/
+theorem norm_sub_le_of_generator_pow
+    (hG : ∀ s, (G s).IsHermitian) (hH : ∀ s, (H s).IsHermitian)
+    (hU0 : U 0 = 1) (hV0 : V 0 = 1)
+    (hU : ∀ s, HasDerivAt U ((Complex.I • G s) * U s) s)
+    (hV : ∀ s, HasDerivAt V ((Complex.I • H s) * V s) s)
+    (m : ℕ) (t : ℝ) {C : ℝ}
+    (he : ∀ u ∈ Icc (0 : ℝ) 1, ‖G (t * u) - H (t * u)‖ ≤ C * |t * u| ^ m) :
+    ‖U t - V t‖ ≤ C * |t| ^ (m + 1) / (m + 1 : ℝ) := by
+  have hu (s : ℝ) := mem_unitaryGroup_of_hasDerivAt hG hU0 hU s
+  have hv (s : ℝ) := mem_unitaryGroup_of_hasDerivAt hH hV0 hV s
+  have h := norm_sub_le_of_hasDerivAt_segment_pow (hasDerivAt_star_mul hG hU hV) m t
+    (C := C) fun u h ↦ by
+      rw [CStarRing.norm_mul_mem_unitary _ (hv _),
+        CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hu _)),
+        norm_smul, Complex.norm_I, one_mul, norm_sub_rev]
+      exact he u h
+  rw [hU0, hV0, star_one, one_mul] at h
+  rw [norm_sub_rev, ← CStarRing.norm_mem_unitary_mul (V t - U t) (Unitary.star_mem (hu t)),
+    mul_sub, Unitary.star_mul_self_of_mem (hu t)]
+  exact h
 
 /-- A uniform generator error on the unordered interval between `0` and `t`
 gives a comparison error of `ε * |t|`. This includes negative times without a

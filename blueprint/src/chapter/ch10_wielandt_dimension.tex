@@ -1,0 +1,309 @@
+\section{Dimension growth at deterministic positions}
+\label{sec:wielandt_dimension}
+
+Keep the ordered generators and basic words of
+Section~\ref{sec:wielandt_shitov}. We count dimensions at the first
+deterministic position. This omits the periodic shortening argument and
+gives $D^2-1$ over an arbitrary field.
+
+\subsection{Growth along a finite map}
+
+\begin{theorem}[Time to reach the limiting dimensions]
+    \label{thm:successor_growth}
+    \lean{Finset.growth_along_successor,
+        Finset.growth_along_successor_of_fixed_or_missing}
+    \leanok
+    Let $f$ map a finite set $H$ to itself. For each $w\in H$ let
+    $g_w(n)$ be a nonnegative integer bounded by $b_w$ and eventually
+    equal to $b_w$. Put $\delta_w(n)=b_w-g_w(n)$. Suppose
+    $\delta_w(n+1)\le\delta_{f(w)}(n)$, with equality implying
+    $g_w(m+1)\le g_{f(w)}(m)$ for all $m\ge n$.
+    Choose positive integers $c_w\ge\delta_w(0)$.
+    On any subset $J\subseteq H$ with $f(J)\subseteq J$ all deficits
+    vanish by time $\sum_{w\in J}c_w$ and thereafter.
+    If $f$ misses a vertex, or fixes one and $|H|>1$, time
+    $1+\sum_{w\in H}c_w-\min_{w\in H}c_w$ suffices on nonempty $H$.
+\end{theorem}
+
+\begin{proof}\leanok
+    On a permutation the total deficit decreases. Equality at one step
+    forces equality at every later step by summation, hence zero.
+    Otherwise apply induction on $f(J)$ and add one step. In the last
+    assertion each $f(w)$ belongs to a proper invariant subset.
+\end{proof}
+
+\begin{theorem}[Dimensions under linear images]
+    \label{thm:wielandt_image_dimension}
+    \lean{Submodule.finrank_map_add_inf_ker,
+        Submodule.finrank_map_add_le_of_le,
+        Submodule.finrank_map_mkQ_add}
+    \leanok
+    For $U\subseteq W$ in a finite-dimensional space, and a linear
+    map $T$, one has
+    \begin{align}
+        \dim TU+\dim(U\cap\ker T)&=\dim U, \notag\\
+        \dim TW-\dim TU&\le\dim W-\dim U. \notag
+    \end{align}
+    For the quotient $Q$ by $C$, $\dim QU=\dim(C+U)-\dim C$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Apply rank-nullity to both restrictions and use
+    $U\cap\ker T\subseteq W\cap\ker T$. For $Q$ use the dimension
+    formula for $C+U$.
+\end{proof}
+
+\begin{definition}[Head map and space of right multiples]
+    \label{def:wielandt_head_map}
+    \lean{Wielandt.suffixSpace}
+    \leanok
+    \uses{def:wl_head, thm:shitov_column_postcomp}
+    For a word $w$ let $M_w=Q_w A^w$, where $Q_w$ is the quotient by
+    $C_A(w)$. For any linear map $P$ on $V$ with arbitrary target write
+    $L(P,n)=P S^n$ and $B(P)=P\End_{\mathbb F}(V)$.
+\end{definition}
+
+\begin{theorem}[Dimensions belonging to a head]
+    \label{thm:wielandt_head_rank}
+    \lean{Wielandt.finrank_range_postcomp_le,
+        Wielandt.one_le_finrank_suffixSpace_zero}
+    \leanok
+    \uses{def:wielandt_head_map}
+    Let $\dim V=D$. The maps $M_w$ for persistent prefixes of any one
+    length are nonzero and their ranks sum to at most $D$.
+    For $P\ne0$, $\dim L(P,0)\ge1$ and $\dim B(P)\le D\,\operatorname{rank}P$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_image_dimension, thm:wl_successor}
+    Each rank counts the new column directions added in lexicographic
+    order. Also $P\in L(P,0)$ and every right multiple maps into $\ran P$.
+\end{proof}
+
+\begin{theorem}[Transport of missing dimensions]
+    \label{thm:wielandt_suffix_growth}
+    \lean{Wielandt.suffixSpace_growth}
+    \leanok
+    \uses{def:wielandt_head_map}
+    Suppose $P R=T Q$ with $R\in S$ and $B(P R)=B(P)$. Then
+    \begin{align}
+        \dim B(P)-\dim L(P,n+1)
+            &\le\dim B(Q)-\dim L(Q,n). \notag
+    \end{align}
+    Equality implies $\dim L(P,m+1)\le\dim L(Q,m)$ for every $m\ge n$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_image_dimension}
+    Left multiplication by $T$ maps $B(Q)$ onto $B(P)$ and
+    $L(Q,n)$ into $L(P,n+1)$. Equality forces
+    $L(P,n+1)=T L(Q,n)$. Multiply on the right by $S^{m-n}$.
+\end{proof}
+
+\subsection{Counting the heads}
+
+\begin{theorem}[Earlier extensions vanish in the quotient]
+    \label{thm:wielandt_earlier_extensions}
+    \lean{Wielandt.comp_eval_eq_zero_of_lt_common_prefix}
+    \leanok
+    \uses{def:shitov_basic_word}
+    Suppose $P$ kills $A^v$ for every $v$ of length $|w|$ before $w$.
+    Let $u$ extend $w$ and let $S^e=\End_{\mathbb F}(V)$.
+    If all basic words of length $|u|+e$ starting with $w$ start with $u$,
+    then $P A^v=0$ for every $v$ of length $|u|$ before $u$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_prefix_spans}
+    Either the length-$|w|$ prefix precedes $w$, or
+    Theorem~\ref{thm:shitov_prefix_spans}(3) applies to $v$.
+\end{proof}
+
+\begin{theorem}[Bound at a deterministic position]
+    \label{thm:wielandt_head_count}
+    \lean{Wielandt.wordSpan_eq_top_of_head_count}
+    \leanok
+    \uses{def:shitov_factor_closed_steady, def:shitov_persistent_prefix}
+    Suppose $S^N=\End_{\mathbb F}(V)$, $N>0$, $D\ge2$, and the letters
+    are well-ordered. Let $h<D$ be deterministic for basic words of
+    length $N+D$, and let $H$ be the persistent prefixes of length $h$.
+    Then $S^k=\End_{\mathbb F}(V)$ for $k+|H|\ge D^2+h$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_basic_deterministic_positions, thm:shitov_prefix_spans,
+        thm:shitov_head_quotient_lifting, thm:wielandt_earlier_extensions,
+        thm:wielandt_head_rank, thm:wielandt_suffix_growth, thm:successor_growth}
+    Write the unique persistent extension as $wa=iz$, with $z=f(w)\in H$.
+    Since $Q_w A_i$ kills $C_A(z)$, it induces $T$ satisfying
+    \begin{align}
+        M_w A_a=T M_z,\qquad B(M_w A_a)=B(M_w). \notag
+    \end{align}
+    The second equality follows from the common prefix $wa$.
+    Apply Theorem~\ref{thm:successor_growth} to $\dim L(M_w,n)$ with
+    $b_w=\dim B(M_w)$ and $c_w=D\,\operatorname{rank}M_w-1$.
+    Their costs sum to at most $D^2-|H|$. Lift the full quotients
+    at time $k-h$ by Theorem~\ref{thm:shitov_head_quotient_lifting}(3).
+\end{proof}
+
+In particular Theorem~\ref{thm:wielandt_head_count} gives another
+proof of Theorem~\ref{thm:wl_general}. Order a basis of the span.
+For $D\ge2$ the first deterministic position $h<D$ has $|H|\ge h+1$,
+since the number of prefixes grows strictly until then. For $D\le1$
+even the identity spans.
+
+\subsection{Two ways to save a further $D-2$ steps}
+
+\begin{theorem}[Injective combinations of leading maps]
+    \label{thm:wielandt_leading}
+    \lean{LinearMap.exists_ne_zero_injective_sub_smul,
+        LinearMap.exists_isUnit_mem_span_of_first,
+        LinearMap.surjective_pi_of_triangular}
+    \leanok
+    Let $V$ be finite-dimensional over an infinite field and let
+    $A_i\in\End(V)$ be linearly ordered by their indices.
+    \begin{enumerate}
+        \item If $F,G:V\to U$ are linear and $F$ is injective,
+              $G-cF$ is injective for some $c\ne0$.
+        \item Let $P_j:V\to W_j$ be finitely many maps and
+              $P_j A_i=0$ for $i<a_j$. If the maps $P_j A_{a_j}$
+              have trivial common kernel, some linear combination
+              of the $A_i$ is invertible.
+        \item Over any field, a finite ordered family of component
+              maps is jointly surjective if each component can be
+              assigned arbitrarily with all later components zero.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    Avoid the spectrum of $L G$ for a left inverse $L$ of $F$.
+    For (2) process distinct $a_j$ in descending order. Keep the
+    unprocessed rows fixed, replacing $X$ on the processed rows by
+    $X-cA_{a_j}$. Earlier choices are unchanged, and (1) preserves
+    injectivity. For (3) assign the components in descending order.
+\end{proof}
+
+\begin{theorem}[An invertible combination from permuted heads]
+    \label{thm:wielandt_permuted}
+    \lean{Wielandt.exists_isUnit_of_head_permutation}
+    \leanok
+    Let $f$ permute distinct words $w$ of length $h$ with $wa_w=i f(w)$
+    for some letter $i$ depending on $w$. Suppose the field is infinite
+    and maps $P_w$ on $V$ satisfy
+    \begin{align}
+        P_w A_b&=0\quad(b<a_w), &
+        P_w A_{a_w}&=T_w P_{f(w)},\notag\\
+        \ran(P_w A_{a_w})&=\ran P_w, &
+        \sum_w\operatorname{rank}P_w&=D. \notag
+    \end{align}
+    Then the span of the $A_i$ contains an invertible element.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_leading}
+    The next $h$ letters from $f(w)$ spell $f^{h+1}(w)$.
+    Right multiplication by this word preserves the range of
+    $P_w A_{a_w}$, while every earlier word of that length gives zero.
+    Triangularity gives joint surjectivity onto the product of the
+    ranges, hence injectivity by dimension. Apply
+    Theorem~\ref{thm:wielandt_leading}(2).
+\end{proof}
+
+\begin{theorem}[Saving steps at a deterministic position]
+    \label{thm:wielandt_singular}
+    \lean{Wielandt.wordSpan_eq_top_of_head_count_of_fixed_or_singular}
+    \leanok
+    \uses{thm:wielandt_head_count}
+    In Theorem~\ref{thm:wielandt_head_count}, suppose either $|H|>1$
+    and a constant word of length $h+1$ is persistent, or the field
+    is infinite and every element of $S$ is singular. Then
+    $k+|H|\ge D^2+h-(D-2)$ suffices.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_head_count, thm:wielandt_permuted, thm:successor_growth}
+    A persistent constant word fixes its length-$h$ prefix.
+    In the singular case a permutation forces
+    $\sum_w\operatorname{rank} M_w<D$ by Theorem~\ref{thm:wielandt_permuted},
+    saving $D$ steps. In the fixed or nonsurjective case omit one
+    cost $\ge D-1$ and add one step by Theorem~\ref{thm:successor_growth}.
+\end{proof}
+
+\subsection{Intrinsic dimensions and the two indices}
+
+Write $S_n$ for the exact word span, $r=\dim S_1$ for the Kraus rank,
+$i(K)$ for the least threshold for full word spans and $q(\mathcal E_K)$
+for the positivity-improving index, as in~\cite{Sanz2010Quantum}.
+For a channel the primitivity hypothesis below includes irreducibility.
+
+\begin{theorem}[Upper bounds starting from an observed dimension]
+    \label{thm:wielandt_adaptive}
+    \lean{Kraus.wordSpan_eq_top_of_isNormal_of_isUnit_at,
+        Kraus.wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit_at,
+        Kraus.wielandtIndex_le_of_isUnit_at}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index, def:kraus_exact_word_span}
+    Suppose $K$ is normal and $S_1$ contains an invertible matrix.
+    If $s_n=\dim S_n$, then $S_{n+D^2-s_n}=\MN{D}$. In particular,
+    $i(K)\le n+D^2-s_n$ for $n>0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:wolf_wielandt_index_minimal}
+    Adjoin the invertible matrix $X$ as a generator. If $s_m=s_{m+1}$,
+    then $S_{m+1}=S_m X$. Left multiplication by $S_1$ propagates this
+    equality, forcing $s_m=D^2$. Thus each remaining step adds at
+    least one dimension.
+\end{proof}
+
+\begin{theorem}[Quadratic thresholds for complex Kraus families]
+    \label{thm:wielandt_improved}
+    \lean{Kraus.wordSpan_eq_top_of_sq_sub_one,
+        Kraus.IsNormal.wordSpan_eq_top_of_sq_sub_one,
+        Kraus.isNormal_iff_wordSpan_sq_sub_one_eq_top,
+        Kraus.wielandtIndex_le_sq_sub_one_of_isPrimitive,
+        Wielandt.matrixSubmodule_pow_eq_top_of_singular_nonnilpotent,
+        Kraus.wielandtIndex_le_of_singular_nonnilpotent,
+        Kraus.wielandtIndex_le_of_dim_le_krausRank}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index, def:primitive_channel}
+    Every normal family satisfies $i(K)\le D^2-1$, including every
+    trace-preserving representation of a primitive channel. For $D\ge2$,
+    normality is equivalent to $S_{D^2-1}=\MN{D}$.
+    If $r\ge D$, if $S_1$ consists of singular matrices, or if $S_1$
+    contains a singular nonnilpotent matrix, then $i(K)\le D^2-D+1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_general, thm:wl_singular, thm:wl_kraus,
+        thm:wielandt_adaptive, thm:wolf_6_8_kraus_equivalences,
+        cor:wielandt_shitov_kraus}
+    Apply the preceding bounds to $S_n=S_1^n$. When $r\ge D$ and
+    $S_1$ contains a unit, use $n=1$ in Theorem~\ref{thm:wielandt_adaptive}.
+\end{proof}
+
+\begin{theorem}[Logarithmic lower bounds in the Kraus rank]
+    \label{thm:wielandt_rank_growth}
+    \lean{Kraus.wordSpan_finrank_le_krausRank_pow,
+        Kraus.sq_le_krausRank_pow_of_wordSpan_eq_top,
+        Kraus.IsNormal.two_le_krausRank,
+        Kraus.clog_le_wielandtIndex,
+        Kraus.two_mul_sub_one_le_krausRank_pow_of_isPositivityImproving,
+        Kraus.clog_le_positivityImprovingIndex}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index, def:positivity_improving_index}
+    For every family $\dim S_n\le r^n$, so fullness forces $r^n\ge D^2$.
+    For $D\ge2$ normality implies $r\ge2$ and
+    $i(K)\ge\lceil\log_r D^2\rceil$. For a finite family, positivity
+    improvement of $\mathcal E_K^n$ forces $r^n\ge2D-1$.
+    Hence a primitive channel in dimension $D\ge2$ satisfies
+    $q(\mathcal E_K)\ge\lceil\log_r(2D-1)\rceil$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_rank_lower_bound_positivity_improving,
+        thm:kraus_blocking_word_span, thm:kraus_transfer_map_block,
+        lem:wolf_wielandt_index_minimal}
+    Replace the letters by a basis of $S_1$, giving $r^n$ words.
+    Apply the one-step rank obstruction to the blocked family.
+\end{proof}

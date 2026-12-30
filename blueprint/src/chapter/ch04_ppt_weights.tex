@@ -1,0 +1,463 @@
+\section{Weighted limits and powers of a single map}\label{sec:ppt_weights}
+
+The folding construction of \cite{Correia2026Ten} uses different
+powers of a small parameter to select two successive maps.
+Here we characterize which matrices can occur in the limit and
+give a criterion for a product of arbitrary finite length.
+All indices in Choi coordinates are ordered as output, input.
+
+\begin{definition}[Weights and partial transpose]\label{def:ppt_weight}
+    \lean{ChoiRectangular.weightDiagonal, ChoiRectangular.weightDiagonal_self,
+        ChoiRectangular.weightDiagonal_isUnit, ChoiRectangular.weightMatrix,
+        ChoiRectangular.weightMatrix_apply, ChoiRectangular.weightMatrix_eq,
+        ChoiRectangular.weightMatrix_zero, ChoiRectangular.continuous_weightMatrix,
+        ChoiRectangular.WeightCompatible, ChoiRectangular.OutputSymmetric}
+    \leanok
+    Give every cell $u=(a,i)$ a nonnegative integer weight $w_u$.
+    For $v=(b,j)$ write $u'=(b,i)$ and $v'=(a,j)$, and put
+    $p=w_u+w_v$ and $q=w_{u'}+w_{v'}$.
+    Output partial transpose replaces $H_{uv}$ by $H_{u'v'}$.
+    We call $H$ compatible with $w$ if
+    \[
+        p=q\ \Longrightarrow\ H_{uv}=H_{u'v'},\qquad
+        p<q\ \Longrightarrow\ H_{uv}=0.
+    \]
+    The diagonal filter $D_w(t)$ has entries $t^{2w_u}$.
+    Write $W_w(t,H)=D_w(t)HD_w(t)^*$.
+    Its entries are $t^{2p}H_{uv}$, so $W_w(0,H)$ retains only
+    the principal submatrix on cells of weight zero, padded by zeros.
+\end{definition}
+
+\begin{theorem}[Exact characterization of weighted limits]\label{thm:ppt_weight_limit}
+    \lean{ChoiRectangular.transposeCorrection, ChoiRectangular.transposeCorrection_zero,
+        ChoiRectangular.continuous_transposeCorrection,
+        ChoiRectangular.isHermitian_transposeCorrection,
+        ChoiRectangular.weightCompatible_of_tendsto, ChoiRectangular.completedMatrix,
+        ChoiRectangular.completedMatrix_zero, ChoiRectangular.continuous_completedMatrix,
+        ChoiRectangular.WeightCompatible.outputSymmetric,
+        ChoiRectangular.weightMatrix_completedMatrix_transpose,
+        ChoiRectangular.eventually_completedMatrix_posDef,
+        ChoiRectangular.eventually_weightMatrix_posDef,
+        ChoiRectangular.weightCompatible_posSemidef_iff}
+    \leanok
+    \uses{def:ppt_weight}
+    A matrix $H$ on finite index sets is positive semidefinite and
+    compatible with $w$ if and only if there are $B(t)\to H$ as
+    $t\downarrow0$ such that, for all sufficiently small $t>0$,
+    $B(t)$ is positive definite and $W_w(t,B(t))$ is invariant
+    under output partial transpose. The realization can be polynomial
+    in $t$, and preserves ordinary transpose symmetry of $H$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Necessity follows by closedness and the identity
+    $B(t)_{uv}=t^{2(q-p)}B(t)_{u'v'}$ for $p\le q$.
+    Conversely, set
+    \[
+      R(t)_{uv}=
+      \begin{cases}
+        t^{2(q-p)-1}H_{u'v'} & p<q,\\
+        0 & p\ge q,
+      \end{cases}
+      \qquad B(t)=H+t(I+R(t)).
+    \]
+    All nonzero entries of $R$ have positive degree. It is Hermitian
+    and vanishes at zero. Hence $I+R(t)$ is positive definite near
+    zero, which gives strict positivity for $B(t)$ when $t>0$.
+    The weighted off-diagonal entries of a pair with $p<q$ both
+    equal $t^{2q}H_{u'v'}$. On a tie use compatibility. Exchanging
+    $u,v$ preserves the exponents, proving the last assertion.
+\end{proof}
+
+\begin{lemma}[Transpose symmetry and local filters]\label{lem:ppt_ipt_filter}
+    \lean{ChoiRectangular.mapOfChoiMatrix_apply,
+        ChoiRectangular.OutputSymmetric.transpose_mapOfChoiMatrix,
+        ChoiRectangular.continuous_mapOfChoiMatrix,
+        ChoiRectangular.singleKrausMap_weightDiagonal_apply,
+        ChoiRectangular.weightMatrix_intertwine, Matrix.IsIPTMap, Matrix.IsIPTMap.copositive,
+        Matrix.IsIPTMap.add, Matrix.IsIPTMap.smul_nonneg, Matrix.IsIPTMap.comp,
+        Matrix.IsIPTMap.adjoint, Matrix.singleKrausMap_transpose_of_real, Matrix.IsIPTMap.filter,
+        Matrix.isIPTMap_tracePrepareMap, Matrix.isIPTMap_of_choiMatrix}
+    \leanok
+    \uses{def:ppt_weight, lem:ppt_filters, lem:ppt_parallel}
+    We call a completely positive map IPT when $T(X^{\mathsf T})=T(X)$
+    and $T(X)^{\mathsf T}=T(X)$ for all $X$. This implies complete
+    copositivity. The class is closed under nonnegative combinations,
+    composition, adjoints and real local filters, and includes
+    replacement by symmetric positive matrices. Ordinary transpose
+    symmetry and output partial-transpose symmetry of a positive
+    Choi matrix suffice for IPT.
+
+    Let $\Phi_{w,t,H}$ be the map with normalized Choi matrix $W_w(t,H)$.
+    If $w_{ai}+m_i=u_{ai}+n_a$ for every $a,i$, then
+    \[
+      \Phi_{w,t,H}\circ\operatorname{Ad}_{D_m(t)}
+        =\operatorname{Ad}_{D_n(t)}\circ\Phi_{u,t,H},
+      \qquad \operatorname{Ad}_A(X)=AXA^* .
+    \]
+\end{lemma}
+\begin{proof}
+    \leanok
+    Move transposes through real filters or through the trace pairing.
+    The two partial transposes multiply to the ordinary transpose.
+    For the filter identity, each summand of the inverse Choi
+    formula contains the factor $H_{ai,bj}X_{ij}$.
+    The two exponents agree by adding the conditions at $ai,bj$.
+    The same finite sum gives joint continuity in $H$ and $X$.
+\end{proof}
+
+\begin{lemma}[Filters along a finite product]\label{lem:ppt_power_window}
+    \lean{Matrix.pow_intertwine_channelTimeWindow,
+        Matrix.isEntanglementBreaking_window_of_intertwine, Matrix.continuous_channelTimeWindow}
+    \leanok
+    \uses{lem:ppt_ipt_filter, lem:ppt_filters}
+    If $T V_r=V_{r+1} S_r$ for $0\le r<k$, then
+    $T^k V_0=V_k S_{k-1}\cdots S_0$. If $V_0$ is completely
+    positive and $V_k$ admits a positive left inverse, entanglement
+    breaking of $T^k$ implies that of the product.
+    Finite products are continuous if all values on matrix units
+    vary continuously.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Induct on $k$, then compose with the left inverse and apply
+    closure under local maps. For continuity reconstruct each step
+    from its Choi matrix and use joint continuity at each multiplication.
+\end{proof}
+
+\begin{theorem}[A criterion for every finite power]\label{thm:ppt_weighted_power}
+    \lean{ChoiRectangular.weightedMap, ChoiRectangular.isEntanglementBreaking_of_weighted_pow,
+        ChoiRectangular.eventually_nonbreaking_weighted_pow,
+        ChoiRectangular.WeightCompatible.exists_ppt_nonbreaking_pow,
+        ChoiRectangular.WeightCompatible.exists_ipt_nonbreaking_pow,
+        ChoiRectangular.WeightCompatible.exists_ipt_nonbreaking_square}
+    \leanok
+    \uses{thm:ppt_weight_limit, lem:ppt_ipt_filter, lem:ppt_power_window, lem:ppt_closed}
+    Let $H$ be compatible and positive semidefinite on the Choi space
+    for dimension $d$. Suppose there are nonnegative integer weights
+    $m_0,\ldots,m_k$ on coordinates and $v_0,\ldots,v_{k-1}$ on cells
+    with
+    \[
+       w_{ai}+m_r(i)=v_r(a,i)+m_{r+1}(a) \qquad(0\le r<k).
+    \]
+    If $\Phi_{v_{k-1},0,H}\cdots\Phi_{v_0,0,H}$ is not entanglement
+    breaking, then there is a PPT map on the same space with positive
+    definite Choi matrix whose $k$th power is not entanglement breaking.
+    For $H=H^{\mathsf T}$ the map may be chosen IPT.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Choose $B(t)$ from Theorem~\ref{thm:ppt_weight_limit}. Set
+    $T=\Phi_{w,t,B(t)}$, $S_r=\Phi_{v_r,t,B(t)}$ and use the filters
+    $V_r=\operatorname{Ad}_{D_{m_r}(t)}$. The filters are invertible for $t>0$. The product of the $S_r$ tends to the indicated
+    product at zero. By closedness it fails to break entanglement at
+    all sufficiently small positive $t$. Lemma~\ref{lem:ppt_power_window}
+    transfers this failure to $T^k$. The two symmetry assertions follow
+    from the construction of $B(t)$.
+\end{proof}
+
+\begin{lemma}[Integer certificate for a square]\label{lem:ppt_mask}
+    \lean{Matrix.complexOfInt, Kraus.intChoi, Kraus.zeroMask, Kraus.intMap,
+        Kraus.choiMatrix_intMap, Kraus.transpose_choiMatrix_intMap,
+        Kraus.weightCompatible_choiMatrix_intMap, Kraus.weightedMap_zero_intMap,
+        Kraus.exists_ipt_square_of_intChoi}
+    \leanok
+    \uses{thm:ppt_weighted_power}
+    Let $K_l$ be integer Kraus matrices and write
+    $G_{ai,bj}=\sum_l K_l(a,i)K_l(b,j)$.
+    If $G$ is compatible and the two-step weight equations hold
+    with $m_0=0$, it suffices to check the composition of the maps
+    with Kraus families
+    \[
+       K_l^{(r)}(a,i)=
+       \begin{cases}
+          K_l(a,i)&v_r(a,i)=0,\\
+          0&\text{otherwise}.
+       \end{cases}
+    \]
+    Failure of entanglement breaking produces an IPT map with the
+    same failure at its square.
+\end{lemma}
+\begin{proof}
+    \leanok
+    After complexification the normalized Choi matrix is $G/d$ in
+    positive dimension. It is symmetric and positive semidefinite.
+    Masking a Gram matrix restricts each vector in the Gram
+    decomposition. Apply Theorem~\ref{thm:ppt_weighted_power}.
+\end{proof}
+
+\section{Folding the two exterior maps into ten levels}\label{sec:ppt_ten}
+
+For a single channel the general two-sector argument uses sixteen
+levels. The coordinates of \cite{Correia2026Ten} allow the two uses to
+share six of these levels. We first prove the compatibility of the
+weights for arbitrary block sizes admitting the required reflection.
+
+\begin{theorem}[Integer Kraus matrices of the two exterior maps]\label{thm:ppt_integer_legs}
+    \lean{Matrix.IsIPTMap.tensorMapBothLM, Matrix.complexOfInt_transpose, Matrix.complexOfInt_mul,
+        Matrix.complexOfInt_kronecker, Kraus.intMap_filter, Kraus.intMap_left,
+        Kraus.traceAdjointMap_intMap, Kraus.intMap_kronecker, Kraus.outputSymmetric_intChoi,
+        MatrixPencil.Line.lineKraus, MatrixPencil.Line.exteriorKraus, MatrixPencil.Line.dualKraus,
+        MatrixPencil.Line.intMap_lineKraus, MatrixPencil.Line.exteriorMap_ipt,
+        MatrixPencil.Line.intMap_exteriorKraus, MatrixPencil.Line.intMap_dualKraus}
+    \leanok
+    \uses{thm:ppt_exterior, thm:ppt_line_pair, lem:ppt_ipt_filter, lem:ppt_mask}
+    Write $A_s(a,i)=(M_i)_{sa}$ for the six Kraus matrices of
+    the Gram map of Definition~\ref{def:ppt_line}. With $U,V,K$
+    as in Lemma~\ref{lem:ppt_wedge}, the two exterior legs admit
+    integer Kraus matrices
+    \begin{align}
+        B_{st}&=V^{\mathsf T}(A_s\otimes A_t)U,&
+        C_{st}&=B_{st}^{\mathsf T}K .
+    \end{align}
+    The first map is IPT. In particular its integer Gram matrix is
+    invariant under output partial transpose.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Both symmetries pass to a tensor square by testing on pure tensors.
+    Real filters preserve them. Thus the input transpose in $E$ and
+    output transpose in $R$ of Theorem~\ref{thm:ppt_exterior} have no
+    effect. The adjoint transposes the real Kraus matrices. Finally
+    the output on the matrix unit $e_{ij}$ has entries $G_{ai,bj}$,
+    giving the Gram symmetry over the integers.
+\end{proof}
+
+\begin{definition}[Three blocks and a reflection]\label{def:ppt_three_blocks}
+    \lean{Kraus.BlockFolding.exchange, Kraus.BlockFolding.weight, Kraus.BlockFolding.outside,
+        Kraus.BlockFolding.exponent, Kraus.BlockFolding.first, Kraus.BlockFolding.second,
+        Kraus.BlockFolding.reflect, Kraus.BlockFolding.fold, Kraus.BlockFolding.Matches}
+    \leanok
+    \uses{def:ppt_weight}
+    Partition the coordinates into blocks with labels $g(a)=0,1,2$.
+    Let $\tau$ be an involution exchanging blocks zero and one and
+    preserving block two. Write $F^\sharp_l(a,i)=F_l(\tau i,\tau a)$.
+    With $m=(0,1,2)$ and $n=(1,1,4)$ on block labels, use the weights
+    and residual exponents of \cite{Correia2026Ten},
+    \begin{align}
+       w&=\begin{pmatrix}1&0&0\\1&1&1\\4&3&2\end{pmatrix},&
+       p&=\begin{pmatrix}1&0&0\\0&0&0\\2&1&0\end{pmatrix},&
+       q&=\begin{pmatrix}0&0&1\\0&1&2\\0&0&0\end{pmatrix}.
+    \end{align}
+    The row and column of each table are the block labels of the
+    output and input coordinates. Suppose $F_l$ vanishes where $p>0$
+    and agrees with $F^\sharp_l$ wherever $p=q=0$. Define $D_l$ to be
+    $F_l$ where $p=0$ and $F^\sharp_l$ elsewhere.
+\end{definition}
+
+\begin{theorem}[Compatibility for all block sizes]\label{thm:ppt_fold_compatible}
+    \lean{Kraus.BlockFolding.first_add, Kraus.BlockFolding.second_add,
+        Kraus.BlockFolding.Matches.second_eq, Kraus.BlockFolding.Matches.fold_reflect,
+        Kraus.BlockFolding.Matches.first_mask, Kraus.BlockFolding.Matches.second_mask,
+        Kraus.BlockFolding.Matches.compatible}
+    \leanok
+    \uses{def:ppt_three_blocks, lem:ppt_mask}
+    The two masks of $D$ are $F$ and $F^\sharp$. If the Gram matrix of
+    $F$ is invariant under output partial transpose, then the Gram
+    matrix of $D$ is compatible with $w$, for any finite number of
+    integer Kraus matrices.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The tables give $w_{ai}=p_{ai}+m_a$,
+    $w_{ai}+m_i=q_{ai}+n_a$ and $q_{ai}=p_{\tau i,\tau a}$.
+    Thus $D=D^\sharp$, giving the mask identities. Write
+    $G(ai,bj)$ for the Gram entries of $D$. If $p_{ai}=p_{bj}=0$,
+    the Gram identity of $F$ gives
+    \begin{align}
+        G(ai,bj)&=\begin{cases}
+            G(bi,aj)&p_{bi}=p_{aj}=0,\\
+            0&\text{otherwise}.
+        \end{cases}
+    \end{align}
+    This is compatibility because the two sums of weights differ by
+    $p_{bi}+p_{aj}$ in this case.
+
+    For $w_{ai}+w_{bj}\le w_{bi}+w_{aj}$, inspection of the $3^4$
+    label choices reduces to this case or its reflection, except for
+    $(g(a),g(b),g(i),g(j))=(0,0,0,2)$ and its images under reflection
+    and interchange of the entries. For that tie write $\bar a=\tau a$.
+    Reflecting individual cells and swapping twice inside the first
+    mask gives
+    \begin{align}
+       G(ai,bj)&=G(\bar i\bar a,bj)=G(b\bar a,\bar i j)\\
+               &=G(a\bar b,\bar i j)=G(\bar i\bar b,aj)=G(bi,aj).
+    \end{align}
+    The tie condition is unchanged by simultaneous reflection.
+\end{proof}
+
+\begin{theorem}[A square on ten levels]\label{thm:ppt_fold_ten}
+    \lean{MatrixPencil.Line.inputFilter, MatrixPencil.Line.flipTriples,
+        MatrixPencil.Line.outputFilter, MatrixPencil.Line.middleFilter,
+        MatrixPencil.Line.filter_retractions, MatrixPencil.Line.not_eb_of_matched_filters,
+        MatrixPencil.Line.blockIndex, MatrixPencil.Line.leg, MatrixPencil.Line.leg_matches,
+        MatrixPencil.Line.reflect_leg, MatrixPencil.Line.matchedKraus,
+        MatrixPencil.Line.matched_not_eb, MatrixPencil.Line.matched_compatible,
+        MatrixPencil.Line.exists_ipt_square_ten}
+    \leanok
+    \uses{thm:ppt_line_pair, thm:ppt_integer_legs, thm:ppt_fold_compatible, lem:ppt_mask}
+    On $\MN{10}$ there is an IPT map with positive definite Choi
+    matrix whose square does not break entanglement.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Use blocks of sizes $3,3,4$ and let $\Pi$ interchange the first
+    two triples without changing their internal order. In
+    lexicographic symmetric-pair order the integer input filter
+    of \cite{Correia2026Ten} takes $x$ to $y=Xx$ as follows.
+    With $s=x_0+x_2$, $h=x_3+x_5$ and $r=x_3-x_5$,
+    \begin{align}
+       (y_0,\ldots,y_4)&=(s,x_0-x_2,4r,2h+4x_4,s-2x_1),\\
+       (y_5,\ldots,y_9)&=(-10h-8x_4,x_6-r,x_7-4r,x_8-2h,x_9-r).
+    \end{align}
+    Put $Y=\Pi X^{\mathsf T}$ and
+    $Jz=(z_2,z_4,z_5,z_3,-z_1,z_0,0,0,0,0)$.
+    Then $J^{\mathsf T}J=I_6$ and $KJ^{\mathsf T}=J^{\mathsf T}\Pi$.
+    Thus the family $F_{st}=JB_{st}X$ satisfies
+    \begin{align}
+      F^\sharp_{st}&=\Pi F_{st}^{\mathsf T}\Pi=YC_{st}J^{\mathsf T}.
+    \end{align}
+    The last four rows of $F$ vanish. On the first six rows direct
+    integer multiplication gives zero in the upper left $3$ by $3$
+    block and symmetry of each of the two off-diagonal $3$ by $3$
+    blocks. These are precisely the support and overlap conditions.
+    The Gram symmetry follows from real filtering.
+    The middle filters cancel on composition. Both outer filters are
+    invertible, as witnessed by integer inverses up to the factor $24$.
+    Hence entanglement breaking of this composition would imply the
+    same for the two exterior legs, contradicting
+    Theorem~\ref{thm:ppt_line_pair}. Apply Theorem~\ref{thm:ppt_fold_compatible}
+    and Lemma~\ref{lem:ppt_mask}.
+\end{proof}
+
+\section{Selecting the first entanglement-breaking power}\label{sec:ppt_index}
+
+\begin{theorem}[Normalization preserving both transpose symmetries]\label{thm:ppt_ipt_norm}
+    \lean{Matrix.exists_perron_filters, Matrix.exists_strict_perturbation,
+        Matrix.IsIPTMap.exists_channel_of_posDef_eigenmatrix,
+        Matrix.IsIPTMap.exists_strict_channel_pow,
+        Matrix.IsIPTMap.exists_strict_channel_pow_of_le}
+    \leanok
+    \uses{lem:ppt_perron, thm:ppt_power_same_dim, lem:ppt_ipt_filter}
+    A completely positive map with a nonbreaking $k$th power admits
+    a perturbation by $t\tr(\cdot)I$ with $t>0$ preserving this
+    failure, making both the map and its adjoint positivity improving.
+    If the original map is IPT, the resulting Perron normalization
+    can use real filters. In any dimension at least as large there
+    is then a positivity-improving IPT channel whose $k$th power
+    still fails to break entanglement.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The perturbation in Theorem~\ref{thm:ppt_power_same_dim} works for
+    every completely positive map. A coordinate inclusion and the
+    perturbation both preserve IPT. For the perturbed map $T$,
+    $T^*(H)=rH$ with $r>0$ implies $H^{\mathsf T}=H$ because $T^*$
+    has symmetric outputs. Thus $\sqrt H$ is real and so is its
+    inverse. Apply Lemma~\ref{lem:ppt_perron}.
+\end{proof}
+
+\begin{theorem}[Threshold for a specified channel]\label{thm:ppt_specified_threshold}
+    \lean{Matrix.resetStrength_pos, Matrix.isEntanglementBreaking_withReset_of_le,
+        Matrix.isClosed_setOf_isEntanglementBreaking_withReset, Matrix.exists_withReset_threshold}
+    \leanok
+    \uses{lem:ppt_closed, thm:reset_strength, lem:reset_filters}
+    Let $E$ be a channel that does not break entanglement, with
+    output dimension at least two. For a faithful output state $\rho$
+    put $D_\rho(X)=\tr(X)\rho$ and $R_p(E)=pE+(1-p)D_\rho$.
+    There is a threshold $0<u<1$ such that for $0\le p\le1$
+    \begin{align}
+        R_p(E)\text{ breaks entanglement}
+        &\quad\Longleftrightarrow\quad p\le u,&
+        u&\ge \frac{s}{1+s},
+    \end{align}
+    where $s$ is the geometric mean of the two smallest eigenvalues
+    of $\rho$, counted with multiplicity.
+\end{theorem}
+\begin{proof}
+    \leanok
+    At $p=s/(1+s)>0$, precompose the entanglement-breaking reset of
+    Theorem~\ref{thm:reset_strength} by $E$ and use trace preservation.
+    Convexity includes every smaller probability. The Choi matrix
+    depends affinely on $p$ and the separable cone is closed. Thus
+    the breaking probabilities have a greatest element, which is
+    less than one by hypothesis.
+\end{proof}
+
+\begin{theorem}[Stationary resetting and the first breaking time]\label{thm:ppt_choose_time}
+    \lean{IsChannel.pow, Matrix.two_le_input_of_not_entanglementBreaking, Matrix.withReset_fixed,
+        Matrix.withReset_pow_of_fixed, Matrix.comp_withReset_of_fixed,
+        Matrix.posDef_choiMatrix_withReset, Matrix.isEntanglementBreaking_pow_mono,
+        Matrix.isEntanglementBreaking_pow_iff_of_succ, Matrix.withReset_index_of_threshold,
+        Matrix.exists_withReset_exact_index}
+    \leanok
+    \uses{thm:ppt_specified_threshold, lem:ppt_filters}
+    Suppose $T$ is a channel with a faithful stationary state $\rho$.
+    If $T^k$ does not break entanglement, let $u$ be the threshold of
+    Theorem~\ref{thm:ppt_specified_threshold} for $E=T^k$. For every
+    transmission probability $p$ satisfying
+    \begin{align}
+       p^{k+1}&\le u<p^k,
+    \end{align}
+    the channel $R_p(T)$ fixes $\rho$, has a positive definite Choi
+    matrix and breaks entanglement for the first time at step $k+1$.
+    Such a probability exists even for $k=0$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    On at most one input level every completely positive map is a
+    trace preparation, so there are at least two levels here. The
+    two identities $TD_\rho=D_\rho T=D_\rho$ give
+    \begin{align}
+       R_p(T)^k &= R_{p^k}(T^k),&
+       R_p(T)^{k+1} &= T R_{p^{k+1}}(T^k).
+    \end{align}
+    The first channel preserves entanglement on some input. The
+    second breaks it, since positive postprocessing preserves
+    separability. This settles all powers by composition. Choose
+    $p=u^{1/(k+1)}$. The reset contributes the positive definite
+    Choi summand $(1-p)(\rho\otimes I)/d$ in dimension $d$.
+\end{proof}
+
+\begin{theorem}[Attainable indices in larger dimensions]\label{thm:ppt_attainable}
+    \lean{Matrix.exists_channel_exact_index_of_strict, Matrix.IsIPTMap.exists_channel_exact_index,
+        Matrix.exists_pptChannel_exact_index}
+    \leanok
+    \uses{thm:ppt_power_same_dim, thm:ppt_ipt_norm,
+        cor:stationary_state_of_positive_linear_map, thm:ppt_choose_time}
+    Suppose $T$ is PPT and $T^k$ is not entanglement breaking.
+    In every dimension at least that of $T$, there is a PPT channel
+    of breaking index $k+1$ with positive definite Choi matrix,
+    improving positivity. If $T$ is IPT, the channel may be taken IPT.
+\end{theorem}
+\begin{proof}
+    \leanok
+    First obtain a positivity-improving channel still preserving
+    entanglement through step $k$. Each stationary state is faithful
+    since it is the output of a nonzero positive input. In the IPT
+    case it is also symmetric. Hence resetting to it preserves the
+    required symmetries, and positive transmission preserves strict
+    positivity. Apply Theorem~\ref{thm:ppt_choose_time}.
+\end{proof}
+
+\begin{theorem}[Index three from dimension ten]\label{thm:ppt_index_three}
+    \lean{QuantumInfo.exists_iptChannel_index_of_ten_le,
+        QuantumInfo.exists_iptChannel_index_three, QuantumInfo.not_pptChannelSquare_of_ten_le}
+    \leanok
+    \uses{thm:ppt_fold_ten, thm:ppt_attainable}
+    For every $d\ge10$ and $j\in\{1,2,3\}$ there is a
+    positivity-improving IPT channel $S$ on $\MN{d}$ with positive
+    definite Choi matrix such that, for all integers $n\ge0$,
+    \begin{align}
+        S^n\text{ breaks entanglement}&\quad\Longleftrightarrow\quad j\le n .
+    \end{align}
+    In particular, the PPT squared conjecture fails for channels
+    already at $d=10$. The dimension-ten construction is due to
+    Correia \cite{Correia2026Ten}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The map in Theorem~\ref{thm:ppt_fold_ten} has nonbreaking
+    powers at $k=0,1,2$ since its square is nonbreaking. Apply
+    Theorem~\ref{thm:ppt_attainable} with $k=j-1$.
+\end{proof}

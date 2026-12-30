@@ -1,0 +1,68 @@
+\subsection{Selecting a spatial weight}
+\label{sec:selecting_tilt}
+
+Write $V(s)$ for a propagation speed at spatial tilt $s$.
+At spectral scale $x>0$, the exponent to maximize is
+$f(s)=s\theta(x,V(s))=sx/\sqrt{x^2+V(s)^2}$.
+A supporting line gives an upper bound valid at all tilts. This
+also bounds the error when a numerical optimizer provides a trial tilt.
+
+\begin{lemma}[An affine bound for all spatial weights]
+    \label{lem:strip_tangent}
+    \lean{SineStrip.stripPower_discrepancy, SineStrip.stripPower_le_of_line,
+        SineStrip.stripPower_optimal_of_tangent, SineStrip.exp_tangent}
+    \leanok
+    \uses{thm:strip_power}
+    If $s\ge0$, $d>0$ and $sd\le V(s)+c$, then
+    \[
+       f(s)\le\frac{\sqrt{x^2+c^2}}d .
+    \]
+    Equality holds precisely when $sd=V(s)+c$ and $cV(s)=x^2$.
+    Consequently, if $V(s)\ge V(u)+d(s-u)$ for all $s\ge0$ and
+    $V(u)>0$, $V(u)(ud-V(u))=x^2$ at $u\ge0$, then $u$ is the unique
+    optimum. In particular $e^{rs}$ has supporting slope $r e^{ru}$ at $u$.
+\end{lemma}
+\begin{proof}\leanok
+    For $v=V(s)$ the exact difference is
+    \[
+       (x^2+c^2-d^2 f(s)^2)(x^2+v^2)
+          =(cv-x^2)^2+x^2\bigl((v+c)^2-(sd)^2\bigr).
+    \]
+    Both terms are nonnegative. With $c=ud-V(u)>0$, vanishing of the
+    first term forces $v=V(u)$ and the second gives $s=u$.
+    The exponential supporting line follows from $e^z\ge1+z$.
+\end{proof}
+
+\begin{theorem}[Primal and dual optima for convex speed profiles]
+    \label{thm:convex_strip_rate}
+    \lean{SineStrip.IsOptimalTilt, SineStrip.isOptimalTilt_of_line,
+        SineStrip.IsOptimalTilt.optimal, SineStrip.IsOptimalTilt.unique,
+        SineStrip.IsOptimalTilt.isGreatest, SineStrip.IsOptimalTilt.isLeast,
+        SineStrip.isOptimalTilt_of_max, SineStrip.existsUnique_optimalTilt,
+        SineStrip.superlinear_of_exponential}
+    \leanok
+    \uses{lem:strip_tangent}
+    Suppose $V$ is continuous, positive, convex on $[0,\infty)$ and
+    eventually dominates every $s\mapsto bs$. A lower bound by any
+    positive growing exponential suffices for the last hypothesis. Then
+    \[
+       \max_{s\ge0} f(s)=
+       \min_{\substack{d>0,\ c\in\R\\ ds\le V(s)+c\ \forall s\ge0}}
+          \frac{\sqrt{x^2+c^2}}d .
+    \]
+    The maximizing $u$ is positive and unique. It is characterized by
+    $s(x^2+V(u)^2)\le u(x^2+V(u)V(s))$ for every $s\ge0$.
+\end{theorem}
+\begin{proof}\leanok
+    Set $R=\sqrt{x^2+V(1)^2}$. Where $V(s)\ge Rs$, $f(s)\le f(1)$.
+    Thus a maximum occurs on a compact interval, away from zero.
+    For a maximizer $u$, compare with $y=(1-t)u+ts$, $0<t<1$.
+    Squaring and using convexity gives
+    \[
+       y^2(x^2+V(u)^2)\le u^2(x^2+((1-t)V(u)+tV(s))^2).
+    \]
+    Cancel the constant terms, divide by $2ut$ and let $t\downarrow0$.
+    This proves the claimed support inequality. Take
+    $d=(x^2+V(u)^2)/(uV(u))$ and $c=x^2/V(u)$ in
+    Lemma~\ref{lem:strip_tangent} to get equality, uniqueness and the converse.
+\end{proof}

@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
+public import QICLean.ManyBody.Entropy.GibbsMarkov.RegionEntropy
 public import QICLean.ManyBody.Sites.RegionState
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Entropy.Conditional.ConditionalEntropy
@@ -100,20 +100,6 @@ private theorem stateMutualInformation_eq_pairMatrix (hρ : ρ.PosSemidef) {A B 
         vonNeumannEntropy (pairMatrix ρ hAB) (pairMatrix_posSemidef hρ hAB).isHermitian := by
   obtain ⟨h1, h2, h3⟩ := entropy_pairMatrix hρ hAB
   rw [h1, h2, h3, stateMutualInformation]
-
-/-- The entropy of the region of all sites is the entropy of the state. -/
-theorem regionEntropyOf_univ (hρ : ρ.IsHermitian) :
-    regionEntropyOf ρ hρ Finset.univ = vonNeumannEntropy ρ hρ := by
-  have : IsEmpty {v : V // v ∉ (Finset.univ : Finset V)} :=
-    ⟨fun v ↦ v.property (Finset.mem_univ v.val)⟩
-  let e := (Equiv.prodUnique (RegionConfig X Finset.univ)
-    (ComplConfig X Finset.univ)).symm.trans (cutEquiv X Finset.univ).symm
-  have h : regionMatrix ρ Finset.univ = ρ.submatrix e e := by
-    ext a b
-    rw [regionMatrix_apply, Fintype.sum_unique]
-    rfl
-  exact (vonNeumannEntropy_congr h _ (hρ.submatrix e)).trans
-    (vonNeumannEntropy_submatrix_equiv _ _ hρ)
 
 /-- The mutual information is symmetric in the two regions. -/
 theorem stateMutualInformation_comm (hρ : ρ.IsHermitian) (A B : Finset V) :

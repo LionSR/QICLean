@@ -1,0 +1,59 @@
+\subsection{Simulation cost on lattices of polynomial growth}
+\label{sec:circuits_polynomial}
+
+\begin{definition}[Step count from the propagation volume]
+    \label{def:circuits_polynomial_count}
+    \lean{QuantumCircuit.polynomialStrangSteps}
+    \leanok
+    \uses{def:dynamics_ball_growth, def:dynamics_relative_unitary}
+    Use the notation of Definition~\ref{def:circuits_inside_accuracy}.
+    Let $W$ bound growth of degree $d$ about the sites of $R$ at scale
+    $Kr$, with $K\geq K_d(2vb|t|)$. For tolerance $\eta>0$ put
+    \[
+        N_{\rm pol}(\eta)=
+        \max\left\{1,\left\lceil
+          2(1+\sqrt{3+5W})v
+          \sqrt{\lVert A\rVert |R| b^3 |t|^3/\eta}
+        \right\rceil\right\}.
+    \]
+\end{definition}
+
+\begin{theorem}[Polynomial depth, accuracy and total gate count]
+    \label{thm:circuits_polynomial_cost}
+    \lean{QuantumCircuit.norm_dual_trotterCircuit_sub_le_polynomial,
+        QuantumCircuit.norm_dual_strangCircuit_sub_le_polynomial,
+        QuantumCircuit.norm_dual_strangCircuit_sub_le_eps_of_growth,
+        QuantumCircuit.strangCircuitInside_polynomial_cost}
+    \leanok
+    \uses{def:circuits_polynomial_count, def:circuits_observable_steps,
+        def:circuits_inside_accuracy, def:circuits_inside}
+    Both full circuits satisfy the errors of
+    Theorem~\ref{thm:dynamics_cone_product}. For the full Strang
+    circuit the smaller of $N_{\rm pol}(\eta)$ and
+    $N(\lVert A\rVert,|R|,\eta)$ steps suffices.
+    For the regional circuit take the buffer $q$ and region $L$
+    of Definition~\ref{def:circuits_inside_accuracy}. Use the least $n$
+    of that definition's step count and the two local step counts
+    at $\eta=\varepsilon/2$. With $m$ colors the error is at most
+    $\varepsilon$, depth is at most $2n(m-1)+1$, and for nonempty
+    supports the gate count is at most
+    \[
+        2 n m |R| W \bigl(1+\lfloor q/K\rfloor\bigr)^d .
+    \]
+    For fixed local parameters on a $d$-dimensional lattice,
+    $N_{\rm pol}(\eta)=O(1+|t|^{3/2}(1+|t|)^{d/2}/\sqrt{\eta})$.
+    Only the gate count incurs a factor for the spatial buffer.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_cone_product, thm:circuits_observable_steps,
+        thm:circuits_observable_regional, thm:circuits_inside_cost,
+        thm:circuits_inside_accuracy, lem:dynamics_cone_lattice}
+    Substitute the circuit conjugations into the two product estimates.
+    Solving the symmetric error inequality gives $N_{\rm pol}$.
+    Restriction preserves the support and budget bounds. The spatial
+    tail costs at most $\varepsilon/2$ with the chosen $q$, so the
+    least of the three step counts is certified by its corresponding
+    estimate. Finally $(q+1)r\leq(1+\lfloor q/K\rfloor)Kr$.
+    Apply the neighbourhood count of Definition~\ref{def:dynamics_ball_growth}
+    to $L$ and use at most $m|L|$ retained terms.
+\end{proof}

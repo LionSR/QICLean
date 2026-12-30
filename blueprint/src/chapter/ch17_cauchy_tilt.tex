@@ -1,0 +1,98 @@
+\section{A shifted filter with an optimized exponent}
+\label{sec:cauchy_tilt}
+
+Write $\nu_h$ for the centered Gaussian measure of variance $h>0$,
+$k_h$ for its density and $d_h=k_{1/h}(0)=\sqrt{h/(2\pi)}$.
+The commutator is assumed to satisfy
+\[
+    \lVert[A(t),B]\rVert\le C(e^{v|t|}-1),\qquad C,v\ge0 .
+\]
+The normalization $d_h$ grows with the averaging time. Keeping the time dependence
+inside the integral will cancel this growth.
+
+\begin{lemma}[Frequency translation by a phase]
+    \label{lem:cauchy_phase}
+    \lean{GaussianFilter.norm_inv_cauchyDenominator_le_abs_time, GaussianFilter.cauchyProfile,
+        GaussianFilter.continuous_cauchyProfile, GaussianFilter.cauchyProfile_le,
+        GaussianFilter.integral_cauchyProfile_le, ManyBody.shiftedFrequencyOperator,
+        ManyBody.shiftedFrequencyOperator_zero,
+        ManyBody.dotProduct_shiftedFrequencyOperator_mulVec,
+        ManyBody.norm_commutator_shiftedFrequencyOperator_le_profile,
+        ManyBody.norm_commutator_shiftedFrequencyOperator_le}
+    \leanok
+    \uses{def:hk_regularized_negative_frequency_operator}
+    For $\varepsilon>0$ and $\mu\in\R$, put
+    \[
+       F_{\varepsilon,\mu}
+       =d_h\int_{\R}\frac{e^{it\mu}A(t)}{\varepsilon-it}\,d\nu_h(t),\qquad
+       f(t)=\frac{e^{v|t|}-1}{|\varepsilon-it|}.
+    \]
+    The matrix element between energies $E,E'$ is the regularized Gaussian selector
+    at $E+\mu-E'$ times the corresponding entry of $A$.
+    For $T>0$ and $D=\lVert A\rVert\lVert B\rVert$,
+    \[
+      \lVert[F_{\varepsilon,\mu},B]\rVert
+      \le d_h\left(C\int_{-T}^T f(t)\,d\nu_h(t)
+               +\frac{2D}{T}e^{-T^2/(2h)}\right).
+    \]
+    In particular the integral is at most $v e^{vT}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hk_regularized_frequency_matrix_elements,thm:gaussian_tail}
+    The phase translates the frequency and has modulus one.
+    The profile is continuous and $f(t)\le v e^{v|t|}$, since
+    $e^x-1\le xe^x$ and $|\varepsilon-it|\ge|t|$.
+    Outside the window, use $\lVert[A(t),B]\rVert\le 2D$ and the Gaussian tail.
+\end{proof}
+
+\begin{lemma}[Tilting at one standard deviation]
+    \label{lem:cauchy_tilt}
+    \lean{GaussianFilter.integral_cauchyProfile_le_tilt}
+    \leanok
+    \uses{lem:cauchy_phase}
+    For $0\le u\le v$ and $T\ge0$,
+    \[
+        d_h\int_{-T}^T f(t)\,d\nu_h(t)
+            \le \frac53\exp\big((v-u)T+hu^2/2\big).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:gaussian_characteristic,thm:gaussian_density_integrals}
+    Put $b=\min(T,\sqrt h)$ and $J=(v-u)T+hu^2/2$.
+    For $|t|\le b$, use $d_h k_h(t)\le 1/(2\pi)\le1/6$ and
+    $f(t)\le v(e^{vt}+e^{-vt})$. Integration costs at most $e^{vb}/3$.
+    Since $u\sqrt h\le hu^2/2+1/2$ and $e^{1/2}\le2$, this is at most
+    $2e^J/3$. On the rest of the window, bound $f(t)$ by
+    $h^{-1/2}e^{(v-u)T}(e^{ut}+e^{-ut})$. Its integral over the whole line,
+    multiplied by $d_h$, is $2e^J/\sqrt{2\pi}\le e^J$.
+\end{proof}
+
+\begin{theorem}[Balanced Gaussian exponent]
+    \label{thm:cauchy_power}
+    \lean{GaussianFilter.clusteringPower, GaussianFilter.clusteringPower_pos,
+        GaussianFilter.clusteringPower_le_one, GaussianFilter.clusteringPower_of_le,
+        GaussianFilter.clusteringPower_of_ge, GaussianFilter.tilt_le_clusteringPower,
+        GaussianFilter.kernel_inv_zero_le_window, GaussianFilter.balanced_cauchy_error_le}
+    \leanok
+    \uses{lem:cauchy_tilt}
+    Given a spectral separation $\eta>0$, let
+    \[
+       \theta(\eta,v)=
+       \max_{0\le u\le v}\frac{\eta^2}{\eta^2+2(v-u)\eta+u^2}
+       =
+       \begin{cases}
+          \eta/(2v)&\eta\le v,\\
+          \eta^2/(\eta^2+v^2)&v\le\eta .
+       \end{cases}
+    \]
+    It belongs to $(0,1]$. For $C=2De^{-L}$, choose $q=2\theta L$,
+    $h=q/\eta^2$ and $T=q/\eta$. If $q\ge1$, the right side of
+    Lemma~\ref{lem:cauchy_phase} is bounded by $\frac{13}{3}D e^{-q/2}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cauchy_phase,lem:cauchy_tilt}
+    Completing the square minimizes the denominator at $u=\min(v,\eta)$.
+    Then $-L+(v-u)T+hu^2/2=-q/2=-T^2/(2h)$, and
+    $d_h/T=1/\sqrt{2\pi q}\le1/2$.
+    The two contributions are at most $(10/3)D e^{-q/2}$ and $D e^{-q/2}$.
+\end{proof}

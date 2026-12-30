@@ -1,0 +1,211 @@
+\section{Locality from incidence moments}
+\label{sec:rapid_moments}
+
+For a fixed time interval one can avoid the convolution condition
+on the pair kernel. The method also compares the true evolution
+with the evolution generated inside a region. In this section
+write $\tau_t(A)=U(t)^*AU(t)$ and $\tau^D_t$ for the flow using
+only terms supported in $D$. A term on at most one site contributes
+zero to the weights below. All other terms use their instantaneous
+norm $a_i(t)$.
+
+\begin{definition}[Site comparison]
+    \label{def:rapid_site}
+    \lean{ManyBody.siteSum, ManyBody.IsPropagationMajorant}
+    \leanok
+    \uses{def:dynamics_interaction}
+    For supports $T_i$ and nonnegative term weights $a_i$ put
+    \[
+        (L_a w)(x)=\sum_{i:x\in T_i}a_i\sum_{y\in T_i}w(y).
+    \]
+    Given a target $D$, take continuous nonnegative functions $p_t(x)$
+    on the unit interval with $p_t\ge1$ on $D$. Off $D$ require
+    \[
+        2\int_0^t (L_{a(s)}p_s)(x)\,ds\le p_t(x)-p_0(x).
+    \]
+\end{definition}
+
+\begin{lemma}[Initial commutator profile]
+    \label{lem:rapid_initial}
+    \lean{ManyBody.norm_commutator_propagator_le_of_initial,
+        ManyBody.IsPropagationMajorant.norm_commutator_le_of_initial,
+        ManyBody.IsPropagationMajorant.norm_commutator_le, ManyBody.siteSum_nonneg,
+        ManyBody.siteSum_const_mul, ManyBody.IsPropagationMajorant.norm_sub_regionExpectation_le,
+        ManyBody.Interaction.continuousOn_multiWeight}
+    \leanok
+    \uses{def:rapid_site, def:sites_observable_net}
+    For $A$ on $S$ disjoint from $D$ and a field operator $B$ on $D$,
+    \[
+       \lVert[\tau_t(A),B]\rVert\le 2\lVert A\rVert\lVert B\rVert
+             \sum_{x\in S}(p_t(x)-p_0(x)).
+    \]
+    For the empty target one may instead take any matrix $B$
+    satisfying $\lVert[M,B]\rVert\le\lVert M\rVert\sum_{x\in R}p_0(x)$
+    for each $M$ on each $R$. Then
+    $\lVert[\tau_t(A),B]\rVert\le\lVert A\rVert\sum_{x\in S}p_t(x)$.
+    For spins the first estimate with target $D^c$ bounds
+    $\lVert\tau_t(A)-E_D\tau_t(A)\rVert$ on setting $\lVert B\rVert=1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation_boundaries}
+    In the commutator recursion first conjugate by the terms
+    contained in the source region. This preserves its algebra and
+    the norm, so the initial bound still holds. A crossing term has
+    at least two sites. Sum its contribution once for each site in
+    the source to bound the integral by the increments of $p$.
+    Apply finite Volterra comparison on the interaction labels.
+    In the disjoint case use the trivial commutator bound for labels
+    meeting the target. Twirl over the whole complementary algebra
+    for the statement about $E_D$.
+\end{proof}
+
+\begin{theorem}[One spatial test]
+    \label{thm:rapid_test}
+    \lean{ManyBody.isPropagationMajorant_weight,
+        ManyBody.norm_sub_regionExpectation_le_of_siteSum,
+        ManyBody.norm_commutator_propagator_le_of_siteSum,
+        ManyBody.norm_commutator_propagator_mul_le_of_siteSum, ManyBody.propagator_mul_of_local,
+        ManyBody.norm_conj_propagator_sub_le_integral_Icc,
+        ManyBody.norm_commutator_hamiltonian_sub_le_of_incident,
+        ManyBody.norm_propagator_sub_le_of_siteSum, ManyBody.integral_propagation,
+        ManyBody.Interaction.continuousOn_restrict_term,
+        ManyBody.Interaction.multiWeight_restrict,
+        ManyBody.norm_propagator_sub_restrict_le_of_siteSum}
+    \leanok
+    \uses{def:rapid_site, thm:decaying_unitary_evolution}
+    Let $w\ge0$ and $L_{a(t)}w\le M w$ for all $t$, with $M\ge0$.
+    In the second part of Lemma~\ref{lem:rapid_initial} take
+    $p_t=e^{2Mt}w$. More generally a continuous nonnegative
+    $M(t)$ gives $p_t=\exp(2\int_0^t M(s)\,ds)\,w$.
+    For spins let $S\subseteq D$, $w\ge1$ off $D$.
+    It suffices to impose the growth condition on $D$. Then
+    \begin{align*}
+       \lVert\tau_t(A)-\tau^D_t(A)\rVert
+       &\le \lVert A\rVert(e^{2Mt}-1)\sum_{x\in S}w(x),\\
+       \lVert\tau_t(A)-E_D\tau_t(A)\rVert
+       &\le 2\lVert A\rVert(e^{2Mt}-1)\sum_{x\in S}w(x).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:rapid_initial, thm:decaying_evolution_comparison}
+    Differentiate the exponential to check the integral condition.
+    This gives the expectation estimate directly. To compare two
+    flows, conjugate the final observable back with one and forward
+    with the other. At time $s$ the derivative is bounded in norm by
+    the commutator of the perturbation with the observable evolved
+    from $s$ to $t$ under the first flow. The initial commutator
+    profile is twice the sum of norms of changes incident to each
+    site. A term removed at the cut and touching $x\in D$ has a site
+    outside $D$, hence contributes its norm to $(L_a w)(x)$ at least
+    once. Use initial weights $2Mw$ inside and any sufficiently large
+    weights outside. The restricted evolution has no interaction
+    between the two regions. Shifting the initial time and integrating
+    $2M e^{2M(t-s)}$ gives the first inequality.
+\end{proof}
+
+\begin{definition}[Capped spatial moment]
+    \label{def:rapid_moment}
+    \lean{ManyBody.IsRadialWeight, ManyBody.capDistance, ManyBody.sourceWeight,
+        ManyBody.HasSiteMoment, ManyBody.escapeWeight}
+    \leanok
+    \uses{def:rapid_site}
+    Let $W$ be increasing, $W(0)=1$, $W(r+s)\le W(r)W(s)$.
+    Write $d_R=\min(d,R)$, including infinite distances.
+    A moment bound $M$ means
+    \[
+        \sup_{R,x}\sum_{i:x\in T_i} a_i
+                   \sum_{y\in T_i}W(d_R(x,y))\le M.
+    \]
+    Two tests are the source weight $W(d_R(x,S))/W(R)$ and
+    the escape weight $w_D(x)=1/W(d_R(x,D^c))$.
+\end{definition}
+
+\begin{theorem}[Moment bounds for both approximations]
+    \label{thm:rapid_moment}
+    \lean{ManyBody.IsRadialWeight.one_le, ManyBody.IsRadialWeight.pos,
+        ManyBody.IsRadialWeight.pow, ManyBody.IsRadialWeight.stretched,
+        ManyBody.IsRadialWeight.exponential, ManyBody.IsRadialWeight.mul,
+        ManyBody.coe_capDistance, ManyBody.capDistance_le, ManyBody.capDistance_of_le,
+        ManyBody.capDistance_triangle, ManyBody.IsRadialWeight.source_pos,
+        ManyBody.IsRadialWeight.source_of_mem, ManyBody.IsRadialWeight.source_of_outside,
+        ManyBody.IsRadialWeight.source_le, ManyBody.HasSiteMoment.test_le,
+        ManyBody.HasSiteMoment.source_le, ManyBody.HasSiteMoment.mono,
+        ManyBody.HasDecayBound.hasSiteMoment,
+        ManyBody.norm_propagator_sub_regionExpectation_le_of_moment,
+        ManyBody.norm_propagator_sub_regionExpectation_le_of_moment_linear,
+        ManyBody.IsRadialWeight.escape_pos, ManyBody.IsRadialWeight.escape_of_outside,
+        ManyBody.IsRadialWeight.escape_le, ManyBody.IsRadialWeight.escape_mul_le,
+        ManyBody.HasSiteMoment.escape_le, ManyBody.norm_propagator_sub_restrict_le_escape,
+        ManyBody.norm_propagator_sub_restrict_le_of_moment}
+    \leanok
+    \uses{def:rapid_moment, def:decay_bound}
+    Suppose the moment bound holds at each time. For $D\supseteq N_l(S)$
+    and $R=l+1$ the restricted error is at most
+    \[
+        \lVert A\rVert |S|\,\frac{e^{2Mt}-1}{W(l+1)}.
+    \]
+    The expectation error for $N_l(S)$ is at most twice this.
+    In the restricted estimate $|S|/W(l+1)$ can be replaced by
+    $\sum_{x\in S}w_D(x)$ for arbitrary $S\subseteq D$ and cap $R$.
+    If $d(x,y)+d(x,z)\ge R$ for all $z\notin D$, then
+    $w_D(x)W(R)\le W(d_R(x,y))$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:rapid_test}
+    The capped triangle inequality implies
+    $w(y)\le W(d_R(x,y))w(x)$ for both tests. They are one off $D$
+    and the source weight equals $1/W(l+1)$ on $S$. For the last
+    statement apply submultiplicativity to the two capped distances
+    with $z$ nearest the exterior. If the exterior is unreachable the
+    escape weight already equals $1/W(R)$. Examples of weights include
+    $(1+r)^q$, $e^{a r^\alpha}$ for $0<\alpha\le1$, $a\ge0$,
+    and their products.
+\end{proof}
+
+\begin{definition}[Optimized envelope]
+    \label{def:rapid_envelope}
+    \lean{ManyBody.RadialMoment, ManyBody.RadialMoment.mass, ManyBody.RadialMoment.cost,
+        ManyBody.rapidEnvelope}
+    \leanok
+    \uses{def:rapid_moment}
+    Suppose sphere sizes are at most $K(1+r)^k$.
+    For a pair kernel $F$ with $F(\infty)=0$, consider every weight
+    and every $C>0$ satisfying
+    $|F(r)|W(r)(1+r)^{k+2}\le C$ at finite distances.
+    Put $m=2C\max(1,|K|)$ and
+    \[
+        E(l)=\inf_{W,C}\frac{4m e^{2b_1m}}{W(l+1)}.
+    \]
+\end{definition}
+
+\begin{theorem}[Uniform rapid locality]
+    \label{thm:rapid_envelope}
+    \lean{ManyBody.RadialMoment.exists_pow, ManyBody.RadialMoment.exists_stretched,
+        ManyBody.RadialMoment.mass_pos, ManyBody.RadialMoment.cost_pos,
+        ManyBody.rapidEnvelope_nonneg, ManyBody.rapidEnvelope_le,
+        ManyBody.HasRapidDecay.rapidEnvelope, ManyBody.rapidEnvelope_le_stretched,
+        ManyBody.HasStretchedRate.rapidEnvelope, ManyBody.RadialMoment.kernel_le,
+        ManyBody.RadialMoment.sum_le, ManyBody.norm_propagator_sub_regionExpectation_le_rapid,
+        ManyBody.norm_propagator_sub_restrict_le_rapid,
+        ManyBody.norm_propagator_mul_sub_regionExpectation_le_rapid}
+    \leanok
+    \uses{def:rapid_envelope, def:decay_bound}
+    Suppose $F$ decreases faster than every inverse power and the
+    pair bound holds at each time with $0\le b\le b_1$. Then $E$
+    is nonnegative and decreases faster than every inverse power.
+    The conditional expectation error for every forward subinterval
+    is bounded by $b\lVert A\rVert |S|E(l)$. The error from restricting
+    to any region containing $N_l(S)$ is at most half this bound.
+    If $|F(r)|\le C_0e^{-c r^\alpha}$ with $0<\alpha\le1$, then
+    $E(l)=O(e^{-a(l+1)^\alpha})$ for every $0<a<c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:rapid_moment, thm:stretched_decay_function}
+    Summing over spheres gives a moment bound $bm$ since
+    $\sum_{r\ge0}(1+r)^{-2}\le2$. Use
+    $e^{2bmt}-1\le2bm e^{2b_1m}$ and take the infimum.
+    For each $q$ one can use $W(r)=(1+r)^q$ by taking the input
+    bound of order $q+k+2$. In the stretched case take
+    $W(r)=e^{a r^\alpha}$ and absorb the remaining polynomial
+    in $e^{-(c-a)r^\alpha}$.
+\end{proof}

@@ -63,6 +63,23 @@ theorem matrixSubmodule_pow_eq_top_of_sq_sub_one (S : Submodule F (Matrix I I F)
     ((map_toLin_pow_eq_top_iff S N).mpr hfull)
     (by simpa only [finrank_fintype_fun_eq_card] using hk))
 
+/-- A single singular nonnilpotent linear combination suffices over any field. -/
+theorem matrixSubmodule_pow_eq_top_of_singular_nonnilpotent (S : Submodule F (Matrix I I F))
+    (hN : 0 < N) (hfull : S ^ N = ⊤) {B : Matrix I I F}
+    (hB : B ∈ S) (hs : ¬IsUnit B) (hnil : ¬IsNilpotent B)
+    (hk : Fintype.card I ^ 2 - Fintype.card I + 1 ≤ k) : S ^ k = ⊤ := by
+  by_cases hn : 2 ≤ Fintype.card I
+  · let e : Matrix I I F ≃ₐ[F] End F (I → F) := Matrix.toLinAlgEquiv'
+    refine (map_toLin_pow_eq_top_iff S k).mp (endSubmodule_pow_eq_top_of_singular_letter _
+      (by simpa only [finrank_fintype_fun_eq_card] using hn) hN
+      ((map_toLin_pow_eq_top_iff S N).mpr hfull) (B := e B) ⟨B, hB, rfl⟩
+      (fun hu ↦ hs (Matrix.isUnit_mulVecLin_iff.mp hu)) (Or.inl ?_)
+      (by simpa only [finrank_fintype_fun_eq_card] using hk))
+    rintro ⟨m, hm⟩
+    exact hnil ⟨m, e.injective (by rw [map_pow, map_zero]; exact hm)⟩
+  · apply matrixSubmodule_pow_eq_top_of_sq_sub_one S hN hfull
+    omega
+
 /-- A space of singular matrices over an infinite field has full span from
 `n² - n + 1` onwards if it has full span at some positive length. -/
 theorem matrixSubmodule_pow_eq_top_of_singular [Infinite F] (S : Submodule F (Matrix I I F))

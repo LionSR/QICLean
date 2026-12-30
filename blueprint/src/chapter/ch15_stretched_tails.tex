@@ -1,0 +1,186 @@
+\section{Stretched exponentials at the original rate}
+\label{sec:decaying_stretch}
+
+Write $F_{c,\alpha,p}(r)=e^{-cr^\alpha}/(r+1)^p$ for $c>0$
+and $0<\alpha\le1$. Two different effects govern the estimates.
+Strict concavity supplies a summable factor in the convolution.
+The spacing of successive radial weights determines the power in
+the tail. Both effects change at $\alpha=1$.
+
+\begin{definition}[Stretch defect and discrete step]
+    \label{def:decaying_stretch_constants}
+    \lean{Real.stretchDefect, Real.stretchStep, Real.stretchedPower}
+    \leanok
+    Put $\delta_\alpha=2-2^\alpha$, $W_\beta(x)=x^\beta e^{-c x^\alpha}$ for
+    $x>0$, and
+    \[
+        h_{c,\alpha}=
+        \begin{cases} c\alpha & 0<\alpha<1,\\
+        1-e^{-c} & \alpha=1.
+        \end{cases}
+    \]
+\end{definition}
+
+\begin{lemma}[Sharp concavity gain]
+    \label{lem:decaying_stretch_concavity}
+    \lean{Real.rpow_add_le_sub_min_rpow, Real.stretchDefect_pos, Real.stretchDefect_le_one}
+    \leanok
+    \uses{def:decaying_stretch_constants}
+    For $x,y\ge0$,
+    \[
+        (x+y)^\alpha\le x^\alpha+y^\alpha
+          -\delta_\alpha\min(x,y)^\alpha .
+    \]
+    Equality holds at $x=y$. The defect lies in $(0,1]$ for $\alpha<1$.
+\end{lemma}
+\begin{proof}\leanok
+    Assume $0\le y\le x$ with $x>0$. The numbers $x$ and $2y$ are
+    complementary convex combinations of $x+y$ and $y$ with weights
+    $y/x$ and $1-y/x$. Add the two concavity inequalities.
+\end{proof}
+
+\begin{theorem}[Pure stretched-exponential convolution]
+    \label{thm:decaying_stretch_convolution}
+    \lean{ManyBody.stretchedDecayFunction_mul_le_of_defect,
+        ManyBody.stretchedDecayFunction_le_defect, ManyBody.isDecayFunction_of_stretchDefect,
+        ManyBody.exists_isDecayFunction_of_strict_stretch,
+        ManyBody.stretchedDecayFunction_le_one, ManyBody.stretchedDecayFunction_supermul,
+        ManyBody.stretchedDecayFunction_factor, ManyBody.IsDecayFunction.stretched_mono,
+        ManyBody.exists_isDecayFunction_real_growth}
+    \leanok
+    \uses{def:decaying_stretch_constants, def:stretched_decay_function, def:decay_function}
+    Suppose spheres at radius $r$ contain at most $K(r+1)^k$ sites,
+    with real $k$. Take $c\ge c_0>0$, $p\ge p_0\ge0$.
+    Uniform summation and convolution constants exist for $F_{c,\alpha,p}$
+    whenever $\alpha<1$ or $p_0>k+1$.
+    For $\alpha<1$ one may take $N,2N$, where $N$ bounds all row
+    sums of $H(r)=e^{-c_0\delta_\alpha r^\alpha}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_stretch_concavity, thm:decay_function_transformations,
+        thm:stretched_decay_function}
+    For $f\le d+e$, the concavity gain and $1+f\le(1+d)(1+e)$ give
+    \[
+       F(d)F(e)\le(H(d)+H(e))F(f).
+    \]
+    The two row sums of $H$ are bounded by polynomial sphere growth.
+    For the endpoint use the convergent power sum with exponent
+    $p_0-k>1$. Increasing the rate or power multiplies the weight by
+    a nonincreasing factor $g\le1$ with $g(d)g(e)\le g(d+e)$, preserving
+    both constants.
+\end{proof}
+
+\begin{lemma}[A discrete tail comparison]
+    \label{lem:decaying_stretch_telescoping}
+    \lean{Real.summable_and_tendsto_tail_div_of_difference}
+    \leanok
+    Suppose $u_n\to0$ is eventually positive and strictly decreasing,
+    $f_n\ge0$ and $f_n/(u_n-u_{n+1})\to a$. Then $\sum_n f_n$ converges
+    and $\sum_{i\ge n} f_i/u_n\to a$.
+\end{lemma}
+\begin{proof}\leanok
+    Bound $f_i$ above and below by constant multiples of the difference
+    for all $i\ge n$ and telescope. The constants may approach $a$
+    from both sides.
+\end{proof}
+
+\begin{lemma}[Discrete radial width]
+    \label{lem:decaying_stretch_step}
+    \lean{Real.tendsto_rpow_increment, Real.stretchStep_pos, Real.stretchedPower_pos,
+        Real.tendsto_stretchedPower_difference, Real.tendsto_stretchedPower_zero}
+    \leanok
+    \uses{def:decaying_stretch_constants}
+    For any real $\beta$, $W_\beta(x)\to0$ as $x\to\infty$ and
+    \[
+       \frac{W_\beta(x)-W_\beta(x+1)}{W_{\beta-(1-\alpha)}(x)}
+          \longrightarrow h_{c,\alpha}>0 .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The derivative at one gives
+    $x^{1-\alpha}((x+1)^\alpha-x^\alpha)\to\alpha$ and
+    $x\log(1+1/x)\to1$. Thus for
+    $z=\log(W_\beta(x)/W_\beta(x+1))$ one has $x^{1-\alpha}z\to c\alpha$.
+    Multiply by the continuous extension of $(1-e^{-z})/z$, at zero
+    for $\alpha<1$ and at $c$ for $\alpha=1$.
+\end{proof}
+
+\begin{theorem}[Full spatial prefactor]
+    \label{thm:decaying_stretch_tail}
+    \lean{Real.summable_and_tendsto_stretched_tail, Real.exists_stretched_tail_bound,
+        IntegerLattice.summable_and_tendsto_stretched_exteriorMass,
+        ManyBody.exists_sum_stretched_exact_tail}
+    \leanok
+    \uses{def:decaying_stretch_constants, def:stretched_decay_function}
+    If $a_r\ge0$ and $a_r/(r+1)^k\to A$, then for every real $p$
+    and $\beta=k-p+1-\alpha$,
+    \[
+        \frac{\sum_{r>l}a_r F_{c,\alpha,p}(r)}{W_\beta(l+1)}
+           \longrightarrow A/h_{c,\alpha}.
+    \]
+    On the lattice take $k=D-1$ and $A=C_D$. On any graph with
+    sphere bound $K(r+1)^k$, the exterior sum at a site is at most
+    $T W_\beta(l+1)$ for a uniform $T$ over $c\ge c_0>0$ and $p\ge p_0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_stretch_telescoping, lem:decaying_stretch_step,
+        thm:decaying_lattice_tail}
+    Divide each summand by the radial difference. The offset between
+    $r$ and $r+1$ has limiting ratio one in each polynomial factor.
+    The convergent tail ratio is bounded. For faster decay, factor off
+    the additional exponential and inverse power at the nearest
+    allowed distance.
+\end{proof}
+
+\begin{theorem}[Localization with the original rate]
+    \label{thm:decaying_strict_stretch}
+    \lean{ManyBody.exists_stretched_localization_constants,
+        ManyBody.exists_norm_heisenbergEvolution_sub_le_stretched,
+        ManyBody.exists_norm_propagator_sub_le_stretched}
+    \leanok
+    \uses{def:decaying_stretch_constants, def:decay_bound}
+    Under the hypotheses of Theorem~\ref{thm:decaying_stretch_convolution},
+    with interaction strength $b$, the localization error is at most
+    \[
+        2\lVert A\rVert\,\frac{e^{2bC|t|}-1}{C}
+        |S|\,T(l+1)^{k+1-\alpha-p}e^{-c(l+1)^\alpha}
+    \]
+    for arbitrary time in the static case and for $0\le t\le1$ in the
+    time-dependent case. The constants $C,T$ are uniform in the graph.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_localization, thm:decaying_stretch_convolution,
+        thm:decaying_stretch_tail}
+    Use the convolution bound in the propagation estimate. Sum the
+    exterior bound over the initial region.
+\end{proof}
+
+\begin{definition}[Stretched time scale]
+    \label{def:decaying_stretched_time}
+    \lean{ManyBody.stretchedTimeScale}
+    \leanok
+    \uses{def:decaying_stretch_constants}
+    Put $a_l=1/W_{D-p-\alpha}(l+1)$.
+\end{definition}
+
+\begin{theorem}[Attainment of the spatial order]
+    \label{thm:decaying_stretched_time}
+    \lean{ManyBody.stretchedTimeScale_pos, ManyBody.tendsto_stretchedTimeScale,
+        ManyBody.tendsto_stretched_latticeCapacity, ManyBody.tendsto_stretched_lattice_error,
+        ManyBody.tendsto_stretched_localization_curve, ManyBody.tendsto_stretched_localizationTime}
+    \leanok
+    \uses{def:decaying_stretched_time, def:decaying_lattice_capacity, def:decaying_time_window}
+    On open or periodic boxes, set $\gamma=bC_D/h_{c,\alpha}$ with $b>0$.
+    The optimal commuting error satisfies
+    \[
+       a_l M(t,B_l)\to2\gamma |t|,\qquad
+       M(t_l,B_l)\to M(\tau,\gamma)\quad\text{when }t_l/a_l\to\tau .
+    \]
+    The time window divided by $a_l$ tends to $T(\varepsilon,\gamma)$.
+    These limits hold even for negative $p$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_stretch_tail, lem:decaying_lattice_time}
+    The positive scale tends to infinity and $a_l B_l\to\gamma$.
+    Apply the general time and error limits.
+\end{proof}

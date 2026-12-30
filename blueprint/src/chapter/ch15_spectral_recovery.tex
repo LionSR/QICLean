@@ -1,0 +1,82 @@
+\subsection{Recovery from a truncated spectrum}
+
+\begin{theorem}[Projection before recovery]
+    \label{thm:regions_project_first}
+    \lean{ManyBody.norm_sub_place_projection_sq, ManyBody.norm_inner_projected_sub_le_of_product,
+        ManyBody.exists_supported_unitary_of_projected_product,
+        ManyBody.exists_supported_unitary_norm_sub_sq_le_linear}
+    \leanok
+    \uses{def:sites-regional-state, def:regions_test_cost, def:sites_supported}
+    Let $\psi,\varphi$ be arbitrary vectors satisfying the product bound of
+    Theorem~\ref{thm:regions_agree_on_products}. Let $\rho,\sigma$ be
+    their marginals on $P$, let $P_0$ be any rank-$D$ projection on $P$
+    and put $d=\min(D,\dim Q)$. The expectations on $P_0\psi,P_0\varphi$
+    of each contraction on $P\cup Q$ differ by at most $L(d)\varepsilon$.
+    A unitary $U$ outside $P\cup Q$ satisfies
+    \begin{align}
+        \|U\psi-\varphi\|^2 &\le L(d)\varepsilon
+        +2\tr\bigl((\Id-P_0)(\rho+\sigma)\bigr).
+        \label{eq:regions_project_first}
+    \end{align}
+    If $\rho=\sigma$ with discarded weight at most $\tau$, the bound
+    is at most $2D\varepsilon+4\tau$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:product_functional_extension, thm:nearby_unitary_outside_region}
+    Apply Theorem~\ref{thm:nearby_unitary_outside_region} to the
+    projected vectors. Since $[U,P_0]=0$, the two errors are orthogonal.
+    The squared norm on the complement is at most
+    $2\|(\Id-P_0)\psi\|^2+2\|(\Id-P_0)\varphi\|^2$.
+\end{proof}
+
+\begin{theorem}[Variational characterization of a capped trace]
+    \label{thm:regions_capped}
+    \lean{Matrix.IsHermitian.rank_add_tail_eq_sum_min, Matrix.IsHermitian.sum_min_variational,
+        Matrix.PosSemidef.sum_min_le_renyi}
+    \leanok
+    \uses{def:renyi_entropy}
+    For Hermitian $A$ with eigenvalues $\lambda_i$ and real $t$,
+    \begin{align}
+        \sum_i\min(t,\lambda_i)
+        &=\max_{T\le A,\,T\le t\Id}\operatorname{Re}\tr T\\
+        &=\min_{P=P^\dagger=P^2}
+            \bigl(t\operatorname{rank}P+\tr((\Id-P)A)\bigr).
+    \end{align}
+    For $A\ge0$, $t\ge0$ and $0<\alpha<1$ this is at most
+    $(t e^{S_\alpha(A)})^{1-\alpha}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:patch_projection_trace}
+    The projection trace estimate compares every feasible pair.
+    Equality holds for $P=\mathbf 1_{[t,\infty)}(A)$ and
+    $T=tP+(\Id-P)A$. Use $\min(t,\lambda)\le t^{1-\alpha}\lambda^\alpha$.
+\end{proof}
+
+\begin{theorem}[Spectral and entropy bounds for one unitary]
+    \label{thm:regions_spectrum}
+    \lean{ManyBody.exists_supported_unitary_of_product_spectrum,
+        ManyBody.exists_supported_unitary_of_product_renyi,
+        ManyBody.exists_supported_unitary_of_product_surprisal}
+    \leanok
+    \uses{thm:regions_project_first, def:renyi_entropy}
+    In Theorem~\ref{thm:regions_project_first}, let $A=(\rho+\sigma)/2$
+    have eigenvalues $\lambda_i$. One exterior unitary $U$ satisfies
+    simultaneously for $0<\alpha<1$
+    \begin{align}
+        \|U\psi-\varphi\|^2 \le 4\sum_i\min(\varepsilon/2,\lambda_i)
+             \le 4\bigl(\tfrac12\varepsilon e^{S_\alpha(A)}\bigr)^{1-\alpha}.
+    \end{align}
+    For a shared normalized marginal the same unitary satisfies, for all
+    real $S,w$,
+    \begin{align}
+        \|U\psi-\varphi\|^2\le 2e^{S+w}\varepsilon
+          +4\sum_{i:\,|-\log\lambda_i-S|>w}\lambda_i ,
+    \end{align}
+    where zero eigenvalues contribute zero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_capped, thm:regions_project_first}
+    In~(\ref{eq:regions_project_first}) bound $L(d)$ by $2D$ and
+    cut at $\varepsilon/2$. Compare the minimum with the cut at
+    $e^{-S-w}$, of rank at most $e^{S+w}$.
+\end{proof}

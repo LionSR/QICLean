@@ -1,0 +1,101 @@
+\subsection{The angle of one factor}
+\label{sec:factor_angle}
+
+Consider a joint evolution $BA$ which nearly preserves the range of a
+projection $P$. A bound on the return amplitude $PB(1-P)AP$ limits
+how far $A$ can move this subspace. The exact trade-off depends on
+two angles and is already attained by commuting qubit rotations.
+
+\begin{lemma}[The norm of the transition block]
+    \label{lem:projection_transition_block}
+    \lean{Matrix.norm_commutator_projection_eq_max,
+        Matrix.norm_commutator_projection_eq_of_isHermitian,
+        Matrix.norm_commutator_projection_eq_of_unitary,
+        Matrix.norm_commutator_hermitianUnitaryPath_le_sin, Matrix.norm_leakage_eq_commutator}
+    \leanok
+    For any $A$ and orthogonal projection $P$ write $L(A)=(1-P)AP$.
+    Then $\lVert[A,P]\rVert=\max(\lVert L(A)\rVert,\lVert L(A^\dagger)\rVert)$.
+    For $A$ Hermitian or unitary this is just $\lVert L(A)\rVert$,
+    also equal to $\lVert(1-P)AV\rVert$ for any isometry $V$ onto the range of $P$.
+    For Hermitian $A$ and $a\ge\lvert t\rvert\lVert[A,P]\rVert$,
+    \[
+        \lVert[e^{itA},P]\rVert\le\sin\bigl(\min(a,\pi/2)\bigr).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:directed_projection_distance, thm:decaying_chord}
+    The two off-diagonal blocks have orthogonal initial and final spaces.
+    For unitary $A$, compare the equal-rank projections $P,APA^\dagger$
+    by Lemma~\ref{lem:directed_projection_distance}. Right multiplication
+    by $V$ preserves the norm of any operator supported on the right in $P$.
+    To control the evolution, take $R=1-2P$. The generators $A$ and $RAR$
+    have distance $2\lVert[A,P]\rVert$. Their propagators have distance
+    $2\lVert[e^{itA},P]\rVert$, so the chord estimate gives the sine bound.
+\end{proof}
+
+\begin{theorem}[Sharp leakage of a unitary factor]
+    \label{thm:leakage_angle}
+    \lean{Matrix.norm_orthogonal_part_le, Matrix.norm_leakage_of_mul_bounds,
+        Matrix.norm_leakage_le_sin_of_mul, Matrix.norm_commutator_projection_of_mul_bounds,
+        Matrix.norm_commutator_projection_le_sin_of_mul}
+    \leanok
+    \uses{lem:projection_transition_block}
+    Let $A,B$ be unitary, $\lVert[BA,P]\rVert\le\eta$ and
+    $\lVert PB(1-P)AP\rVert\le\zeta$. For $m=\lVert[A,P]\rVert$ one has
+    \[
+        m^2\le\zeta+\eta m,\qquad
+        m^2\sqrt{1-\eta^2}\le\zeta+\eta m\sqrt{1-m^2}\quad(0\le\eta\le1).
+    \]
+    Thus if $0\le\alpha\le\beta\le\pi/2$,
+    \[
+        \eta=\sin\alpha,\qquad
+        \zeta=\sin\beta\sin(\beta-\alpha)
+        \quad\Longrightarrow\quad m\le\sin\beta .
+    \]
+    In particular exact joint invariance gives $m^2\le\zeta$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:projection_transition_block}
+    Suppose the range of $P$ is nonzero. Take a unit vector $v$ in it
+    attaining $m=\lVert(1-P)Av\rVert$. Put $y=BAv$ and $x=B(1-P)Av$.
+    The vectors $x$ and $y-x$ are orthogonal. Write $(c,a)$ and $(d,e)$
+    for the lengths of the two components of $y,x$ in the range of $P$
+    and its complement. Then $a\le\eta$, $d\le\zeta$, and
+    \[
+        c^2+a^2=1,\quad d^2+e^2=m^2,\quad
+        (c-d)^2+(a-e)^2\le\lVert y-x\rVert^2=1-m^2.
+    \]
+    Expanding gives $m^2\le cd+ae\le\zeta+\eta m$. Also
+    $(cd+ae)^2+(ce-ad)^2=m^2$, so
+    $c m^2\le d+a(ce-ad)\le\zeta+\eta m\sqrt{1-m^2}$.
+    If $m>\sin\beta$, then $m\cos\alpha-\sin\alpha\sqrt{1-m^2}$
+    strictly exceeds $\sin(\beta-\alpha)$, a contradiction.
+\end{proof}
+
+\begin{theorem}[One measurement of a flux insertion]
+    \label{thm:sharp_flux_angle}
+    \lean{Matrix.norm_commutator_hermitianUnitaryPath_two_pi_le_sin,
+        Matrix.norm_commutator_hermitianUnitaryPath_two_pi_sq_le,
+        Matrix.hermitianUnitaryPath_smul_involution, Matrix.exists_flux_angle_eq}
+    \leanok
+    Let $G,N,K$ be commuting Hermitian matrices with $e^{2\pi iN}=1$,
+    and $\lVert[G+N+K,P]\rVert\le\kappa$.
+    Write $A=e^{-2\pi iG}$, $B=e^{-2\pi iK}$ and $m=\lVert[A,P]\rVert$.
+    The single measurement $\lVert PB(1-P)AP\rVert\le\zeta$ gives
+    \[
+        m^2\le\zeta+2\pi\kappa m.
+    \]
+    If $2\pi\kappa=\alpha\le\beta\le\pi/2$ and
+    $\zeta=\sin\beta\sin(\beta-\alpha)$, then $m\le\sin\beta$.
+    All angular bounds are attained simultaneously.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:leakage_angle, lem:projection_transition_block}
+    The joint evolution is $BA=e^{-2\pi i(G+N+K)}$. Apply the preceding
+    estimates. To attain equality take $P$ the first coordinate projection
+    and $X$ the Pauli flip. Set $N=0$, $2\pi G=\beta X$,
+    $2\pi K=(\alpha-\beta)X$. Since $X^2=1$,
+    $e^{itX}=\cos(t)I+i\sin(t)X$. Direct multiplication gives
+    $PB(1-P)AP=\sin\beta\sin(\beta-\alpha)P$ and the commutator
+    norms of $BA,A$ are $\sin\alpha,\sin\beta$.
+\end{proof}

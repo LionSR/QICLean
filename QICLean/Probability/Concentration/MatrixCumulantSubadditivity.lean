@@ -10,6 +10,7 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 public import QICLean.Analysis.Real.BernsteinScalar
+public import QICLean.Analysis.Exponential.CubicRemainder
 public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -77,24 +78,6 @@ lemma IsHermitian.abs_re_trace_exp_le {M : Matrix n n ℂ} (hM : M.IsHermitian) 
     |(NormedSpace.exp M).trace.re| ≤ Fintype.card n * Real.exp ‖M‖ := by
   rw [abs_of_nonneg hM.re_trace_exp_nonneg]
   exact hM.re_trace_exp_le_card_mul_exp_norm
-
-/-- A Hermitian matrix of operator norm at most `R` satisfies `Y ≤ R 1`. -/
-lemma IsHermitian.le_smul_one_of_norm_le {Y : Matrix n n ℂ} (hY : Y.IsHermitian) {R : ℝ}
-    (hYR : ‖Y‖ ≤ R) : Y ≤ R • 1 := by
-  have h := hY.isSelfAdjoint.le_algebraMap_norm_self
-  rw [Algebra.algebraMap_eq_smul_one] at h
-  refine h.trans ?_
-  have : (0 : Matrix n n ℂ) ≤ (R - ‖Y‖) • 1 :=
-    smul_nonneg (sub_nonneg.mpr hYR) zero_le_one
-  rw [sub_smul, sub_nonneg] at this
-  exact this
-
-/-- A Hermitian matrix of operator norm at most `R` satisfies `-R 1 ≤ Y`. -/
-lemma IsHermitian.neg_smul_one_le_of_norm_le {Y : Matrix n n ℂ} (hY : Y.IsHermitian) {R : ℝ}
-    (hYR : ‖Y‖ ≤ R) : (-R) • (1 : Matrix n n ℂ) ≤ Y := by
-  have h := hY.neg.le_smul_one_of_norm_le (R := R) (by rwa [norm_neg])
-  rw [neg_smul]
-  exact neg_le.mp h
 
 /-- A Hermitian matrix in the Loewner interval `[a 1, b 1]` has its spectrum in `[a, b]`. -/
 lemma IsHermitian.spectrum_subset_Icc {A : Matrix n n ℂ} (hA : A.IsHermitian) {a b : ℝ}

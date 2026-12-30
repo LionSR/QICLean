@@ -1,0 +1,82 @@
+\subsection{Exponential accuracy with a surface prefactor}
+\label{sec:surface_corrections}
+
+\begin{definition}[Correction budgets]
+    \label{def:charge_corrections}
+    \lean{ManyBody.HasChargeCorrections, ManyBody.HasChargeCorrections.mono,
+        ManyBody.HasChargeCorrections.commutator, ManyBody.HasChargeCorrections.variance,
+        ManyBody.collarError}
+    \leanok
+    \uses{thm:neutral_corrections,thm:collar_variance,lem:range_moment}
+    Write $(N,e)$ for the assertion that neutral corrections $K_j$
+    in the designated regions have joint norm at most $N$ and
+    $\lVert(Q-K_1-K_2)P-PQP\rVert\le e$.
+    The assertion persists for larger regions and budgets. It bounds
+    the corrected commutator by $e$ and the variance on a ground
+    line by $e^2$. With $M,\Lambda$ from Lemma~\ref{lem:range_moment}
+    put
+    \[
+      \mathcal E(C,S,r)=
+       4m e^{-\kappa\Lambda(\delta,A,B)r}
+       \left(\min\left\{\frac{2C}{\delta},\sqrt{\frac S\delta}\right\}
+                  +\frac S M\right).
+    \]
+\end{definition}
+
+\begin{theorem}[Range and surface estimate]
+    \label{thm:surface_corrections}
+    \lean{ManyBody.Interaction.cutMoment_multiWeight,
+        ManyBody.IsOnSiteObservable.range_corrections,
+        ManyBody.IsOnSiteObservable.split_range_corrections, ManyBody.siteBudget_add,
+        ManyBody.cutMoments_le_of_capacity, ManyBody.IsOnSiteObservable.surface_corrections,
+        ManyBody.IsOnSiteObservable.total_corrections, ManyBody.boundaryLoad,
+        ManyBody.IsOnSiteObservable.circulant_corrections,
+        ManyBody.IsOnSiteObservable.box_corrections}
+    \leanok
+    \uses{def:charge_corrections,thm:cut_capacity,lem:range_moment}
+    Assume the setting of Theorem~\ref{thm:collar_variance} with range
+    $R>0$, $0\le\kappa<1$, and both site budgets $A>0,B\ge0$ of
+    Lemma~\ref{lem:range_moment} for the multi-site term norms.
+    In $N_\ell(B_j)$ the following budgets hold, uniformly in the
+    dimension of the ground space, with
+    \[
+      N=2m L C,\qquad e=\mathcal E(C,S,(\ell+1)/R),\qquad
+      L=\frac{\pi^2}{\delta(1-\kappa)} .
+    \]
+    One can take the actual cut sums $C_1,S_1$ or
+    $C=BU$, $S=(A+B)U$ for any $U\ge\mathcal C_\Gamma$.
+    With just a site budget $J>0$ weighted by support size take
+    $(A,B)=(J,0)$ in $M,\Lambda$ and $C=JU/2$, $S=JU$.
+    Open boxes and finite abelian Cayley graphs, including rectangular
+    tori, allow $U=R|\partial_E\Gamma|$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:collar_variance,lem:surface_second_moment,cor:geometric_capacity}
+    Every crossing term is multi-site. Use the optimized weight and
+    $v=2M$ in the residual bound. The first cut sum is a packing
+    profit at budget $B$ and the second at budget $A+B$ by adding the
+    two incidence inequalities. A single weighted budget bounds $S_1$
+    and we have $2C_1\le2C_2\le S_1$.
+\end{proof}
+
+\begin{corollary}[Uniformly local families]
+    \label{cor:uniform_corrections}
+    \lean{ManyBody.moving_cost_le, ManyBody.IsOnSiteObservable.arity_corrections,
+        ManyBody.IsUniformlyLocal.exponential_corrections}
+    \leanok
+    \uses{thm:surface_corrections,def:gap_stability_uniformly_local}
+    Given a positive site strength bound $B$ and arity cap $k>1$,
+    set $A=(k-1)B$. The norm budget $2m L B U$ and error
+    \[
+        4m B U\left(\frac{2}{\delta}+\frac{k}{M}\right)
+        e^{-\kappa\Lambda(\delta,A,B)(\ell+1)/R}
+    \]
+    suffice. A uniformly local family can use its arity and range
+    increased to at least two and one respectively. Neither constant
+    uses the growth of the graph.
+\end{corollary}
+\begin{proof}\leanok
+    Only positive-weight terms need an arity bound. Multiply each
+    weight by $|T_i|-1\le k-1$, then sum. Use the linear part of
+    the minimum and $A+B=kB$.
+\end{proof}

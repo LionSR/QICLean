@@ -41,21 +41,19 @@ theorem cycleLaplacian_addChar {N : ℕ} (χ : AddChar (ZMod N) ℂ) (x : ZMod N
 noncomputable def cycleFourierGap (N : ℕ) : ℝ :=
   1 - Real.cos (2 * Real.pi / N)
 
+/-- The mean of the two conjugate Fourier phases at an arbitrary frequency. -/
+theorem stdAddChar_int_add_neg_div_two (N : ℕ) [NeZero N] (j : ℤ) :
+    (stdAddChar (j : ZMod N) + stdAddChar (-(j : ZMod N))) / 2 =
+      (Real.cos (2 * Real.pi * j / N) : ℂ) := by
+  rw [Complex.ofReal_cos, Complex.cos, stdAddChar_coe, ← Int.cast_neg, stdAddChar_coe]
+  push_cast
+  congr 3 <;> ring_nf
+
 /-- The mean of the forward and backward Fourier phases is the real cosine. -/
 theorem stdAddChar_one_add_neg_one_div_two (N : ℕ) [NeZero N] :
     ((stdAddChar (1 : ZMod N)) + stdAddChar (-1 : ZMod N)) / 2 =
       (Real.cos (2 * Real.pi / N) : ℂ) := by
-  rw [Complex.ofReal_cos, Complex.cos]
-  have hp : stdAddChar (1 : ZMod N) = Complex.exp (2 * Real.pi * Complex.I / N) := by
-    simpa using stdAddChar_coe (N := N) 1
-  have hm : stdAddChar (-1 : ZMod N) = Complex.exp (-(2 * Real.pi * Complex.I / N)) := by
-    simpa only [Int.cast_neg, Int.cast_one, mul_neg, mul_one, neg_div] using
-      stdAddChar_coe (N := N) (-1)
-  have hangle : ((2 * Real.pi / N : ℝ) : ℂ) * Complex.I =
-      2 * Real.pi * Complex.I / N := by
-    push_cast
-    ring
-  rw [hp, hm, hangle, neg_mul, hangle]
+  simpa using stdAddChar_int_add_neg_div_two N 1
 
 /-- The first standard Fourier character has eigenvalue
 \(1-\cos(2\pi/N)\) for the normalized cycle Laplacian. -/

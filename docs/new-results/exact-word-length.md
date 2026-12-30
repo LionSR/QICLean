@@ -35,8 +35,11 @@ ask for the optimal exact word bound. Our upper bound on $i$ improves
 the [published $D^2+2D-3$ bound](https://doi.org/10.1007/s00023-026-01728-6)
 by $2D-2$. The unrestricted bounds on $i$ leave an additive gap of $D-2$.
 In dimension three an [independent Lean proof](https://www.trureturing.org/research/shitov-2023-size-three-exact-word-length/)
-already gives the exact word bound seven.
-The argument for $i$ works for any matrix space over any field.
+already gives the exact word bound seven. In this library the
+[qutrit argument](../../QICLean/Kraus/Wielandt/Inequality/Qutrit.lean)
+uses [quadratic growth](../../QICLean/Kraus/Wielandt/Inequality/BinaryGrowth.lean)
+to cover the remaining two-dimensional complex spans.
+The general $D^2-1$ bound works for any matrix space over any field.
 The all-singular and rank-one special cases use an infinite field.
 
 ## A coherent reset with classical population dynamics

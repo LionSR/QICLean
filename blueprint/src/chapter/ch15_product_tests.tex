@@ -1,0 +1,67 @@
+\subsection{The dimension dependence is necessary}
+
+\begin{definition}[Werner line]
+    \label{def:regions_werner}
+    \lean{Matrix.werner}
+    \leanok
+    \uses{def:flip_operator}
+    On two $d$-dimensional systems with $d\ge1$ and flip $F$, parametrize
+    the Werner states~\cite{Werner1989States} by
+    $\rho(t)=d^{-2}\Id+t(F-d^{-1}\Id)$.
+\end{definition}
+
+\begin{theorem}[Marginals and trace norm on the Werner line]
+    \label{thm:regions_werner}
+    \lean{Matrix.partialTraceRight_swapMatrix, Matrix.partialTraceLeft_swapMatrix,
+        Matrix.traceNorm_swapMatrix, Matrix.werner_posSemidef,
+        Matrix.partialTraceRight_werner, Matrix.partialTraceLeft_werner,
+        Matrix.trace_werner, Matrix.werner_marginals, Matrix.traceNorm_werner_sub}
+    \leanok
+    \uses{def:regions_werner, def:trace_norm}
+    If $|t|\le d^{-2}-t/d$ then $\rho(t)$ is a state.
+    Both marginals equal $\Id/d$ and their product is $\rho(0)$.
+    For all $t,u\in\mathbb R$,
+    $\|\rho(t)-\rho(u)\|_{\tr}=(d^2-1)|t-u|$.
+\end{theorem}
+\begin{proof}\leanok
+    Each partial trace of $F$ is $\Id$ and $\|F\|_{\tr}=d^2$.
+    Use $\Id\pm F\ge0$ for positivity. Multiply the difference
+    by the unitary $F$ to obtain $(t-u)(\Id-F/d)$ with $\Id-F/d\ge0$.
+\end{proof}
+
+\begin{theorem}[Optimal product test on the Werner line]
+    \label{thm:regions_werner_test}
+    \lean{Matrix.norm_trace_sub_product_le, Matrix.trace_werner_sub_mul_kronecker,
+        Matrix.norm_trace_werner_sub_mul_kronecker_le, Matrix.exists_unitary_werner_eq}
+    \leanok
+    \uses{def:regions_werner}
+    For all $d$-dimensional $X,Y$,
+    \begin{align}
+        \left|\tr\bigl((\rho(t)-\rho(u))(X\otimes Y)\bigr)\right|
+        &= |t-u|\left|\tr(XY)-\frac{\tr X\tr Y}{d}\right|\\
+        &\le d|t-u|\,\|X\|\,\|Y\|.
+    \end{align}
+    If $d\ge2$, one pair of unitaries attains equality for all $t,u$.
+\end{theorem}
+\begin{proof}\leanok
+    Use $\tr(F(X\otimes Y))=\tr(XY)$ and Hilbert--Schmidt Cauchy--Schwarz
+    with $X-\tr(X)\Id/d$ and $Y$. Take $X$ traceless unitary and $Y=X^\dagger$.
+\end{proof}
+
+\begin{theorem}[A lower bound even for correlations of one state]
+    \label{thm:regions_werner_lower}
+    \lean{Matrix.exists_werner_extremes, Matrix.productCorrelation_constant_ge}
+    \leanok
+    \uses{def:regions_werner, def:trace_norm}
+    In each dimension $d\ge2$ there are two states with identical
+    marginals whose difference has trace norm $2$ and maximum absolute
+    trace pairing $2d/(d^2-1)$ with a product of contractions.
+    Any uniform bound of the trace norm by $C$ times this maximum,
+    even restricted to $\rho-\rho_1\otimes\rho_2$ with $\rho_j$ the
+    marginals of $\rho$, requires $C\ge d-1/d$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_werner, thm:regions_werner_test}
+    Take $t=1/(d(d+1))$, $u=-1/(d(d-1))$ for the two states.
+    Keeping $t$ and setting $u=0$ gives the second claim.
+\end{proof}

@@ -11,7 +11,8 @@ public import Mathlib.Data.Int.Interval
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Analysis.Complex.Exponential
-public import QICLean.Init.EmptyIndex
+public import QICLean.Algebra.Combinatorics.LatticeDiameter
+import QICLean.Algebra.Combinatorics.GateIncidence
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Tactic.LinearCombination
@@ -190,6 +191,21 @@ theorem nonempty_of_regionDist_pos {D : ℕ} {a b : Fin D → ℤ}
     exact ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
   · simp [regionDist, hAC] at h
 
+/-- Exchange the two ends of a separation estimate. -/
+theorem regionDist_comm {D : ℕ} {a b : Fin D → ℤ}
+    (A C : Finset (integerBox a b)) : regionDist A C = regionDist C A := by
+  suffices ∀ U V : Finset (integerBox a b), regionDist U V ≤ regionDist V U from
+    le_antisymm (this A C) (this C A)
+  intro U V
+  rcases Nat.eq_zero_or_pos (regionDist U V) with he | hp
+  · exact he.le.trans (Nat.zero_le _)
+  obtain ⟨hU, hV⟩ := nonempty_of_regionDist_pos hp
+  conv_rhs => rw [regionDist, dite_eq_left (hV.product hU)]
+  refine Finset.le_inf' (hV.product hU) _ fun p hp ↦ ?_
+  rw [l1Dist_comm]
+  exact regionDist_le (Finset.mem_product.mp hp).2 (Finset.mem_product.mp hp).1
+
+
 /-- A set of diameter strictly smaller than `regionDist A C` is disjoint from `A` or from `C`. -/
 theorem disjoint_of_diam_lt_regionDist {D : ℕ} {a b : Fin D → ℤ}
     {A C Z : Finset (integerBox a b)} {r_H : ℕ}
@@ -327,51 +343,78 @@ theorem exists_mem_boxBoundary_l1Dist_le_of_crossing {D : ℕ} {a b : Fin D → 
 
 /-! ### Ball counting in `ℤ^D` -/
 
+/-- The ball in a box embeds into the full integer ball. -/
+theorem card_l1Ball_le_delannoy {D : ℕ} {a b : Fin D → ℤ} (x : integerBox a b) (r : ℕ) :
+    (Finset.univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ r).card ≤
+      Nat.delannoy D r := by
+  rw [← IntegerLattice.card_ball]
+  exact Finset.card_le_card_of_injOn (fun y ↦ x.val - y.val)
+    (fun _ hy ↦ IntegerLattice.mem_ball.mpr (Finset.mem_filter.mp hy).2)
+    (fun _ _ _ _ h ↦ Subtype.ext (sub_right_injective h))
+
 /-- Every `ℓ¹` ball of radius `r` in a finite box has at most `(2 r + 1)^D` sites. -/
 theorem card_l1Ball_le {D : ℕ} {a b : Fin D → ℤ}
     (x : integerBox a b) (r : ℕ) :
     (Finset.univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ r).card ≤
-      (2 * r + 1) ^ D := by
-  let cube : Finset (Fin D → ℤ) :=
-    Fintype.piFinset fun k : Fin D ↦ Finset.Icc (x.val k - (r : ℤ)) (x.val k + (r : ℤ))
-  have hcard :
-      (Finset.univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ r).card ≤ cube.card := by
-    refine Finset.card_le_card_of_injOn Subtype.val ?_ ?_
-    · intro y hy
-      have hdist : l1Dist x.val y.val ≤ r := (Finset.mem_filter.mp (Finset.mem_coe.mp hy)).2
-      simp only [Finset.mem_coe, cube, Fintype.mem_piFinset, Finset.mem_Icc]
-      intro k
-      have hk : (x.val k - y.val k).natAbs ≤ r :=
-        le_trans
-          (Finset.single_le_sum (f := fun j : Fin D ↦ (x.val j - y.val j).natAbs)
-            (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ k))
-          hdist
-      omega
-    · intro y₁ _ y₂ _ h
-      exact Subtype.ext h
-  have hcube : cube.card = (2 * r + 1) ^ D := by
-    rw [Fintype.card_piFinset]
-    have hterm : ∀ k : Fin D,
-        (Finset.Icc (x.val k - (r : ℤ)) (x.val k + (r : ℤ))).card = 2 * r + 1 := by
-      intro k
-      rw [Int.card_Icc]
-      omega
-    simp [hterm]
-  exact hcard.trans_eq hcube
+      (2 * r + 1) ^ D :=
+  (card_l1Ball_le_delannoy x r).trans (IntegerLattice.delannoy_le_pow D r)
+
+/-- A dimension-sensitive diameter bound for an arbitrary interaction
+support in an open lattice box. -/
+theorem card_subset_le_diameterBound_of_diam_le {D : ℕ} {a b : Fin D → ℤ}
+    {Z : Finset (integerBox a b)} {r_H : ℕ}
+    (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
+    Z.card ≤ IntegerLattice.diameterBound D r_H := by
+  rw [← Finset.card_image_of_injective Z Subtype.val_injective]
+  refine IntegerLattice.card_le_diameterBound _ fun x hx y hy ↦ ?_
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
+  exact hdiam u hu v hv
+
+
+/-- A set of diameter at most `r_H` is no larger than a lattice ball. -/
+theorem card_subset_le_delannoy_of_diam_le {D : ℕ} {a b : Fin D → ℤ}
+    {Z : Finset (integerBox a b)} {r_H : ℕ}
+    (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
+    Z.card ≤ Nat.delannoy D r_H :=
+  (card_subset_le_diameterBound_of_diam_le hdiam).trans
+    (IntegerLattice.diameterBound_le_delannoy D r_H)
+
 
 /-- Any subset `Z` of `ℓ¹` diameter at most `r_H` has cardinality at most `(2 r_H + 1)^D`. -/
 theorem card_subset_le_of_diam_le {D : ℕ} {a b : Fin D → ℤ}
     {Z : Finset (integerBox a b)} {r_H : ℕ}
     (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
-    Z.card ≤ (2 * r_H + 1) ^ D := by
-  rcases Z.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
-  · simp
-  · have hsub : Z ⊆ Finset.univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ r_H := by
-      intro y hy
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ y, hdiam x hx y hy⟩
-    exact (Finset.card_le_card hsub).trans (card_l1Ball_le x r_H)
+    Z.card ≤ (2 * r_H + 1) ^ D :=
+  (card_subset_le_delannoy_of_diam_le hdiam).trans (IntegerLattice.delannoy_le_pow D r_H)
 
 /-! ### Crossing-term weight sum bound -/
+
+/-- The inner endpoint of a crossing lies within range `r_H - 1` of the
+boundary. This gives constant one for nearest-neighbour interactions. -/
+theorem sum_weight_crossing_le_delannoy {D : ℕ} {a b : Fin D → ℤ} {ι : Type*} [Fintype ι]
+    (A : Finset (integerBox a b)) (S : ι → Finset (integerBox a b))
+    (w : ι → ℝ) (J : ℝ) (r_H : ℕ)
+    (hw : ∀ i, 0 ≤ w i) (hJ : 0 ≤ J)
+    (hdiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
+    (hlocal : ∀ x : integerBox a b, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), w i ≤ J) :
+    ∑ i ∈ Finset.univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), w i ≤
+      (Nat.delannoy D (r_H - 1) : ℝ) * J * (boxBoundary A).card := by
+  let ball (u : integerBox a b) :=
+    Finset.univ.filter fun x : integerBox a b ↦ l1Dist u.val x.val ≤ r_H - 1
+  have hc := Finset.card_biUnion_le_card_mul (boxBoundary A) ball _
+    (fun u _ ↦ card_l1Ball_le_delannoy u (r_H - 1))
+  refine le_trans ?_ ((Finset.sum_filter_not_disjoint_le S hw hlocal _).trans
+    ((mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hc) hJ).trans_eq (by push_cast; ring)))
+  refine Finset.sum_le_sum_of_subset_of_nonneg (fun i hi ↦ ?_) fun i _ _ ↦ hw i
+  obtain ⟨⟨x, hx, hxA⟩, ⟨y, hy, hyA⟩⟩ := (Finset.mem_filter.mp hi).2
+  obtain ⟨u, hu, he⟩ := exists_mem_boxBoundary_geodesic hxA hyA
+  have hn : u.val ≠ y.val := fun h ↦ hyA (Subtype.ext h ▸ boxBoundary_subset A hu)
+  have := l1Dist_pos_of_ne hn
+  have := hdiam i x hx y hy
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.not_disjoint_iff.mpr
+    ⟨x, hx, Finset.mem_biUnion.mpr ⟨u, hu, Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, by rw [l1Dist_comm]; omega⟩⟩⟩⟩
 
 /-- The total weight of bounded-diameter terms crossing `∂A` is bounded by
 `(2 r_H + 1)^D · J · |∂A|`. -/
@@ -383,54 +426,11 @@ theorem sum_weight_crossing_le {D : ℕ} {a b : Fin D → ℤ} {ι : Type*} [Fin
     (hlocal : ∀ x : integerBox a b, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), w i ≤ J) :
     ∑ i ∈ Finset.univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)), w i ≤
       ((2 * r_H + 1) ^ D : ℝ) * J * (boxBoundary A).card := by
-  let ball : integerBox a b → Finset (integerBox a b) :=
-    fun u ↦ Finset.univ.filter fun x : integerBox a b ↦ l1Dist u.val x.val ≤ r_H
-  let cross : Finset ι :=
-    Finset.univ.filter fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)
-  have hpoint : ∀ i ∈ cross,
-      w i ≤ ∑ u ∈ boxBoundary A, ∑ x ∈ ball u, if x ∈ S i then w i else 0 := by
-    intro i hi
-    obtain ⟨⟨x, hxS, hxA⟩, ⟨y, hyS, hyA⟩⟩ := (Finset.mem_filter.mp hi).2
-    obtain ⟨u, huB, hxu⟩ :=
-      exists_mem_boxBoundary_l1Dist_le_of_crossing (hdiam i) hxS hxA hyS hyA
-    have hxball : x ∈ ball u :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ x, by rw [l1Dist_comm]; exact hxu⟩
-    have hinner : w i ≤ ∑ x' ∈ ball u, if x' ∈ S i then w i else 0 := by
-      have h1 : (if x ∈ S i then w i else 0) ≤
-          ∑ x' ∈ ball u, if x' ∈ S i then w i else 0 :=
-        Finset.single_le_sum (f := fun x' ↦ if x' ∈ S i then w i else 0)
-          (fun x' _ ↦ by split_ifs <;> [exact hw i; exact le_rfl]) hxball
-      simpa [hxS] using h1
-    exact hinner.trans
-      (Finset.single_le_sum
-        (f := fun u' ↦ ∑ x' ∈ ball u', if x' ∈ S i then w i else 0)
-        (fun u' _ ↦ Finset.sum_nonneg fun x' _ ↦ by split_ifs <;> [exact hw i; exact le_rfl]) huB)
-  calc ∑ i ∈ cross, w i
-      ≤ ∑ i ∈ cross, ∑ u ∈ boxBoundary A, ∑ x ∈ ball u, if x ∈ S i then w i else 0 :=
-        Finset.sum_le_sum hpoint
-    _ ≤ ∑ i : ι, ∑ u ∈ boxBoundary A, ∑ x ∈ ball u, if x ∈ S i then w i else 0 :=
-        Finset.sum_le_univ_sum_of_nonneg fun i ↦
-          Finset.sum_nonneg fun u _ ↦ Finset.sum_nonneg fun x _ ↦ by
-            split_ifs <;> [exact hw i; exact le_rfl]
-    _ = ∑ u ∈ boxBoundary A, ∑ i : ι, ∑ x ∈ ball u, if x ∈ S i then w i else 0 :=
-        Finset.sum_comm
-    _ = ∑ u ∈ boxBoundary A, ∑ x ∈ ball u, ∑ i : ι, if x ∈ S i then w i else 0 := by
-        refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_comm
-    _ = ∑ u ∈ boxBoundary A, ∑ x ∈ ball u, ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), w i := by
-        refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun x _ ↦ ?_
-        rw [Finset.sum_filter]
-    _ ≤ ∑ u ∈ boxBoundary A, ∑ _x ∈ ball u, J :=
-        Finset.sum_le_sum fun u _ ↦ Finset.sum_le_sum fun x _ ↦ hlocal x
-    _ = ∑ u ∈ boxBoundary A, ((ball u).card : ℝ) * J := by
-        simp [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ ∑ _u ∈ boxBoundary A, ((2 * r_H + 1) ^ D : ℝ) * J := by
-        refine Finset.sum_le_sum fun u _ ↦ ?_
-        have hball : ((ball u).card : ℝ) ≤ ((2 * r_H + 1) ^ D : ℝ) := by
-          exact_mod_cast card_l1Ball_le u r_H
-        exact mul_le_mul_of_nonneg_right hball hJ
-    _ = ((2 * r_H + 1) ^ D : ℝ) * J * (boxBoundary A).card := by
-        simp only [Finset.sum_const, nsmul_eq_mul]
-        ring
+  refine (sum_weight_crossing_le_delannoy A S w J r_H hw hJ hdiam hlocal).trans ?_
+  have h := (Nat.delannoy_mono D (Nat.sub_le r_H 1)).trans
+    (IntegerLattice.delannoy_le_pow D r_H)
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (by exact_mod_cast h) hJ) (by positivity)
 
 /-! ### Exponential decay sum bounds -/
 

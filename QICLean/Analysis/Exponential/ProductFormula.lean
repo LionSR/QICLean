@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import QICLean.Init.EmptyIndex
 public import QICLean.Analysis.Exponential.ExponentialSeries
+import QICLean.Analysis.Norm.Commutator
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
@@ -38,18 +39,16 @@ general `M = exp(‖z‖ ∑_k ‖A_k‖)` (`ProductFormula.expBound_exp_normSum
 * First order: `‖step A order z - exp(z ∑ A_k)‖ ≤ M^(N+3)/2 ‖z‖² ∑_{i<j} ‖[A_i, A_j]‖`, with `N`
   the length of `order`; after `n` steps, with `M` bounding the exponentials at `z/n`,
   `M^(Nn+3)/(2n) ‖z‖² ∑_{i<j} ‖[A_i, A_j]‖`.
-* Second order: `‖symmStep A order z - exp(z ∑ A_k)‖ ≤ M^(2N+3)/2 ‖z‖³ ∑_{i<j} ‖[A_i, A_j]‖
-  ∑_k ‖A_k‖`; after `n` steps `M^(2Nn+3)/(2n²) ‖z‖³ ∑_{i<j} ‖[A_i, A_j]‖ ∑_k ‖A_k‖`.
+* Second order uses `nestedCommSum`. For each term `x` and the sum `y` of the terms following
+  it, put `c = [x, y]`. The contribution to the error after `n` steps is at most
+  `M^(2Nn+3) ‖z‖³ (‖[c,x]‖ + 2 ‖[c,y]‖) / (24n²)`. Bounding these double commutators by
+  products of norms gives the coarser `commSum` times `normSum` estimate with coefficient
+  `1/(6n²)`.
 
-The estimates are sharp in `M` only for `M = 1`. For `M > 1` the exponent of `M` grows with the
-length `N`: with the general choice `M = exp(‖z‖ ∑_k ‖A_k‖ / n)` at the step `z/n`, the factor
-`M^(Nn+3)` is `exp((N + 3/n) ‖z‖ ∑_k ‖A_k‖)`, a factor `N` in the exponent worse than a bound that
-tracks the growth of each generator separately.
-
-The first-order estimate is the pairwise-commutator form of the first-order bound of
-Childs, Su, Tran, Wiebe and Zhu (*Theory of Trotter error with commutator scaling*, Phys. Rev. X
-11 (2021)). The second-order estimate, in first-order commutators times the total norm, is
-weaker than their nested-commutator bound, which is not proved here.
+When `M = 1` these are the commutator estimates of Childs, Su, Tran, Wiebe and Zhu
+(*Theory of Trotter error with commutator scaling*, Phys. Rev. X 11 (2021)).
+For `M > 1` one can avoid raising a common bound to a length-dependent power by shifting
+each generator by a scalar, as in `QICLean.Analysis.Exponential.ProductFormulaGrowth`.
 
 The one-step estimates for two elements, `norm_exp_mul_exp_sub_exp_add_le` and
 `norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le`, are proved by bounding the derivative of
@@ -61,6 +60,7 @@ The one-step estimates for two elements, `norm_exp_mul_exp_sub_exp_add_le` and
 * `ProductFormula.step`, `ProductFormula.lie` — the first-order step and formula.
 * `ProductFormula.symmStep`, `ProductFormula.strang` — the second-order step and formula.
 * `ProductFormula.gen`, `ProductFormula.commSum`, `ProductFormula.normSum`.
+* `ProductFormula.strangDefect`, `ProductFormula.nestedCommSum`.
 * `ProductFormula.ExpBound` — the bound hypothesis on the exponentials of the partial sums.
 
 ## Main results
@@ -68,8 +68,8 @@ The one-step estimates for two elements, `norm_exp_mul_exp_sub_exp_add_le` and
 * `ProductFormula.norm_pow_sub_pow_le` — telescoping.
 * `ProductFormula.exp_smul_div_pow` — `exp(z x / n)^n = exp(z x)`.
 * `ProductFormula.norm_step_sub_exp_le`, `ProductFormula.norm_lie_sub_exp_le` — first order.
-* `ProductFormula.norm_symmStep_sub_exp_le`, `ProductFormula.norm_strang_sub_exp_le` — second
-  order.
+* `ProductFormula.norm_symmStep_sub_exp_le_nested`, `ProductFormula.norm_strang_sub_exp_le_nested`
+  — second order.
 -/
 
 @[expose] public section
@@ -143,79 +143,151 @@ theorem norm_exp_smul_sub_one_le {x : 𝔸} {M : ℝ}
       (hx u ⟨hu.1, hu.2.le.trans hs.2⟩) (norm_nonneg _))) s ⟨hs.1, le_rfl⟩
   simpa using h
 
+/-- The weighted sum of double commutators in a symmetric splitting, with `x`
+on the outside. The two terms have coefficients `1/24` and `1/12` in the error. -/
+noncomputable def strangDefect (x y : 𝔸) : ℝ :=
+  let c := x * y - y * x
+  ‖c * x - x * c‖ + 2 * ‖c * y - y * c‖
+
+omit [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸] in
+theorem strangDefect_nonneg (x y : 𝔸) : 0 ≤ strangDefect x y := by
+  unfold strangDefect
+  positivity
+
+omit [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸] in
+/-- A coarser bound that needs only first commutators. -/
+theorem strangDefect_le (x y : 𝔸) :
+    strangDefect x y ≤ 4 * ‖x * y - y * x‖ * (‖x‖ + ‖y‖) := by
+  let c := x * y - y * x
+  refine (add_le_add (norm_commutator_le c x) (mul_le_mul_of_nonneg_left (norm_commutator_le c y)
+    (by norm_num : (0 : ℝ) ≤ 2))).trans ?_
+  change _ ≤ 4 * ‖c‖ * (‖x‖ + ‖y‖)
+  linarith [mul_nonneg (norm_nonneg c) (norm_nonneg x)]
+
+omit [CompleteSpace 𝔸] in
+theorem strangDefect_smul (z : ℂ) (x y : 𝔸) :
+    strangDefect (z • x) (z • y) = ‖z‖ ^ 3 * strangDefect x y := by
+  simp only [strangDefect, smul_mul_smul_comm, ← smul_sub, mul_assoc, norm_smul, norm_mul]
+  ring
+
+/-- Expand at the left endpoint, using just a bound for the second derivative. -/
+private theorem norm_taylor_left {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f f' f'' : ℝ → E} {s B : ℝ} (hf : ∀ u, HasDerivAt f (f' u) u)
+    (hf' : ∀ u, HasDerivAt f' (f'' u) u) (hs : 0 ≤ s)
+    (hb : ∀ u ∈ Icc 0 s, ‖f'' u‖ ≤ B) :
+    ‖f s - f 0 - s • f' 0‖ ≤ B * (s ^ 2 / 2) := by
+  have hd : ∀ u, HasDerivAt (fun v ↦ f v - f 0 - v • f' 0) (f' u - f' 0) u := fun u ↦
+    (((hf u).sub_const _).sub ((hasDerivAt_id' u).smul_const _)).congr_deriv (by simp)
+  have hbound : ∀ u ∈ Ico 0 s, ‖f' u - f' 0‖ ≤ B * u := by
+    intro u hu
+    simpa using norm_image_sub_le_of_norm_deriv_le_segment' (a := 0) (b := s)
+      (fun v _ ↦ (hf' v).hasDerivWithinAt) (fun v hv ↦ hb v ⟨hv.1, hv.2.le⟩) u ⟨hu.1, hu.2.le⟩
+  have hB : ∀ u : ℝ, HasDerivAt (fun v : ℝ ↦ B * (v ^ 2 / 2)) (B * u) u := fun u ↦
+    (((hasDerivAt_pow 2 u).div_const 2).const_mul B).congr_deriv (by norm_num)
+  exact image_norm_le_of_norm_deriv_right_le_deriv_boundary
+    (fun u _ ↦ (hd u).continuousAt.continuousWithinAt)
+    (fun u _ ↦ (hd u).hasDerivWithinAt) (by simp) hB hbound (right_mem_Icc.2 hs)
+
+/-- Differentiating an operator inserted between two exponentials
+of fixed total duration inserts its commutator with the generator. -/
+theorem hasDerivAt_bridge (x y : 𝔸) (s u : ℝ) :
+    HasDerivAt (fun v : ℝ ↦ exp ((s - v) • y) * x * exp (v • y))
+      (exp ((s - u) • y) * (x * y - y * x) * exp (u • y)) u :=
+  (((hasDerivAt_exp_sub_smul y s u).mul_const x).mul (hasDerivAt_exp_smul_const' y u)).congr_deriv
+    (by noncomm_ring)
+
+/-- A tested version of Duhamel's commutator estimate. The two
+exponential times add up to `s`. This form allows estimates inside
+a trace that would lose a dimension in operator norm. -/
+theorem norm_map_mul_exp_sub_exp_mul_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (T : 𝔸 →L[ℝ] E) (x y : 𝔸) {C s : ℝ} (hs : 0 ≤ s)
+    (h : ∀ u ∈ Icc 0 s,
+      ‖T (exp ((s - u) • y) * (x * y - y * x) * exp (u • y))‖ ≤ C) :
+    ‖T (x * exp (s • y) - exp (s • y) * x)‖ ≤ C * s := by
+  have hd (u : ℝ) := (T.hasFDerivAt.comp_hasDerivAt u (hasDerivAt_bridge x y s u))
+  simpa [Function.comp_def] using norm_image_sub_le_of_norm_deriv_le_segment' (a := 0) (b := s)
+    (fun u _ ↦ (hd u).hasDerivWithinAt) (fun u hu ↦ h u ⟨hu.1, hu.2.le⟩) s ⟨hs, le_rfl⟩
+
+/-- Semigroup bound with a single growth factor for the entire duration,
+allowing either sign of the rate. -/
+theorem norm_mul_exp_sub_exp_mul_le_growth (x y : 𝔸) {s a : ℝ} (hs : 0 ≤ s)
+    (hy : ∀ u ∈ Icc 0 s, ‖exp (u • y)‖ ≤ Real.exp (a * u)) :
+    ‖x * exp (s • y) - exp (s • y) * x‖ ≤ Real.exp (a * s) * ‖x * y - y * x‖ * s := by
+  refine norm_map_mul_exp_sub_exp_mul_le (ContinuousLinearMap.id ℝ 𝔸) x y hs ?_
+  intro u hu
+  have hv := hy (s - u) ⟨sub_nonneg.mpr hu.2, sub_le_self _ hu.1⟩
+  simp only [ContinuousLinearMap.id_apply]
+  calc
+    _ ≤ ‖exp ((s - u) • y)‖ * ‖x * y - y * x‖ * ‖exp (u • y)‖ :=
+      (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+    _ ≤ Real.exp (a * (s - u)) * ‖x * y - y * x‖ * Real.exp (a * u) := by
+      gcongr
+      exact hy _ hu
+    _ = _ := by rw [mul_right_comm, ← Real.exp_add, ← mul_add, sub_add_cancel]
+
+omit [CompleteSpace 𝔸] in
+private theorem norm_bridge_le (x : 𝔸) {y : 𝔸} {M : ℝ}
+    (hy : ∀ u ∈ Icc (0 : ℝ) 1, ‖exp (u • y)‖ ≤ M) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
+    (u : ℝ) (hu : u ∈ Icc 0 s) :
+    ‖exp ((s - u) • y) * x * exp (u • y)‖ ≤ M ^ 2 * ‖x‖ := by
+  have h1 := hy (s - u) ⟨sub_nonneg.mpr hu.2, (sub_le_self _ hu.1).trans hs.2⟩
+  have h2 := hy u ⟨hu.1, hu.2.trans hs.2⟩
+  have hM := (norm_nonneg _).trans h2
+  calc _ ≤ ‖exp ((s - u) • y)‖ * ‖x‖ * ‖exp (u • y)‖ :=
+          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+       _ ≤ M * ‖x‖ * M := by gcongr
+       _ = M ^ 2 * ‖x‖ := by ring
+
 /-- `‖[x, exp(s y)]‖ ≤ M² ‖[x, y]‖ s` while `‖exp(u y)‖ ≤ M` for `0 ≤ u ≤ 1`. -/
 theorem norm_mul_exp_sub_exp_mul_le (x : 𝔸) {y : 𝔸} {M : ℝ}
     (hy : ∀ u ∈ Icc (0 : ℝ) 1, ‖exp (u • y)‖ ≤ M) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     ‖x * exp (s • y) - exp (s • y) * x‖ ≤ M ^ 2 * ‖x * y - y * x‖ * s := by
-  have hG : ∀ u, HasDerivAt (fun u : ℝ ↦ exp ((s - u) • y) * x * exp (u • y))
-      (exp ((s - u) • y) * (x * y - y * x) * exp (u • y)) u := fun u ↦
-    (((hasDerivAt_exp_sub_smul y s u).mul_const x).mul (hasDerivAt_exp_smul_const' y u)).congr_deriv
-      (by noncomm_ring)
-  have hbound : ∀ u ∈ Ico (0 : ℝ) s,
-      ‖exp ((s - u) • y) * (x * y - y * x) * exp (u • y)‖ ≤ M ^ 2 * ‖x * y - y * x‖ := by
-    intro u hu
-    have h1 : ‖exp ((s - u) • y)‖ ≤ M :=
-      hy (s - u) ⟨by linarith [hu.2], by linarith [hu.1, hs.2]⟩
-    have h2 : ‖exp (u • y)‖ ≤ M := hy u ⟨hu.1, hu.2.le.trans hs.2⟩
-    have hM : 0 ≤ M := (norm_nonneg _).trans h2
-    calc ‖exp ((s - u) • y) * (x * y - y * x) * exp (u • y)‖
-        ≤ ‖exp ((s - u) • y)‖ * ‖x * y - y * x‖ * ‖exp (u • y)‖ :=
-          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-      _ ≤ M * ‖x * y - y * x‖ * M := by gcongr
-      _ = M ^ 2 * ‖x * y - y * x‖ := by ring
-  have h := norm_image_sub_le_of_norm_deriv_le_segment' (a := 0) (b := s)
-    (fun u _ ↦ (hG u).hasDerivWithinAt) hbound s ⟨hs.1, le_rfl⟩
-  simpa using h
+  simpa using norm_image_sub_le_of_norm_deriv_le_segment' (a := 0) (b := s)
+    (fun u _ ↦ (hasDerivAt_bridge x y s u).hasDerivWithinAt)
+    (fun u hu ↦ norm_bridge_le _ hy hs u ⟨hu.1, hu.2.le⟩) s ⟨hs.1, le_rfl⟩
+
+/-- Expand `[x, exp(s y)]` at either endpoint. In each case the remainder sees only
+the double commutator `[[x,y],y]`. -/
+theorem norm_exp_commutator_remainders_le (x : 𝔸) {y : 𝔸} {M : ℝ}
+    (hy : ∀ u ∈ Icc (0 : ℝ) 1, ‖exp (u • y)‖ ≤ M) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
+    let c := x * y - y * x
+    let d := x * exp (s • y) - exp (s • y) * x
+    let B := M ^ 2 * ‖c * y - y * c‖ * (s ^ 2 / 2)
+    ‖d - s • (exp (s • y) * c)‖ ≤ B ∧ ‖d - s • (c * exp (s • y))‖ ≤ B := by
+  let c := x * y - y * x
+  let f (a : 𝔸) (u : ℝ) := exp ((s - u) • y) * a * exp (u • y)
+  have hd (a : 𝔸) (u : ℝ) : HasDerivAt (f a) (f (a * y - y * a) u) u :=
+    hasDerivAt_bridge a y s u
+  constructor
+  · simpa [f, c] using norm_taylor_left (hd x) (hd c) hs.1 (norm_bridge_le _ hy hs)
+  · have hr (a : 𝔸) (u : ℝ) :
+        HasDerivAt (fun v ↦ f a (s - v)) (-f (a * y - y * a) (s - u)) u := by
+      simpa only [Function.comp_def, neg_smul, one_smul] using
+        (hd a (s - u)).scomp u ((hasDerivAt_id' u).const_sub s)
+    have h := norm_taylor_left (hr x) (fun u ↦ (hr c u).neg) hs.1
+      (B := M ^ 2 * ‖c * y - y * c‖) (fun u hu ↦ by
+        rw [neg_neg]
+        exact norm_bridge_le _ hy hs _ ⟨sub_nonneg.mpr hu.2, sub_le_self _ hu.1⟩)
+    rw [← norm_neg] at h
+    simpa [f, c, neg_sub, sub_eq_add_neg, add_comm, add_assoc, add_left_comm] using h
 
 /-- The commutator of `x` with `exp(s y)` is `s [x, y]` up to `(M² + M) ‖y‖ ‖[x, y]‖ s²`. -/
 theorem norm_mul_exp_sub_exp_mul_sub_smul_le (x : 𝔸) {y : 𝔸} {M : ℝ}
     (hy : ∀ u ∈ Icc (0 : ℝ) 1, ‖exp (u • y)‖ ≤ M) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     ‖(x * exp (s • y) - exp (s • y) * x) - s • (x * y - y * x)‖ ≤
       (M ^ 2 + M) * ‖y‖ * ‖x * y - y * x‖ * s ^ 2 := by
-  obtain ⟨c, hc⟩ : ∃ c, c = x * y - y * x := ⟨_, rfl⟩
-  rw [← hc]
-  have hH : ∀ u, HasDerivAt (fun u : ℝ ↦ exp ((s - u) • y) * x * exp (u • y) - u • c)
-      (exp ((s - u) • y) * c * exp (u • y) - c) u := by
-    intro u
-    refine ((((hasDerivAt_exp_sub_smul y s u).mul_const x).mul
-      (hasDerivAt_exp_smul_const' y u)).sub ((hasDerivAt_id' u).smul_const c)).congr_deriv ?_
-    subst hc
-    rw [one_smul]
-    noncomm_ring
-  have hM : 0 ≤ M := (norm_nonneg _).trans (hy 0 ⟨le_rfl, zero_le_one⟩)
-  have hbound : ∀ u ∈ Ico (0 : ℝ) s,
-      ‖exp ((s - u) • y) * c * exp (u • y) - c‖ ≤ (M ^ 2 + M) * ‖y‖ * ‖c‖ * s := by
-    intro u hu
-    have hsu : s - u ∈ Icc (0 : ℝ) 1 := ⟨by linarith [hu.2], by linarith [hu.1, hs.2]⟩
-    have hu' : u ∈ Icc (0 : ℝ) 1 := ⟨hu.1, hu.2.le.trans hs.2⟩
-    have e1 := norm_exp_smul_sub_one_le hy hsu
-    have e2 := norm_exp_smul_sub_one_le hy hu'
-    have n2 := hy u hu'
-    have hsplit : exp ((s - u) • y) * c * exp (u • y) - c =
-        (exp ((s - u) • y) - 1) * c * exp (u • y) + c * (exp (u • y) - 1) := by
-      noncomm_ring
-    have hy0 := norm_nonneg y
-    have hc0 := norm_nonneg c
-    have hyc : 0 ≤ ‖y‖ * ‖c‖ := mul_nonneg hy0 hc0
-    rw [hsplit]
-    calc ‖(exp ((s - u) • y) - 1) * c * exp (u • y) + c * (exp (u • y) - 1)‖
-        ≤ ‖exp ((s - u) • y) - 1‖ * ‖c‖ * ‖exp (u • y)‖ + ‖c‖ * ‖exp (u • y) - 1‖ :=
-          (norm_add_le _ _).trans (add_le_add ((norm_mul_le _ _).trans
-            (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))) (norm_mul_le _ _))
-      _ ≤ (M * ‖y‖ * (s - u)) * ‖c‖ * M + ‖c‖ * (M * ‖y‖ * u) :=
-          add_le_add (mul_le_mul (mul_le_mul_of_nonneg_right e1 hc0) n2 (norm_nonneg _)
-            (mul_nonneg (mul_nonneg (mul_nonneg hM hy0) (by linarith [hu.2])) hc0))
-            (mul_le_mul_of_nonneg_left e2 hc0)
-      _ ≤ (M ^ 2 + M) * ‖y‖ * ‖c‖ * s := by
-          linarith [mul_nonneg (mul_nonneg (mul_nonneg hM hM) hyc) hu.1,
-            mul_nonneg (mul_nonneg hM hyc) (sub_nonneg.2 hu.2.le)]
-  have h := norm_image_sub_le_of_norm_deriv_le_segment' (a := 0) (b := s)
-    (fun u _ ↦ (hH u).hasDerivWithinAt) hbound s ⟨hs.1, le_rfl⟩
-  simp only [sub_self, zero_smul, exp_zero, one_mul, sub_zero, mul_one, zero_smul] at h
-  calc ‖(x * exp (s • y) - exp (s • y) * x) - s • c‖
-      = ‖(x * exp (s • y) - s • c) - exp (s • y) * x‖ := by congr 1; abel
-    _ ≤ (M ^ 2 + M) * ‖y‖ * ‖c‖ * s * s := h
-    _ = (M ^ 2 + M) * ‖y‖ * ‖c‖ * s ^ 2 := by ring
+  let c := x * y - y * x
+  have h := (norm_exp_commutator_remainders_le x hy hs).1
+  have hb : ‖s • (exp (s • y) * c) - s • c‖ ≤ s * (M * ‖y‖ * s * ‖c‖) := by
+    rw [← smul_sub, ← sub_one_mul, norm_smul, Real.norm_of_nonneg hs.1]
+    exact mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans
+      (mul_le_mul_of_nonneg_right (norm_exp_smul_sub_one_le hy hs) (norm_nonneg _))) hs.1
+  refine (norm_sub_le_norm_sub_add_norm_sub _ (s • (exp (s • y) * c)) _).trans ?_
+  refine (add_le_add h hb).trans ?_
+  have h' := mul_le_mul_of_nonneg_left (norm_commutator_le c y) (sq_nonneg M)
+  have h'' := mul_le_mul_of_nonneg_right h' (show 0 ≤ s ^ 2 / 2 by positivity)
+  dsimp [c] at *
+  linarith only [h'']
 
 /-- **One first-order step for two elements.**
 `‖exp x exp y - exp(x + y)‖ ≤ M⁴/2 ‖[x, y]‖` while the exponentials of `s x`, `s y` and
@@ -261,7 +333,9 @@ theorem norm_exp_mul_exp_sub_exp_add_le {x y : 𝔸} {M : ℝ}
 private theorem norm_exp_mul_exp_mul_exp_sub_exp_le {h y : 𝔸} {M : ℝ} (hM1 : 1 ≤ M)
     (hh : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • h)‖ ≤ M) (hy : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • y)‖ ≤ M)
     (hhy : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • (h + h + y))‖ ≤ M) :
-    ‖exp h * exp y * exp h - exp (h + h + y)‖ ≤ M ^ 5 * ‖h * y - y * h‖ * (‖h‖ + ‖y‖) := by
+    ‖exp h * exp y * exp h - exp (h + h + y)‖ ≤
+      let c := h * y - y * h
+      M ^ 5 / 6 * (‖c * y - y * c‖ + ‖c * h - h * c‖) := by
   have hM : 0 ≤ M := zero_le_one.trans hM1
   have hF : ∀ s : ℝ, HasDerivAt
       (fun s : ℝ ↦ exp (s • h) * (exp (s • y) * exp (s • h)) * exp ((1 - s) • (h + h + y)))
@@ -275,63 +349,32 @@ private theorem norm_exp_mul_exp_mul_exp_sub_exp_le {h y : 𝔸} {M : ℝ} (hM1 
     simp only [Pi.mul_apply, mul_add, add_mul, mul_sub, sub_mul, mul_neg, mul_assoc]
     rw [← mul_assoc (exp (s • h)) h (exp ((1 - s) • (h + h + y))), key, mul_assoc]
     noncomm_ring
-  obtain ⟨c, hc⟩ : ∃ c, c = h * y - y * h := ⟨_, rfl⟩
-  have hc' : ‖y * h - h * y‖ = ‖c‖ := by rw [hc, norm_sub_rev]
-  have hx0 := norm_nonneg h
-  have hy0 := norm_nonneg y
-  have hc0 := norm_nonneg c
+  let c := h * y - y * h
+  let D := ‖c * y - y * c‖ + ‖c * h - h * c‖
   have hD : ∀ s ∈ Icc (0 : ℝ) 1,
       ‖(h * exp (s • y) - exp (s • y) * h) * exp (s • h) +
-        exp (s • y) * (y * exp (s • h) - exp (s • h) * y)‖ ≤
-        3 * M ^ 3 * ‖c‖ * (‖h‖ + ‖y‖) * s ^ 2 := by
+        exp (s • y) * (y * exp (s • h) - exp (s • h) * y)‖ ≤ M ^ 3 / 2 * D * s ^ 2 := by
     intro s hs
-    have r1 := norm_mul_exp_sub_exp_mul_sub_smul_le h hy hs
-    have r2 := norm_mul_exp_sub_exp_mul_sub_smul_le y hh hs
-    rw [← hc] at r1
-    rw [hc'] at r2
-    have e1 := norm_exp_smul_sub_one_le hh hs
-    have e2 := norm_exp_smul_sub_one_le hy hs
-    have n1 := hh s hs
-    have n2 := hy s hs
+    have r₁ := (norm_exp_commutator_remainders_le h hy hs).1
+    have r₂ := (norm_exp_commutator_remainders_le y hh hs).2
+    rw [show y * h - h * y = -c by simp [c], neg_mul, neg_mul, mul_neg,
+      neg_sub_neg, norm_sub_rev (h * c)] at r₂
+    -- The endpoint terms have opposite signs and cancel before applying the triangle inequality.
     have hsplit : (h * exp (s • y) - exp (s • y) * h) * exp (s • h) +
         exp (s • y) * (y * exp (s • h) - exp (s • h) * y) =
-        ((h * exp (s • y) - exp (s • y) * h) - s • c) * exp (s • h) +
-          exp (s • y) * ((y * exp (s • h) - exp (s • h) * y) - s • (y * h - h * y)) +
-          s • (c * (exp (s • h) - 1)) + s • ((1 - exp (s • y)) * c) := by
-      subst hc
-      simp only [mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, smul_sub, mul_one, one_mul,
-        mul_assoc]
+        (h * exp (s • y) - exp (s • y) * h - s • (exp (s • y) * c)) * exp (s • h) +
+          exp (s • y) * (y * exp (s • h) - exp (s • h) * y - s • (-(c * exp (s • h)))) := by
+      simp only [mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, mul_neg, smul_neg, mul_assoc]
       abel
-    have hs0 := hs.1
-    have hT1 : ‖((h * exp (s • y) - exp (s • y) * h) - s • c) * exp (s • h)‖ ≤
-        (M ^ 2 + M) * ‖y‖ * ‖c‖ * s ^ 2 * M :=
-      (norm_mul_le _ _).trans (mul_le_mul r1 n1 (norm_nonneg _) (by positivity))
-    have hT2 : ‖exp (s • y) * ((y * exp (s • h) - exp (s • h) * y) - s • (y * h - h * y))‖ ≤
-        M * ((M ^ 2 + M) * ‖h‖ * ‖c‖ * s ^ 2) :=
-      (norm_mul_le _ _).trans (mul_le_mul n2 r2 (norm_nonneg _) hM)
-    have hT3 : ‖s • (c * (exp (s • h) - 1))‖ ≤ s * (‖c‖ * (M * ‖h‖ * s)) := by
-      rw [norm_smul, Real.norm_of_nonneg hs0]
-      exact mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans
-        (mul_le_mul_of_nonneg_left e1 hc0)) hs0
-    have hT4 : ‖s • ((1 - exp (s • y)) * c)‖ ≤ s * (M * ‖y‖ * s * ‖c‖) := by
-      rw [norm_smul, Real.norm_of_nonneg hs0]
-      refine mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans
-        (mul_le_mul_of_nonneg_right ?_ hc0)) hs0
-      rw [norm_sub_rev]
-      exact e2
     rw [hsplit]
-    have hM2 : M ≤ M ^ 3 := by nlinarith only [hM1, hT2]
-    have hM3 : M ^ 2 ≤ M ^ 3 := by nlinarith only [hM1]
-    have hP : 0 ≤ ‖c‖ * (‖h‖ + ‖y‖) * s ^ 2 := by positivity
-    calc _ ≤ (M ^ 2 + M) * ‖y‖ * ‖c‖ * s ^ 2 * M + M * ((M ^ 2 + M) * ‖h‖ * ‖c‖ * s ^ 2) +
-          s * (‖c‖ * (M * ‖h‖ * s)) + s * (M * ‖y‖ * s * ‖c‖) :=
-          (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add
-            ((norm_add_le _ _).trans (add_le_add hT1 hT2)) hT3)) hT4)
-      _ = (M ^ 3 + M ^ 2 + M) * (‖c‖ * (‖h‖ + ‖y‖) * s ^ 2) := by ring
-      _ ≤ (3 * M ^ 3) * (‖c‖ * (‖h‖ + ‖y‖) * s ^ 2) :=
-          mul_le_mul_of_nonneg_right (by linarith) hP
-      _ = 3 * M ^ 3 * ‖c‖ * (‖h‖ + ‖y‖) * s ^ 2 := by ring
-  obtain ⟨K, hK⟩ : ∃ K, K = M ^ 5 * ‖c‖ * (‖h‖ + ‖y‖) := ⟨_, rfl⟩
+    refine (norm_add_le _ _).trans ?_
+    refine (add_le_add ((norm_mul_le _ _).trans (mul_le_mul r₁ (hh s hs) (norm_nonneg _)
+      (by positivity))) ((norm_mul_le _ _).trans
+        (mul_le_mul (hy s hs) r₂ (norm_nonneg _) hM))).trans_eq ?_
+    dsimp [D, c]
+    ring
+  let K := M ^ 5 / 6 * D
+  have hD0 : 0 ≤ D := by unfold D; positivity
   have hbound : ∀ s ∈ Ico (0 : ℝ) 1,
       ‖exp (s • h) * ((h * exp (s • y) - exp (s • y) * h) * exp (s • h) +
         exp (s • y) * (y * exp (s • h) - exp (s • h) * y)) * exp ((1 - s) • (h + h + y))‖ ≤
@@ -342,10 +385,10 @@ private theorem norm_exp_mul_exp_mul_exp_sub_exp_le {h y : 𝔸} {M : ℝ} (hM1 
     calc _ ≤ ‖exp (s • h)‖ * ‖(h * exp (s • y) - exp (s • y) * h) * exp (s • h) +
           exp (s • y) * (y * exp (s • h) - exp (s • h) * y)‖ * ‖exp ((1 - s) • (h + h + y))‖ :=
           (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-      _ ≤ M * (3 * M ^ 3 * ‖c‖ * (‖h‖ + ‖y‖) * s ^ 2) * M :=
+      _ ≤ M * (M ^ 3 / 2 * D * s ^ 2) * M :=
           mul_le_mul (mul_le_mul (hh s hs') (hD s hs') (norm_nonneg _) hM) h3 (norm_nonneg _)
             (by positivity)
-      _ = 3 * K * s ^ 2 := by rw [hK]; ring
+      _ = 3 * K * s ^ 2 := by unfold K; ring
   have hB : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ K * s ^ 3) (3 * K * s ^ 2) s := fun s ↦
     ((hasDerivAt_pow 3 s).const_mul K).congr_deriv (by norm_num; ring)
   have hmain := image_norm_le_of_norm_deriv_right_le_deriv_boundary
@@ -355,8 +398,26 @@ private theorem norm_exp_mul_exp_mul_exp_sub_exp_le {h y : 𝔸} {M : ℝ} (hM1 
     (fun s _ ↦ ((hF s).sub_const _).hasDerivWithinAt) (by simp) hB hbound
     (right_mem_Icc.2 zero_le_one)
   simp only [one_smul, sub_self, zero_smul, exp_zero, mul_one, one_pow] at hmain
-  rw [hK, hc] at hmain
-  simpa only [mul_assoc] using hmain
+  simpa only [K, D, c, mul_assoc] using hmain
+
+/-- **One symmetric step with double commutators.** The two coefficients are
+`M⁵/24` for `[[x,y],x]` and `M⁵/12` for `[[x,y],y]`. -/
+theorem norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le_nested {x y : 𝔸} {M : ℝ} (hM1 : 1 ≤ M)
+    (hx : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • x)‖ ≤ M) (hy : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • y)‖ ≤ M)
+    (hxy : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • (x + y))‖ ≤ M) :
+    ‖exp ((1 / 2 : ℝ) • x) * exp y * exp ((1 / 2 : ℝ) • x) - exp (x + y)‖ ≤
+      M ^ 5 / 24 * strangDefect x y := by
+  have hhh : (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • x = x := by rw [← add_smul]; norm_num
+  have hh : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • (1 / 2 : ℝ) • x)‖ ≤ M := fun s hs ↦ by
+    rw [smul_smul]
+    exact hx _ ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  have h := norm_exp_mul_exp_mul_exp_sub_exp_le hM1 hh hy (by rwa [hhh])
+  rw [hhh] at h
+  have h2 : ‖(1 / 2 : ℝ)‖ = 1 / 2 := by norm_num
+  refine h.trans_eq ?_
+  simp only [smul_mul_assoc, mul_smul_comm, ← smul_sub, norm_smul,
+    h2, strangDefect]
+  ring
 
 /-- **One symmetric step for two elements.**
 `‖exp(x/2) exp y exp(x/2) - exp(x + y)‖ ≤ M⁵/2 ‖[x, y]‖ (‖x‖ + ‖y‖)` for `M ≥ 1`, while the
@@ -366,22 +427,10 @@ theorem norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le {x y : 𝔸} {M : ℝ}
     (hxy : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • (x + y))‖ ≤ M) :
     ‖exp ((1 / 2 : ℝ) • x) * exp y * exp ((1 / 2 : ℝ) • x) - exp (x + y)‖ ≤
       M ^ 5 / 2 * ‖x * y - y * x‖ * (‖x‖ + ‖y‖) := by
-  have hhh : (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • x = x := by rw [← add_smul]; norm_num
-  have hh : ∀ s ∈ Icc (0 : ℝ) 1, ‖exp (s • (1 / 2 : ℝ) • x)‖ ≤ M := fun s hs ↦ by
-    rw [smul_smul]
-    exact hx _ ⟨by linarith [hs.1], by linarith [hs.2]⟩
-  have h := norm_exp_mul_exp_mul_exp_sub_exp_le hM1 hh hy (by rwa [hhh])
-  rw [hhh] at h
-  have hc : (1 / 2 : ℝ) • x * y - y * (1 / 2 : ℝ) • x = (1 / 2 : ℝ) • (x * y - y * x) := by
-    rw [smul_mul_assoc, mul_smul_comm, smul_sub]
-  have h2 : ‖(1 / 2 : ℝ)‖ = 1 / 2 := by norm_num
-  rw [hc, norm_smul, norm_smul, h2] at h
-  refine h.trans ?_
-  have hX := norm_nonneg x
-  have hY := norm_nonneg y
-  have hC := norm_nonneg (x * y - y * x)
-  have hM5 : 0 ≤ M ^ 5 := by positivity
-  linarith [mul_nonneg (mul_nonneg hM5 hC) hX]
+  refine (norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le_nested hM1 hx hy hxy).trans ?_
+  have hM := zero_le_one.trans hM1
+  have h := mul_le_mul_of_nonneg_left (strangDefect_le x y) (show 0 ≤ M ^ 5 by positivity)
+  linarith [mul_nonneg (show 0 ≤ M ^ 5 by positivity) (strangDefect_nonneg x y)]
 
 end TwoElements
 
@@ -404,7 +453,22 @@ noncomputable def commSum (A : κ → 𝔸) : List κ → ℝ
 noncomputable def normSum (A : κ → 𝔸) (order : List κ) : ℝ :=
   (order.map fun k ↦ ‖A k‖).sum
 
+/-- Sum of the Strang defects of each term against the sum of the terms after it.
+Taking the norm *after* this inner sum preserves cancellations. -/
+noncomputable def nestedCommSum (A : κ → 𝔸) : List κ → ℝ
+  | [] => 0
+  | a :: l => strangDefect (A a) (gen A l) + nestedCommSum A l
+
 variable (A : κ → 𝔸)
+
+@[simp] theorem nestedCommSum_nil : nestedCommSum A [] = 0 := rfl
+
+theorem nestedCommSum_cons (a : κ) (l : List κ) :
+    nestedCommSum A (a :: l) = strangDefect (A a) (gen A l) + nestedCommSum A l := rfl
+
+theorem nestedCommSum_nonneg : ∀ l : List κ, 0 ≤ nestedCommSum A l
+  | [] => le_rfl
+  | _ :: l => add_nonneg (strangDefect_nonneg _ _) (nestedCommSum_nonneg l)
 
 @[simp] theorem gen_nil : gen A [] = 0 := rfl
 
@@ -461,6 +525,23 @@ theorem normSum_le_of_sublist {l l' : List κ} (h : l.Sublist l') :
     obtain ⟨k, -, rfl⟩ := List.mem_map.mp hx
     exact norm_nonneg _
 
+/-- Comparison with the pairwise commutator estimate, valid with repeated indices. -/
+theorem nestedCommSum_le_commSum_mul_normSum (l : List κ) :
+    nestedCommSum A l ≤ 4 * commSum A l * normSum A l := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    have hN := normSum_nonneg A l
+    have hS := commSum_nonneg A l
+    have hc := norm_gen_comm_le A a l
+    rw [norm_sub_rev] at hc
+    rw [nestedCommSum_cons, commSum_cons, normSum_cons, mul_add 4, add_mul]
+    refine add_le_add ((strangDefect_le _ _).trans ?_) (ih.trans ?_)
+    · have h0 := (norm_nonneg _).trans hc
+      gcongr
+      exact norm_gen_le A l
+    · exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (norm_nonneg _)) (by positivity)
+
 variable [NormedAlgebra ℂ 𝔸]
 
 /-- One first-order step `∏_{k ∈ order} exp(z A_k)`; the head of `order` is applied first. -/
@@ -498,6 +579,13 @@ theorem gen_smul (c : ℂ) (l : List κ) : gen (fun k ↦ c • A k) l = c • g
   induction l with
   | nil => simp
   | cons a l ih => rw [gen_cons, gen_cons, ih, smul_add]
+
+theorem nestedCommSum_smul (c : ℂ) (l : List κ) :
+    nestedCommSum (fun k ↦ c • A k) l = ‖c‖ ^ 3 * nestedCommSum A l := by
+  induction l with
+  | nil => simp
+  | cons a l ih => rw [nestedCommSum_cons, nestedCommSum_cons, gen_smul,
+      strangDefect_smul, ih, mul_add]
 
 theorem normSum_smul (c : ℂ) (l : List κ) :
     normSum (fun k ↦ c • A k) l = ‖c‖ * normSum A l := by
@@ -676,12 +764,12 @@ private theorem norm_symmStep_le {order : List κ} {z : ℂ} {M : ℝ} (hM : Exp
             (norm_nonneg _) (by positivity))
       _ = M ^ (2 * (l.length + 1)) := by ring
 
-/-- **One symmetric step.** `‖symmStep A order z - exp(z ∑ A_k)‖ ≤ M^(2N+3)/2 ‖z‖³
-∑_{i<j} ‖[A_i, A_j]‖ ∑_k ‖A_k‖`. -/
-theorem norm_symmStep_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : ExpBound A order z M)
+/-- **One symmetric step with nested commutators.** The sum is sensitive to the
+order of the factors. -/
+theorem norm_symmStep_sub_exp_le_nested {order : List κ} {z : ℂ} {M : ℝ} (hM : ExpBound A order z M)
     (hM1 : 1 ≤ M) :
     ‖symmStep A order z - exp (z • gen A order)‖ ≤
-      M ^ (2 * order.length + 3) / 2 * ‖z‖ ^ 3 * commSum A order * normSum A order := by
+      M ^ (2 * order.length + 3) / 24 * ‖z‖ ^ 3 * nestedCommSum A order := by
   induction order with
   | nil => simp [symmStep]
   | cons a l ih =>
@@ -695,20 +783,11 @@ theorem norm_symmStep_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : Exp
       intro s hs
       have := hM (a :: l) (List.Sublist.refl _) s hs
       rwa [gen_cons, smul_add] at this
-    have htwo := norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le hM1 hx hy hxy
+    have htwo := norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le_nested hM1 hx hy hxy
     have hhalf : (1 / 2 : ℝ) • x = (z / 2) • A a := by
       simp only [x, smul_smul, ← Complex.coe_smul]
       congr 1; push_cast; ring
-    rw [hhalf] at htwo
-    have hcomm : ‖x * y - y * x‖ ≤ ‖z‖ ^ 2 *
-        (l.map fun b ↦ ‖A a * A b - A b * A a‖).sum := by
-      have : x * y - y * x = (z * z) • -(gen A l * A a - A a * gen A l) := by
-        simp only [x, y, smul_mul_smul_comm, neg_sub, smul_sub]
-      rw [this, norm_smul, norm_neg, norm_mul, ← sq]
-      exact mul_le_mul_of_nonneg_left (norm_gen_comm_le A a l) (by positivity)
-    have hnorm : ‖x‖ + ‖y‖ ≤ ‖z‖ * normSum A (a :: l) := by
-      rw [normSum_cons, mul_add, norm_smul, norm_smul]
-      exact add_le_add le_rfl (mul_le_mul_of_nonneg_left (norm_gen_le A l) (norm_nonneg _))
+    rw [hhalf, strangDefect_smul] at htwo
     have he : ‖exp ((z / 2) • A a)‖ ≤ M := by
       have := hx (1 / 2) ⟨by norm_num, by norm_num⟩
       rwa [hhalf] at this
@@ -718,12 +797,7 @@ theorem norm_symmStep_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : Exp
       rw [symmStep_cons, gen_cons, smul_add]
       noncomm_ring
     rw [hsplit]
-    have hS := commSum_nonneg A l
-    have hN := normSum_nonneg A (a :: l)
-    have hNl : normSum A l ≤ normSum A (a :: l) := by
-      rw [normSum_cons]; linarith [norm_nonneg (A a)]
-    have hT : 0 ≤ (l.map fun b ↦ ‖A a * A b - A b * A a‖).sum :=
-      List.sum_nonneg fun _ h ↦ by obtain ⟨k, -, rfl⟩ := List.mem_map.mp h; exact norm_nonneg _
+    have hd := strangDefect_nonneg (A a) (gen A l)
     have hpow5 : M ^ 5 ≤ M ^ (2 * (l.length + 1) + 3) := pow_le_pow_right₀ hM1 (by omega)
     calc ‖exp ((z / 2) • A a) * (symmStep A l z - exp y) * exp ((z / 2) • A a) +
           (exp ((z / 2) • A a) * exp y * exp ((z / 2) • A a) - exp (x + y))‖
@@ -732,36 +806,35 @@ theorem norm_symmStep_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : Exp
           refine (norm_add_le _ _).trans (add_le_add ?_ le_rfl)
           exact (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans
             (mul_le_mul_of_nonneg_right he (norm_nonneg _))) he (norm_nonneg _) (by positivity))
-      _ ≤ M * (M ^ (2 * l.length + 3) / 2 * ‖z‖ ^ 3 * commSum A l * normSum A l) * M +
-          M ^ 5 / 2 * (‖z‖ ^ 2 * (l.map fun b ↦ ‖A a * A b - A b * A a‖).sum) *
-            (‖z‖ * normSum A (a :: l)) := by
+      _ ≤ M * (M ^ (2 * l.length + 3) / 24 * ‖z‖ ^ 3 * nestedCommSum A l) * M +
+          M ^ 5 / 24 * (‖z‖ ^ 3 * strangDefect (A a) (gen A l)) :=
+          add_le_add (by gcongr; exact ih hl) htwo
+      _ ≤ M * (M ^ (2 * l.length + 3) / 24 * ‖z‖ ^ 3 * nestedCommSum A l) * M +
+          M ^ (2 * (l.length + 1) + 3) / 24 * (‖z‖ ^ 3 * strangDefect (A a) (gen A l)) := by
           gcongr
-          · exact ih hl
-          · exact htwo.trans (by gcongr)
-      _ ≤ M ^ (2 * (a :: l).length + 3) / 2 * ‖z‖ ^ 3 * commSum A (a :: l) *
-            normSum A (a :: l) := by
-          rw [commSum_cons, List.length_cons]
-          have e1 : M * M ^ (2 * l.length + 3) * M = M ^ (2 * (l.length + 1) + 3) := by ring
-          calc M * (M ^ (2 * l.length + 3) / 2 * ‖z‖ ^ 3 * commSum A l * normSum A l) * M +
-                M ^ 5 / 2 * (‖z‖ ^ 2 * (l.map fun b ↦ ‖A a * A b - A b * A a‖).sum) *
-                  (‖z‖ * normSum A (a :: l))
-              = M ^ (2 * (l.length + 1) + 3) / 2 * ‖z‖ ^ 3 * commSum A l * normSum A l +
-                M ^ 5 / 2 * ‖z‖ ^ 3 * (l.map fun b ↦ ‖A a * A b - A b * A a‖).sum *
-                  normSum A (a :: l) := by rw [← e1]; ring
-            _ ≤ M ^ (2 * (l.length + 1) + 3) / 2 * ‖z‖ ^ 3 * commSum A l * normSum A (a :: l) +
-                M ^ (2 * (l.length + 1) + 3) / 2 * ‖z‖ ^ 3 *
-                  (l.map fun b ↦ ‖A a * A b - A b * A a‖).sum * normSum A (a :: l) := by
-                gcongr
-            _ = _ := by ring
+      _ = _ := by rw [nestedCommSum_cons, List.length_cons]; ring
 
-/-- **Second-order product formula.** After `n ≥ 1` steps,
-`‖strang A order z n - exp(z ∑ A_k)‖ ≤ M^(2Nn+3)/(2n²) ‖z‖³ ∑_{i<j} ‖[A_i, A_j]‖ ∑_k ‖A_k‖`,
-where `M` bounds the exponentials at the step `z/n`. -/
-theorem norm_strang_sub_exp_le {order : List κ} {z : ℂ} {n : ℕ} (hn : 0 < n) {M : ℝ}
+/-- **One symmetric step.** `‖symmStep A order z - exp(z ∑ A_k)‖ ≤ M^(2N+3)/2 ‖z‖³
+∑_{i<j} ‖[A_i, A_j]‖ ∑_k ‖A_k‖`. -/
+theorem norm_symmStep_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : ExpBound A order z M)
+    (hM1 : 1 ≤ M) :
+    ‖symmStep A order z - exp (z • gen A order)‖ ≤
+      M ^ (2 * order.length + 3) / 2 * ‖z‖ ^ 3 * commSum A order * normSum A order := by
+  refine (norm_symmStep_sub_exp_le_nested A hM hM1).trans ?_
+  have hM0 := zero_le_one.trans hM1
+  have h := (nestedCommSum_le_commSum_mul_normSum A order).trans
+    (show 4 * commSum A order * normSum A order ≤ 12 * commSum A order * normSum A order by
+      have := commSum_nonneg A order
+      have := normSum_nonneg A order
+      gcongr; norm_num)
+  exact (mul_le_mul_of_nonneg_left h (by positivity)).trans_eq (by ring)
+
+/-- **Strang error with nested commutators.** At `M = 1`, the two coefficients after `n`
+steps are `‖z‖³/(24 n²)` and `‖z‖³/(12 n²)`, for any ordering including repetitions. -/
+theorem norm_strang_sub_exp_le_nested {order : List κ} {z : ℂ} {n : ℕ} (hn : 0 < n) {M : ℝ}
     (hM : ExpBound A order (z / n) M) (hM1 : 1 ≤ M) :
     ‖strang A order z n - exp (z • gen A order)‖ ≤
-      M ^ (2 * order.length * n + 3) / (2 * n ^ 2) * ‖z‖ ^ 3 * commSum A order *
-        normSum A order := by
+      M ^ (2 * order.length * n + 3) / (24 * n ^ 2) * ‖z‖ ^ 3 * nestedCommSum A order := by
   by_cases h0 : order = []
   · subst h0
     simp [strang, symmStep]
@@ -774,7 +847,7 @@ theorem norm_strang_sub_exp_le {order : List κ} {z : ℂ} {n : ℕ} (hn : 0 < n
       simpa using hM order (List.Sublist.refl _) 1 ⟨zero_le_one, le_rfl⟩
     exact h1.trans (le_self_pow₀ hM1 (by simpa using h0))
   have hpow := norm_pow_sub_pow_le hstep hE n
-  have hone := norm_symmStep_sub_exp_le A hM hM1
+  have hone := norm_symmStep_sub_exp_le_nested A hM hM1
   have hz : ‖z / n‖ = ‖z‖ / n := by rw [norm_div, Complex.norm_natCast]
   rw [hz] at hone
   have hnR : (0 : ℝ) < n := Nat.cast_pos.mpr hn
@@ -782,10 +855,8 @@ theorem norm_strang_sub_exp_le {order : List κ} {z : ℂ} {n : ℕ} (hn : 0 < n
       ≤ n * (M ^ (2 * order.length)) ^ (n - 1) *
           ‖symmStep A order (z / n) - exp ((z / n) • gen A order)‖ := hpow
     _ ≤ n * (M ^ (2 * order.length)) ^ (n - 1) *
-        (M ^ (2 * order.length + 3) / 2 * (‖z‖ / n) ^ 3 * commSum A order *
-          normSum A order) := by gcongr
-    _ = M ^ (2 * order.length * n + 3) / (2 * n ^ 2) * ‖z‖ ^ 3 * commSum A order *
-          normSum A order := by
+        (M ^ (2 * order.length + 3) / 24 * (‖z‖ / n) ^ 3 * nestedCommSum A order) := by gcongr
+    _ = M ^ (2 * order.length * n + 3) / (24 * n ^ 2) * ‖z‖ ^ 3 * nestedCommSum A order := by
         rw [← pow_mul]
         obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, (Nat.succ_pred_eq_of_pos hn).symm⟩
         simp only [Nat.add_sub_cancel]
@@ -794,6 +865,33 @@ theorem norm_strang_sub_exp_le {order : List κ} {z : ℂ} {n : ℕ} (hn : 0 < n
         rw [show M ^ (2 * order.length * (k + 1) + 3) = M ^ (2 * order.length * k) *
           M ^ (2 * order.length + 3) by rw [← pow_add, this]]
         field_simp
+
+/-- **Strang error in pairwise commutators.** A factor of three improvement over
+the coarser estimate `norm_strang_sub_exp_le`. -/
+theorem norm_strang_sub_exp_le_commSum {order : List κ} {z : ℂ} {n : ℕ} (hn : 0 < n) {M : ℝ}
+    (hM : ExpBound A order (z / n) M) (hM1 : 1 ≤ M) :
+    ‖strang A order z n - exp (z • gen A order)‖ ≤
+      M ^ (2 * order.length * n + 3) / (6 * n ^ 2) * ‖z‖ ^ 3 * commSum A order *
+        normSum A order := by
+  have hM0 := zero_le_one.trans hM1
+  refine (norm_strang_sub_exp_le_nested A hn hM hM1).trans ?_
+  exact (mul_le_mul_of_nonneg_left (nestedCommSum_le_commSum_mul_normSum A order)
+    (by positivity)).trans_eq (by ring)
+
+/-- **Second-order product formula.** After `n ≥ 1` steps,
+`‖strang A order z n - exp(z ∑ A_k)‖ ≤ M^(2Nn+3)/(2n²) ‖z‖³ ∑_{i<j} ‖[A_i, A_j]‖ ∑_k ‖A_k‖`,
+where `M` bounds the exponentials at the step `z/n`. -/
+theorem norm_strang_sub_exp_le {order : List κ} {z : ℂ} {n : ℕ} (hn : 0 < n) {M : ℝ}
+    (hM : ExpBound A order (z / n) M) (hM1 : 1 ≤ M) :
+    ‖strang A order z n - exp (z • gen A order)‖ ≤
+      M ^ (2 * order.length * n + 3) / (2 * n ^ 2) * ‖z‖ ^ 3 * commSum A order *
+        normSum A order := by
+  have hM0 := zero_le_one.trans hM1
+  have hC := commSum_nonneg A order
+  have hN := normSum_nonneg A order
+  refine (norm_strang_sub_exp_le_commSum A hn hM hM1).trans ?_
+  gcongr
+  norm_num
 
 end Family
 

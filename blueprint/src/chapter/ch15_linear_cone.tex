@@ -1,0 +1,256 @@
+\section{Linear propagation radius for stretched exponentials}
+\label{sec:decaying_linear}
+
+For the pair kernel $e^{-c r^\alpha}$ with $0<\alpha<1$, a factor
+$e^{O(|t|)}$ in a propagation estimate leads to radii of order
+$|t|^{1/\alpha}$. A midpoint argument gives a radius linear in the
+integrated interaction strength and preserves every rate $a<c$.
+We give the argument for $0<\alpha\le1$, including pure exponential
+decay. The constants can depend on $a,c,\alpha$ and the growth bound.
+
+\begin{definition}[Driven interaction]
+    \label{def:decaying_drive}
+    \lean{ManyBody.Interaction.multiWeight, ManyBody.Interaction.rescale,
+        ManyBody.DrivenInteraction, ManyBody.DrivenInteraction.length,
+        ManyBody.DrivenInteraction.evolve}
+    \leanok
+    \uses{def:decay_bound, thm:decaying_unitary_evolution}
+    On $[0,1]$ take continuous Hermitian terms on fixed supports,
+    $H(t)=\sum_i H_i(t)$, and $U'=iHU$, $U(0)=1$.
+    Count the norm of each term supported on more than one site
+    and assign all other terms weight zero. Require a continuous
+    nonnegative speed $b$ bounding these pair sums by $b(t)F(d)$.
+    Write $L=\int_0^1 b(t)\,dt$ and $\Psi(A)=U(1)^*AU(1)$.
+    Rescaling by $s$ multiplies the terms by $s$.
+\end{definition}
+
+\begin{lemma}[Changing the interval]
+    \label{lem:decaying_drive}
+    \lean{Real.mapsTo_affine_unit, Real.integral_speed_affine, Real.exists_speed_midpoint,
+        ManyBody.Interaction.multiWeight_nonneg, ManyBody.Interaction.multiWeight_le,
+        ManyBody.Interaction.hasDecayBound_multiWeight, ManyBody.Interaction.hamiltonian_rescale,
+        ManyBody.Interaction.isHermitian_rescale, ManyBody.Interaction.multiWeight_rescale,
+        ManyBody.Interaction.hasDecayBound_rescale, ManyBody.DrivenInteraction.length_nonneg,
+        ManyBody.DrivenInteraction.continuous_multiWeight, ManyBody.DrivenInteraction.unitary,
+        ManyBody.DrivenInteraction.norm_evolve, ManyBody.DrivenInteraction.segment,
+        ManyBody.DrivenInteraction.path_segment_one, ManyBody.DrivenInteraction.length_segment,
+        ManyBody.DrivenInteraction.norm_commutator_segment,
+        ManyBody.DrivenInteraction.exists_half_length, ManyBody.DrivenInteraction.exists_static,
+        ManyBody.DrivenInteraction.reverse, ManyBody.DrivenInteraction.length_reverse,
+        ManyBody.DrivenInteraction.norm_commutator_reverse}
+    \leanok
+    \uses{def:decaying_drive}
+    The map $\Psi$ is isometric. A segment from $u$ to $v$ has
+    length $|\int_u^v b(t)\,dt|$. Reversing a drive exchanges
+    the two arguments in its commutator norm. There exist two drives
+    with maps $\Psi_1,\Psi_2$ of length $L/2$ such that
+    \[
+        \lVert[\Psi(A),B]\rVert=\lVert[\Psi_1(A),\Psi_2(B)]\rVert .
+    \]
+    A static Hamiltonian with pair constant $b$ at signed time
+    $t$ is realized at length $|t|b$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_unitary_evolution}
+    Under $t=u+r(v-u)$ use the path $U(t)U(u)^*$.
+    The terms scale by $v-u$, the weights by $|v-u|$.
+    Choose $u$ by continuity of the primitive of $b$ and take the
+    segments to $1$ and to $0$. Conjugate the commutator by $U(u)$.
+    For the static case rescale the terms by $-t$.
+\end{proof}
+
+\begin{definition}[Site estimates]
+    \label{def:decaying_site_estimates}
+    \lean{ManyBody.HasSiteCommutators, ManyBody.HasSiteBound}
+    \leanok
+    A site bound $f$ for $A$ means
+    $\lVert[A,U_z]\rVert\le f(z)$ for all on-site unitaries.
+    A radial bound $W$ for $\Psi$ means
+    $\lVert[\Psi(A_x),B_y]\rVert\le 2W(d(x,y))$ for all single-site
+    contractions.
+\end{definition}
+
+\begin{lemma}[Ordered summation]
+    \label{lem:decaying_site_estimates}
+    \lean{ManyBody.HasSiteCommutators.nonneg, ManyBody.HasSiteCommutators.norm_sub_compl_le,
+        ManyBody.HasSiteCommutators.norm_sub_erase_le,
+        ManyBody.HasSiteCommutators.norm_commutator_le, ManyBody.HasSiteBound.site,
+        ManyBody.DrivenInteraction.norm_commutator_le_sum_sites,
+        ManyBody.DrivenInteraction.norm_sub_regionExpectation_le_sum_sites,
+        ManyBody.DrivenInteraction.norm_commutator_le_sum_pairs}
+    \leanok
+    \uses{def:decaying_site_estimates, def:decaying_drive}
+    For site bounds $f,g$ on $A,B$ and any map $p$ to a linearly
+    ordered set,
+    \[
+       \lVert[A,B]\rVert\le 2\sum_z f(z)\sum_{p(w)\le p(z)}g(w).
+    \]
+    A pair estimate $2W(x,y)$ on single-site contractions on $S,D$
+    gives $\lVert[\Psi(A_S),B_D]\rVert\le 4\lVert A_S\rVert
+    \lVert B_D\rVert\sum_{x\in S,y\in D}W(x,y)$.
+    The error of projecting $\Psi(A_S)$ onto $D^c$ is bounded by
+    $2\lVert A_S\rVert$ times the same sum.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation_localization, lem:decaying_drive}
+    Starting from the full set $P$, remove a maximal site $z$.
+    The increment $E_PA-E_{P\setminus\{z\}}A=E_P(A-E_{\{z\}^c}A)$
+    has norm at most $f(z)$. It commutes with $E_{P^c}B$, and
+    $\lVert B-E_{P^c}B\rVert\le\sum_{w\in P}g(w)$.
+    Sum these estimates. For the regional bounds apply the on-site
+    averaging inequality to the reverse drive and then to the forward
+    drive.
+\end{proof}
+
+\begin{definition}[Profiles for doubling]
+    \label{def:decaying_cone_profiles}
+    \lean{Real.LinearCone.profile, Real.LinearCone.radius, Real.LinearCone.excess,
+        Real.LinearCone.rate, Real.LinearCone.weight, Real.LinearCone.drop, Real.LinearCone.gain,
+        ManyBody.coneWeight, ManyBody.coneProfile}
+    \leanok
+    Write $P(a,R,r)=\exp(-a(r-R)_+^\alpha)$ and set
+    \[
+       R_s=2s-\sqrt{s},\qquad a_s=a+s^{-\alpha/4},
+       \qquad W_s(r)=P(a_s,R_s,r).
+    \]
+    Extend both profiles by zero at infinite distance. Put
+    $\delta=(1-2^{-\alpha/4})/2$ and $\eta=\delta(2-\sqrt{2})^\alpha$.
+    The excess is $(u-R_s)_+^\alpha+(w-R_s)_+^\alpha$.
+\end{definition}
+
+\begin{lemma}[Payment for both distance sums]
+    \label{lem:decaying_cone_profiles}
+    \lean{Real.LinearCone.profile_pos, Real.LinearCone.profile_le_one,
+        Real.LinearCone.profile_of_le, Real.LinearCone.profile_mono, Real.LinearCone.radius_le,
+        Real.LinearCone.le_radius, Real.LinearCone.radius_double, Real.LinearCone.margin_pos,
+        Real.LinearCone.excess_ge_target, Real.LinearCone.excess_ge_margin,
+        Real.LinearCone.drop_pos, Real.LinearCone.le_rate, Real.LinearCone.tendsto_rate,
+        Real.LinearCone.rate_eq, Real.LinearCone.gain_pos, Real.LinearCone.weight_mul_le,
+        ManyBody.coneWeight_nonneg, ManyBody.coneWeight_top, ManyBody.coneWeight_natCast,
+        ManyBody.coneProfile_natCast, ManyBody.coneProfile_top, ManyBody.coneProfile_nonneg,
+        ManyBody.coneWeight_le_coneProfile, Real.LinearCone.eventually_profile_le_power,
+        Real.LinearCone.eventually_gain_le, Real.LinearCone.eventually_weight_mul_le}
+    \leanok
+    \uses{def:decaying_cone_profiles}
+    Let $m\ge0$, $J(r)=(1+r)^{-m}$, $J(\infty)=0$ and $a>0$.
+    For every $M>0$ and all sufficiently large $s$,
+    \[
+    R_{2s}\le r\le u+w\quad\Longrightarrow\quad
+      M W_s(u)W_s(w)\le W_{2s}(r)J(u)J(w).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The new radius exceeds $2R_s$ by $(2-\sqrt2)\sqrt{s}$.
+    Subadditivity gives two lower bounds for the excess, namely
+    $(r-R_{2s})_+^\alpha$ and $((2-\sqrt2)\sqrt{s})^\alpha$.
+    Since $a_s=a_{2s}+2\delta s^{-\alpha/4}$ we retain $W_{2s}(r)$,
+    gain $e^{-\eta s^{\alpha/4}}$ and have one factor
+    $P(\delta s^{-\alpha/4},R_s,x)$ for each $x=u,w$.
+    This last profile is at most $(5s)^m J(x)$ for large $s$.
+    For $x\le4s$ this follows from the bound by one, and for $x>4s$
+    the exponent has magnitude at least a positive constant times
+    $x^{3\alpha/4}$. The gain absorbs $M(5s)^{2m}$.
+\end{proof}
+
+\begin{lemma}[Starting the induction]
+    \label{lem:decaying_cone_initial}
+    \lean{ManyBody.DrivenInteraction.norm_commutator_le_of_decay,
+        ManyBody.DrivenInteraction.norm_commutator_le,
+        ManyBody.exists_stretchedDecayFunction_le_mul_of_lt, ManyBody.exists_short_site_estimate,
+        ManyBody.eventually_hasSiteBound_short, Real.LinearCone.eventually_initial}
+    \leanok
+    \uses{def:decaying_drive, def:decaying_site_estimates, def:decaying_cone_profiles}
+    Suppose $\sum_y J(d(x,y))\le N$ uniformly, and
+    $F(r)=\exp(-cr^\alpha)$, $0<a<b<c$.
+    For $L\le1$, the off-diagonal radial bound
+    $K L \exp(-br^\alpha)$ holds with a uniform $K$.
+    All sufficiently large $s$ give the radial bound $W_s$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation, thm:stretched_decay_function}
+    For a decay function $H$ with convolution constant $C$ and
+    $F\le M H$, the disjoint-region bound has spatial sum of $H$
+    multiplied by $2\lVert A\rVert\lVert B\rVert(e^{2CML}-1)/C$.
+    Apply this to $H(r)=J(r)e^{-br^\alpha}$, absorbing
+    $(1+r)^m$ by $e^{(c-b)r^\alpha}$. Bound the exponential
+    difference linearly on the unit interval. As $a_s\to a<b$
+    and $R_s\to\infty$, the factor $K$ is absorbed outside $R_s$.
+    Use the trivial bound inside.
+\end{proof}
+
+\begin{theorem}[Doubling at a common initial scale]
+    \label{thm:decaying_cone_iteration}
+    \lean{ManyBody.norm_commutator_le_of_site_bounds, ManyBody.eventually_hasSiteBound_double,
+        ManyBody.exists_dyadic_site_bound, ManyBody.exists_linear_site_bound,
+        Real.LinearCone.exists_dyadic_cover}
+    \leanok
+    \uses{def:decaying_site_estimates, def:decaying_cone_profiles}
+    Under the same conditions there is $s\ge1$, uniform over all
+    graphs, dimensions and drives, such that $L\le2^j$ implies
+    the radial bound $W_{2^j s}$ for every $j\ge0$.
+    Consequently $P(a,4s\max(1,L),r)$ is a radial bound.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_drive, lem:decaying_site_estimates,
+        lem:decaying_cone_profiles, lem:decaying_cone_initial}
+    Choose $s$ for the initial estimate and for the profile inequality
+    with $M=4N^2$. Split at half length. For endpoints $x,y$ apply
+    ordered summation to the two half evolutions with $p(z)=d(x,z)$.
+    Every contributing pair $z,w$ satisfies
+    $d(x,y)\le d(x,z)+d(y,w)$. At scale $h=2^j s$ the sum outside
+    $R_{2h}$ is at most
+    \[
+       \frac{8W_{2h}(d(x,y))}{4N^2}
+       \sum_z J(d(x,z))\sum_w J(d(y,w))
+       \le 2 W_{2h}(d(x,y)).
+    \]
+    The bound inside is immediate. Round the length up to the first
+    admissible power of two, at most $2\max(1,L)$.
+\end{proof}
+
+\begin{definition}[Uniform linear cone]
+    \label{def:decaying_linear_cone}
+    \lean{ManyBody.DrivenInteraction.HasCone, ManyBody.HasLinearCone}
+    \leanok
+    \uses{def:decaying_drive, def:decaying_cone_profiles}
+    Write $Q(l,L)=\min(1,L)P(a,vL,l)$. The summable site estimate
+    is $K Q(l,L)J(r)$ as radial bound for distinct sites at distance
+    $r\ge l$, provided $L\le1$ or $l\ge vL$. A regional cone
+    with constants $v,C$ requires, whenever $d(S,D)\ge l$ and
+    $S,D$ are disjoint,
+    \begin{align*}
+     \lVert\Psi(A_S)-E_{D^c}\Psi(A_S)\rVert
+       &\le C\lVert A_S\rVert \min(|S|,|D|)\,Q(l,L),\\
+     \lVert[\Psi(A_S),B_D]\rVert
+       &\le 2 C\lVert A_S\rVert\lVert B_D\rVert \min(|S|,|D|)\,Q(l,L).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Ballistic propagation at any smaller positive rate]
+    \label{thm:decaying_linear_cone}
+    \lean{ManyBody.exists_coneProfile_le_weight, ManyBody.exists_hasCone,
+        ManyBody.DrivenInteraction.HasCone.norm_sub_le,
+        ManyBody.DrivenInteraction.HasCone.norm_commutator_le,
+        ManyBody.HasLinearCone.neighborhood, ManyBody.exists_driven_linear_cone,
+        ManyBody.exists_linear_cone_of_growth, ManyBody.exists_static_linear_cone}
+    \leanok
+    \uses{def:decaying_linear_cone, def:stretched_decay_function}
+    For $0<\alpha\le1$, $0<a<c$, and $F(r)=e^{-cr^\alpha}$,
+    both estimates hold uniformly assuming the row sums of $J$ are
+    bounded by $N$. In particular any sphere bound $K_0(1+r)^k$
+    suffices. Single-site fields are unrestricted. Static interactions
+    give $L=b|t|$. For localization on the radius-$l$ neighborhood
+    use $Q(l+1,L)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_cone_iteration, lem:decaying_cone_initial,
+        lem:decaying_site_estimates, lem:decaying_drive, thm:decay_bound_sums}
+    First choose an intermediate rate $b'\in(a,c)$.
+    For $L>1$ double the speed of the iteration bound. Then
+    $r\ge l\ge vL$ implies $r-vL/2\ge r/2$, so the surplus
+    rate absorbs $(1+r)^m$. For $L\le1$ the initial estimate
+    provides the same factor and the desired linear dependence.
+    Sum over either endpoint, using the trivial norm bounds inside the
+    cone for long drives. Polynomial sphere growth allows
+    $m=\max(0,\lceil k\rceil)+2$ and $N=2|K_0|+1$.
+\end{proof}

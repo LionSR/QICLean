@@ -1,0 +1,156 @@
+\subsection{Repair by a local estimate at one cutoff}
+\label{sec:transport_averaged}
+
+The obstruction in Section~\ref{sec:transport_wire} comes from
+the local strength of the retained drive. We give an explicit
+sufficient condition in terms of this quantity and a volume
+average. The large supports can be concentrated arbitrarily.
+Throughout, $n=|V|$, $m\ge\sup_x\lVert q_x\rVert$ is nonnegative,
+the graph is connected and the drive is continuous, Hermitian and
+charge conserving term by term on $[0,1]$.
+
+\begin{lemma}[Stability of a charge increment]
+    \label{lem:transport_influence}
+    \lean{ManyBody.IsChargeDrive.conj_total, ManyBody.IsChargeDrive.restrict,
+        ManyBody.IsRegionalFlow.isChargeDrive, ManyBody.IsChargeDrive.exists_below,
+        ManyBody.IsRegionalFlow.isChargeDrive_below,
+        ManyBody.IsChargeDrive.continuousOn_influenceTail,
+        ManyBody.IsChargeDrive.norm_increment_sub_le_of_regionMass,
+        ManyBody.IsChargeDrive.norm_increment_sub_below_le,
+        ManyBody.IsChargeDrive.integrable_influenceTail,
+        ManyBody.IsChargeDrive.integral_influenceTail_le,
+        ManyBody.IsRegionalFlow.norm_increment_sub_below_le}
+    \leanok
+    \uses{def:transport_cover, def:influence_tail}
+    All restrictions preserve charge and generate continuous
+    unitary flows. Fix $K\ge1$. Assume $M_K(x)\le M$ everywhere
+    at all times. Write $I_K(s,t)$ for the influence tail with
+    the weights at time $s$ and propagation time $t$.
+    Let $U$ be the full flow and $P$ the flow after removal of
+    terms of diameter at least $K$. Then
+    \[
+       \lVert T(U(t))-T(P(t))\rVert\le m\int_0^t I_K(s,t)\,ds.
+    \]
+    The same estimate holds after restricting both drives to a
+    region, using only the tail there.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:extensive_difference, lem:cutoff_moment}
+    The generator commutes with the total charge $Q_V$, so the
+    evolution fixes it. Use the observable $2Q_\Gamma-Q_V$.
+    Its increment is twice the desired increment and its strength
+    per site is at most $m$. Apply the effective volume estimate
+    with reference evolution $P$ and moment $eM$. Restricting
+    a drive simply sets some terms to zero. This commutes with
+    the diameter cutoff, preserves conservation and can only
+    decrease the truncated strength. The finite sum giving the
+    tail is continuous in $s$.
+\end{proof}
+
+\begin{lemma}[Strength of the current]
+    \label{lem:transport_current_influence}
+    \lean{ManyBody.norm_chargeCurrent_le_weight, ManyBody.norm_regionalCurrent_sub_below_le,
+        ManyBody.sum_norm_chargeCurrent_below_le,
+        ManyBody.IsChargeDrive.norm_conj_regionalCurrent_sub_below_le}
+    \leanok
+    \uses{def:transport_cover, def:influence_tail}
+    The current $J_i$ satisfies
+    $\lVert J_i\rVert\le m |T_i| a_i$. Write $J_D$ and $J_D^0$
+    for the full and truncated regional currents. Then
+    $\lVert J_D-J_D^0\rVert\le m H_K$ and the strength of
+    $J_D^0$ through each site is at most $mM$. If $H_K(t)\le\varepsilon$
+    and $I_K(s,t)\le\eta$ for $0\le s\le t$, then
+    \[
+        \lVert U(t)^*J_D(t)U(t)-P(t)^*J_D^0(t)P(t)\rVert
+        \le m(\varepsilon+2Mt\eta).
+    \]
+    Both flows may also be restricted to $D$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_moment, thm:extensive_difference}
+    Average the two norm estimates using the interior and
+    exterior parts of the support. Sum over discarded terms
+    for the first error. For the retained ones sum over the
+    supports containing a fixed site and apply Duhamel's estimate
+    to their current, held fixed at its time-$t$ value.
+\end{proof}
+
+\begin{theorem}[Two strips, one volume]
+    \label{thm:transport_influence}
+    \lean{ManyBody.IsCutCover.norm_transport_sub_le_integral_influenceTail,
+        ManyBody.IsCutCover.norm_transport_sub_le_influenceTail,
+        ManyBody.IsCutCover.norm_regionalCurrent_sub_le_influenceTail}
+    \leanok
+    \uses{def:transport_cover, def:cutoff_flow, def:influence_tail}
+    For a pair cover $D,E$ to distance $R$, use
+    $p=P(K,M,t,R)$ from Definition~\ref{def:cutoff_flow}.
+    With the preceding bounds the transport and current errors satisfy
+    \begin{align*}
+      \lVert T(U)-T(Y_D)-T(Y_E)\rVert
+         &\le m\Bigl(np+2\int_0^t I_K(s,t)\,ds\Bigr),\\
+      \lVert Y_D^* J_D Y_D-U^* J_D U\rVert
+         &\le 2m\bigl(eMnp+\varepsilon+2Mt\eta\bigr).
+    \end{align*}
+    The current estimate also holds for $E$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:transport_moment, lem:transport_influence,
+        lem:transport_current_influence, thm:influence_tail}
+    Apply the pair cover theorem to the truncated flow.
+    Its charge error is $mnp$ and its current error is $2eMmnp$.
+    For the charge, restoring the removed terms costs one
+    influence integral for the full flow and one more for both
+    regional flows together, since the regions are disjoint.
+    For the current restore the generator and the observable on
+    each side of the comparison and add the two errors.
+\end{proof}
+
+\begin{definition}[Three estimates on a torus]
+    \label{def:strip_bounds}
+    \lean{ManyBody.HasStripBounds}
+    \leanok
+    \uses{def:torus_strips, def:transport_cover}
+    For a torus of side $L$ use the two strips of half width
+    $w$ about the cuts at $0$ and $\lfloor L/2\rfloor$.
+    A triple $(F,B,J)$ bounds, respectively, the conditional
+    expectation error at radius $l$ by $\lVert A\rVert |S|F(l)$,
+    the transport error by $B$, and the current error at either
+    boundary by $J$.
+\end{definition}
+
+\begin{theorem}[Averaged tail on any disjoint pair of strips]
+    \label{thm:transport_averaged}
+    \lean{ManyBody.HasStripBounds.mono, ManyBody.card_torus_sites,
+        ManyBody.IsChargeDrive.torus_of_influenceTail,
+        ManyBody.IsChargeDrive.torus_of_diameterTail,
+        ManyBody.IsChargeDrive.torus_of_averagedTail}
+    \leanok
+    \uses{def:strip_bounds, def:influence_tail}
+    Let $n=L^d$, $2w<\lfloor L/2\rfloor$, $N=\max(K,d\lfloor L/2\rfloor)$.
+    In addition to the bound on $M_K(x)$ assume $B_r\le n f(r)$
+    for all $r\ge K$ up to time $t$. No estimate on smaller
+    diameter tails is needed. Put
+    \[
+       H=\mathcal S_{K,N}(h,f),\quad I=\mathcal S_{K,N}(j,f),\quad
+       p_r=P(K,M,t,r).
+    \]
+    The following triple suffices.
+    \begin{align*}
+        F(l)&=2(2nt f(K)+p_{l+1}),\\
+        B&=mn(p_{w+1}+2tI),\\
+        J&=2mn(eMp_{w+1}+H+2MtI).
+    \end{align*}
+    One can also use $H=I=B_K^{\max}$ for any uniform bound
+    $B_K^{\max}$ on the unnormalized tail at the single cutoff
+    and replace $n f(K)$ by $B_K^{\max}$ in $F$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:transport_circle, thm:transport_influence, thm:influence_tail,
+        thm:cutoff_locality}
+    The two strips cover crossing pairs to distance $w+1$.
+    Apply Theorem~\ref{thm:transport_influence} with
+    $\varepsilon=nH$, $\eta=nI$ from summation by parts,
+    or use the total volume as a bound for each effective
+    volume. The local estimate follows directly by removing
+    long terms. Each component of the triple can be increased.
+\end{proof}

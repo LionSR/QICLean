@@ -7,14 +7,16 @@ module
 
 public import QICLean.Analysis.Exponential.VectorVariance
 import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Exponential.LeakageAngle
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.Analysis.Exponential.UnitaryEvolution
-import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Exponential.UnitarySpeed
+import QICLean.Analysis.Projection.ProjectionAngle
 import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Analysis.Norm.MatrixToEuclidean
 
@@ -85,10 +87,21 @@ theorem norm_trace_mul_commutator_le (hP : IsStarProjection P) (hp : P.trace = p
           exact (norm_mul_le _ _).trans (by gcongr)
     _ = _ := by ring
 
-/-- The commutator of `e^{itA}` with a projection is bounded by that of `A`. -/
-theorem norm_commutator_hermitianUnitaryPath_le (hP : IsStarProjection P) (hA : A.IsHermitian)
-    (t : ℝ) : ‖hermitianUnitaryPath A t * P - P * hermitianUnitaryPath A t‖ ≤
-      |t| * ‖A * P - P * A‖ := by
+/-- A subspace rotates at speed at most the norm of the off-diagonal
+generator. The sine bound saturates at the maximum angle `π/2`. -/
+theorem norm_commutator_hermitianUnitaryPath_le_sin (hP : IsStarProjection P)
+    (hA : A.IsHermitian) (t : ℝ) {a : ℝ} (ha : |t| * ‖A * P - P * A‖ ≤ a) :
+    ‖hermitianUnitaryPath A t * P - P * hermitianUnitaryPath A t‖ ≤
+      Real.sin (min a (Real.pi / 2)) := by
+  by_cases hsmall : a ≤ Real.pi / 2
+  case neg =>
+    have hU := SpectralFilter.hermitianUnitaryPath_mem_unitary hA t
+    rw [min_eq_right (le_of_not_ge hsmall), Real.sin_pi_div_two,
+      norm_commutator_projection_eq_of_unitary hP hU]
+    refine (norm_mul_le _ _).trans ?_
+    rw [CStarRing.norm_mul_mem_unitary _ hU]
+    exact (mul_le_of_le_one_left (norm_nonneg _) hP.one_sub.norm_le).trans hP.norm_le
+  rw [min_eq_left hsmall]
   have hPP : P * P = P := hP.isIdempotentElem
   -- the reflection `R = 1 - 2 P`
   set R : Matrix n n ℂ := 1 - (2 : ℂ) • P with hR
@@ -115,9 +128,17 @@ theorem norm_commutator_hermitianUnitaryPath_le (hP : IsStarProjection P) (hA : 
     rw [← CStarRing.norm_mem_unitary_mul (R * A * R - A) hRu, mul_sub, ← hint]
   have h4 := hcomm (hermitianUnitaryPath A t)
   rw [h2, CStarRing.norm_mem_unitary_mul _ hRu] at h4
-  have h5 := norm_hermitianUnitaryPath_sub_le hA' hA t
-  rw [h3, hcomm, h4] at h5
+  have h5 := norm_hermitianUnitaryPath_sub_le_chord hA' hA t (a := 2 * a)
+    (by rw [h3, hcomm]; linarith) (by linarith)
+  rw [h4, mul_div_cancel_left₀ _ (two_ne_zero' ℝ)] at h5
   linarith
+
+/-- The commutator of `e^{itA}` with a projection is bounded by that of `A`. -/
+theorem norm_commutator_hermitianUnitaryPath_le (hP : IsStarProjection P) (hA : A.IsHermitian)
+    (t : ℝ) : ‖hermitianUnitaryPath A t * P - P * hermitianUnitaryPath A t‖ ≤
+      |t| * ‖A * P - P * A‖ := by
+  refine (norm_commutator_hermitianUnitaryPath_le_sin hP hA t le_rfl).trans ?_
+  exact (Real.sin_le (le_min (by positivity) (by positivity))).trans (min_le_left _ _)
 
 /-- **The trace of an evolved matrix against an almost invariant projection.** -/
 theorem norm_trace_conj_hermitianUnitaryPath_sub_le (hP : IsStarProjection P) (hp : P.trace = p)
@@ -132,30 +153,62 @@ theorem norm_trace_conj_hermitianUnitaryPath_sub_le (hP : IsStarProjection P) (h
   rwa [mul_assoc B, ← hermitianUnitaryPath_add, neg_add_cancel, hermitianUnitaryPath_zero, mul_one,
     ← mul_assoc] at h1
 
-/-- The commutator of a matrix with a projection is bounded by the leakage of the matrix and of its
-adjoint out of the range. -/
-private theorem norm_commutator_le_leakage {m : Type*} [Fintype m] [DecidableEq m]
-    {V : Matrix n m ℂ} (hV : Vᴴ * V = 1) (U : Matrix n n ℂ) :
-    ‖U * (V * Vᴴ) - V * Vᴴ * U‖ ≤ ‖leakage V U‖ + ‖leakage V Uᴴ‖ := by
-  have h1 : U * (V * Vᴴ) - V * Vᴴ * U = leakage V U * Vᴴ - (leakage V Uᴴ * Vᴴ)ᴴ := by
-    simp only [leakage, conjTranspose_mul, conjTranspose_sub, conjTranspose_conjTranspose,
-      Matrix.sub_mul, Matrix.mul_assoc]
-    abel
-  have h2 (X : Matrix n m ℂ) : ‖X * Vᴴ‖ ≤ ‖X‖ := by
-    refine (l2_opNorm_mul _ _).trans (mul_le_of_le_one_right (norm_nonneg _) ?_)
-    rw [l2_opNorm_conjTranspose]
-    exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV
-  rw [h1]
-  refine (norm_sub_le _ _).trans (add_le_add (h2 _) ?_)
-  rw [l2_opNorm_conjTranspose]
-  exact h2 _
+private theorem flux_product {G Q G' : Matrix n n ℂ} (hQ : Q.IsHermitian)
+    (hGQ : Commute G Q) (hGG' : Commute G G') (hQG' : Commute Q G')
+    (hone : hermitianUnitaryPath Q (2 * Real.pi) = 1) :
+    hermitianUnitaryPath G' (-(2 * Real.pi)) * hermitianUnitaryPath G (-(2 * Real.pi)) =
+      hermitianUnitaryPath (G + (Q + G')) (-(2 * Real.pi)) := by
+  have hone' : hermitianUnitaryPath Q (-(2 * Real.pi)) = 1 := by
+    rw [← SpectralFilter.hermitianUnitaryPath_conjTranspose hQ, hone, conjTranspose_one]
+  rw [show G + (Q + G') = G' + (Q + G) by abel,
+    hermitianUnitaryPath_add_of_commute _ _ (hQG'.symm.add_right hGG'.symm),
+    hermitianUnitaryPath_add_of_commute _ _ hGQ.symm, hone', one_mul]
 
-/-- **One factor of a flux insertion.** Let `G + Q + G'` be a sum of commuting Hermitian matrices
-that almost commutes with `P`, where `Q` has integer eigenvalues in the form `e^{2πi Q} = 1`. If the
-correlations through the complement of `P` between the exponentials of `G'` and of `G` are at most
-`ζ`, then `e^{-2πi G}` almost commutes with `P`. Bachmann, Bols, De Roeck and Fraas,
-arXiv:1810.07351, the remarks after eq. `Hall G`, and arXiv:2001.06458, Lemma
-`lemma: V- Invariance`. -/
+/-- **Angular flux bound.** The single excursion at the negative period
+suffices. Here `2 π κ` bounds the angle of the joint evolution. -/
+theorem norm_commutator_hermitianUnitaryPath_two_pi_le_sin (hP : IsStarProjection P)
+    {G Q G' : Matrix n n ℂ} (hG : G.IsHermitian) (hQ : Q.IsHermitian) (hG' : G'.IsHermitian)
+    (hGQ : Commute G Q) (hGG' : Commute G G') (hQG' : Commute Q G')
+    (hone : hermitianUnitaryPath Q (2 * Real.pi) = 1)
+    (h : ‖(G + (Q + G')) * P - P * (G + (Q + G'))‖ ≤ κ) {β : ℝ}
+    (hb : 2 * Real.pi * κ ≤ β) (hb' : β ≤ Real.pi / 2)
+    (hζ : ‖P * hermitianUnitaryPath G' (-(2 * Real.pi)) * (1 - P) *
+      hermitianUnitaryPath G (-(2 * Real.pi)) * P‖ ≤ Real.sin β * Real.sin (β - 2 * Real.pi * κ)) :
+    ‖hermitianUnitaryPath G (-(2 * Real.pi)) * P - P * hermitianUnitaryPath G (-(2 * Real.pi))‖ ≤
+      Real.sin β := by
+  have hk := (norm_nonneg _).trans h
+  refine norm_commutator_projection_le_sin_of_mul hP
+    (SpectralFilter.hermitianUnitaryPath_mem_unitary hG _)
+    (SpectralFilter.hermitianUnitaryPath_mem_unitary hG' _) (by positivity) hb hb' ?_ hζ
+  rw [flux_product hQ hGQ hGG' hQG' hone]
+  have ht : |-(2 * Real.pi)| = 2 * Real.pi := by rw [abs_neg, abs_of_pos (by positivity)]
+  have hu := norm_commutator_hermitianUnitaryPath_le_sin hP (hG.add (hQ.add hG'))
+    (-(2 * Real.pi)) (a := 2 * Real.pi * κ) (by rw [ht]; gcongr)
+  rwa [min_eq_left (hb.trans hb')] at hu
+
+/-- **One factor of a flux insertion.** With joint commutator bound `κ`
+and excursion `ζ` the factor defect `m` satisfies `m² ≤ ζ + 2 π κ m`.
+This sharpens the estimate in Bachmann, Bols, De Roeck and Fraas,
+arXiv:2001.06458, Lemma `lemma: V- Invariance`. -/
+theorem norm_commutator_hermitianUnitaryPath_two_pi_sq_le (hP : IsStarProjection P)
+    {G Q G' : Matrix n n ℂ} (hG : G.IsHermitian) (hQ : Q.IsHermitian) (hG' : G'.IsHermitian)
+    (hGQ : Commute G Q) (hGG' : Commute G G') (hQG' : Commute Q G')
+    (hone : hermitianUnitaryPath Q (2 * Real.pi) = 1)
+    (h : ‖(G + (Q + G')) * P - P * (G + (Q + G'))‖ ≤ κ) {ζ : ℝ}
+    (hζ : ‖P * hermitianUnitaryPath G' (-(2 * Real.pi)) * (1 - P) *
+      hermitianUnitaryPath G (-(2 * Real.pi)) * P‖ ≤ ζ) :
+    let m := ‖hermitianUnitaryPath G (-(2 * Real.pi)) * P -
+      P * hermitianUnitaryPath G (-(2 * Real.pi))‖
+    m ^ 2 ≤ ζ + 2 * Real.pi * κ * m := by
+  refine (norm_commutator_projection_of_mul_bounds hP
+    (SpectralFilter.hermitianUnitaryPath_mem_unitary hG _)
+    (SpectralFilter.hermitianUnitaryPath_mem_unitary hG' _) ?_ hζ).1
+  rw [flux_product hQ hGQ hGG' hQG' hone]
+  refine (norm_commutator_hermitianUnitaryPath_le hP (hG.add (hQ.add hG')) _).trans ?_
+  rw [abs_neg, abs_of_pos (by positivity)]
+  gcongr
+
+/-- The two-sided version of the flux estimate, with the original constant. -/
 theorem norm_commutator_hermitianUnitaryPath_two_pi_le (hP : IsStarProjection P)
     {G Q G' : Matrix n n ℂ} (hG : G.IsHermitian) (hQ : Q.IsHermitian) (hG' : G'.IsHermitian)
     (hGQ : Commute G Q) (hGG' : Commute G G') (hQG' : Commute Q G')
@@ -164,38 +217,14 @@ theorem norm_commutator_hermitianUnitaryPath_two_pi_le (hP : IsStarProjection P)
     (hζ : ∀ t : ℝ, ‖P * hermitianUnitaryPath G' t * (1 - P) * hermitianUnitaryPath G t * P‖ ≤ ζ) :
     ‖hermitianUnitaryPath G (-(2 * Real.pi)) * P - P * hermitianUnitaryPath G (-(2 * Real.pi))‖ ≤
       2 * √((2 * Real.pi * κ) ^ 2 + 2 * ζ) := by
-  obtain ⟨k, V, hV, hVP⟩ := hP.exists_matrix_range_isometry
-  have hone' : hermitianUnitaryPath Q (-(2 * Real.pi)) = 1 := by
-    rw [← SpectralFilter.hermitianUnitaryPath_conjTranspose hQ, hone, conjTranspose_one]
-  have hA : (G + (Q + G')).IsHermitian := hG.add (hQ.add hG')
-  have key (t : ℝ) (ht : |t| = 2 * Real.pi) (ht1 : hermitianUnitaryPath Q t = 1) :
-      ‖leakage V (hermitianUnitaryPath G t)‖ ≤ √((2 * Real.pi * κ) ^ 2 + 2 * ζ) := by
-    have hprod : hermitianUnitaryPath G' t * hermitianUnitaryPath G t =
-        hermitianUnitaryPath (G + (Q + G')) t := by
-      rw [show G + (Q + G') = G' + (Q + G) by abel,
-        hermitianUnitaryPath_add_of_commute _ _ (hQG'.symm.add_right hGG'.symm),
-        hermitianUnitaryPath_add_of_commute _ _ hGQ.symm, ht1, one_mul]
-    refine Real.le_sqrt_of_sq_le (norm_leakage_sq_le_of_mul hV
-      (SpectralFilter.hermitianUnitaryPath_mem_unitary hG t)
-      (SpectralFilter.hermitianUnitaryPath_mem_unitary hG' t) ?_ ?_)
-    · rw [hprod]
-      refine (norm_leakage_le_commutator hV _).trans ?_
-      rw [hVP, ← ht]
-      exact (norm_commutator_hermitianUnitaryPath_le hP hA t).trans (by gcongr)
-    · have h1 : Vᴴ * P = Vᴴ := by rw [← hVP, ← Matrix.mul_assoc, hV, Matrix.one_mul]
-      have h2 : P * V = V := by rw [← hVP, Matrix.mul_assoc, hV, Matrix.mul_one]
-      have h3 (B C : Matrix n n ℂ) : Vᴴ * (B * C) * V - Vᴴ * B * V * (Vᴴ * C * V) =
-          Vᴴ * (P * B * (1 - P) * C * P) * V := by
-        calc _ = Vᴴ * B * (1 - V * Vᴴ) * C * V := by
-              simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.mul_assoc]
-          _ = Vᴴ * P * B * (1 - P) * C * (P * V) := by rw [h1, h2, hVP]
-          _ = _ := by simp only [Matrix.mul_assoc]
-      rw [h3]
-      exact (l2_opNorm_isometricCompression_le _ hV _).trans (hζ t)
-  have h1 := norm_commutator_le_leakage hV (hermitianUnitaryPath G (-(2 * Real.pi)))
-  rw [hVP, SpectralFilter.hermitianUnitaryPath_conjTranspose hG, neg_neg] at h1
-  have hpi : |2 * Real.pi| = 2 * Real.pi := abs_of_pos (by positivity)
-  linarith [key _ (by rwa [abs_neg]) hone', key _ hpi hone]
+  have he := norm_commutator_hermitianUnitaryPath_two_pi_sq_le hP hG hQ hG' hGQ hGG' hQG'
+    hone h (hζ _)
+  dsimp only at he
+  refine le_trans (Real.le_sqrt_of_sq_le ?_) (by
+    linarith [Real.sqrt_nonneg ((2 * Real.pi * κ) ^ 2 + 2 * ζ)])
+  nlinarith [sq_nonneg (2 * Real.pi * κ -
+    ‖hermitianUnitaryPath G (-(2 * Real.pi)) * P -
+      P * hermitianUnitaryPath G (-(2 * Real.pi))‖)]
 
 /-- **From charges to fluctuations in a commutator.** Let `Q - K₁ - K₁'` almost commute with the
 projection `P`, and let `G = Q₂ + Q₂' - K₂` be split as `G₁ + G₂`. Assume that `G₁` and `Q₂` commute
@@ -244,59 +273,54 @@ theorem trace_vecMulVec_star_self (hψ : ‖ψ‖ = 1) :
     (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))).trace = 1 := by
   rw [trace_vecMulVec_self_star, hψ, Complex.ofReal_one, one_pow]
 
-/-- The product of a matrix with `|ψ⟩⟨ψ|` is bounded by the image of `ψ`. -/
-private theorem norm_mul_vecMulVec_le (hψ : ‖ψ‖ = 1) (A : Matrix n n ℂ) :
-    ‖A * vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))‖ ≤
+/-- Multiplication by a rank-one projection measures the norm on its unit vector. -/
+theorem norm_mul_vecMulVec_eq (hψ : ‖ψ‖ = 1) (A : Matrix n n ℂ) :
+    ‖A * vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))‖ =
       ‖toEuclideanCLM (𝕜 := ℂ) A ψ‖ := by
-  rw [cstar_norm_def]
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ ?_
-  have h : toEuclideanCLM (𝕜 := ℂ) (A * vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) x =
+  have h (x) : toEuclideanCLM (𝕜 := ℂ)
+      (A * vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) x =
       ⟪ψ, x⟫_ℂ • toEuclideanCLM (𝕜 := ℂ) A ψ := by
     rw [map_mul, mul_apply_eq_comp, ← map_smul]
     congr 1
     exact toEuclideanLin_vecMulVec_star_self_apply _ _
-  rw [h, norm_smul, mul_comm]
-  gcongr
-  exact (norm_inner_le_norm _ _).trans_eq (by rw [hψ, one_mul])
+  rw [cstar_norm_def]
+  apply le_antisymm
+  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x ↦ ?_
+    rw [h, norm_smul, mul_comm]
+    gcongr
+    exact (norm_inner_le_norm _ _).trans_eq (by rw [hψ, one_mul])
+  have hb := (toEuclideanCLM (𝕜 := ℂ)
+    (A * vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)))).le_opNorm ψ
+  rw [h] at hb
+  simpa [inner_self_eq_norm_sq_to_K, hψ] using hb
+
+/-- Variance is exactly the squared norm of the transition block. -/
+theorem vectorVariance_eq_norm_block (hψ : ‖ψ‖ = 1) (A : Matrix n n ℂ) :
+    let R := vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))
+    vectorVariance ψ A = ‖(1 - R) * A * R‖ ^ 2 := by
+  dsimp only
+  rw [norm_mul_vecMulVec_eq hψ, vectorVariance, map_mul, mul_apply_eq_comp,
+    map_sub, map_one]
+  let y := toEuclideanCLM (𝕜 := ℂ) A ψ
+  exact congrArg (fun x ↦ ‖y - x‖ ^ 2)
+    (toEuclideanLin_vecMulVec_star_self_apply ψ y).symm
+
+/-- The commutator with the state of a unit vector has norm equal to the
+standard deviation, for any unitary. -/
+theorem norm_commutator_vecMulVec_eq (hψ : ‖ψ‖ = 1) {U : Matrix n n ℂ}
+    (hU : U ∈ unitaryGroup n ℂ) :
+    ‖U * vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) -
+      vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) * U‖ = √(vectorVariance ψ U) := by
+  rw [norm_commutator_projection_eq_of_unitary (isStarProjection_vecMulVec_of_norm_eq_one hψ) hU,
+    vectorVariance_eq_norm_block hψ, Real.sqrt_sq (norm_nonneg _)]
 
 /-- **A unitary matrix with small variance almost commutes with the projection onto the vector.** -/
 theorem norm_commutator_vecMulVec_le (hψ : ‖ψ‖ = 1) {U : Matrix n n ℂ}
     (hU : U ∈ unitaryGroup n ℂ) {ε : ℝ} (h : vectorVariance ψ U ≤ ε) :
     ‖U * vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) -
       vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) * U‖ ≤ 2 * √ε := by
-  set P := vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) with hP
-  have hPh : Pᴴ = P := by rw [hP, conjTranspose_vecMulVec, star_star]
-  have hUs : Uᴴ ∈ unitaryGroup n ℂ := Unitary.star_mem hU
-  set a := ⟪ψ, toEuclideanCLM (𝕜 := ℂ) U ψ⟫_ℂ with ha
-  have ha' : ⟪ψ, toEuclideanCLM (𝕜 := ℂ) Uᴴ ψ⟫_ℂ = star a := by
-    rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-      ContinuousLinearMap.adjoint_inner_right, ← inner_conj_symm]
-    rfl
-  have h0 : 0 ≤ ε := (vectorVariance_nonneg _ _).trans h
-  have hs : vectorVariance ψ Uᴴ ≤ √ε ^ 2 := by
-    rw [Real.sq_sqrt h0, vectorVariance_eq_of_mem_unitaryGroup hψ hUs, ha', norm_star, ha,
-      ← vectorVariance_eq_of_mem_unitaryGroup hψ hU]
-    exact h
-  have h1 := norm_apply_sub_le_of_vectorVariance_le (Real.sqrt_nonneg ε)
-    (h.trans_eq (Real.sq_sqrt h0).symm)
-  have h2 := norm_apply_sub_le_of_vectorVariance_le (Real.sqrt_nonneg ε) hs
-  have key (B : Matrix n n ℂ) (b : ℂ) : ‖(B - b • 1) * P‖ ≤
-      ‖toEuclideanCLM (𝕜 := ℂ) B ψ - b • ψ‖ := by
-    refine (norm_mul_vecMulVec_le hψ _).trans_eq ?_
-    rw [map_sub, map_smul, map_one]
-    rfl
-  have h3 : U * P - P * U = (U - a • 1) * P - ((Uᴴ - star a • 1) * P)ᴴ := by
-    rw [conjTranspose_mul, conjTranspose_sub, conjTranspose_smul, conjTranspose_conjTranspose,
-      conjTranspose_one, star_star, hPh, sub_mul, mul_sub, smul_mul_assoc, one_mul, mul_smul_comm,
-      mul_one]
-    abel
-  rw [h3]
-  refine (norm_sub_le _ _).trans ?_
-  rw [l2_opNorm_conjTranspose]
-  have h4 := (key U a).trans h1
-  rw [ha'] at h2
-  have h5 := (key Uᴴ (star a)).trans h2
-  linarith
+  rw [norm_commutator_vecMulVec_eq hψ hU]
+  linarith [Real.sqrt_le_sqrt h, Real.sqrt_nonneg ε]
 
 end Vector
 

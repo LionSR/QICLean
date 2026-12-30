@@ -1,0 +1,30 @@
+\begin{theorem}[Uniform locality with the optimal dimension exponent]
+    \label{thm:charge_support_budget}
+    \lean{ManyBody.IsUniformlyLocal.of_support_budget, ManyBody.IsUniformlyLocal.of_arity,
+        ManyBody.IsUniformlyLocal.of_term_bound, ManyBody.IsUniformlyLocal.of_support_count,
+        ManyBody.isUniformlyLocal_integerBoxGraph_of_arity,
+        ManyBody.isUniformlyLocal_rectangularTorusGraph_of_arity,
+        ManyBody.isUniformlyLocal_torusGraph_of_arity}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:sites_incident_lattice}
+    On an open box or rectangular torus, suppose the supports are
+    nonempty, distinct, of size at most $k$ and diameter at most $R$.
+    If the term norms are at most $J\ge0$, the uniform locality
+    parameters can be taken to be
+    \[
+        v_R=k,\qquad b_0=J N_d(k,R),\qquad
+        K_g=\max(1,2d),\qquad k_g=\max(0,d-1).
+    \]
+    On an arbitrary graph with at most $v$ sites per radius-$R$ ball,
+    one can instead use $b_0=B(v,k,J)$ when the sum of norms on
+    each fixed $j$-site support is at most $J_j\ge0$. For fields and
+    pairs this reads $J_1+(v-1)J_2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_incident, thm:sites_incident_lattice, thm:sites_lattice_quotients}
+    At each site map the incident labels to the admissible support
+    family, injectively in the first assertion. In the second, sum
+    by support before using the weighted census. The sphere estimate
+    follows by comparison with the covering lattice. The torus index
+    theorems below accept these growth parameters directly.
+\end{proof}

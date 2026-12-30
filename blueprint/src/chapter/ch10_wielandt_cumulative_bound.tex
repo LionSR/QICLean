@@ -668,11 +668,12 @@ irreducibility. The dimension $d$ is positive.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:wolf_6_9_quantum_wielandt, lem:nilpotent_space_three_grading}
+    \uses{thm:wielandt_qubit, thm:wielandt_qutrit_optimal, lem:nilpotent_space_three_grading}
     By trace preservation a nilpotent $K_1$ has no common kernel, so $\dim K_1>1$, which excludes $d=2$. For $d=3$
     Lemma~\ref{lem:nilpotent_space_three_grading} gives $K_iP_0=P_1K_i$, so
-    $\sum_iK_i^\dagger(P_0-P_1)K_i=-(P_0-P_1)\neq0$, contrary to primitivity. Use
-    Theorem~\ref{thm:wolf_6_9_quantum_wielandt}(3).
+    $\sum_iK_i^\dagger(P_0-P_1)K_i=-(P_0-P_1)\neq0$, contrary to primitivity.
+    The bounds on the index follow from the stronger
+    Theorems~\ref{thm:wielandt_qubit} and~\ref{thm:wielandt_qutrit_optimal}.
 \end{proof}
 
 \begin{tntensors}

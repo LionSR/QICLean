@@ -1,11 +1,10 @@
 \section{Conjectures on positive partial transposes}\label{sec:ppt_conjectures}
 
 This section states conjectures from the literature about the notions of this
-chapter. No result of the blueprint depends on any of them. Each statement is
+chapter. Each statement is
 taken from the passage cited with it, and the remark that follows records how
 the definitions of that passage are matched with the definitions of this
-chapter. The closing subsection records what has been announced about each
-conjecture, with the date on which the record was last checked.
+chapter. The closing subsection records the status of each conjecture.
 
 \subsection{Compositions of completely positive and completely copositive maps}
 
@@ -72,11 +71,276 @@ International Research Station in 2012. The statement above is
     Take $d_1=d_2=d_3=d$ and $T_1=T_2=T$.
 \end{proof}
 
-The source proves the converse as well \cite[Section~4.1]{Christandl2019Composed}:
-if $T_2\circ T_1$ is not entanglement breaking, embed the three spaces into
-$\C^d$ with $d=\max(d_1,d_2,d_3)$ and combine the two extended maps into one
-map on $\MN{2d}$ whose square is not entanglement breaking. This direction is
-not part of the blueprint.
+Section~4.1 of \cite{Christandl2019Composed} proves the converse by
+padding to $m=\max(a,b,c)$ and taking two copies, for maps of shape
+$a\to b\to c$. We give a smaller realization and impose trace preservation
+on the square root of the simulated composition. Throughout, a PPT map
+is both completely positive and completely copositive. Write
+$\mathcal A_R(X)=RXR^*$.
+
+\begin{lemma}[Local filters and unused sectors]\label{lem:ppt_filters}
+    \lean{IsCPMap.transpose_comp_transpose, IsCompletelyCopositiveMap.comp_isCPMap,
+        IsCPMap.comp_isCompletelyCopositiveMap, IsCompletelyCopositiveMap.add,
+        Matrix.tracePrepareMap_isCompletelyCopositiveMap,
+        Matrix.supportCompletion_isCompletelyCopositiveMap,
+        Matrix.IsEntanglementBreaking.comp_isCPMap, IsPositiveMap.comp_isEntanglementBreaking,
+        Matrix.exists_posSemidef_trace_one, Matrix.supportCompletion_singleKrausMap,
+        Matrix.kraus_mul_eq_of_trace_zero, IsCPMap.apply_compress_of_traceAdjointMap}
+    \leanok
+    \uses{def:cp_map, def:decomposable_positive_map, def:entanglement_breaking_map}
+    Completely copositive maps are closed under sums and composition on
+    either side by completely positive maps. Entanglement breaking is
+    preserved by completely positive preprocessing and positive
+    postprocessing. A trace-and-prepare completion outside a projection
+    $P$ preserves the PPT property and leaves inputs $\mathcal A_V(X)$
+    unchanged whenever $PV=V$. If $E$ is completely positive and
+    $E^*(I)P=E^*(I)$, then $E\circ\mathcal A_P=E$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    A transposition on each side conjugates each Kraus matrix.
+    Insert two transpositions next to the preprocessing map. For
+    entanglement breaking apply the definitions before and after
+    adjoining a reference. Trace preparation is invariant under
+    transposition of its input. Its correction term vanishes since
+    $(I-P)V=0$. One may prepare the normalized identity in any
+    positive output dimension. Finally for Kraus matrices $K_i$ of
+    $E$ the trace of $E((I-P)(I-P)^*)$ is zero. This trace is a sum
+    of squared Frobenius norms of $K_i(I-P)$, so every $K_iP=K_i$.
+\end{proof}
+
+\begin{lemma}[All trace loss at the input]\label{lem:ppt_normalization}
+    \lean{Matrix.exists_pptChannel_filter, Matrix.exists_pptChannels_filter_comp}
+    \leanok
+    \uses{lem:ppt_filters}
+    Let $E\colon\MN{a}\to\MN{b}$ and $F\colon\MN{b}\to\MN{c}$ be PPT,
+    with $b,c>0$. There exist PPT channels $A,B$ of the same shapes
+    such that
+    \[
+        F E=B A\mathcal A_C,\qquad C=\sqrt{(FE)^*(I)}.
+    \]
+    In particular a single PPT map $E$ factors as a PPT channel
+    following the filter with matrix $\sqrt{E^*(I)}$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Write $H=E^*(I)$, $P$ for its support and $D$ for the inverse of
+    $\sqrt H$ on that support, extended by zero. The effect of
+    $E\mathcal A_D$ is $DHD=P$. Complete it by measuring $I-P$ and
+    preparing a fixed state. Precomposing with $\mathcal A_{\sqrt H}$
+    recovers $E$ since $D\sqrt H=P$ and Lemma~\ref{lem:ppt_filters}
+    applies. For a pair first factor $F$, then apply the construction to
+    $\mathcal A_{\sqrt{F^*(I)}} E$, whose effect is $(FE)^*(I)$.
+\end{proof}
+
+\begin{lemma}[Embedding a branch]\label{lem:ppt_branch}
+    \lean{Matrix.exists_fin_isometry, Matrix.exists_fin_orthogonal_frames,
+        Matrix.isOrthogonalProjection_frame, Matrix.isOrthogonalProjection_two_frames,
+        Matrix.trace_singleKrausMap_eq_trace_effect, Matrix.singleKrausMap_retract,
+        Matrix.singleKrausMap_disjoint, Matrix.filteredBranch, Matrix.filteredBranch_apply,
+        Matrix.filteredBranch_isCPMap, Matrix.filteredBranch_isCompletelyCopositiveMap,
+        Matrix.filteredBranch_trace, Matrix.exists_pptChannel_extension}
+    \leanok
+    \uses{lem:ppt_filters}
+    For a channel $A$ and an isometry $V$, the branch
+    $\mathcal A_V A\mathcal A_R$ has effect $R^*R$. It is PPT if $A$
+    is PPT. A PPT channel with nonzero output dimension extends from
+    any isometrically embedded input sector to the whole input space.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Use cyclicity of the trace and $V^*V=I$. For the extension use
+    the adjoint of the embedding as input filter and complete on the
+    orthogonal complement. An isometry followed by its adjoint acts
+    as the identity on the encoded data. Orthogonal embeddings are
+    obtained by using successive coordinate intervals. Their range
+    projections sum to a projection since the cross terms vanish.
+\end{proof}
+
+\begin{theorem}[Two steps with no postselection]\label{thm:ppt_steps}
+    \lean{Matrix.exists_pptChannel_two_steps, Matrix.exists_pptChannel_isometric_square}
+    \leanok
+    \uses{lem:ppt_branch}
+    Suppose $A,B$ are PPT channels of shape $a\to b\to c$ and
+    $d\ge\max(a+b,c)$ is positive. For isometries $U,V,W$ embedding
+    the three spaces into $\C^d$ with $U^*V=0$, there is a PPT channel
+    $L$ satisfying
+    \[
+        L\mathcal A_U=\mathcal A_V A,\qquad
+        L\mathcal A_V=\mathcal A_W B,\qquad
+        L^2\mathcal A_U=\mathcal A_W BA .
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    Sum $\mathcal A_V A\mathcal A_{U^*}$ and
+    $\mathcal A_W B\mathcal A_{V^*}$. Their effects sum to
+    $UU^*+VV^*$. Complete on the complement. Orthogonality makes
+    exactly one branch act on each of the two inputs. The terminal
+    space $W$ can overlap both sectors.
+\end{proof}
+
+\begin{theorem}[Reserving the two output sectors]\label{thm:ppt_reverse_steps}
+    \lean{Matrix.filteredBranch_smul_left, Matrix.exists_noClick_filter,
+        Matrix.compress_filtered_sum, Matrix.exists_pptChannel_filtered_square}
+    \leanok
+    \uses{lem:ppt_branch}
+    If $b>0$ and $d\ge\max(a,b+c)$, there is a PPT channel $L$ and
+    there are matrices $R,Z$ for which $\mathcal A_Z L^2\mathcal A_R=BA$.
+    The filters here may amplify norms.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Use isometries $U,V,W$ with $V^*W=0$. Extend $A$ to a PPT channel
+    $A'$ satisfying $A'\mathcal A_U=A$. Put $P=VV^*$ and
+    \[
+        D=I-\tfrac25 P,\qquad G=I+\tfrac23 P,\qquad
+        L=\mathcal A_V A'\mathcal A_D+\mathcal A_{4W/5} B\mathcal A_{V^*}.
+    \]
+    Since $DG=I$ and $D^*D+\tfrac{16}{25}P=I$, the first filter can
+    be undone and the two effects add to the identity. Take $R=GU$ and
+    $Z=5W^*/4$. Compression by $V^*$ after the first step drops the
+    second branch. Compression by $Z$ after the second drops the first
+    and cancels the scale of the other.
+\end{proof}
+
+\begin{theorem}[Dimension of the PPT square reduction]\label{thm:ppt_square_dim}
+    \lean{Matrix.pptSquareDim, Matrix.pptSquareDim_le_iff, Matrix.pptSquareDim_add_saving,
+        Matrix.pptSquareDim_le_twice_max, Matrix.exists_pptChannel_square,
+        Matrix.isEntanglementBreaking_zero,
+        QuantumInfo.exists_pptChannel_not_entanglementBreaking_square}
+    \leanok
+    \uses{lem:ppt_normalization, thm:ppt_steps, thm:ppt_reverse_steps}
+    For PPT maps $E,F$ of shape $a\to b\to c$ with $b,c>0$ and
+    every $d\ge D$, where
+    \[
+        D=\max\{a,c,b+\min(a,c)\}
+          =\min\{\max(a+b,c),\max(a,b+c)\},
+    \]
+    there is a PPT channel $L$ on $\MN{d}$ and matrices $R,Z$ with
+    $\mathcal A_Z L^2\mathcal A_R=FE$. If $FE$ is not entanglement
+    breaking, neither is $L^2$. We have $D\le 2\max(a,b,c)$, and the
+    saving relative to $a+b+c$ is $\min\{\max(a,c),b+\min(a,c)\}$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Factor off the initial filter and use the cheaper of the two
+    realizations. In the isometric case take $Z=W^*$ and absorb the
+    initial filter into $U$. The dimension formulas follow by ordering
+    $a,c$. Apply Lemma~\ref{lem:ppt_filters} for the last implication.
+    A zero intermediate or output dimension gives the zero map, which
+    breaks entanglement.
+\end{proof}
+
+\begin{theorem}[Equivalence including the channel restriction]
+    \label{thm:ppt_squared_iff}
+    \lean{QuantumInfo.PPTChannelSquare, QuantumInfo.entanglementBreaking_comp_of_pptChannelSquare,
+        QuantumInfo.pptSquaredCompositionConjecture_of_pptChannelSquare,
+        QuantumInfo.pptSquaredCompositionConjecture_of_pptSquaredConjecture,
+        QuantumInfo.pptSquaredConjecture_iff_pptSquaredCompositionConjecture,
+        QuantumInfo.pptSquaredConjecture_iff_forall_pptChannelSquare}
+    \leanok
+    \uses{lem:ppt_squared_of_composition, thm:ppt_square_dim}
+    The assertion that every PPT channel on $\MN{d}$ has an
+    entanglement-breaking square implies the two-map assertion for
+    all triples with $D\le d$. Quantifying over $d$, this channel
+    assertion and Conjectures~\ref{conj:ppt_squared}
+    and~\ref{conj:ppt_squared_composition} are equivalent.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Theorem~\ref{thm:ppt_square_dim} gives the first implication. For
+    the others take equal maps, then restrict to channels.
+\end{proof}
+
+\subsection{Normalization in the original dimension}
+
+The previous reduction combines two different maps. For a power of
+one map we can keep the original dimension, even when the effect of
+that map is singular.
+
+\begin{lemma}[Closed cones and stable failure]\label{lem:ppt_closed}
+    \lean{Matrix.hasSchmidtNumberLE_zero, Matrix.PosSemidef.trace_re_pos_of_ne_zero,
+        Matrix.isClosed_setOf_hasSchmidtNumberLE, Matrix.isClosed_setOf_isSeparable,
+        Matrix.isEntanglementBreaking_of_tendsto_units,
+        Matrix.eventually_not_isEntanglementBreaking, Matrix.continuous_channelPower_line,
+        Matrix.eventually_not_isEntanglementBreaking_pow}
+    \leanok
+    \uses{thm:compact_setOf_has_schmidt_number_le_trace_one,
+        thm:has_schmidt_number_le_one_iff_separable,
+        thm:entanglement_breaking_separable_choi}
+    The cone of positive matrices of Schmidt number at most $n$ is
+    closed for every $n$. In particular the separable cone is closed.
+    Entanglement breaking passes to limits on matrix units. If $T^k$
+    is not entanglement breaking then $(T+tR)^k$ also fails to break
+    entanglement for all sufficiently small positive $t$, for each
+    fixed perturbation $R$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The zero matrix has the empty decomposition. A nonzero limit is
+    positive with positive real trace. Normalize by that trace, use
+    compactness of the trace-one slice, then scale back. Apply this
+    to the Choi matrices. Each power along an affine line depends
+    continuously on the parameter, by induction on $k$.
+\end{proof}
+
+\begin{lemma}[Normalization by an eigenmatrix]\label{lem:ppt_perron}
+    \lean{IsCompletelyCopositiveMap.smul_nonneg, Matrix.filtered_pow_apply,
+        Matrix.filtered_eq_inverse, Matrix.isEntanglementBreaking_pow_filtered,
+        Matrix.isEntanglementBreaking_pow_filtered_iff,
+        Matrix.exists_posDef_eigenmatrix_of_strict, Matrix.posDef_of_filtered,
+        Matrix.exists_pptChannel_of_posDef_eigenmatrix}
+    \leanok
+    \uses{lem:ppt_filters, thm:pf_eigenvector_existence}
+    Suppose $T$ is PPT and $T^*(H)=rH$ for $H>0$ and $r>0$. Put
+    $C=\sqrt H$ and $D=C^{-1}$. Then
+    \[
+        L=r^{-1}\mathcal A_C T\mathcal A_D
+        \quad\text{is a PPT channel},\qquad
+        L^k=r^{-k}\mathcal A_C T^k\mathcal A_D .
+    \]
+    The powers $L^k,T^k$ break entanglement at exactly the same times.
+    If $T$ improves positivity then so does $L$. Such an eigenmatrix
+    exists whenever the dimension is positive and $T^*$ improves
+    positivity.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The effect is $r^{-1}DT^*(H)D=I$. The filters cancel between
+    successive factors and the inverse similarity has the same form.
+    Invertible congruences preserve positive definiteness and nonzero
+    positive inputs. Finally a nonzero positive eigenmatrix of the
+    improving adjoint becomes positive definite on applying the map,
+    so is itself positive definite.
+\end{proof}
+
+\begin{theorem}[No cost for trace preservation at any fixed power]
+    \label{thm:ppt_power_same_dim}
+    \lean{Matrix.traceAdjointMap_tracePrepare_one, Matrix.posDef_add_tracePrepare_one,
+        Matrix.exists_strict_pptChannel_not_entanglementBreaking_pow,
+        Matrix.filteredBranch_pow_frame, Matrix.isEntanglementBreaking_pow_of_frame,
+        QuantumInfo.exists_strict_pptChannel_pow_of_le, QuantumInfo.pptPower_iff_strict_channels,
+        QuantumInfo.pptChannelSquare_iff, QuantumInfo.PPTChannelSquare.of_le}
+    \leanok
+    \uses{lem:ppt_closed, lem:ppt_perron, lem:ppt_branch, thm:ppt_squared_iff}
+    Fix $d$ and $k$. If some PPT map on $\MN{d}$ has a power $T^k$
+    that does not break entanglement, the same failure occurs for a
+    positivity-improving PPT channel on $\MN{a}$ for every $a\ge d$.
+    In particular, at $k=2$ the least counterexample dimension is
+    unchanged by imposing both restrictions.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Embed into a corner by an isometry. The powers agree after
+    compression. Add $t\,\tr(\cdot)I$ with $t>0$ small enough to
+    preserve failure at the specified power, by Lemma~\ref{lem:ppt_closed}.
+    The perturbation is self-adjoint and PPT, so both the new map and
+    its adjoint improve positivity. Now apply Lemma~\ref{lem:ppt_perron}.
+    In zero dimension all maps break entanglement.
+\end{proof}
+
+
 
 \begin{conjecture}[Schmidt number of states with positive partial transpose]
     \label{conj:ppt_schmidt_number}
@@ -178,26 +442,22 @@ that one copy suffices for distillation.
 
 \subsection{Status}\label{subsec:ppt_conjectures_status}
 
-The following was last checked on 19 December 2026. An announced result is
-recorded as announced: none of the arguments cited in this subsection is part
-of the blueprint, and none has been checked here.
+The literature survey dates from 19 December 2026. We updated the
+first entry on 29 December 2026.
 
 \begin{itemize}
     \item \emph{Conjectures~\ref{conj:ppt_squared}
-        and~\ref{conj:ppt_squared_composition}.} They hold for $d=3$
-        \cite{Christandl2019Composed}. Counterexamples to both have been
-        announced \cite{OpenAI2026DimensionTen}: for
-        Conjecture~\ref{conj:ppt_squared_composition}, two completely
-        positive and completely copositive maps
-        $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ whose
-        composition is not entanglement breaking; for
-        Conjecture~\ref{conj:ppt_squared}, a trace-preserving completely
-        positive and completely copositive map on $\mathcal{M}_{21}$ whose
-        square is not entanglement breaking. It has further been announced
-        that no fixed power of such a map is entanglement breaking in every
-        dimension \cite{CorreiaFaisal2026PPTk}. The least dimension in which
-        either conjecture fails is not known; by the case $d=3$ it is at
-        least four.
+        and~\ref{conj:ppt_squared_composition}.}
+        Theorem~\ref{thm:ppt_false} refutes both statements.
+        The square assertion holds for $d=3$
+        \cite{Christandl2019Composed}. The dimension-ten construction
+        of \cite{OpenAI2026DimensionTen} gives a counterexample in
+        dimensions $10\to6\to10$ and a single channel in dimension
+        $21$. Single-channel constructions include dimensions $16$,
+        $14$ and $10$ \cite{Pullagurla2026PPT,Correia2026Fourteen,Correia2026Ten}.
+        The least dimension is open. Correia and Faisal also report that
+        no fixed power breaks entanglement for all PPT channels
+        \cite{CorreiaFaisal2026PPTk}.
     \item \emph{Conjecture~\ref{conj:ppt_schmidt_number}.} It holds for $d=2$
         and $d=3$ \cite{Christandl2019Composed}. Proofs for $d=4$ have been
         announced \cite{Lee2026Ququart, Diebra2026SchmidtNumber}, and the

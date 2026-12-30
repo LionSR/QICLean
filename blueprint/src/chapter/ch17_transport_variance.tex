@@ -1,0 +1,210 @@
+\subsection{Index errors from variances}
+\label{sec:transport_fluctuation}
+
+Keep the hypotheses of Theorem~\ref{thm:transport_two_algebras}.
+Write $\omega(X)=\langle\Omega,X\Omega\rangle$,
+$\sigma_X=\sqrt{\operatorname{Var}_\Omega(X)}$ and $s=2\pi$.
+Separate three scalar errors. These are the change in expectation
+under conjugation, the propagation of a phase along $[0,s]$,
+and its value at the endpoint.
+
+\begin{lemma}[Conjugation and fluctuation estimates]
+    \label{lem:transport_state}
+    \lean{Matrix.sqrt_vectorVariance_le_norm, Matrix.norm_inner_le_of_unit,
+        Matrix.norm_sub_inner_smul_le, Matrix.norm_inner_conj_sub_le_variance,
+        Matrix.norm_conj_apply_sub_le_variance, Matrix.sqrt_vectorVariance_le_of_add,
+        Matrix.sqrt_vectorVariance_le_of_conj_sub}
+    \leanok
+    \uses{def:vector_variance}
+    For unitary $U$ and arbitrary $X,c$,
+    \begin{align*}
+        |\omega(U^\dagger XU)-\omega(X)|&\le2\lVert X\rVert\sigma_U,\\
+        \lVert(U^\dagger XU-c)\Omega\rVert
+          &\le\lVert(X-c)\Omega\rVert+\lVert X-c\rVert\sigma_U.
+    \end{align*}
+    Consequently if $P$ has standard deviation at most $\kappa$
+    and $Y$ is within $\varepsilon$ of $U^\dagger P U-P$, then
+    $\sigma_Y\le\varepsilon+2\kappa+2\lVert P\rVert\sigma_U$.
+    For Hermitian $D$ and arbitrary $F$,
+    \[
+       \sigma_D\le\sigma_{D+F}
+         +\sqrt{|\omega(DF)-\omega(D)\omega(F)|}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_covariance, lem:vector_variance_basic}
+    Subtract the covariances for $(U^\dagger,XU)$ and
+    $(XU,U^\dagger)$ and use $\sigma_A\le\lVert A\rVert$.
+    For the vector estimate write $U\Omega=\omega(U)\Omega+v$
+    with $\lVert v\rVert=\sigma_U$ and use unitarity.
+    Apply this with $c=\omega(P)$ and
+    $\lVert P-c\rVert\le2\lVert P\rVert$.
+    For the last assertion subtract the covariance of $D,F$
+    from the covariance of $D,D+F$ and solve the resulting
+    quadratic inequality.
+\end{proof}
+
+\begin{lemma}[Corrected transport]
+    \label{lem:transport_corrected}
+    \lean{Matrix.norm_correctedTransport_le, Matrix.norm_correctedTransport_sum_sub_le,
+        Matrix.sqrt_vectorVariance_correctedTransport_le}
+    \leanok
+    \uses{def:vector_variance}
+    Let $P=Q-K_1-K_2$, $D=T_1+K_1-K_1'$,
+    $F=T_2+K_2-K_2'$ and
+    $\varepsilon=\varepsilon_T+2\varepsilon_U$.
+    Then $\lVert D\rVert\le\delta=3M+\varepsilon_U$ and
+    $D+F$ differs from $U^\dagger P U-P$ by at most $\varepsilon$.
+    If $\lVert Q\rVert,\lVert T_2\rVert,\lVert K_2\rVert\le M$,
+    \[
+       \sigma_D\le
+       2(\kappa+\varepsilon_T+\varepsilon_U)+6M\nu+\delta\sqrt\zeta .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_state}
+    Expand the difference as the sum of the three operator
+    errors. Now use $\lVert P\rVert\le3M$ and the covariance
+    estimate for $D,F$, whose norms are at most $\delta$.
+\end{proof}
+
+\begin{lemma}[Transfer of a centered observable]
+    \label{lem:transport_centered}
+    \lean{Matrix.exists_common_phase_of_conjugate, Matrix.norm_transfer_le_of_commute}
+    \leanok
+    \uses{lem:transport_exponentials}
+    Let $P=A+Q_{\mathrm m}+B$ and $P'=A'+Q_{\mathrm m}+B'$
+    as in the proof of Theorem~\ref{thm:transport_two_algebras}.
+    For $t\ge0$ the vectors $e^{-itP}\Omega,e^{-itP'}\Omega$
+    lie within $a=t\kappa$ and $b=t(\kappa+\varepsilon)+2\nu$,
+    respectively, of the same scalar phase times $\Omega$.
+    For Hermitian $X\in\mathcal A$ the transfer error
+    \[
+       \big|\omega(e^{itA'}X e^{-itA})-
+             \omega(e^{-itB'}X e^{itB})\big|
+    \]
+    is at most
+    \[
+       \min\{\lVert X\rVert(a+b),
+             \lVert X\Omega\rVert(a+b)+\lVert X\rVert ab\}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_state, lem:transport_corrected, lem:vector_variance_function}
+    Use $e^{-it\omega(P)}$ for both phases. Apply the second
+    estimate of Lemma~\ref{lem:transport_state} to the unitary
+    $e^{-itP}$ and use the unitary perturbation estimate.
+    Move the middle and opposite unitaries to the reference
+    vectors. They commute with $X$, so the norms of $X$ on
+    these two vectors equal $\lVert X\Omega\rVert$.
+    Expand the sesquilinear form either one vector at a time
+    or around both reference vectors. The latter leaves a
+    product of the two residuals.
+\end{proof}
+
+\begin{definition}[Integrated phase error]
+    \label{def:transport_twist_error}
+    \lean{Matrix.twistError}
+    \leanok
+    With the preceding notation put
+    \begin{align*}
+       I&=2\nu s+(2\kappa+\varepsilon)s^2/2,\\
+       J&=\kappa\nu s^2+\kappa(\kappa+\varepsilon)s^3/3,\\
+       H&=s\delta\zeta+\min(2\delta I,\sigma_D I+2\delta J).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Integrating the phase]
+    \label{lem:transport_integrated}
+    \lean{Complex.norm_sub_exp_le_of_quadratic, Matrix.norm_boundaryTwist_sub_exp_le}
+    \leanok
+    \uses{def:transport_twist_error}
+    With $\chi(t)=\omega(e^{itA'}e^{-itA})$ and $d=\omega(D)$,
+    one has $|\chi(s)-e^{isd}|\le H$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_centered}
+    The residual $\chi'(t)-id\chi(t)$ is
+    $i\omega(e^{itA'}(D-d)e^{-itA})$. Transfer $X=D-d$
+    once. The expectation on the other side is a covariance
+    bounded by $\delta\zeta$, since the opposite product
+    is unitary. Now $\lVert X\Omega\rVert=\sigma_D$ and
+    $\lVert X\rVert\le2\delta$. Multiply by $e^{-itd}$
+    and majorize the change of the function by the integral
+    of the derivative bound. The integrals of $a+b$ and $ab$
+    are $I$ and $J$.
+\end{proof}
+
+\begin{lemma}[The endpoint]
+    \label{lem:transport_endpoint}
+    \lean{Matrix.norm_path_two_pi_sub_le, Matrix.norm_boundaryTwist_sub_one_le,
+        Matrix.norm_exp_boundary_sub_one_le}
+    \leanok
+    \uses{def:transport_twist_error}
+    For $\tau=s\varepsilon_T+\varepsilon_c+s(\varepsilon_T+\varepsilon_U)$,
+    \begin{align*}
+       \lVert e^{isA'}-U^\dagger e^{isA}U\rVert&\le\tau,\\
+       |\chi(s)-1|&\le \tau+\min\{2,4(\nu^2+s^2\kappa^2+2\zeta)\}.
+    \end{align*}
+    Adding $H$ to the second bound controls $|e^{isd}-1|$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_integrated, thm:transport_commutator, lem:vector_variance_factor,
+        lem:transport_exponentials}
+    The far unitary $e^{is(Q_2+T_2)}$ lies within
+    $s\varepsilon_T+\varepsilon_c$ of the identity by periodicity.
+    Multiply $e^{isA'}$ by that unitary and compare the two
+    full generators, losing at most $s(\varepsilon_T+\varepsilon_U)$.
+    The remaining quantity is the expectation of a group
+    commutator with $W=e^{isA}$. Apply the factor variance bound
+    to $W e^{isB}=e^{isP}$, giving $v(W)\le s^2\kappa^2+2\zeta$.
+    Theorem~\ref{thm:transport_commutator} now yields the claim.
+\end{proof}
+
+\begin{definition}[Finite index error]
+    \label{def:transport_total_error}
+    \lean{Matrix.transportError}
+    \leanok
+    \uses{def:transport_twist_error}
+    Put
+    \[
+       E=\min\left\{\frac12,\varepsilon_U+2M\nu+
+         \frac{H+\tau+\min\{2,4(\nu^2+s^2\kappa^2+2\zeta)\}}4\right\}.
+    \]
+\end{definition}
+
+\begin{theorem}[Linear clustering error and quadratic charge fluctuations]
+    \label{thm:transport_variance}
+    \lean{Matrix.exists_int_norm_inner_transport_sub_le_error,
+        Matrix.exists_int_norm_inner_transport_sub_le_linear,
+        Matrix.exists_int_norm_inner_transport_sub_le_quadratic, Matrix.transportError_le_half,
+        Matrix.transportError_le_linear, Matrix.transportError_le_quadratic}
+    \leanok
+    \uses{def:transport_total_error}
+    There is an integer $m$ with $|\omega(T_1)-m|\le E$. In
+    particular
+    \[
+       E\le (5+60M)(\varepsilon_T+\varepsilon_c+\varepsilon_U+\nu+\kappa+\zeta).
+    \]
+    If $\lVert Q\rVert,\lVert T_2\rVert,\lVert K_2\rVert\le M$,
+    writing $R=\kappa+\varepsilon_T+\varepsilon_U$ gives
+    \[
+       E\le 4(\varepsilon_T+\varepsilon_c+\varepsilon_U)+2M\nu+
+          (100+240M)(\nu^2+R^2+\zeta).
+    \]
+    Thus for exact splitting, localization, periodicity and
+    invariance the error is at most $(100+240M)(\kappa^2+\zeta)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:transport_endpoint, lem:transport_state, lem:transport_corrected, lem:phase_near_one}
+    The chord estimate bounds the distance from $d$ to an integer.
+    The first formula of Lemma~\ref{lem:transport_state} bounds
+    $|d-\omega(T_1)|$ by $\varepsilon_U+2M\nu$. One can always
+    round to the nearest integer. For the linear estimate use
+    the first branch of $H$ and
+    $\min(2,4u^2)\le3u$ for $u\ge0$. It suffices to consider
+    total input error at most $1/10$. For the quadratic estimate
+    use the second branch with Lemma~\ref{lem:transport_corrected},
+    $I\le13\nu+40R$ and $J\le40R\nu+84R^2$. For
+    $\varepsilon_U>1/2$ the rounding bound already suffices.
+\end{proof}

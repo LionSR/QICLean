@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.Norm.Commutator
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import Mathlib.Analysis.CStarAlgebra.Basic
@@ -81,18 +82,6 @@ theorem hasDerivAt_exp_conjugation_variable
   dsimp only [Pi.mul_apply] at hProduct
   convert hProduct using 1
   noncomm_ring
-
-/-- The norm of a commutator is bounded by twice the product of the norms.
-This elementary inequality is used in the localization estimate of OpenAI,
-*Polynomial PEPS approximation of gapped square-grid ground states*,
-`02-information.tex`, `eq:info-operator-localization`. -/
-theorem norm_commutator_le
-    {R : Type*} [NormedRing R] (X A : R) :
-    ‖X * A - A * X‖ ≤ 2 * ‖A‖ * ‖X‖ := by
-  calc
-    ‖X * A - A * X‖ ≤ ‖X * A‖ + ‖A * X‖ := norm_sub_le _ _
-    _ ≤ ‖X‖ * ‖A‖ + ‖A‖ * ‖X‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-    _ = 2 * ‖A‖ * ‖X‖ := by ring
 
 /-- Unitary conjugation transfers the evolution of one commutator factor to
 the other factor at the opposite time. This norm identity is used in OpenAI,

@@ -1,0 +1,76 @@
+\subsection{Error proportional to the simulated volume}
+
+\begin{theorem}[Symmetric unitary evolution]
+    \label{thm:dynamics_nested_trotter}
+    \lean{ProductFormula.norm_strangEvolution_sub_le_nested,
+        ProductFormula.norm_strangEvolution_conj_sub_le_nested}
+    \leanok
+    \uses{def:dynamics_trotter, def:product_nested_comm}
+    For a list of Hermitian matrices and $n\ge1$,
+    $\lVert U_2(t)-e^{-itH}\rVert\le |t|^3 d(o)/(24n^2)$.
+    For conjugation of $A$ multiply this bound by $2\lVert A\rVert$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:product_strang_nested, thm:dynamics_trotter_error}
+    Unitarity gives $M=1$. Multiplication of all generators by $i$
+    leaves $d(o)$ unchanged. Split the difference of conjugations.
+\end{proof}
+
+\begin{definition}[Site weights]
+    \label{def:dynamics_site_weight}
+    \lean{ManyBody.LocalInteraction.siteWeight}
+    \leanok
+    \uses{def:dynamics_local_interaction}
+    For a local interaction write $w_{xj}=\lVert h_j\rVert$ if
+    $x\in T_j$ and $w_{xj}=0$ otherwise.
+\end{definition}
+
+\begin{theorem}[Extensive commutator bounds]
+    \label{thm:dynamics_local_comm}
+    \lean{ManyBody.LocalInteraction.commSum_le_sum_siteWeight,
+        ManyBody.LocalInteraction.commSum_le_card_mul_sq,
+        ManyBody.LocalInteraction.sum_norm_commutator_le,
+        ManyBody.LocalInteraction.nestedCommSum_le_mul_commSum,
+        ManyBody.LocalInteraction.nestedCommSum_le_card_mul_cube}
+    \leanok
+    \uses{def:dynamics_site_weight, def:product_nested_comm, def:sites_local_net}
+    Suppose the nonzero terms are supported in $L$ and $o$ has no
+    repeated index. Write $w_x=\sum_{j\in o}w_{xj}$. If
+    $\sum_j w_{xj}\le b$ and $|T_j|\le v$, then
+    \begin{align}
+        c(o)&\le\sum_{x\in L}\left(w_x^2-\sum_{j\in o} w_{xj}^2\right)
+                \le |L|b^2,\notag\\
+        d(o)&\le 4b(2v-1)c(o)\le4(2v-1)|L|b^3 . \notag
+    \end{align}
+    Here $b\ge0$ and $2v-1$ denotes zero when $v=0$.
+    Also $\sum_j\lVert[C,h_j]\rVert\le2\lVert C\rVert b|S|$ for
+    $C\in\mathcal A_S$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:dynamics_commutator_ring}
+    Charge a noncommuting pair to its common sites. The two orders
+    account for the factor two. A nonzero commutator lies on
+    $T_i\cup T_j$, of size at most $2v-1$. Sum the outer commutators
+    over terms meeting that union, with coefficient at most two.
+\end{proof}
+
+\begin{theorem}[First- and second-order simulation of a finite region]
+    \label{thm:dynamics_local_product}
+    \lean{ManyBody.LocalInteraction.norm_lieEvolution_sub_le_card,
+        ManyBody.LocalInteraction.norm_strangEvolution_sub_le_card}
+    \leanok
+    \uses{thm:dynamics_local_comm, def:dynamics_trotter}
+    With the same bounds, Hermitian terms and $o$ listing every index
+    once, one has for $n\ge1$
+    \begin{align}
+        \lVert U_1(t)-e^{-itH}\rVert&\le \frac{|L|b^2t^2}{2n}, \notag\\
+        \lVert U_2(t)-e^{-itH}\rVert&\le\frac{(2v-1)|L|b^3|t|^3}{6n^2}. \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:dynamics_nested_trotter, thm:dynamics_trotter_error, thm:dynamics_local_comm}
+    Substitute the extensive commutator bounds into the unitary estimates.
+\end{proof}

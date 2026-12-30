@@ -1,0 +1,287 @@
+\section{Charge fluctuations from cuts to Fourier modes}
+\label{sec:charge_modes}
+
+We use a finite interaction $H=\sum_i\Phi_i$ with supports $T_i$.
+Assume $H$ is Hermitian and $[H,Q_V]=0$ for an on-site observable
+on the finite system $V$. All estimates below allow scalar backgrounds
+$c_x,z_i\in\mathbb C$ chosen independently. Write
+\[
+    \lVert q_x-c_x I\rVert\le r_x,\qquad
+    w_i=\lVert\Phi_i-z_iI\rVert .
+\]
+In applications to ground states let $P$ be the ground projection,
+$\delta$ a positive gap and, when the ground state is unique, $\Omega$
+a unit ground vector.
+
+\begin{lemma}[Excitations of a complex observable]
+    \label{lem:complex_excitation}
+    \lean{Matrix.vectorVariance_conjTranspose_of_normal,
+        ManyBody.IsGapped.variance_add_adjoint_le_mean,
+        ManyBody.IsGapped.variance_le_mean_of_normal, ManyBody.IsGapped.variance_le_of_normal}
+    \leanok
+    \uses{def:vector_variance, def:hamiltonians_gap}
+    For a unique ground state and $C=[A^\dagger,[H,A]]$,
+    \[
+        \delta\bigl(\operatorname{Var}_\Omega(A)
+        +\operatorname{Var}_\Omega(A^\dagger)\bigr)
+        \le\langle\Omega,C\Omega\rangle\le\lVert C\rVert.
+    \]
+    When $A$ is normal the two variances coincide.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:ground_excitation_sum, lem:ground_state_patch, lem:vector_variance_basic}
+    Apply the excitation estimate to both positive terms in the
+    compressed double commutator and take their traces.
+    Normality gives $\lVert A\Omega\rVert=\lVert A^\dagger\Omega\rVert$
+    and the expectations are complex conjugates.
+\end{proof}
+
+\begin{definition}[Weighted charge and local oscillation]
+    \label{def:charge_mode}
+    \lean{ManyBody.chargeMode, ManyBody.modeCost, ManyBody.localMode}
+    \leanok
+    \uses{def:onsite_observable}
+    For a profile $f:V\to\mathbb C$ and a separate number $a_i\in\mathbb C$
+    on every support, define
+    \begin{align*}
+        Q(f)&=\sum_x f_x q_x,\qquad
+        L_i=\sum_{x\in T_i}(f_x-a_i)(q_x-c_xI),\\
+        d_i&=\sum_{x\in T_i}\lvert f_x-a_i\rvert r_x .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Centering twice]
+    \label{lem:charge_center_twice}
+    \lean{ManyBody.norm_localMode_le, ManyBody.IsOnSiteObservable.conjTranspose_chargeMode,
+        ManyBody.IsOnSiteObservable.commute_chargeMode,
+        ManyBody.IsOnSiteObservable.normal_chargeMode,
+        ManyBody.IsOnSiteObservable.commute_regionCharge_support,
+        ManyBody.IsOnSiteObservable.commute_mode_sub_local,
+        ManyBody.IsOnSiteObservable.mode_commutator_eq,
+        ManyBody.IsOnSiteObservable.mode_doubleCommutator_eq}
+    \leanok
+    \uses{def:charge_mode}
+    All modes commute with each other and with their adjoints.
+    Suppose $B$ is supported on $T_i$ and commutes with $Q_V$. Then
+    $\lVert L_i\rVert\le d_i$, and
+    \[
+        [B,Q(f)]=[B-z_i I,L_i],\qquad
+        [Q(f)^\dagger,[B,Q(f)]]=[L_i^\dagger,[B-z_i I,L_i]].
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:continuous_symmetry}
+    Operators at distinct sites commute. Removing the exterior charge
+    shows $[B,Q_{T_i}]=0$. Thus $Q(f)-L_i$ and its adjoint commute with
+    $B$, since each consists of an exterior mode, a multiple of
+    $Q_{T_i}$ and a scalar. They also commute with every mode.
+    The triangle inequality gives the cost.
+\end{proof}
+
+\begin{theorem}[Oscillator strength from global conservation]
+    \label{thm:charge_oscillator}
+    \lean{ManyBody.IsOnSiteObservable.mode_commutator_bounds,
+        ManyBody.IsOnSiteObservable.variance_chargeMode_le,
+        ManyBody.IsOnSiteObservable.ground_chargeMode_le}
+    \leanok
+    \uses{def:charge_mode, def:hamiltonians_gap}
+    Write $A=Q(f)$. Then
+    \begin{align*}
+        \lVert[H,A]\rVert&\le2\sum_i w_i d_i,\qquad
+        \lVert[A^\dagger,[H,A]]\rVert\le4\sum_i w_i d_i^2,\\
+        \delta\operatorname{Var}_\Omega(A)&\le2\sum_i w_i d_i^2
+             \qquad\text{for a unique ground state}.
+    \end{align*}
+    For real profiles and arbitrary ground rank one has
+    $\delta\lVert[A,P]\rVert^2\le2\sum_i w_i d_i^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:local_twirl, thm:continuous_symmetry, lem:charge_center_twice,
+        lem:complex_excitation, lem:projection_transition_block, thm:ground_excitation_sum}
+    Symmetrize the terms without increasing $w_i$. Each commutator in
+    Lemma~\ref{lem:charge_center_twice} costs at most twice the product
+    of the norms. Sum and apply Lemma~\ref{lem:complex_excitation}.
+    For real profiles use the operator version and the exact norm of the
+    off-diagonal block.
+\end{proof}
+
+\subsection{A surface law with linear range dependence}
+\label{sec:charge_surface}
+
+\begin{definition}[Moments of a cut]
+    \label{def:cut_moment}
+    \lean{ManyBody.cutMoment, ManyBody.cutMode, ManyBody.chargeMode_cutMode, ManyBody.cutCenter}
+    \leanok
+    \uses{def:sites_cut_multiplicity, def:sites_crossing_terms, def:charge_mode}
+    For $f=\mathbf 1_D$ choose $a_i$ equal to zero if at most half the
+    support lies inside $D$, and one otherwise. Let $s_i$ denote the
+    smaller of $\lvert T_i\cap D\rvert$ and $\lvert T_i\setminus D\rvert$.
+    Write $C_p(D)=\sum_{i\text{ crossing }D}w_i s_i^p$.
+\end{definition}
+
+\begin{lemma}[Second moment from support-weighted strength]
+    \label{lem:surface_second_moment}
+    \lean{ManyBody.cutMoment_eq_sum, ManyBody.two_mul_cutMultiplicity_le, ManyBody.cutMoment_one,
+        ManyBody.two_mul_cutMoment_two_le, ManyBody.integerBoxGraph.two_mul_cutMoment_two_le,
+        ManyBody.two_mul_cutMoment_two_le_circulant,
+        ManyBody.rectangularTorusGraph.two_mul_cutMoment_two_le}
+    \leanok
+    \uses{def:cut_moment}
+    For positive $p$ the sum may run over all terms.
+    On any open integer box or finite abelian Cayley graph, including
+    rectangular tori, assume each diameter is at most $R$ and
+    $\sum_{i:x\in T_i}\lvert T_i\rvert w_i\le J$ at every site.
+    Then $2C_2(D)\le RJ\lvert\partial_eD\rvert$, where $\partial_eD$
+    consists of undirected edges across the cut.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:sites_open_cut, thm:sites_cayley_cut}
+    Noncrossing terms have $s_i=0$. Since $2s_i\le\lvert T_i\rvert$,
+    apply the first-moment crossing estimate with weights
+    $\lvert T_i\rvert w_i$.
+\end{proof}
+
+\begin{theorem}[Charge variance per boundary edge]
+    \label{thm:charge_area}
+    \lean{ManyBody.modeCost_cutMode, ManyBody.IsOnSiteObservable.regionCharge_commutator_bounds,
+        ManyBody.IsOnSiteObservable.variance_regionCharge_le,
+        ManyBody.IsOnSiteObservable.ground_regionCharge_le,
+        ManyBody.IsOnSiteObservable.charge_area_box,
+        ManyBody.IsOnSiteObservable.charge_area_circulant}
+    \leanok
+    \uses{def:cut_moment, def:hamiltonians_gap}
+    Take $r_x=m$ uniformly. For any region $D$,
+    \begin{align*}
+        \lVert[H,Q_D]\rVert&\le2m C_1(D),&
+        \lVert[Q_D,[H,Q_D]]\rVert&\le4m^2 C_2(D),\\
+        \delta\lVert(1-P)Q_DP\rVert^2&\le2m^2 C_2(D).
+    \end{align*}
+    Under the geometric assumptions of Lemma~\ref{lem:surface_second_moment}
+    the last upper bound is at most $m^2 RJ\lvert\partial_eD\rvert$.
+    In rank one this bounds $\delta\operatorname{Var}_\Omega(Q_D)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_oscillator, lem:surface_second_moment, cor:ground_variance_energy}
+    The indicator mode is exactly $Q_D$, with $d_i=m s_i$.
+    Substitute these values and apply the second-moment estimate.
+\end{proof}
+
+\subsection{Structure factors and closing gaps}
+\label{sec:charge_structure}
+
+\begin{definition}[Two phase radii]
+    \label{def:phase_radii}
+    \lean{Real.arcRadius, Real.PhaseWithin, Real.PhaseWithin.trans}
+    \leanok
+    For $b\ge0$ write $x\sim_b y$ if
+    $\lvert x-y-2\pi n\rvert\le b$ for some integer $n$.
+    Set $r(b)=\sin(\min(b/2,\pi/2))$ and
+    \[
+        r_{\rm w}(b)=
+        \begin{cases}
+            r(b)&3b<2\pi,\\
+            1&3b\ge2\pi .
+        \end{cases}
+    \]
+\end{definition}
+
+\begin{lemma}[Lifting a short arc across a seam]
+    \label{lem:wrapped_phase_center}
+    \lean{Real.arcRadius_nonneg, Real.arcRadius_le_one, Real.arcRadius_le_half,
+        Real.arcRadius_mono, Complex.norm_phase_sub_phase_sq, Complex.exists_phase_center,
+        Real.PhaseWithin.of_abs_sub_le, Real.PhaseWithin.mono, Real.PhaseWithin.symm,
+        Real.wrappedRadius, Real.wrappedRadius_nonneg, Real.wrappedRadius_le_one,
+        Real.wrappedRadius_le_half, Real.exists_phase_lift, Complex.exists_wrapped_center,
+        Real.wrappedRadius_sq_le_rpow}
+    \leanok
+    \uses{def:phase_radii}
+    If all real phase differences on a finite support have magnitude
+    at most $b$, the phases $e^{i\theta_x}$ fit in a disk of radius $r(b)$.
+    If only $\theta_x\sim_b\theta_y$ holds for every pair, they fit
+    in one of radius $r_{\rm w}(b)$. Both radii lie in $[0,\min(1,b/2)]$,
+    so $r_{\rm w}(b)^2\le (b/2)^\nu$ for $0\le\nu\le2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:phase_radii}
+    For $b\le\pi$ rotate the central angle of the interval to zero.
+    The center $\cos(b/2)$ works by the cosine law, using
+    $\lvert e^{ix}-e^{iy}\rvert^2=4\sin^2((x-y)/2)$.
+    For wrapped differences lift relative to a fixed point.
+    Any discrepancy of two lifted differences from a short representative
+    is a full turn of magnitude at most $3b$, hence zero when $3b<2\pi$.
+    Otherwise the unit disk suffices since $b/2\ge\pi/3>1$.
+\end{proof}
+
+\begin{definition}[Connected static structure factor]
+    \label{def:charge_structure_factor}
+    \lean{ManyBody.chargeWave, ManyBody.staticStructureFactor,
+        ManyBody.staticStructureFactor_nonneg, ManyBody.torusWaveAngle}
+    \leanok
+    \uses{def:charge_mode, def:vector_variance}
+    On $N>0$ sites define $S(\theta)=N^{-1}
+    \operatorname{Var}_\Omega(Q(e^{i\theta}))$.
+    A torus character has phase
+    $\theta_x=\sum_j(2\pi p_j/L_j)x_j$ for integer momenta $p_j$ and
+    periods $L_j$, taking signed representatives for the coordinates.
+\end{definition}
+
+\begin{theorem}[Local disk bound and the small-momentum exponent]
+    \label{thm:charge_structure_factor}
+    \lean{ManyBody.sum_sq_card_mul_le_of_site,
+        ManyBody.IsOnSiteObservable.variance_chargeWave_le_of_disk,
+        ManyBody.IsOnSiteObservable.structureFactor_le_of_disk,
+        ManyBody.IsOnSiteObservable.variance_chargeWave_le,
+        ManyBody.IsOnSiteObservable.structureFactor_le_of_chord,
+        ManyBody.IsOnSiteObservable.structureFactor_le,
+        ManyBody.IsOnSiteObservable.structureFactor_le_periodic,
+        ManyBody.IsOnSiteObservable.structureFactor_le_rpow,
+        ManyBody.IsOnSiteObservable.structureFactor_le_sq, ManyBody.phaseWithin_torusWaveAngle,
+        ManyBody.IsOnSiteObservable.structureFactor_torus}
+    \leanok
+    \uses{def:charge_structure_factor, def:phase_radii}
+    Suppose the phases on each $T_i$ fit in a disk of radius $b_i$,
+    $r_x=m$ and the ground state is unique. Then
+    \[
+        \delta S(\theta)\le\frac{2m^2}{N}
+          \sum_i\lvert T_i\rvert^2 w_i b_i^2
+        \le 2m^2\max_x\sum_{i:x\in T_i}\lvert T_i\rvert w_i b_i^2.
+    \]
+    A common real angular diameter $b$ gives the factor $r(b)^2$.
+    More generally, let $\theta_x\sim_{\lvert k\rvert R_i}\theta_y$
+    on each support. For $0\le\nu\le2$ and
+    $J_\nu\ge\sum_{i:x\in T_i}\lvert T_i\rvert w_i R_i^\nu$ at every site,
+    \[
+        \delta S(\theta)\le 2m^2 J_\nu(\lvert k\rvert/2)^\nu .
+    \]
+    This applies to $\theta_x=k u_x$ with $R_i$ bounding the oscillation
+    of $u$ on $T_i$. On a torus take the graph diameters and
+    $k=\max_j\lvert 2\pi p_j/L_j\rvert$ in positive dimension.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:charge_oscillator, lem:wrapped_phase_center, thm:sites_lattice_quotients}
+    Use the disk centers in Theorem~\ref{thm:charge_oscillator}, so
+    $d_i\le m\lvert T_i\rvert b_i$. Summation over sites counts each
+    support exactly $\lvert T_i\rvert$ times. Apply
+    Lemma~\ref{lem:wrapped_phase_center} to get the moment bound.
+    For the torus, replace each coordinate difference by its shortest
+    signed representative. The phase changes by whole turns and the
+    sum of the absolute coordinate differences is graph distance.
+\end{proof}
+
+\begin{corollary}[A first-harmonic test for gap closing]
+    \label{cor:charge_gap_test}
+    \lean{ManyBody.IsOnSiteObservable.gap_le_of_periodic_mode,
+        ManyBody.IsOnSiteObservable.gap_le_of_structureFactor,
+        ManyBody.IsOnSiteObservable.gap_le_of_torus_peak}
+    \leanok
+    \uses{def:charge_structure_factor}
+    At $\lvert k\rvert=2\pi/L$, if $S(\theta)\ge A/L^p$ with $A>0$,
+    then $\delta\le 2m^2J_\nu\pi^\nu L^{p-\nu}/A$.
+    On rectangular tori $L$ can be the period along any chosen axis.
+    Thus a uniform lower bound on that peak and a bounded second
+    moment force an inverse-square gap bound.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:charge_structure_factor}
+    Divide the moment estimate by the lower bound for $S(\theta)$.
+\end{proof}

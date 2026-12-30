@@ -1,0 +1,130 @@
+\section{When the charge bounds are equalities}
+\label{sec:charge_dimers}
+
+A single family of spin chains tests three features of the estimates
+above. It gives the exact coefficient of the range in the area law,
+the lattice sine at every wave number, and the length exponent in the
+first harmonic test at every moment order.
+
+\begin{lemma}[Disjoint constraints]
+    \label{lem:charge_disjoint_projectors}
+    \lean{ManyBody.mul_kernelProjection_sum_eq_zero, ManyBody.exists_unit_ground_of_finrank_one,
+        ManyBody.exists_joint_projector_of_disjoint, ManyBody.disjoint_projector_ground}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Suppose $P_i$ are orthogonal projections on pairwise disjoint
+    supports in a system of dimension $d$. For $H=\sum_i(I-P_i)$,
+    \[
+        \dim\ker H=d\prod_i\frac{\operatorname{tr}P_i}{d}.
+    \]
+    If all $P_i$ are nonzero, the ground energy is zero and the gap is
+    at least one. A one-dimensional eigenspace has a unit generator.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_commuting_projections, thm:ground_projection_patch}
+    Each positive summand vanishes on the kernel of the sum. The
+    projection onto this common space is the product of the $P_i$.
+    At each multiplication the previous product is supported on
+    the union of the previous regions, so normalized traces multiply.
+    The trace gives the dimension. Use the gap of commuting projections
+    and choose an orthonormal basis in the case of dimension one.
+\end{proof}
+
+\begin{definition}[Antiferromagnetic dimer covering]
+    \label{def:charge_dimer}
+    \lean{ManyBody.Dimer.spin, ManyBody.Dimer.IsCover, ManyBody.Dimer.interaction}
+    \leanok
+    \uses{lem:transport_wire_generator}
+    An oriented perfect matching $(p_i,q_i)$ of $V$ partitions the sites
+    into pairs. Give each site a qubit with charge $Z=\operatorname{diag}(1,-1)$.
+    Let $S_i=(I-\mathrm{SWAP}_{p_i,q_i})/2$ be the singlet projection
+    on the pair and set $H=\sum_i(I-S_i)$.
+\end{definition}
+
+\begin{lemma}[Ground state and strength]
+    \label{lem:charge_dimer_ground}
+    \lean{ManyBody.Dimer.charge, ManyBody.Dimer.spin_sq, ManyBody.Dimer.norm_spin,
+        ManyBody.Dimer.perm_spin, ManyBody.Dimer.singlet_conserves,
+        ManyBody.Dimer.isStarProjection_singlet, ManyBody.Dimer.norm_centered_triplet,
+        ManyBody.Dimer.trace_singlet, ManyBody.Dimer.spin_singlet,
+        ManyBody.Dimer.singlet_spin_singlet, ManyBody.Dimer.hermitian, ManyBody.Dimer.conserves,
+        ManyBody.Dimer.ground_singlet, ManyBody.Dimer.IsCover.sum_pairs,
+        ManyBody.Dimer.IsCover.card, ManyBody.Dimer.IsCover.strength,
+        ManyBody.Dimer.IsCover.ground}
+    \leanok
+    \uses{def:charge_dimer}
+    The charges have integer spectra and norm one. The Hamiltonian
+    conserves total charge and has a unique ground state $\Omega$ of
+    energy zero with gap at least one. The strength per site weighted
+    by support size is $J=1$ on centering each term at $I/2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:charge_disjoint_projectors, lem:transport_wire_generator}
+    The centered term is half a swap. A spin configuration contributes
+    $1/2$ to the diagonal of $S_i$ exactly when its two bits disagree,
+    which occurs half the time by flipping one bit. For $n$ pairs the
+    dimension is $4^n$ and the fraction in the ground space is $4^{-n}$.
+    The swap interchanges the two charges. On the singlet the two charge
+    insertions cancel, $Z_{q_i} S_i=-Z_{p_i}S_i$, and $S_i Z_{p_i}S_i=0$.
+\end{proof}
+
+\begin{theorem}[All profiles simultaneously]
+    \label{thm:charge_dimer_modes}
+    \lean{ManyBody.Dimer.IsCover.mode_expansion, ManyBody.Dimer.IsCover.mode_energy,
+        ManyBody.Dimer.IsCover.mode_gram, ManyBody.Dimer.IsCover.variance,
+        ManyBody.Dimer.IsCover.variance_cut, ManyBody.Dimer.IsCover.wave,
+        ManyBody.Dimer.IsCover.wave_uniform}
+    \leanok
+    \uses{lem:charge_dimer_ground, def:charge_mode, def:charge_structure_factor}
+    For every complex profile $f$,
+    \[
+        H Q(f)\Omega=Q(f)\Omega,\qquad
+        \operatorname{Var}_\Omega(Q(f))=\sum_i|f(p_i)-f(q_i)|^2 .
+    \]
+    In particular a regional charge has variance equal to the number
+    of separated pairs, attaining the cut bound. The structure factor is
+    \[
+        S(\theta)=\frac4{|V|}\sum_i
+        \sin^2\!\left(\frac{\theta(p_i)-\theta(q_i)}2\right).
+    \]
+    A uniform difference $b$ gives $2\sin^2(b/2)$ for a nonempty matching.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:charge_dimer_ground, lem:complex_excitation}
+    Put $K$ equal to the ground projection and $B_i=Z_{p_i}K$.
+    The range of $B_i$ is in the triplet on bond $i$ and the singlet
+    on every other bond, giving $H B_i=B_i$ and
+    $B_i^\dagger B_j=\delta_{ij}K$. Expand
+    $Q(f)K=\sum_i(f(p_i)-f(q_i))B_i$ and take the Gram matrix.
+    The energy identity makes the coherent part zero.
+\end{proof}
+
+\begin{theorem}[Sharpness on open chains]
+    \label{thm:charge_dimer_chain}
+    \lean{ManyBody.integerBoxGraph.exists_perfect_cut_matching,
+        ManyBody.Dimer.IsCover.scaled_ground, ManyBody.Dimer.IsCover.gap,
+        ManyBody.Dimer.IsCover.scaled_strength, ManyBody.Dimer.IsCover.scaled_gap,
+        ManyBody.Dimer.tendsto_sine_ratio, ManyBody.Dimer.exists_chain,
+        ManyBody.Dimer.exists_first_harmonic_peak}
+    \leanok
+    \uses{def:charge_dimer, thm:charge_area, cor:charge_gap_test}
+    For each positive integer $r$ there is a chain of $L=2r$ qubits
+    with gap one, $J=1$ and range $r$. One cut edge gives
+    $\operatorname{Var}_\Omega(Q_D)=r$. With phase $kx$ at site $x$,
+    \[
+        S(k)=2\sin^2(kr/2),\qquad
+        \lim_{k\to0}\frac{S(k)}{k^2}=\frac{r^2}{2}.
+    \]
+    For $0\le\nu\le2$, rescale the interaction by $r^{-\nu}$.
+    The moment $J_\nu$ is then one, $S(2\pi/L)=2$ and the gap is
+    exactly $(L/2)^{-\nu}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_open_cut, thm:charge_dimer_modes, thm:charge_area}
+    Match $i$ to $i+r$ for $0\le i<r$. Every pair crosses the
+    midpoint and every phase difference is $kr$. Use continuity of
+    $\sin x/x$ extended at zero. The gap cannot exceed one by the
+    cut inequality on a single site with positive variance. Scaling
+    by a positive constant preserves the ground space and scales
+    both the gap and the local strength by that constant.
+\end{proof}

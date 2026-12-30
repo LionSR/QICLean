@@ -1,0 +1,152 @@
+\subsection{Clustering independent of the band rank}
+\label{sec:band_clustering}
+
+\begin{lemma}[A tail multiplier on separated rows and columns]
+    \label{lem:tail_schur}
+    \lean{Matrix.integral_apply_of_integrable_entries, Matrix.norm_tail_schur_le,
+        Matrix.norm_cutoff_block_le}
+    \leanok
+    Let $k\ge0$ be integrable and decreasing on $[\eta,\infty)$, and
+    $f(x)=\int_x^\infty k(s)\,ds$. Suppose $a_i-b_j\ge\eta$ for all $i\in R,j\in C$.
+    The matrix $F$ with entries $f(a_i-b_j)A_{ij}$ on $R\times C$ and zero elsewhere
+    satisfies $\lVert F\rVert\le f(\eta)\lVert A\rVert$.
+    For the Gaussian selector of variance $\eta^2/q$ with $\eta,q>0$, this costs at most
+    $\tfrac12 e^{-q/2}\lVert A\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hk_gaussian_negative_frequency_cutoff}
+    When $C$ is empty the matrix vanishes. Otherwise put $b_*=\max_{j\in C} b_j$,
+    $x_i=a_i-b_*$ and $y_j=b_*-b_j$. The exact factorization
+    \[
+        F=\int_\eta^\infty
+        \operatorname{diag}(\mathbf 1_{i\in R,\,x_i\le s})\,
+        A\,\operatorname{diag}(\mathbf 1_{j\in C} k(s+y_j))\,ds
+    \]
+    follows entry by entry by translation. Finite sums of matrix units justify
+    entrywise integration in operator norm. The diagonal factors have norms bounded
+    by $1$ and $k(s)$, respectively.
+\end{proof}
+
+\begin{definition}[Correlation through the excited states]
+    \label{def:band_deviation}
+    \lean{Matrix.bandCorrelation, Matrix.bandCorrelation_zero}
+    \leanok
+    \uses{def:low_energy_patch}
+    For a low-energy projection $P$, write
+    \[
+       D_c(A,B)=PA(1-P)BP+c(PAPBP-PBPAP).
+    \]
+    At $c=0$ this is the excursion out of the band. At $c=1/2$ it subtracts
+    the symmetrized product of the two compressions from $PABP$.
+\end{definition}
+
+\begin{theorem}[Band selection in operator norm]
+    \label{thm:band_selection}
+    \lean{Matrix.norm_frequency_selection_le, ManyBody.IsLowEnergyPatch.nonempty_bounds,
+        ManyBody.IsLowEnergyPatch.norm_bandCorrelation_le_of_filter,
+        ManyBody.IsLowEnergyPatch.norm_connected_le_of_filter,
+        ManyBody.IsLowEnergyPatch.norm_connected_le_of_separation, Matrix.norm_bandCorrelation_le,
+        Matrix.norm_bandCorrelation_vecMulVec,
+        ManyBody.IsLowEnergyPatch.norm_bandCorrelation_le_rpow,
+        ManyBody.IsLowEnergyPatch.norm_connected_le_rpow,
+        ManyBody.IsLowEnergyPatch.norm_symmetrized_le_rpow,
+        ManyBody.IsGapped.norm_ground_correlation_le_rpow}
+    \leanok
+    \uses{def:band_deviation,thm:cauchy_power}
+    Suppose $\lVert[A(t),B]\rVert\le 2D C(e^{v|t|}-1)$ at all real times, where
+    $D=\lVert A\rVert\lVert B\rVert$ and $C,v\ge0$. Then
+    \[
+       \lVert D_c(A,B)\rVert\le 6D\, C^{\theta(\eta,v)}
+    \]
+    for either of the following choices.
+    \begin{enumerate}
+        \item For $w<\gamma$, take $c=0$, $\eta=(\gamma-w)/2$ and shift
+              $\mu=(\gamma+w)/2$.
+        \item For $w=0<\gamma$, take $c=1/2$, $\eta=\gamma$ and $\mu=0$.
+              In particular, on a line this gives the connected ground correlation
+              at the full gap.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:tail_schur,lem:hk_gaussian_cauchy_limit,lem:cauchy_phase,thm:cauchy_power}
+    Diagonalize $H,P$ together. For $q>0$, let $F$ have entries
+    $F_{q,\eta}(E_i+\mu-E_j)A_{ij}$ and set $G=FP-cPAP$.
+    On the selected rows and discarded columns the shifted difference is at most $-\eta$.
+    On discarded rows and selected columns it is at least $\eta$. Within the band it
+    is at least $\eta$ in the first case and zero in the second. Since
+    $F_{q,\eta}(0)=1/2$, Lemma~\ref{lem:tail_schur} gives
+    \[
+       \max\{\lVert G\rVert,\lVert P(A-F)(1-P)\rVert\}
+       \le \tfrac12 e^{-q/2}\lVert A\rVert.
+    \]
+    Expand
+    \[
+       D_c(A,B)=P[F,B]P+P(A-F)(1-P)BP-PGBP+PBG .
+    \]
+    The last three terms cost at most $\tfrac32 D e^{-q/2}$.
+    The regularized matrices converge in norm by entrywise convergence in finite dimension.
+    Thus for $C>0$ and $q=2\theta\log(1/C)\ge1$, the first term costs at most
+    $\tfrac{13}{3}D e^{-q/2}$. For $q<1$ use $\lVert D_c\rVert\le2D$ and
+    $C^\theta>e^{-1/2}$. Continuity gives the bound at $C=0$.
+    In rank one, $PMP=\langle\Omega,M\Omega\rangle P$.
+\end{proof}
+
+\begin{theorem}[Clustering in a low-energy patch]
+    \label{thm:patch_clustering}
+    \lean{ManyBody.localClusteringPower, ManyBody.IsUniformlyLocal.norm_bandCorrelation_le,
+        ManyBody.IsUniformlyLocal.norm_bandCorrelation_le_min,
+        ManyBody.exists_norm_patch_correlation_le_of_width,
+        ManyBody.exists_norm_patch_correlation_le, ManyBody.IsLowEnergyPatch.norm_connected_le}
+    \leanok
+    \uses{def:low_energy_patch,def:gap_stability_uniformly_local,def:sites_observable_net,
+        thm:band_selection}
+    Let $A,B$ be supported on disjoint regions $S,Y$ at distance at least $r$
+    for a uniformly local interaction with Hermitian terms. For any $a\ge0$ put
+    $v=2v_R|b_0|e^{aR}$, $\theta=\theta(\eta,v)$ and use the choices of
+    Theorem~\ref{thm:band_selection}. For ordinary local observables,
+    \[
+       \lVert D_c(A,B)\rVert
+       \le 6\left(\frac{\min(|S|,|Y|)}{v_R}\right)^\theta
+         e^{-a\theta r}\lVert A\rVert\lVert B\rVert .
+    \]
+    If $B$ is a field operator use $|S|$ in the numerator. When $v_R=0$ the
+    interaction is empty and the right side is read as zero.
+    In particular $w<\gamma$ suffices for the unsymmetrized bound, with no
+    restriction on the degeneracy. This strengthens the finite-range clustering
+    estimate of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_normalized,thm:band_selection}
+    Use the normalized Lieb--Robinson amplitude
+    $C=\min(|S|,|Y|)e^{-ar}/v_R$ or its one-sided version.
+    The choice $a=1/\max(1,R)$ bounds the growth rate by $2e v_R|b_0|$.
+    For $R\ge1$ in the small-gap regime, $a\theta=\eta/(4e R v_R |b_0|)$.
+    The older form with $(\Tr P)^2$ and $2w<\gamma$ follows since a nonzero
+    projection has trace at least one and $w\ge0$.
+\end{proof}
+
+\begin{theorem}[Sharp width threshold]
+    \label{thm:patch_threshold}
+    \lean{ManyBody.isLowEnergyPatch_diagonal, ManyBody.Ising.twoFields, ManyBody.Ising.lowPair,
+        ManyBody.Ising.twoFields_patch, ManyBody.Ising.norm_lowPair_excursion,
+        ManyBody.Ising.patch_threshold, ManyBody.patch_factorization_iff}
+    \leanok
+    \uses{def:low_energy_patch,def:decaying_star}
+    Fix $\gamma>0$. For every finite-dimensional low-energy patch of width $w$
+    below gap $\gamma$, the implication
+    \[
+        [A(t),B]=0\ \text{for all }t\quad\Longrightarrow\quad PA(1-P)BP=0
+    \]
+    holds for all observables if and only if $w<\gamma$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:band_selection,def:gap_stability_uniformly_local}
+    Sufficiency is the case $C=0$. For necessity take distinct sites $x,y$ on
+    any graph and $H=\gamma(n_x+n_y)$, where $n$ projects onto spin $1$.
+    The interaction has range zero. Keep all configurations except those excited at both
+    $x,y$. The diagonal energies in the band are $0,\gamma$, the discarded energy $2\gamma$.
+    An eigenvector has a nonzero coordinate on its own energy level, so these checks
+    apply to the full eigenspaces. The flips $X_x(t),X_y$ commute for all times,
+    yet $PX_x(1-P)X_yP$ maps $|10\rangle$ to $|01\rangle$ through $|11\rangle$.
+    Its norm is one. Arbitrary spectator spins can be left untouched.
+\end{proof}

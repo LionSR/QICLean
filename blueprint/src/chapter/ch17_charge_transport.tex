@@ -89,6 +89,8 @@ contains the identity matrix.
     $l=\langle\psi,A\psi\rangle$; the variance is a minimum.
 \end{proof}
 
+\input{chapter/ch17_group_commutator}
+
 \section{Transport between two commuting algebras}
 \label{sec:charge_transport_algebras}
 
@@ -159,7 +161,8 @@ contains the identity matrix.
         \approx\langle\Omega,E\Omega\rangle\langle\Omega,e^{-itB'}e^{itB}\Omega\rangle .
         \label{eq:transport_transfer}
     \end{align}
-    With $D=A'-A$, the cases $E=D$ and $E=1$ show that $\chi(t)=\langle\Omega,e^{itA'}e^{-itA}\Omega\rangle$ has
+    With $D=A'-A$, center $E=D-\langle\Omega,D\Omega\rangle$.
+    Then $\chi(t)=\langle\Omega,e^{itA'}e^{-itA}\Omega\rangle$ has
     $\chi'\approx i\langle\Omega,D\Omega\rangle\chi$, so $\chi(2\pi)\approx e^{2\pi i\langle\Omega,D\Omega\rangle}$.
 
     Let $W=e^{2\pi iA}$. As $e^{2\pi i(Q+T_1)}\approx1$, $e^{2\pi iA'}\approx U^\dagger WU$. As
@@ -168,7 +171,13 @@ contains the identity matrix.
     $\chi(2\pi)\approx\langle\Omega,U^\dagger WUW^\dagger\Omega\rangle\approx1$. Use
     Lemma~\ref{lem:phase_near_one} and $D=T_1+K_1-K_1'$, where
     $\langle\Omega,K_1'\Omega\rangle\approx\langle U\Omega,K_1U\Omega\rangle\approx\langle\Omega,K_1\Omega\rangle$.
+    Section~\ref{sec:transport_fluctuation} gives the estimates
+    with constants. For $\zeta\le1$ use $\zeta\le\sqrt\zeta$ in
+    the linear bound, and for larger errors use rounding.
 \end{proof}
+
+\input{chapter/ch17_transport_variance}
+\input{chapter/ch17_mixed_twist}
 
 \section{The index theorem}
 \label{sec:charge_transport_index}
@@ -341,6 +350,27 @@ contains the identity matrix.
     Approximations of $U^\dagger K_jU$ may be replaced by their Hermitian parts.
 \end{proof}
 
+\begin{corollary}[One index for all estimates]
+    \label{cor:transport_index_rates}
+    \lean{ManyBody.exists_int_norm_transportedCharge_bounds_of_isLocalNet,
+        ManyBody.exists_int_norm_transportedCharge_bounds,
+        ManyBody.exists_int_norm_transportedCharge_rates_of_isLocalNet,
+        ManyBody.exists_int_norm_transportedCharge_rates}
+    \leanok
+    \uses{thm:charge_transport_index}
+    Under the same assumptions, one integer satisfies the
+    one-sided bounds of Theorems~\ref{thm:transport_variance}
+    and~\ref{thm:mixed_index}, and also the two-sided bounds when
+    $\lVert Q\rVert,\lVert T_2\rVert,\lVert K_2\rVert\le M$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:mixed_index, lem:charge_split}
+    Split the charge and replace the approximants by their
+    Hermitian parts. Both twists bound the chord of the same
+    phase, so one application of Theorem~\ref{thm:mixed_index}
+    gives all the inequalities.
+\end{proof}
+
 \begin{theorem}[Choice of the transported charge]
     \label{thm:charge_transport_choice}
     \lean{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le}
@@ -440,6 +470,12 @@ contains the identity matrix.
     their square roots. For $L<32$ let $g(L)\geq\tfrac12$.
 \end{proof}
 
+\input{chapter/ch17_continuous_symmetry}
+\input{chapter/ch17_charge_modes}
+\input{chapter/ch17_wrapped_chords}
+\input{chapter/ch17_charge_dimers}
+\input{chapter/ch17_moment_envelope}
+
 \section{Unique gapped ground states}
 \label{sec:charge_transport_gapped}
 
@@ -465,10 +501,11 @@ and its ground space is spanned by a unit vector $\Omega$.
     algebra, with $A$ an observable of $S$ and $B$ a field operator of $S'$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}
-    The correlation of centred $A$, $B$ is bounded by a Gaussian average of $[A(t),B]$ plus an error
-    $e^{-\delta^2/(4\alpha)}$, with $\alpha\propto1/r$. The Lieb--Robinson bound controls $\lvert t\rvert$ up
-    to a small multiple of $r$, the Gaussian the rest.
+    \uses{thm:patch_clustering}
+    Use the rank-one ground projection in Theorem~\ref{thm:patch_clustering},
+    with $c=1/2$ in the definition of the correlation and separation $\eta=\delta$.
+    The two compressed observables are scalars on the line. At $r=0$ the triangle
+    inequality suffices.
 \end{proof}
 
 \begin{definition}[Charge currents and local fluctuation operators]
@@ -696,6 +733,8 @@ and its ground space is spanned by a unit vector $\Omega$.
     A coordinate moves by at most the graph distance. If $0\le a<\lfloor L/2\rfloor\le b<L$ are within $R$
     on the circle, then $a$ is within $R$ of $0$ or $\lfloor L/2\rfloor$.
 \end{proof}
+
+\input{chapter/ch17_arity_locality}
 
 \begin{theorem}[Index for a unique gapped ground state on the torus]
     \label{thm:charge_transport_torus_gapped}
@@ -933,6 +972,8 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     $U(s)^\dagger Q_\Gamma U(s)$ is the evolved sum of the currents of $W_1$, $W_2$ and $N$.
 \end{proof}
 
+\input{chapter/ch17_current_scaling}
+
 \begin{theorem}[Transport through two boundaries]
     \label{thm:connected_transport_torus}
     \lean{ManyBody.exists_hasRapidDecay_propagatorTransport}
@@ -961,18 +1002,15 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
         \item $\lVert U_\pm(t)^\dagger J_\pm U_\pm(t)-U(t)^\dagger J_\pm U(t)\rVert\le b\,f(L)$, where
             $J_\pm=-i[G_\pm(t),Q]$.
     \end{enumerate}
-    This is~\cite[Proposition~2.5]{BachmannBolsDeRoeckFraas2020} at $t=1$; the source writes the
-    flow as $i\partial_sU=G(s)U$, which is the flow above for $-G$. The corollary after it allows
-    terms of every diameter whose norms, averaged over the sites, have a tail decaying faster than
-    any power; it is covered here only under the stronger pairwise decay bound above.
+    This is the two-boundary conclusion of
+    \cite[Proposition~2.5]{BachmannBolsDeRoeckFraas2020} at $t=1$,
+    for the strips used here. The source writes $i\partial_sU=G(s)U$,
+    which is the flow above for $-G$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:torus_strips, lem:charge_current, thm:decaying_localization,
-        thm:decay_bound_neighborhoods}
-    The Lieb--Robinson bound for stretched-exponential decay gives (1), also for $U_\pm(t)U_\pm(r)^\dagger$. Terms of
-    diameter at least $L/64$ have a rapidly decaying total norm. The others with a current lie within $2(L/64)$ of
-    a boundary and flow nearly within $3(L/64)$, where the terms outside $S_\pm$ do not act. So
-    Lemma~\ref{lem:connected_transport_duhamel} gives (3) and then (2).
+    \uses{thm:transport_rapid}
+    The displayed kernel has stretched rate $\alpha$. Apply
+    Theorem~\ref{thm:transport_rapid} and use $f=|b_1|(P+T)$.
 \end{proof}
 
 \begin{corollary}[Transport through two boundaries, constant generator]
@@ -1000,10 +1038,16 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     \end{enumerate}
 \end{corollary}
 \begin{proof}\leanok
-    Apply Theorem~\ref{thm:connected_transport_torus} to the constant family $-tG$, with
-    $\beta_k=\lvert t\rvert\lVert\Psi_k\rVert$ and $b=\lvert t\rvert b_1$, at the time $1$; the
-    third bound is divided by $\lvert t\rvert$.
+    \uses{thm:transport_rapid}
+    Apply the static bounds of Theorem~\ref{thm:transport_rapid}
+    with evolution length at most $|b_1\tau|$. The prefactors
+    can all be bounded by $(1+|b_1|)|b_1\tau|$.
 \end{proof}
+
+\input{chapter/ch17_exchange_wire}
+\input{chapter/ch17_averaged_transport}
+\input{chapter/ch17_averaged_rates}
+\input{chapter/ch17_averaged_index}
 
 \section{Bloch's theorem}
 \label{sec:charge_transport_bloch}
@@ -1061,6 +1105,11 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     \end{tnmath}
 \end{definition}
 
+\input{chapter/ch17_leakage_angle}
+
+\subsection{Local charge comparisons}
+\label{sec:local_charge_comparisons}
+
 \begin{lemma}[Almost invariant projections and commutators]
     \label{lem:almost_invariant_projection}
     \lean{Matrix.norm_trace_projection_mul_le, Matrix.norm_trace_mul_commutator_le,
@@ -1089,12 +1138,12 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:compression_leakage}
+    \uses{thm:sharp_flux_angle, lem:projection_transition_block}
     With $C=[A,P]$, $\Tr(P[B,A])=\Tr(PCB)+\Tr(PBC)$. For Hermitian $A$ and $R=1-2P$,
     $[e^{itA},R]=R(e^{itRAR}-e^{itA})$ and $\lVert RAR-A\rVert=2\lVert[A,P]\rVert$; the last bound in (1)
     is the second for $Be^{-itA}$ and $e^{itA}$. For (2), $[G_1,Q]=[G_1,A]+[G_1,K]$ and
-    $[G_1,K]=[Q_2,K]-[K_2,K]-[G_2,K]$ with $[Q_2,K]=-[Q_2,A]$. For (3), $e^{itG'}e^{itG}=e^{itA}$ at
-    $t=\pm2\pi$; use Lemma~\ref{lem:compression_leakage}(3).
+    $[G_1,K]=[Q_2,K]-[K_2,K]-[G_2,K]$ with $[Q_2,K]=-[Q_2,A]$. For (3), use Theorem~\ref{thm:sharp_flux_angle}
+    at $t=-2\pi$ and $2m(2\pi\kappa)\le m^2+(2\pi\kappa)^2$.
 \end{proof}
 
 \begin{lemma}[Expectations preserve the conserved charge]
@@ -1212,31 +1261,25 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     eigenvalues this means $E_p-E_1\le w$ and $E_{p+1}-E_p\ge\gamma$.
 \end{definition}
 
-\begin{theorem}[Clustering in a low-energy patch]
-    \label{thm:patch_clustering}
-    \lean{ManyBody.exists_norm_patch_correlation_le, ManyBody.IsLowEnergyPatch.norm_connected_le}
-    \leanok
-    \uses{def:low_energy_patch, def:gap_stability_uniformly_local, def:sites_observable_net}
-    Let $\gamma>2w$. There are $C,c>0$, depending only on $\gamma$, $w$, $R$, $v_R$ and $b_0$, such that
-    \[
-        \lVert PA(1-P)BP\rVert\le
-            (\Tr P)^2\,C(\lvert S\rvert+1)e^{-cr}\lVert A\rVert\lVert B\rVert
-    \]
-    for every low-energy patch $P$ of width $w$ below the gap $\gamma$ of the Hamiltonian of a uniformly
-    local interaction with Hermitian terms, and all $A$ and $B$ supported on regions $S$ and $S'$ at
-    graph distance at least $r\ge1$. This is the clustering property
-    of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for strictly supported observables. It holds
-    for every observable net of $*$-subalgebras of a matrix algebra, with $A$ an observable of $S$ and
-    $B$ a field operator of $S'$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}
-    Let $F$ have the elements $\theta(E+\gamma/2-E')\langle u,Au'\rangle$ between eigenvectors $u$, $u'$ of $H$ with
-    energies $E$, $E'$, where $\theta$ is a smooth step function. As energies differ by at most $w<\gamma/2$ inside
-    the patch and at least $\gamma$ from it to the rest,
-    $\langle u,[A-F,B]u'\rangle\approx\langle u,A(1-P)Bu'\rangle$ for the $(\Tr P)^2$ pairs in the patch. The
-    Lieb--Robinson bound controls $[F,B]$, as $F$ is a Gaussian average of $A(t)$.
-\end{proof}
+\input{chapter/ch17_rank_free_clustering}
+\input{chapter/ch17_ground_locality}
+\input{chapter/ch17_strip_clustering}
+\input{chapter/ch17_telegraph}
+\input{chapter/ch17_range_rates}
+\input{chapter/ch17_short_filter}
+\input{chapter/ch17_spatial_correction}
+\input{chapter/ch17_neutral_corrections}
+\input{chapter/ch17_cut_capacity}
+\input{chapter/ch17_optimal_profiles}
+\input{chapter/ch17_reversal_eigenvalues}
+\input{chapter/ch17_matching_response}
+\input{chapter/ch17_collective_response}
+\input{chapter/ch17_odd_response}
+\input{chapter/ch17_exact_response}
+\input{chapter/ch17_response_scaling}
+\input{chapter/ch17_response_boundary}
+\input{chapter/ch17_response_stability}
+\input{chapter/ch17_surface_corrections}
 
 \begin{lemma}[Compression to the range of an isometry]
     \label{lem:compression_leakage}
@@ -1257,9 +1300,10 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The first two claims are identities and triangle inequalities. For the third use
-    $\ell(A)^\dagger\ell(A)=1-(V^\dagger AV)^\dagger V^\dagger AV$ and $\lVert V^\dagger BV\rVert\le1$. The
-    last is the product rule in the Leibniz formula.
+    \uses{thm:leakage_angle}
+    The first two claims are identities and triangle inequalities. The third follows
+    from $m^2\le\zeta+\eta m$ and $2\eta m\le\eta^2+m^2$.
+    The last uses the product rule in the Leibniz formula.
 \end{proof}
 
 \begin{theorem}[Integrality of the trace]
@@ -1489,12 +1533,38 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     low-energy patch of width zero below the gap $\delta$, and its rank is the dimension of the ground
     space. If this space is the line through a unit vector $\Omega$ and $P$ is the projection onto it,
     then $P=\lvert\Omega\rangle\langle\Omega\rvert$ and $\Tr(PA)=\langle\Omega,A\Omega\rangle$, and
-    $\lVert[U,P]\rVert\le2\sqrt{\operatorname{Var}_\Omega(U)}$ for unitary $U$.
+    $\lVert[U,P]\rVert=\sqrt{\operatorname{Var}_\Omega(U)}$ for unitary $U$.
 \end{lemma}
 \begin{proof}\leanok
-    The first claims restate the gap. With $z=\langle\Omega,U\Omega\rangle$,
-    $\lVert(U-z)P\rVert=\lVert(U-z)\Omega\rVert$, and $U^\dagger$ has the same variance as $U$.
+    \uses{lem:projection_transition_block}
+    The first claims restate the gap. Since $\lVert XP\rVert=\lVert X\Omega\rVert$,
+    the norm of $(1-P)UP$ is precisely the standard deviation.
 \end{proof}
+
+\begin{corollary}[Variance from excitation energy]
+    \label{cor:ground_variance_energy}
+    \lean{Matrix.norm_mul_vecMulVec_eq, Matrix.vectorVariance_eq_norm_block,
+        Matrix.norm_commutator_vecMulVec_eq, ManyBody.IsGapped.variance_le_mean_doubleCommutator,
+        ManyBody.IsGapped.variance_le_doubleCommutator}
+    \leanok
+    \uses{def:vector_variance, def:hamiltonians_gap}
+    With $P=\lvert\Omega\rangle\langle\Omega\rvert$ for a unique normalized
+    ground state of $H$ of gap $\delta>0$, one has
+    $\operatorname{Var}_\Omega(A)=\lVert(1-P)AP\rVert^2$.
+    For Hermitian $A$ this gives
+    \[
+        2\delta\operatorname{Var}_\Omega(A)
+        \le\langle\Omega,[A,[H,A]]\Omega\rangle
+        \le\lVert[A,[H,A]]\rVert .
+    \]
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:ground_state_patch, thm:ground_excitation_sum}
+    The identity follows by applying the transition block to $\Omega$.
+    The positive compression of the double commutator now has rank
+    at most one, so its norm is its trace.
+\end{proof}
+
 
 \begin{theorem}[Rational index on the torus]
     \label{thm:rational_index_torus}

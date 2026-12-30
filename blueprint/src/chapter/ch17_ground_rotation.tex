@@ -1,0 +1,131 @@
+\subsection{Sharp rotation of a gapped ground space}
+\label{sec:ground_rotation}
+
+A small perturbation cannot change the dimension of the ground space.
+This observation gives access to both directed distances, so that the
+larger of the two spectral separations enters the denominator.
+
+\begin{lemma}[Directed distances of projections]
+    \label{lem:directed_projection_distance}
+    \lean{Matrix.PosSemidef.norm_le_of_trace_pow, Matrix.norm_projection_sub_eq_max,
+        Matrix.norm_projection_sub_le_one, Matrix.trace_projection_defect_pow_sub,
+        Matrix.norm_projection_sub_eq_of_rank_le, Matrix.norm_projection_sub_eq_one_of_rank_ne}
+    \leanok
+    For orthogonal projections $P,Q$ put $X=P-PQP$ and $Y=Q-QPQ$.
+    For each positive integer $k$,
+    \[
+        \Tr X^k-\Tr Y^k=\operatorname{rank}P-\operatorname{rank}Q.
+    \]
+    The distance $D=\lVert P-Q\rVert$ is at most one. It equals
+    $\lVert(1-P)Q\rVert$ if $\operatorname{rank}P\le\operatorname{rank}Q$,
+    and equals one when the ranks differ.
+\end{lemma}
+\begin{proof}\leanok
+    The two terms in $P-Q=P(1-Q)-(1-P)Q$ have orthogonal initial
+    and final spaces, so $D^2=\max(\lVert X\rVert,\lVert Y\rVert)$.
+    Since $XPQ=PQY$, cyclicity gives
+    $\Tr(X^kPQP)=\Tr(Y^kQPQ)$ even for $k=0$. Subtract to see that
+    $\Tr(X^k P)-\Tr(Y^k Q)$ stays constant from $k=0$ onwards.
+    For positive matrices the order of all positive power traces
+    implies the order of norms by taking roots along $k=2^j$.
+    If $D<1$, both power traces tend to zero, forcing equal ranks.
+\end{proof}
+
+\begin{lemma}[Excitation energy and residual]
+    \label{lem:ground_residual}
+    \lean{ManyBody.IsGapped.shifted_spectrum, ManyBody.IsGapped.smul_one_sub_kernel_le,
+        ManyBody.IsGapped.norm_excitation_sq_le, ManyBody.IsGapped.norm_excitation_le_residual}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $P$ be the ground projection of a Hermitian $H$ with energy $E$
+    and gap $\delta>0$. Write $R=H-E$ and $S=1-P$. Then $R\ge\delta S$.
+    For any matrix $X$ and real $F$,
+    \[
+        \delta\lVert SX\rVert^2\le\lVert X^\dagger R X\rVert,\qquad
+        (\delta+E-F)\lVert SX\rVert\le\lVert(H-F)X\rVert .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:hamiltonians_gap_eigenvalues}
+    Compare the eigenvalues of $R$ with $\delta$ on the complement of its
+    kernel. Apply the resulting operator inequality first to $X$, then
+    to $Y=SX$. For the latter test,
+    $Y^\dagger(H-F)Y=Y^\dagger(H-F)X$.
+    Bound its norm by $\lVert Y\rVert\lVert(H-F)X\rVert$ and cancel
+    $\lVert Y\rVert$ when it is positive.
+\end{proof}
+
+\begin{theorem}[Sharp constants for ground projections]
+    \label{thm:ground_rotation}
+    \lean{ManyBody.mul_norm_ground_cross_le, ManyBody.mul_norm_groundProjection_sub_le_of_rank_le,
+        ManyBody.mul_norm_groundProjection_sub_le_of_rank_eq,
+        ManyBody.norm_groundProjection_sub_le_of_rank_eq,
+        ManyBody.mul_norm_groundProjection_sub_le, ManyBody.gap_le_norm_add_of_ground_rank_ne,
+        ManyBody.ground_rank_eq_of_norm_lt, ManyBody.norm_groundProjection_sub_le_of_norm_lt,
+        ManyBody.norm_groundProjection_sub_le_two, ManyBody.flat_ground,
+        ManyBody.ground_rotation_eq, ManyBody.ground_rank_jump}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Suppose $H,K$ have ground energies $E,F$, projections $P,Q$ and
+    respective gaps $\delta,\delta'>0$. Write $\varepsilon=\lVert H-K\rVert$
+    and $D=\lVert P-Q\rVert$. If $\operatorname{rank}P\le\operatorname{rank}Q$,
+    \[
+        (\delta+E-F)D\le\lVert(H-K)Q\rVert .
+    \]
+    Equal ranks give $\max(\delta+E-F,\delta'+F-E)D\le\varepsilon$.
+    For a common gap $\delta$ one has
+    \[
+        D\le\min(1,2\varepsilon/\delta),\qquad
+        D\le\frac{\varepsilon}{\delta+\lvert E-F\rvert}
+        \quad\text{if the ranks agree or }2\varepsilon<\delta .
+    \]
+    Both constants are attained.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:directed_projection_distance, lem:ground_residual, thm:ground_projection_patch}
+    Take $X=Q$ in Lemma~\ref{lem:ground_residual} and use
+    $(H-F)Q=(H-K)Q$. The rank condition makes the directed distance
+    equal to $D$. For equal ranks exchange the two matrices to get the
+    second separation. In general at least
+    $(\delta-\lvert E-F\rvert)D\le\varepsilon$ for a common gap.
+    A rank change gives $D=1$ and thus
+    $\delta\le\varepsilon+\lvert E-F\rvert\le2\varepsilon$.
+    For nonzero $P,Q$, the flat Hamiltonians $\delta(1-P),\delta(1-Q)$
+    have $D=\varepsilon/\delta$. For a nonzero proper $P$, replacing
+    the second Hamiltonian by $\delta I/2$ gives
+    $\varepsilon=\delta/2$ and $D=1$.
+\end{proof}
+
+\begin{theorem}[Excitation sum rule]
+    \label{thm:ground_excitation_sum}
+    \lean{ManyBody.ground_doubleCommutator, ManyBody.IsGapped.ground_fluctuation_le,
+        ManyBody.IsGapped.trace_ground_fluctuation_le,
+        ManyBody.IsGapped.norm_ground_transition_sq_le,
+        ManyBody.IsGapped.two_mul_norm_ground_transition_sq_le,
+        ManyBody.IsGapped.norm_ground_transition_sq_le_doubleCommutator,
+        ManyBody.IsGapped.norm_ground_transition_le_commutator}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Keep the notation of Lemma~\ref{lem:ground_residual}.
+    Put $C=[A^\dagger,[H,A]]$. For any $A$,
+    \begin{align*}
+        PCP&=(AP)^\dagger R(AP)+(A^\dagger P)^\dagger R(A^\dagger P),\\
+        \delta\lVert SAP\rVert^2&\le\lVert PCP\rVert,\qquad
+        \delta\lVert SAP\rVert\le\lVert[H,A]\rVert .
+    \end{align*}
+    When $A$ is Hermitian,
+    \[
+        2\delta P(A^2-APA)P\le PCP,\qquad
+        2\delta\lVert SAP\rVert^2\le\lVert PCP\rVert\le\lVert C\rVert .
+    \]
+    The operator inequality can be tested against any positive mixture
+    supported in $P$. In that case only transitions out of the ground
+    space contribute on the left.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:ground_residual}
+    Expand both commutators after replacing $H$ by $R$, and use
+    $RP=PR=0$. The two remaining terms are positive and coincide
+    for Hermitian $A$. Apply $R\ge\delta S$ and use
+    $RAP=[H,A]P$ for the first-order estimate.
+\end{proof}

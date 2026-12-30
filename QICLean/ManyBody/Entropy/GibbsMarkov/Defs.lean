@@ -87,6 +87,22 @@ noncomputable def mixedCMI {V : Type*} [Fintype V] [DecidableEq V]
   regionEntropyOf ρ hρ (A ∪ B) + regionEntropyOf ρ hρ (B ∪ C) -
     regionEntropyOf ρ hρ B - vonNeumannEntropy ρ hρ
 
+/-- Exchanging the two end regions preserves a tripartition. -/
+theorem IsTripartition.swap {V : Type*} [Fintype V] [DecidableEq V]
+    {A B C : Finset V} (h : IsTripartition A B C) : IsTripartition C B A where
+  disjoint_AB := h.disjoint_BC.symm
+  disjoint_AC := h.disjoint_AC.symm
+  disjoint_BC := h.disjoint_AB.symm
+  union_eq_univ := by
+    rw [Finset.union_comm _ A, Finset.union_comm C, ← Finset.union_assoc, h.union_eq_univ]
+
+/-- Conditional mutual information is symmetric in the two end regions. -/
+theorem mixedCMI_comm {V : Type*} [Fintype V] [DecidableEq V]
+    {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+    (ρ : Matrix (Config X) (Config X) ℂ) (hρ : ρ.IsHermitian) (A B C : Finset V) :
+    mixedCMI ρ hρ A B C = mixedCMI ρ hρ C B A := by
+  rw [mixedCMI, mixedCMI, Finset.union_comm A B, Finset.union_comm B C, add_comm]
+
 /-- Free energy `F(ρ) = β Tr(ρ H) - S(ρ)` of a Hermitian matrix `ρ`. -/
 noncomputable def freeEnergy {α : Type*} [Fintype α] [DecidableEq α]
     (β : ℝ) (H ρ : Matrix α α ℂ) (hρ : ρ.IsHermitian) : ℝ :=
@@ -441,6 +457,15 @@ private theorem place_mul_place_eq_submatrix_kronecker {A R : Finset V}
   · congr 1; funext v
     have hvA : (v : V) ∉ A := fun hvA ↦ Finset.disjoint_left.mp hdisj hvA v.property
     simp [hvA, bipartitionEquiv, complConfigEquivRegionConfig, Equiv.piEquivPiSubtypeProd]
+
+/-- A product on complementary regions in the coordinates of the cut. -/
+theorem place_mul_place_compl_reindex (A : Finset V)
+    (M : Matrix (RegionConfig X A) (RegionConfig X A) ℂ)
+    (N : Matrix (ComplConfig X A) (ComplConfig X A) ℂ) :
+    place A M * place Aᶜ (N.reindex (complementEquiv X A) (complementEquiv X A)) =
+      (M ⊗ₖ N).reindex (cutEquiv X A).symm (cutEquiv X A).symm := by
+  rw [place_mul_place_eq_submatrix_kronecker disjoint_compl_right (Finset.union_compl A)]
+  rfl
 
 /-- The product of positive semidefinite matrices on two complementary regions is positive
 semidefinite. -/

@@ -1,0 +1,226 @@
+\subsection{How many sites does high-order response require?}
+\label{sec:response_scaling}
+
+Let $G_k(N)$ be the maximum relative excess on at most $N$
+sites, with value zero if the denominator always vanishes.
+Write $P=\lfloor(N-1)/2\rfloor$ for $N\ge1$, $h_p=1+1/p$
+for $p\ge2$, and $D_k(p)=p(1+h_p^k)$.
+We use $a=1+c$ with $c\exp(1+c)=1$ as in
+Theorem~\ref{thm:cycle_limit}.
+
+\begin{lemma}[Strict comparison away from the maximizing lengths]
+    \label{lem:compare_ring_lengths}
+    \lean{Real.cycleRatio, Real.cycleRatio_ge_one, Real.cycleRatio_gt_one, Real.cycleRatio_pos,
+        Real.cycleDenom, Real.cycleDenom_pos, Real.cycleExcess_eq, Real.cycleLoss_lower,
+        Real.cycleLoss_sandwich, Real.shorter_cycle_lt, Real.longer_cycle_lt,
+        ManyBody.Wire.restrictedExcesses, ManyBody.Wire.ringExcesses_subset_restricted,
+        ManyBody.Wire.restrictedExcesses_le_iff, ManyBody.Wire.isGreatest_of_odd_girth,
+        ManyBody.Wire.isGreatest_of_max_length,
+        ManyBody.Wire.HasResponseExcess.exists_dominating_cycle,
+        ManyBody.Wire.HasResponseExcess.forces_max_length,
+        ManyBody.Wire.HasResponseExcess.forces_min_length}
+    \leanok
+    \uses{lem:balanced_slopes,lem:three_cycle_bracket,thm:sharp_ring_response,
+        thm:sharp_orbit_response}
+    For $k\ge1$, $p\ge2$,
+    \[
+       \frac1{(p+1)(1+h_p^k)}
+       \le\frac1{D_k(p)+h_p^k-1}\le L_{p,k}\le\frac1{D_k(p)} .
+    \]
+    If $k>2p+2$, then $L_{p,k}>g_{j,k}$ for $2\le j<p$.
+    If $3k\le2p$, then $L_{p,k}>g_{j,k}$ for $j>p$.
+
+    For any restriction on the allowed lengths of simple odd
+    cycles of length at least five, a nonnegative coefficient
+    is valid for every such graph exactly when it dominates
+    $L_{p,k}$ at every allowed length. In the first regime the
+    longest allowed ring of length $2p+1$ determines the maximum.
+    In the second regime the shortest allowed ring of length
+    $2p+1$ does. Equality requires that ring in the graph.
+\end{lemma}
+\begin{proof}\leanok
+    For odd $p=2m+1$ the trial $u=v=h_p$ gives
+    $B\le(m+1)(h_p^k-1)$, proving the lower bound. For even
+    $p$ the last inequality is equality. Put $n=k-1$. In the
+    first regime $n/p-1>h_p$, hence $-s_n(p)>h_p^k-1$.
+    In the second, apply Bernoulli to $h_p^{-n}$ to get
+    $h_p^{-n}\ge1-n/(p+1)>1/3$. Then
+    $(k/p)h_p^n<2$, so $s_n(p)>h_p^k-1$.
+    In each case the supporting line covers the full parity
+    correction after one step in the indicated direction.
+    For a positive excess, maximize $L_{p,k}$ over the finite
+    nonempty collection of eligible cycles in the graph.
+    This produces a single witness dominating the excess.
+    Conversely each allowed ring is an example in the class.
+\end{proof}
+
+\begin{lemma}[Geometric mean correction on a fixed ring]
+    \label{lem:ring_prefactor}
+    \lean{Real.tendsto_pow_of_deriv_one, Real.tendsto_exp_mixture_pow, Real.slopeMean,
+        Real.slopeMean_pos, Real.OddSlopes.scaled_matched, Real.cyclePrefactor,
+        Real.cyclePrefactor_pos, Real.tendsto_slopeMean_pow, Real.tendsto_scaled_odd_cycle,
+        Real.tendsto_scaled_even_cycle, Real.tendsto_scaled_cycleLoss}
+    \leanok
+    \uses{lem:balanced_slopes,lem:compare_ring_lengths}
+    At a fixed $p\ge2$, $h_p^k L_{p,k}\to C_p$ where
+    \[
+       C_{2m}=\frac{1}{2m},\qquad
+       C_{2m+1}=\frac{\exp\bigl(\frac{m}{2m+1}\log\frac{m+1}{m}\bigr)}
+                          {2(m+1)} .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The even case follows from the explicit formula. In the odd
+    case set $r=\exp(\log((m+1)/m)/k)$ and $z=1+(m/p)(r-1)$.
+    Try $u=h_p/z,\ v=ru$. These have the correct total length
+    and $mv^k=(m+1)u^k$, so the two trial excess powers differ
+    by exactly one. Thus
+    \[
+       \frac{m+1}{z^k}+\frac m{h_p^k}
+       \le\frac{p+B}{h_p^k}
+       \le\frac{m+1}{z^k}+\frac{m+1}{h_p^k}.
+    \]
+    For $f(0)=1$ differentiable at zero, the derivative of
+    $\log f$ gives $f(1/k)^k\to\exp(f'(0))$.
+    Apply this with $f(t)=1+(m/p)(\exp(t\log((m+1)/m))-1)$.
+    Both bounds converge to $1/(2C_p)$.
+\end{proof}
+
+\begin{theorem}[Fixed systems have an exponential law]
+    \label{thm:fixed_ring_decay}
+    \lean{ManyBody.Wire.finiteWorst, ManyBody.Wire.finiteWorst_eq,
+        ManyBody.Wire.isGreatest_finiteWorst, ManyBody.Wire.finiteWorst_nonneg,
+        ManyBody.Wire.cycleLoss_le_finiteWorst, ManyBody.Wire.finiteWorst_le_worst,
+        ManyBody.Wire.finiteWorst_eq_worst, ManyBody.Wire.finiteWorst_high,
+        ManyBody.Wire.tendsto_finiteWorst_fixed}
+    \leanok
+    \uses{thm:three_cycle_response,lem:compare_ring_lengths,lem:ring_prefactor}
+    For $N\ge5$ the exact value is $G_k(N)=L_{P,k}$ once
+    $k>2P+2$. In particular
+    \[
+       \lim_{k\to\infty} h_P^k G_k(N)=C_P .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    Every eligible cycle has half-length at most $P$.
+    Apply Lemma~\ref{lem:compare_ring_lengths} and realize
+    equality on the largest admissible ring. The limit follows
+    from Lemma~\ref{lem:ring_prefactor}.
+\end{proof}
+
+\begin{lemma}[The critical interval]
+    \label{lem:cycle_critical}
+    \lean{Real.cycleRate, Real.one_lt_cycleRate, Real.cycleRate_pos, Real.cycleRate_le_two,
+        Real.cycleRatio_pow_bounds, Real.cycleSlope_neg_of_le, Real.cycleSlope_pos_of_lt,
+        Real.CycleBracket.location, Real.CycleBracket.distance, Real.cycle_critical,
+        Real.CycleBracket.capped_distance}
+    \leanok
+    \uses{lem:three_cycle_bracket,thm:cycle_limit}
+    In a bracket as in Lemma~\ref{lem:three_cycle_bracket},
+    each of the three candidate half-lengths lies within four
+    of $k/a$. With a cap $P$, the clipped candidates lie within
+    four of $\min\{P,k/a\}$. Moreover, any $p\ge2$ for which
+    $L_{p,k}$ dominates all even candidates satisfies
+    \[
+          -4<p-k/a<2 .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    The inequalities $1/(p+1)\le\log h_p\le1/p$ imply
+    $\exp(n/(p+1))\le h_p^n\le\exp(n/p)$. Thus $s_n(p)<0$
+    when $(p+1)a\le n$, and $s_n(p)>0$ when $n<pa$.
+    It follows that $n<(2m+3)a$ and either $m=1$ or
+    $2ma\le n$. The asserted distances follow by rounding.
+
+    If $p-k/a\le-4$, the next larger even half-length $j$ has
+    $(j+1)a\le n$ since $a>1$. The supporting line at $j$
+    then gives $g_{p,k}<g_{j,k}$. If $p-k/a\ge2$, the preceding
+    even half-length satisfies $n<ja$ and gives the same strict
+    comparison. Both contradict domination.
+\end{proof}
+
+\begin{theorem}[Sharp system size for saturation]
+    \label{thm:cycle_critical_sites}
+    \lean{ManyBody.Wire.criticalSites, ManyBody.Wire.HasResponseExcess.exists_maximizing_cycle,
+        ManyBody.Wire.worstExcess_mem_finite_iff, ManyBody.Wire.finiteWorst_eq_worst_iff,
+        ManyBody.Wire.criticalSites_ring, ManyBody.Wire.maximizing_length,
+        ManyBody.Wire.criticalSites_bounds, ManyBody.Wire.tendsto_criticalSites}
+    \leanok
+    \uses{lem:cycle_critical,thm:three_cycle_response,lem:compare_ring_lengths}
+    Let $N_k$ be the least number of sites with $G_k(N_k)=G_k$.
+    This threshold is odd and satisfies
+    \[
+         \frac{2k}{a}-7<N_k<\frac{2k}{a}+5,\qquad
+         \lim_{k\to\infty}\frac{N_k}{k}=\frac2a .
+    \]
+    Every maximizing graph contains a maximizing ring whose
+    length obeys the same finite-order inequalities.
+\end{theorem}
+\begin{proof}\leanok
+    A positive excess has a single-cycle witness. At the
+    unrestricted maximum, that cycle must itself attain $G_k$.
+    Conversely the ring realizes its coefficient with exactly
+    its own number of sites. Thus the minimum exists, equals a
+    maximizing ring length, and every larger cap suffices.
+    Apply Lemma~\ref{lem:cycle_critical} and divide by $k$.
+\end{proof}
+
+\begin{theorem}[The full crossover curve]
+    \label{thm:response_crossover}
+    \lean{Real.cycleCurve, Real.cycleCurve_zero, Real.cycleCurve_critical,
+        Real.quadratic_bernoulli, Real.scaled_cycleLoss_le, Real.tendsto_cycleRatio_pow,
+        Real.tendsto_cycleLoss_variable, Real.tendsto_div_of_bounded_offset,
+        ManyBody.Wire.finiteWorst_small, ManyBody.Wire.exists_finite_index,
+        ManyBody.Wire.tendsto_finiteWorst, ManyBody.Wire.tendsto_finiteWorst_above}
+    \leanok
+    \uses{lem:cycle_critical,thm:three_cycle_response,lem:compare_ring_lengths}
+    Put $F(0)=0$ and $F(x)=1/(x(1+\exp(1/x)))$ for $x>0$.
+    If $N(k)/k\to s\ge0$, then
+    \[
+       kG_k(N(k))\longrightarrow F\bigl(\min\{s/2,1/a\}\bigr).
+    \]
+    At and above $s=2/a$ this equals $c$.
+\end{theorem}
+\begin{proof}\leanok
+    The finite formula selects a representative $p_k$ within five
+    of $\min\{N(k)/2,k/a\}$, using $p_k=0$ when fewer than five
+    sites are allowed. Bounded rounding errors vanish after
+    division by $k$. If $p_k/k\to x>0$, the exponential bounds
+    of Lemma~\ref{lem:cycle_critical} give $h_{p_k}^k\to\exp(1/x)$.
+    Both bounds in Lemma~\ref{lem:compare_ring_lengths} then
+    yield $kL_{p_k,k}\to F(x)$. If $x=0$, keeping the quadratic
+    term in Bernoulli's inequality gives $k L_{p,k}\le 2p/k$.
+    Finally $c\exp a=1$ yields $F(1/a)=c$.
+\end{proof}
+
+\begin{theorem}[Sublinear sizes and the square-root correction]
+    \label{thm:response_sublinear}
+    \lean{Real.cycleLoss_relative, Real.tendsto_cycleLoss_sublinear, Real.log_one_add_quadratic,
+        Real.log_cycleRatio_error, Real.tendsto_cycleRatio_error, Real.exp_div_cycleRatio_pow,
+        Real.tendsto_cycleRatio_correction, Real.tendsto_cycleRatio_correction_atTop,
+        ManyBody.Wire.ringCap, ManyBody.Wire.ringCap_bounds,
+        ManyBody.Wire.tendsto_finiteWorst_sublinear, ManyBody.Wire.tendsto_finiteWorst_corrected,
+        ManyBody.Wire.tendsto_finiteWorst_underestimate}
+    \leanok
+    \uses{thm:fixed_ring_decay,lem:compare_ring_lengths}
+    Suppose $N=N(k)\to\infty$ with $N/k\to0$ and put
+    $P=\lfloor(N-1)/2\rfloor$. Then
+    \[
+      P(1+1/P)^k G_k(N)\longrightarrow1.
+    \]
+    If $k/P^2\to x$ is finite, then $P\exp(k/P)G_k(N)\to\exp(x/2)$.
+    If $k/P^2\to\infty$, this last product tends to infinity.
+\end{theorem}
+\begin{proof}\leanok
+    Eventually $k>2P+2$, so $G_k(N)=L_{P,k}$. At any $p\ge2$,
+    Lemma~\ref{lem:compare_ring_lengths} and $h_p^k\ge k/p$ give
+    \[
+       1-\frac1{p+1}-\frac pk\le p h_p^k L_{p,k}\le1 .
+    \]
+    Also for $0\le t\le1/2$ the log remainder satisfies
+    $|\log(1+t)-t+t^2/2|\le2t^3$. Hence
+    $|p^2(1/p-\log h_p)-1/2|\le2/p$.
+    Multiply the latter expression inside the difference by
+    $k/p^2$ before exponentiating to compare $\exp(k/p)$ with
+    $h_p^k$ and take the stated limits.
+\end{proof}

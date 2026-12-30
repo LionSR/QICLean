@@ -16,6 +16,9 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import QICLean.Algebra.Nilpotent.SubspaceTwo
+import QICLean.Kraus.Wielandt.Inequality.Qubit
+import QICLean.Kraus.Wielandt.Inequality.Qutrit
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Low-dimensional obstructions for the quantum Wielandt corollary
@@ -25,7 +28,8 @@ span of a trace-preserving family contains a matrix with a nonzero eigenvalue. F
 nilpotent one-step span of a trace-preserving family is graded by the exceptional nilpotent
 space, which gives the peripheral eigenvalue `-1`; a primitive channel therefore has a
 non-nilpotent, hence nonzero-eigenvalue, element in its one-step span. In both dimensions the
-Wielandt index is at most `D²`.
+Wielandt index is at most `D²`. We obtain these historical upper bounds from the sharp
+thresholds `3` and `7`, respectively.
 
 Source: Wolf, *Quantum Channels & Operations*, Chapter 6,
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex` lines 1110–1126.
@@ -190,9 +194,8 @@ corollary at lines 1110--1126. -/
 theorem wielandtIndex_le_nine_fin_three [Fintype ι]
     (K : ι → Matrix (Fin 3) (Fin 3) ℂ) (hTP : IsTP K) (hIrr : IsIrreducibleMap (mapLM K))
     (hPrim : IsPrimitive (mapLM K)) : wielandtIndex K ≤ 3 ^ 2 := by
-  obtain ⟨M, hM, hMnil⟩ := exists_not_isNilpotent_mem_wordSpan_one_fin_three K hTP hPrim
-  obtain ⟨μ, φ, hμ, hφ, heig⟩ := exists_nonzero_eigenvector_of_not_isNilpotent M hMnil
-  exact wielandtIndex_le_of_mem_wordSpan_one_of_nonzero_eigenvalue K hTP hIrr hPrim hM hμ hφ heig
+  exact (wielandtIndex_le_seven_fin_three K
+    (isNormal_of_isIrreducibleMap_of_isPrimitive K hTP hIrr hPrim)).trans (by decide)
 
 /-- **Wolf's low-dimensional quantum Wielandt corollary in dimension two.** For an irreducible
 primitive trace-preserving Kraus family on `M₂(ℂ)`, the Wielandt index is at most `2² = 4`.
@@ -200,7 +203,7 @@ Source: Wolf, Chapter 6, corollary at lines 1110--1126. -/
 theorem wielandtIndex_le_four_fin_two [Fintype ι]
     (K : ι → Matrix (Fin 2) (Fin 2) ℂ) (hTP : IsTP K) (hIrr : IsIrreducibleMap (mapLM K))
     (hPrim : IsPrimitive (mapLM K)) : wielandtIndex K ≤ 2 ^ 2 := by
-  obtain ⟨M, μ, φ, hM, hμ, hφ, heig⟩ := exists_nonzero_eigenvector_mem_wordSpan_one_fin_two K hTP
-  exact wielandtIndex_le_of_mem_wordSpan_one_of_nonzero_eigenvalue K hTP hIrr hPrim hM hμ hφ heig
+  exact (wielandtIndex_le_three_fin_two K
+    (isNormal_of_isIrreducibleMap_of_isPrimitive K hTP hIrr hPrim)).trans (by decide)
 
 end Kraus

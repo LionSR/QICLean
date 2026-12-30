@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,xurl,tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\input{command}
+
+\title{An Averaged Tail and the Charge Transported by a Closed Spin Circuit}
+\author{}
+\date{2026-12-29}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Which locality hypothesis is needed?}
+
+Let $\Lambda=(\mathbb Z/L\mathbb Z)^D$ with even side length $L$ and nearest-neighbor
+distance. Put $\Gamma=\{0\le x_1<L/2\}$. Write $Q_A=\sum_{x\in A}q_x$ for an
+on-site integer charge and $Q=Q_\Gamma$. The two flow regions $D_-,D_+$ consist of
+sites at distance at most $w=\lfloor L/12\rfloor$ from the planes $x_1=0,L/2-1$,
+respectively. For a drive with Hermitian interaction terms $\Phi_X(s)$ on $X$,
+write $U$ for its time-one evolution and $U_\pm$ for the time-one evolutions after
+retaining only $X\subseteq D_\pm$. Define $T(V)=V^*QV-Q$.
+
+Proposition~2.5 of Bachmann, Bols, De Roeck and Fraas
+\cite{BachmannBolsDeRoeckFraas2020} proves the estimate
+\begin{align}
+  \lVert T(U)-T(U_-)-T(U_+)\rVert &= O(L^{-\infty})
+  \label{eq:wire_error}
+\end{align}
+for a local charge-conserving drive of uniformly bounded range and strength.
+In the finite-range definition of \cite{BachmannBolsDeRoeckFraas2020}
+the strength condition bounds $\lVert\Phi_X(s)\rVert$ for each $X$.
+Corollary~2.6 of \cite{BachmannBolsDeRoeckFraas2020} asks that each fixed
+truncation to $\operatorname{diam}X<R$ satisfy those hypotheses and that
+\begin{align}
+  |\Lambda|^{-1}\sum_{\operatorname{diam}X\ge R}
+       \lVert\Phi_X(s)\rVert &= O(R^{-\infty})
+  \label{eq:wire_average}
+\end{align}
+uniformly in $s,L$. The paragraph introducing the corollary mentions
+persistence of a Lieb--Robinson bound. The issue is whether the stated
+conditions alone ensure (\ref{eq:wire_error}).
+
+They do not. For every $D\ge2$ we construct a smooth positive drive
+satisfying even exponential decay in (\ref{eq:wire_average}) and returning
+exactly to the identity. Its strip error is one for every even $L\ge36$.
+In particular the final full unitary itself is perfectly local. This leaves
+the finite-range proposition and the main index theorem of
+\cite{BachmannBolsDeRoeckFraas2020} intact.\footnote{The family and the
+obstruction to any bound tending to zero are formalized by
+\leanid{ManyBody.Wire.paper_strips} and
+\leanid{ManyBody.Wire.no_vanishing_bound} in
+\doclink{QICLean/ManyBody/ChargeTransport/Wire/Counterexample}.
+The convention with width $\lfloor L/8\rfloor$ and far center $L/2$ is
+\leanid{ManyBody.Wire.index_strips}.}
+
+\section{Two paths along one axis}
+
+Put $n=\lfloor(w-1)/2\rfloor$. Use sites $p_j=(-j,0,\ldots,0)$ for
+$0\le j\le2n+1$ and a site $z=(-(2n+3),0,\ldots,0)$. The two possible
+values of $w$ are $2n+1$ and $2n+2$. Only $z$ is outside $D_-$.
+Let $s_{ij}$ exchange the qubits at $p_i,p_j$, and let $a,b$ exchange
+$p_{2n},p_{2n+1}$ with $z$, respectively. Consider the ordered product
+\begin{align}
+ F &= s_{0,2}s_{1,3}\cdots s_{2n-1,2n+1}, &
+ W &= F(aba)F^{-1}s_{0,1}.
+ \label{eq:wire_word}
+\end{align}
+
+\begin{center}
+\begin{tikzpicture}[x=1.02cm,y=0.90cm,thick]
+  \fill[blue!5] (-0.6,-0.66) rectangle (7.02,2.06);
+  \draw[black!45,dashed] (7.02,-0.66) -- (7.02,2.06);
+  \draw[blue!60!black] (0,1.35)--(2,1.35)--(4,1.35)--(6,1.35);
+  \draw[blue!60!black] (0,0)--(2,0)--(4,0)--(6,0);
+  \draw[orange!80!black] (6,1.35)--(8,0.675) node[midway,above] {$a$};
+  \draw[orange!80!black] (6,0)--(8,0.675) node[midway,below] {$b$};
+  \draw[black!65] (0,0)--(0,1.35) node[midway,left] {$s_{01}$};
+  \foreach \i in {0,1,2,3}{
+    \pgfmathtruncatemacro\evenlabel{2*\i}
+    \pgfmathtruncatemacro\oddlabel{2*\i+1}
+    \fill[blue!60!black] (2*\i,1.35) circle (2pt) node[above] {$p_{\evenlabel}$};
+    \fill[blue!60!black] (2*\i,0) circle (2pt) node[below] {$p_{\oddlabel}$};
+  }
+  \fill[orange!80!black] (8,0.675) circle (2.2pt) node[right] {$z$};
+  \node[blue!50!black] at (3,0.675) {inside $D_-$};
+\end{tikzpicture}
+
+\small Exchange graph for $n=3$. The two rows interleave on one lattice axis.
+\end{center}
+
+In (\ref{eq:wire_word}), $aba$ exchanges the far endpoints and $F$ sends
+them to $p_0,p_1$. Thus $W=1$. Deleting $a,b$ leaves $s_{0,1}$.
+The far region contains no edge. With $q_x=|1\rangle\langle1|_x$
+the change under $s_{0,1}$ is $q_{p_1}-q_{p_0}$, of norm one.
+More generally for any permutation $p$, its implementing unitary $P$
+and any real weights $f$,
+\begin{align}
+ \left\lVert P^*\left(\sum_x f(x)q_x\right)P-\sum_x f(x)q_x\right\rVert
+    &=\frac12\sum_x|f(p(x))-f(x)|.
+ \label{eq:wire_variation}
+\end{align}
+The weights of the difference sum to zero. Filling exactly the sites of
+positive weight attains the right side of (\ref{eq:wire_variation}).\footnote{
+See \leanid{ManyBody.Wire.prod_gate}, \leanid{ManyBody.Wire.prod_kept}
+and \leanid{ManyBody.Wire.norm_permutation_transport}.}
+
+\section{Implementing the word with positive, distinct terms}
+
+Set $r=\lfloor\log_2 n\rfloor$ and $m=2r$. Number the path edges by their
+smaller index $i$, the bridges by $2n,2n+1$, and the correction by $2n+2$.
+For each edge take a separate column $x_1=-(i+1)$, using $x_1=0$
+for the correction. A tag set $A$ in that column includes heights
+$x_2=1,m+2$ and any subset of $2,\ldots,m+1$. All other coordinates
+are zero. The interaction support $X$ is the union of $A$ and the
+two endpoints of the edge. There are $2^m$ choices per edge.
+Removing the axis recovers the column and tag set. In particular
+no two labels describe the same support. Every diameter is between
+$m+1$ and $m+5$ since the first coordinates span at most three steps.
+Containment of the supports in the two flow regions implements exactly
+the deletions described after (\ref{eq:wire_word}).
+
+For the swap $S_i$ of edge $i$ let $P_i=(1-S_i)/2$. Choose smooth
+nonnegative controls $\beta_i$ realizing the $4n+4$ successive gates
+in unit time, with at most one control active and total peak at most
+$16n$. To see this, run one pulse of unit area per gate in reverse word
+order. A smooth pulse on $[0,1]$ with peak at most $K>1$ is obtained
+by smoothing the ends of a plateau of length $1/K$ and normalizing
+the integral. Compress each slot by $4n+4$ and use $K=16n/(4n+4)>1$.
+
+For each $X$ associated to $i,A$ set
+\begin{align}
+ H_{i,A} &= \pi P_i+4\pi Q_A, &
+ \Phi_X(s) &=2^{-m}\beta_i(s) H_{i,A}.
+ \label{eq:wire_generators}
+\end{align}
+The terms in (\ref{eq:wire_generators}) are positive and commute
+with $Q_Y$ whenever $X\subseteq Y$. Every nonzero term has least
+support $X$. The vacuum has zero energy, while a single occupation
+at any site of $X$ has strictly positive diagonal energy.
+
+Pair $A$ with the tag set $A'$ selected by the complementary subset
+of internal heights. Then $A\cup A'$ and $A\cap A'$ are fixed, so
+$Q_A+Q_{A'}$ is independent of the pair. Therefore
+\begin{align}
+ 2^{-m}\sum_A H_{i,A} &= \pi P_i+2\pi(Q_A+Q_{A'}).
+ \label{eq:wire_mean}
+\end{align}
+The summands on the right of (\ref{eq:wire_mean}) commute.
+Each spectator charge makes a whole number of turns, and $P_i$ is
+a projection. Both signs of the imaginary exponential give
+$1-2P_i=S_i$. This holds on the full Hilbert space, for all initial
+states of the spectators. Equivalently, to change the sign convention
+in the evolution, use $U(1-s)U(1)^*$ and the reversed drive. All
+three endpoints are self-adjoint.\footnote{The smooth schedule is
+\leanid{NormedSpace.exists_word_schedule_iff}. The support, pulse and
+flow calculations are \leanid{ManyBody.Wire.opSupport_tagged},
+\leanid{ManyBody.Wire.exp_avg} and \leanid{ManyBody.Wire.endpoints}.}
+
+\section{Uniformity of the bounds}
+
+Since $\lVert H_{i,A}\rVert\le\pi(8r+9)$ and $2^r\le n<2^{r+1}$,
+define $b_r=32\pi(8r+9)2^{-r}$. Then
+\begin{align}
+ \sup_{s,X}\lVert\Phi_X(s)\rVert &\le b_r, &
+ \sup_s\sum_X\lVert\Phi_X(s)\rVert &\le 2^{2r} b_r .
+ \label{eq:wire_budget}
+\end{align}
+The first bound even tends to zero as $L$ increases. For fixed $R$,
+the truncation has no terms if $R\le2r+1$. Otherwise the second
+bound in (\ref{eq:wire_budget}) is at most $2^R b_0$. This also bounds
+the strength through any one site in the truncated interaction.
+
+Let $j(R)=\max(0,\lfloor(R-5)/2\rfloor)$. A nonempty tail requires
+$R\le 2r+5$. Since $b_r$ is decreasing and $2^{2r}\le L^2$,
+\begin{align}
+ \frac{1}{L^D}\sum_{\operatorname{diam}X\ge R}\lVert\Phi_X(s)\rVert
+ &\le b_{j(R)} = O\big((R+1)2^{-R/2}\big).
+ \label{eq:wire_exponential}
+\end{align}
+For $D\ge3$ one can even put the supremum over time inside the sum
+in (\ref{eq:wire_exponential}). There are only $(2n+3)2^{2r}\le L^3$
+labels and each has the uniform bound $b_r$.\footnote{The estimates
+are \leanid{ManyBody.Wire.norm_term_le_cap},
+\leanid{ManyBody.Wire.truncated_drive_le},
+\leanid{ManyBody.Wire.tail_drive_le} and \leanid{ManyBody.Wire.tail_cap_le}.}
+
+\section{Conclusion}
+
+The implication from fixed-cutoff bounded strength and
+(\ref{eq:wire_average}) to (\ref{eq:wire_error}) is false. An arbitrarily
+large strength can be concentrated along two paths. A rapid bound on
+the total strength of terms through each pair of sites does suffice,
+as does a uniform spatial moment whose inverse weight decays rapidly.
+These hypotheses control propagation uniformly across the different
+cutoffs.\footnote{See \leanid{ManyBody.IsChargeDrive.torus}
+and \leanid{ManyBody.IsCutCover.norm_transport_sub_le}.}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

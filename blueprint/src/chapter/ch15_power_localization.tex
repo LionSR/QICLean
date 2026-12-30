@@ -1,0 +1,55 @@
+\begin{lemma}[Summing the full power tail]
+    \label{lem:decaying_power_tail}
+    \lean{Real.inv_rpow_succ_le_sub, Real.sum_inv_rpow_tail_le,
+        ManyBody.sum_decay_tail_le, ManyBody.sum_decay_exterior_le}
+    \leanok
+    \uses{def:stretched_decay_function}
+    Suppose each sphere of radius $r$ has at most $K(r+1)^k$ sites.
+    For $p=k+1+q$, $q>0$, $c,\alpha\ge0$, and any set $D$ of sites
+    at distance strictly greater than $l$ from $x$,
+    \[
+       \sum_{y\in D} F_{c,\alpha,p}(d(x,y))
+       \le \frac{|K| e^{-c(l+1)^\alpha}}{q(l+1)^q}.
+    \]
+    Summing over $x\in S$ with $D=N_l(S)^c$ costs only a factor $|S|$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:stretched_decay_tail}
+    Group the terms by distance, take out the largest exponential,
+    and sum $(r+1)^{-q-1}$ from $r=l+1$. For $r>0$ the logarithm
+    bound $\log(1+1/r)\ge 1/(r+1)$ and $e^x\ge1+x$ give
+    \[
+       (r+1)^{-q-1}\le \frac{r^{-q}-(r+1)^{-q}}{q}.
+    \]
+    The right side telescopes without rounding $q$.
+\end{proof}
+
+\begin{theorem}[Localization above the summability threshold]
+    \label{thm:decaying_mixed_localization}
+    \lean{ManyBody.exists_norm_propagator_sub_regionExpectation_le_rpow,
+        ManyBody.exists_norm_heisenbergEvolution_sub_graphNeighborhood_le_rpow}
+    \leanok
+    \uses{def:decay_bound, def:dynamics_graph_neighborhood, def:sites_local_expectation}
+    Under the sphere bound of the preceding lemma, let the interaction
+    have decay bound $b$ for $F_{c,\alpha,p}$ with $c\ge0$,
+    $0<\alpha\le1$, $p>k+1$, and put $q=p-k-1$. For time-independent
+    evolution and every $t\in\R$ the localization error is at most
+    \[
+      2\lVert A\rVert |S|\,
+      \frac{e^{2bC|t|}-1}{C}
+      \frac{|K|e^{-c(l+1)^\alpha}}{q(l+1)^q},
+    \]
+    where $C>0$ is uniform in the graph and in $c,\alpha$.
+    For a time-dependent flow on $[0,1]$ with $b\le b_1$ the error is
+    at most $C'b\lVert A\rVert |S|e^{-c(l+1)^\alpha}/(l+1)^q$.
+    In particular the exponent for a pure power law in dimension
+    $d\ge1$ is $p-d$ on boxes and tori.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_localization, thm:stretched_decay_function,
+        lem:decaying_power_tail, thm:sites_lattice_quotients}
+    Apply the general localization estimate with a uniform convolution
+    constant for $p>k+1$. Use the new tail estimate on the complement.
+    For $0\le t\le1$ bound the time factor by $2b e^{2b_1 C}$.
+    On boxes and tori use the sphere degree $k=d-1$.
+\end{proof}

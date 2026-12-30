@@ -1,0 +1,135 @@
+\section{The optimal quadratic area coefficient}
+\label{sec:thermal_separator}
+
+The example in Theorem~\ref{thm:thermal_ising_sharp_chain}
+fixes a lower bound of $r/2$ for the coefficient at unit site strength.
+Here we attain that coefficient. For a noncommuting model the
+finite-temperature inequality includes a fourth-order remainder.
+
+\begin{theorem}[Information through a separator]
+    \label{thm:thermal_separator}
+    \lean{ManyBody.cut_tripartition, ManyBody.regionEntropyOf_empty,
+        ManyBody.mixedCMI_le_add_of_subset,
+        ManyBody.stateMutualInformation_le_sum_add_mixedCMI,
+        ManyBody.stateMutualInformation_eq_mixedCMI}
+    \leanok
+    \uses{def:state_mutual_information, def:gm_gibbs_and_med}
+    For every state and every $U$, possibly meeting both sides of a cut,
+    \[
+       I(A:A^c)\le
+       \sum_{x\in U}I(x:x^c)+I(A\setminus U:A^c\setminus U\mid U).
+    \]
+    We write $x^c$ for all sites except $x$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_product_entropy_submodular, def:state_mutual_information}
+    For $W\subseteq A$ the loss upon moving $W$ into $B$ is
+    \[
+       I(A:C\mid B)-I(A\setminus W:C\mid BW)
+        = S(BW)-S(B)+S(BC)-S(BCW).
+    \]
+    The first difference is at most $S(W)$ by subadditivity.
+    Submodularity on $BCW$ and $W^c$ bounds the second by
+    $S(W^c)-S(V)$. Start with the empty conditioning region, whose
+    entropy vanishes, and move the sites of $U$ one at a time.
+    Exchange the ends whenever the site is on the right.
+\end{proof}
+
+\begin{definition}[Incident coupling and separator cost]
+    \label{def:thermal_separator_cost}
+    \lean{ManyBody.Interaction.bondStrength, ManyBody.Interaction.separatorCost}
+    \leanok
+    \uses{def:sites_crossing_terms}
+    Let $b_x=\|\sum_{i:\,x\in S_i,\,|S_i|\ge2}h_i\|$ and
+    $K(U)=\tfrac12\sum_{x\in U}b_x^2$. The sum inside the norm allows
+    cancellations. Local fields do not enter.
+\end{definition}
+
+\begin{lemma}[Budget comparison]
+    \label{lem:thermal_separator_price}
+    \lean{ManyBody.Interaction.bondStrength_nonneg, ManyBody.Interaction.bondStrength_le,
+        ManyBody.Interaction.bondStrength_le_of_budget, ManyBody.Interaction.separatorCost_le}
+    \leanok
+    \uses{def:thermal_separator_cost}
+    The nonnegative $b_x$ is bounded by the sum of the incident
+    multi-site term norms. If $b_x\le J$ on $U$, then $K(U)\le |U|J^2/2$.
+\end{lemma}
+\begin{proof}\leanok
+    A support crosses $\{x\}$ precisely if it contains $x$ and a distinct
+    site. Use the triangle inequality, then square and sum.
+\end{proof}
+
+\begin{theorem}[Nonuniform thermal separator bound]
+    \label{thm:thermal_separator_cost}
+    \lean{ManyBody.Interaction.stateMutualInformation_le_separatorCost_add_cmi,
+        ManyBody.Interaction.stateMutualInformation_le_separatorCost_add_medGap,
+        ManyBody.Interaction.stateMutualInformation_le_separatorCost_add_commutatorCost,
+        ManyBody.Interaction.stateMutualInformation_le_separatorCost_of_commute_across,
+        ManyBody.Interaction.stateMutualInformation_le_separatorCost,
+        ManyBody.tendsto_stateMutualInformation_div_sq,
+        ManyBody.Interaction.jointFluctuation_le_separatorCost}
+    \leanok
+    \uses{def:thermal_separator_cost, def:gm_commutator_cost}
+    Suppose each term fits in $A\cup U$ or $A^c\cup U$. Assign every
+    term fitting in the first cluster to $L$ and the rest to $R$.
+    For $\sigma=\sigma_\beta$ let $\Delta_U$ be the relaxation gap for
+    this split. Then
+    \begin{align*}
+       I(A:A^c)_\sigma
+          &\le\beta^2 K(U)+I(A\setminus U:A^c\setminus U\mid U)_\sigma\\
+          &\le\beta^2 K(U)+\Delta_U
+           \le\beta^2 K(U)+\operatorname{commutatorCost}(\beta,L,R).
+    \end{align*}
+    If terms assigned to opposite clusters commute, the correction
+    vanishes. Always, with $\mathcal J=1-E_A-E_{A^c}+E_\varnothing$,
+    \[
+      \lim_{\beta\to0}\frac{I(A:A^c)_\sigma}{\beta^2}
+         =\frac{\Tr[(\mathcal J H)^2]}{2d}\le K(U).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_separator, thm:thermal_quadratic, thm:gm_commutator_cost,
+        thm:gm_gibbs_coefficients, thm:gm_relaxation_sixth}
+    Apply the quadratic free-energy estimate to each singleton cut.
+    The remaining conditional information is bounded by the relaxation
+    gap. Divide by $\beta^2$ and take the limit using the fourth-order
+    gap law and the exact quadratic coefficient with empty buffer.
+\end{proof}
+
+\begin{theorem}[Optimal area constant]
+    \label{thm:thermal_optimal_area}
+    \lean{ManyBody.Interaction.exists_separator_area_bound,
+        ManyBody.Interaction.jointFluctuation_le_of_separator,
+        ManyBody.Interaction.stateMutualInformation_le_of_separator,
+        ManyBody.Interaction.mixedCMI_le_of_separator,
+        ManyBody.Interaction.jointFluctuation_tripartition_le_of_separator,
+        ManyBody.Interaction.jointFluctuation_le_box,
+        ManyBody.Interaction.stateMutualInformation_le_box_of_commute,
+        ManyBody.Interaction.mixedCMI_le_box_of_commute,
+        ManyBody.Interaction.jointFluctuation_le_circulant,
+        ManyBody.Interaction.stateMutualInformation_le_circulant_of_commute,
+        ManyBody.Interaction.mixedCMI_le_circulant_of_commute,
+        ManyBody.commuting_quadratic_area_law_iff, ManyBody.leading_quadratic_area_law_iff}
+    \leanok
+    \uses{def:thermal_separator_cost}
+    On finite boxes and abelian Cayley graphs assume diameter at most
+    $r$, $b_x\le J$ and pairwise commuting terms. For signed $\beta$,
+    \begin{align*}
+      I(A:A^c)_\sigma &\le \tfrac{r}{2}|\delta A|(\beta J)^2,\\
+      I(A:C\mid B)_\sigma &\le
+         \tfrac{r}{2}\min(|\delta A|,|\delta C|)(\beta J)^2.
+    \end{align*}
+    For arbitrary interactions these same estimates hold for the
+    quadratic coefficients after omitting $\beta^2$. At $J=1$ and
+    positive range, a constant $c$ can replace $r/2$ uniformly on boxes
+    if and only if $c\ge r/2$, both for the commuting mutual information
+    at all temperatures and for the unrestricted leading coefficient.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_range_separator, lem:thermal_separator_price, thm:thermal_separator_cost,
+        thm:thermal_local_quadratic, thm:thermal_ising_sharp_chain}
+    Use the integral separator of size at most $r|\delta A|$.
+    Conditional information is bounded by the cut information at
+    either end. The matching of disjoint Ising bonds on a chain
+    saturates the limiting coefficient on a single edge.
+\end{proof}

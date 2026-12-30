@@ -92,9 +92,10 @@ def PPTSquaredConjecture : Prop :=
 that are both completely positive and completely copositive, the composition
 `T₂ ∘ T₁` is entanglement breaking.
 
-The source proves this equivalent to `PPTSquaredConjecture`; the direction that
-needs a larger dimension is not formalized here. The identifications of
-definitions are those listed at `PPTSquaredConjecture`. -/
+The equivalence proved in Section 4.1 is formalized in `PPTChannelSquare`
+with a dimension-sensitive trace-preserving realization of the converse.
+Both versions are refuted in `PPTSquaredRefutation`.
+The definitions are identified as at `PPTSquaredConjecture`. -/
 def PPTSquaredCompositionConjecture : Prop :=
   ∀ (d₁ d₂ d₃ : ℕ)
     (T₁ : Matrix (Fin d₁) (Fin d₁) ℂ →ₗ[ℂ] Matrix (Fin d₂) (Fin d₂) ℂ)

@@ -1,0 +1,192 @@
+\section{Exact lattice errors and propagation times}
+\label{sec:decaying_optimal_lattice}
+
+Fix the lattice dimension $D$, a nonnegative kernel $F$ with $F(\infty)=0$,
+and a strength bound $b\ge0$. We seek the smallest $\varepsilon$ valid
+simultaneously for all sites, local spin dimensions, and commuting
+Hermitian interactions in all finite boxes. Open and periodic boundaries
+give the same answer even before taking large-radius limits.
+
+\begin{definition}[Shell mass and available strength]
+    \label{def:decaying_lattice_capacity}
+    \lean{IntegerLattice.shellWeight, IntegerLattice.exteriorMass, IntegerLattice.inversePower,
+        ManyBody.CommutingSiteBound, ManyBody.shellCapacity, ManyBody.latticeCapacity}
+    \leanok
+    \uses{def:sites_integer_sphere, def:decaying_capacity}
+    Let $s_D(r)$ count sites at $\ell^1$ distance $r$ from the
+    origin in $\mathbb Z^D$. Set
+    \[
+        w(r)=s_D(r)F(r),\qquad
+        B_{l,n}=b\min\left\{F(0),\sum_{r=l+1}^{l+n}w(r)\right\}.
+    \]
+    Write $B_l=\lim_n B_{l,n}$. For a summable weight we write
+    $S_l=\sum_{r>l}w(r)$. The inverse power $F_p$ is $(1+r)^{-p}$
+    at finite distance.
+    A single-site bound $\varepsilon$ at $x$ means that each $A$
+    supported on $\{x\}$ admits a $B$ supported on $N_l(x)$ with
+    $\lVert\tau_t(A)-B\rVert\le\varepsilon\lVert A\rVert$, for
+    every interaction in the specified class.
+\end{definition}
+
+\begin{lemma}[Finite shell comparison]
+    \label{lem:decaying_lattice_comparison}
+    \lean{IntegerLattice.shellWeight_nonneg, IntegerLattice.exteriorMass_nonneg,
+        ManyBody.graphBall_succ_eq_union, ManyBody.card_sphere_eq_of_card_graphBall,
+        ManyBody.sum_graphAnnulus, ManyBody.sum_exterior_le_exteriorMass,
+        ManyBody.sum_shellWeight_le_exterior, ManyBody.integerBoxGraph.card_graphBall_eq_delannoy,
+        ManyBody.integerBoxGraph.exists_full_ball}
+    \leanok
+    \uses{def:decaying_lattice_capacity}
+    The exterior sum at $x$ is at most $S_l$ when $w$ is summable
+    and its spheres are bounded by $s_D$. If the ball counts agree
+    through radius $l+n$, the same sum is at least
+    $\sum_{r=l+1}^{l+n} w(r)$. Both comparisons apply at the centre
+    of a sufficiently large open cube or torus.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:sites_integer_sphere, thm:sites_lattice_quotients}
+    Subtract consecutive ball counts, then sum over the disjoint
+    shells. Only finitely many shells are nonempty, and sites in
+    other components have zero weight. An open cube of side $2R+1$
+    contains the whole ball of radius $R$ about its centre, by
+    translation. A torus with periods larger than $2R$ has the
+    same count at each site.
+\end{proof}
+
+\begin{theorem}[Exact bound uniform in the box]
+    \label{thm:decaying_optimal_lattice}
+    \lean{ManyBody.commutingSiteBound_iff, ManyBody.shellCapacity_nonneg,
+        ManyBody.exists_shellCapacity_eq_of_not_summable,
+        ManyBody.localizationModulus_latticeCapacity_le,
+        ManyBody.commutingSiteBound_of_sphere_le, ManyBody.CommutingSiteBound.shell_le,
+        ManyBody.latticeCapacity_of_summable, ManyBody.latticeCapacity_of_not_summable,
+        ManyBody.commutingSiteBound_boxes_iff, ManyBody.commutingSiteBound_tori_iff,
+        ManyBody.Ising.exists_star_of_not_summable,
+        ManyBody.tendsto_localizationModulus_latticeCapacity_iff}
+    \leanok
+    \uses{def:decaying_lattice_capacity}
+    The bound $\varepsilon$ holds for all open boxes if and only if
+    \[
+      \varepsilon\ge M(t,B_l),\qquad
+      B_l=
+      \begin{cases}
+        b\min\{F(0),S_l\} & \text{if } \sum_r w(r)<\infty,\\
+        b F(0) & \text{otherwise}.
+      \end{cases}
+    \]
+    The same equivalence holds for periodic boxes alone. If
+    $b F(0)>0$ and $t\ne0$, this error tends to zero precisely
+    when the shell weight is summable.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_capacity_upper, thm:decaying_capacity_sharp,
+        lem:decaying_capacity_scalar, lem:decaying_lattice_comparison}
+    The exact criterion on a single graph is
+    $\varepsilon\ge M(t,B(x,N_l(x)))$. The sphere comparison gives
+    sufficiency, and for every $n$ both classes of boxes force
+    $\varepsilon\ge M(t,B_{l,n})$ by the Ising star. Pass to the
+    limit by continuity. In the divergent case some finite $n$
+    already gives $B_{l,n}=bF(0)$, independently of time, so this
+    positive error is attained.
+\end{proof}
+
+\begin{lemma}[Power sums with a limiting prefactor]
+    \label{lem:decaying_lattice_sum}
+    \lean{Real.sub_le_inv_rpow_succ, Real.inv_power_tail_bounds, Real.tendsto_inv_power_tail,
+        Real.summable_mul_inv_power_iff, Real.tendsto_mul_inv_power_tail}
+    \leanok
+    If $a_r\to c$ and $q>0$, then
+    \[
+       (l+1)^q\sum_{r>l}\frac{a_r}{(r+1)^{1+q}}\longrightarrow\frac{c}{q}.
+    \]
+    For $c>0$, summability is equivalent to $q>0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_power_tail}
+    The logarithmic tangent bound in the reverse direction gives
+    $(x^{-q}-(x+1)^{-q})/q\le x^{-1-q}$. Thus for $a_r=1$ the
+    unscaled sum lies between $1/(q(l+2)^q)$ and $1/(q(l+1)^q)$.
+    Compare with constant prefactors arbitrarily close to $c$.
+    For the converse compare with a positive multiple of the harmonic series.
+\end{proof}
+
+\begin{theorem}[Exact lattice tail]
+    \label{thm:decaying_lattice_tail}
+    \lean{IntegerLattice.tendsto_delannoy_div, IntegerLattice.tendsto_card_sphere_div,
+        IntegerLattice.summable_shellWeight_inversePower_iff,
+        IntegerLattice.tendsto_exteriorMass_inversePower,
+        ManyBody.stretchedDecayFunction_zero_eq_inversePower,
+        ManyBody.stretchedDecayFunction_zero_zero, ManyBody.latticeCapacity_inversePower_of_le,
+        ManyBody.tendsto_lattice_error_inversePower_iff}
+    \leanok
+    \uses{def:decaying_lattice_capacity}
+    For $D\ge1$ set $C_D=2^D/(D-1)!$. For $F_p$ with $p=D+q$
+    and real $q>0$,
+    \[
+        \lim_{r\to\infty}\frac{s_D(r)}{(r+1)^{D-1}}=C_D,\qquad
+        \lim_{l\to\infty}(l+1)^q S_l=C_D/q.
+    \]
+    For $p\le D$ the available strength equals $b$ at every radius.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_delannoy_formula, thm:sites_integer_sphere,
+        lem:decaying_lattice_sum, thm:decaying_optimal_lattice}
+    Only the top binomial term contributes to the limiting ball
+    coefficient $2^d/d!$ in dimension $d$. A sphere of radius $r+1$
+    in dimension $D$ counts two balls of radii $r$ and $r+1$ in
+    dimension $D-1$. Apply the preceding lemma to the normalized sphere count.
+\end{proof}
+
+\begin{definition}[Time window]
+    \label{def:decaying_time_window}
+    \lean{Real.localizationTime}
+    \leanok
+    For $u>0$ and $0\le\varepsilon<1$ put
+    $T(\varepsilon,u)=\arcsin(\varepsilon)/(2u)$.
+\end{definition}
+
+\begin{lemma}[Passing from strength to time]
+    \label{lem:decaying_lattice_time}
+    \lean{Real.localizationModulus_le_iff, Real.tendsto_mul_localizationModulus,
+        Real.tendsto_localizationTime_div, Real.tendsto_localizationModulus_of_div,
+        ManyBody.latticeCapacity_eventuallyEq, ManyBody.tendsto_mul_latticeCapacity,
+        ManyBody.tendsto_scaled_lattice_error, ManyBody.commutingSiteBound_boxes_iff_time}
+    \leanok
+    \uses{def:decaying_time_window, def:decaying_lattice_capacity}
+    For $B_l>0$ the exact time window is $|t|\le T(\varepsilon,B_l)$.
+    Suppose $a_l>0$ tends to infinity and $a_l B_l\to c>0$. Then
+    \[
+       a_l M(t,B_l)\to 2c|t|,\quad
+       M(t_l,B_l)\to M(\tau,c)\ \text{if }t_l/a_l\to\tau,\quad
+       T(\varepsilon,B_l)/a_l\to T(\varepsilon,c).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_optimal_lattice}
+    Invert sine on $[0,\pi/2]$. At fixed time use the continuous
+    extension of $\sin x/x$ at zero. At varying time use continuity
+    of the capped sine. For a summable kernel with $F(0)>0$,
+    $B_l=bS_l$ eventually.
+\end{proof}
+
+\begin{theorem}[Sharp spatial power and time scale]
+    \label{thm:decaying_optimal_power}
+    \lean{ManyBody.tendsto_power_latticeCapacity, ManyBody.tendsto_power_lattice_error,
+        ManyBody.tendsto_power_localization_curve, ManyBody.tendsto_power_localizationTime,
+        ManyBody.eventually_not_commutingSiteBound_of_small_error}
+    \leanok
+    \uses{def:decaying_time_window, def:decaying_lattice_capacity}
+    For $F_{D+q}$ with $q>0$ and $b>0$ the preceding limits hold with
+    $a_l=(l+1)^q$ and $c=bC_D/q$. At nonzero fixed time every
+    error $o((l+1)^{-q})$ fails on some finite open box for all
+    sufficiently large $l$. In particular the power of the
+    general localization estimate is optimal even when restricting
+    to commuting interactions.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_lattice_tail, lem:decaying_lattice_time,
+        thm:decaying_optimal_lattice, thm:decaying_mixed_localization}
+    Substitute the exact shell asymptotic. The scaled error tends
+    to a strictly positive constant at nonzero time, whereas the
+    proposed smaller bound tends to zero after scaling.
+\end{proof}

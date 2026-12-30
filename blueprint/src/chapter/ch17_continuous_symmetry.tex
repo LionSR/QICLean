@@ -1,0 +1,112 @@
+\section{Simultaneous conservation on the original supports}
+\label{sec:simultaneous_conservation}
+
+Suppose the total Hamiltonian has several on-site symmetries.
+A decomposition into local terms can be chosen invariant under all of
+them, even if the symmetry generators fail to commute. For this purpose
+a single finite average suffices, with no spectral integrality or
+periodicity hypothesis.
+
+\begin{definition}[Finite unitary twirl]
+    \label{def:finite_unitary_twirl}
+    \lean{Matrix.UnitaryTwirl, Matrix.UnitaryTwirl.avg, Matrix.UnitaryTwirl.avg_apply}
+    \leanok
+    Choose unitaries $U_j$ with positive weights $w_j$ summing to one.
+    Their twirl is the linear map
+    $\mathcal E(A)=\sum_j w_j U_j A U_j^\dagger$.
+\end{definition}
+
+\begin{theorem}[Universal positive averaging rule]
+    \label{thm:finite_unitary_twirl}
+    \lean{Matrix.exists_fixed_unitary_orbit, Matrix.UnitaryTwirl.avg_mem,
+        Matrix.UnitaryTwirl.avg_eq, Matrix.UnitaryTwirl.norm_avg_le,
+        Matrix.UnitaryTwirl.norm_avg_sub_scalar_le, Matrix.UnitaryTwirl.isHermitian_avg,
+        Matrix.exists_unitaryTwirl}
+    \leanok
+    \uses{def:finite_unitary_twirl}
+    Let $G$ be a nonempty compact multiplicatively closed set of
+    unitaries on dimension $d$. There is a twirl with at most
+    $2d^4+1$ samples in $G$ whose entire range commutes with $G$.
+    It fixes the commutant pointwise and preserves Hermiticity and
+    every convex constraint shared by the conjugates. In particular,
+    $\lVert\mathcal E(A)-zI\rVert\le\lVert A-zI\rVert$ for any scalar $z$.
+\end{theorem}
+\begin{proof}\leanok
+    For any finite family $(X_i)$ minimize $\sum_i\Tr(Y_i Y_i^\dagger)$
+    over the compact convex hull of the joint orbit $(UX_iU^\dagger)_i$.
+    The parallelogram identity makes this minimizer unique.
+    Conjugation by each element of $G$ preserves the objective and maps
+    the feasible set into itself, hence fixes every $Y_i$.
+    Apply this argument to the $d^2$ matrix units. The real dimension
+    of a tuple of their images is $2d^4$, so Carathéodory gives the
+    claimed sample bound. Linearity handles all inputs simultaneously.
+    The norm estimate follows from unitary invariance and convexity.
+\end{proof}
+
+\begin{definition}[Local symmetries and symmetrization]
+    \label{def:local_twirl}
+    \lean{ManyBody.localSymmetries, ManyBody.localTwirl, ManyBody.localTwirl_mem}
+    \leanok
+    \uses{def:dynamics_local_interaction, def:finite_unitary_twirl}
+    For a net of local matrix algebras and a family $\mathcal H$ of
+    Hamiltonians, take all unitaries commuting with $\mathcal H$ and
+    preserving each local algebra by conjugation. Symmetrize each term
+    of an interaction by the same twirl over this set.
+\end{definition}
+
+\begin{theorem}[All symmetries at fixed support]
+    \label{thm:local_twirl}
+    \lean{ManyBody.isCompact_localSymmetries, ManyBody.exists_localTwirl,
+        ManyBody.localTwirl_size, ManyBody.localTwirl_invariant, ManyBody.localTwirl_fixed,
+        ManyBody.LocalInteraction.symmetrize, ManyBody.LocalInteraction.hamiltonian_symmetrize,
+        ManyBody.LocalInteraction.commute_symmetrize,
+        ManyBody.LocalInteraction.norm_symmetrize_le,
+        ManyBody.LocalInteraction.norm_symmetrize_sub_scalar_le,
+        ManyBody.LocalInteraction.isHermitian_symmetrize}
+    \leanok
+    \uses{def:local_twirl}
+    Symmetrization preserves the sum of the terms whenever that sum
+    belongs to $\mathcal H$. It preserves every support and Hermiticity,
+    contracts each term's distance to each scalar, and makes every term
+    invariant under all the local symmetries.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_unitary_twirl}
+    The symmetry conditions cut out a closed multiplicatively stable set
+    of unitaries containing the identity. Each local algebra is convex.
+    Apply Theorem~\ref{thm:finite_unitary_twirl} and sum the images of the
+    terms to recover the fixed Hamiltonian.
+\end{proof}
+
+\begin{definition}[On-site observable]
+    \label{def:onsite_observable}
+    \lean{ManyBody.IsOnSiteObservable, ManyBody.IsOnSiteCharge.observable}
+    \leanok
+    \uses{def:onsite_charge}
+    Let $q_x$ be a Hermitian observable supported on site $x$ and set
+    $Q_D=\sum_{x\in D}q_x$. This includes the integer charges of
+    Definition~\ref{def:onsite_charge} and allows arbitrary real spectra.
+\end{definition}
+
+\begin{theorem}[Conservation of continuous charges]
+    \label{thm:continuous_symmetry}
+    \lean{ManyBody.IsOnSiteObservable.regionCharge_mem,
+        ManyBody.IsOnSiteObservable.isHermitian_regionCharge, ManyBody.IsOnSiteObservable.commute,
+        ManyBody.IsOnSiteObservable.commute_regionCharge, ManyBody.IsOnSiteObservable.rotate_mem,
+        ManyBody.IsOnSiteObservable.commute_symmetrize,
+        ManyBody.IsOnSiteObservable.commute_symmetrize_singleton}
+    \leanok
+    \uses{def:local_twirl, def:onsite_observable}
+    Each $Q_D$ is Hermitian and supported on $D$, and all $Q_D$ commute.
+    If $Q_V$ commutes with the family $\mathcal H$, it commutes with
+    every symmetrized term. For a single Hamiltonian one may take
+    $\mathcal H=\{H\}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:local_twirl}
+    Distinct sites commute. Conjugation on $D$ by $e^{itQ_V}$
+    coincides with conjugation by $e^{itQ_D}$ since the omitted
+    generator is supported on the complement. Hence $e^{itQ_V}$ is
+    among the local symmetries for every real $t$. Differentiate
+    invariance at zero to obtain the commutator identity.
+\end{proof}

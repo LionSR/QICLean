@@ -1,0 +1,317 @@
+\subsection{Three rings determine the exact response gap}
+\label{sec:sharp_cycle_response}
+
+The preceding comparison is sharp on rings of length $4m+1$.
+For length $4m+3$ the shorter sign class can have odd size,
+and its two alternating matchings then see different numbers
+of edges. We balance their rewards using two slopes.
+Write $L_{p,k}$ for the sharp relative excess at length $2p+1$,
+using zero for $p=0,1$. Throughout $k\ge1$.
+
+\begin{lemma}[Balancing two slopes]
+    \label{lem:balanced_slopes}
+    \lean{Real.OddSlopes, Real.exists_oddSlopes, Real.OddSlopes.one_le_v, Real.OddSlopes.bonus,
+        Real.OddSlopes.bonus_nonneg, Real.OddSlopes.bonus_eq, Real.OddSlopes.small_jump,
+        Real.OddSlopes.matched, Real.OddSlopes.matched_pos, Real.OddSlopes.excess,
+        Real.OddSlopes.excess_pos, Real.OddSlopes.excess_mul_matched, Real.OddSlopes.calibrate,
+        Real.OddSlopes.bonus_unique, Real.OddSlopes.excess_unique,
+        Real.OddSlopes.excess_le_cycleExcess, Real.cycleLoss, Real.cycleLoss_small,
+        Real.cycleLoss_even, Real.cycleLoss_odd, Real.cycleLoss_pos, Real.cycleLoss_nonneg,
+        Real.cycleLoss_le}
+    \leanok
+    \uses{lem:odd_variation}
+    For each $m\ge1$ choose $1\le u\le v$ with
+    \[
+      (m+1)u+mv=2m+2,\qquad
+      (m+1)(u^k-1)=m(v^k-1)=B.
+    \]
+    Such a pair exists. For any nonnegative trial heights with
+    the same total length, their two excess powers bracket $B$.
+    In particular $B$ is unique. Define
+    \[
+       L_{2m,k}=g_{2m,k},\qquad
+       L_{2m+1,k}=\frac1{2(2m+1+B)} .
+    \]
+    Then $0<L_{p,k}\le g_{p,k}$ for $p\ge2$.
+\end{lemma}
+\begin{proof}\leanok
+    Put $u=1+t/(m+1)$ and $v=1+(1-t)/m$.
+    The two excess powers cross for $0\le t\le1$ by continuity.
+    Their equality implies $u\le v$. Moving along the line of
+    constant total length increases one power while decreasing
+    the other. This proves the bracketing property. At $p=2m+1$,
+    apply the power tangent at $1+1/p$ to $m+1$ copies of $u$ and
+    $m$ copies of $v$. Their powers sum to
+    $p+2B\ge p(1+1/p)^k$, proving the last bound.
+\end{proof}
+
+\begin{lemma}[The two power budgets]
+    \label{lem:two_power_budgets}
+    \lean{Real.cycle_power_tangent, Real.powerIntercept, Real.powerIntercept_mono,
+        Real.one_le_powerIntercept, Real.sum_lt_of_power_budget, Real.OddSlopes.length_lt,
+        Real.OddSlopes.matched_mul_le}
+    \leanok
+    \uses{lem:balanced_slopes}
+    Let $J,K$ be disjoint with $|J|=|K|=2m+1$ and $f_i\ge t>0$
+    on their union. Suppose $D\subseteq J\cup K$ has at most
+    $2m+1$ elements with $\sum_{i\in D}f_i\ge(2m+2)t$. Then
+    \[
+       \max\left\{\sum_{i\in J}f_i^k,\ \sum_{i\in K}f_i^k\right\}
+       \ge (2m+1+B)t^k .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Scale to $t=1$. The tangent to $x^k$ at $z\ge1$ reaches
+    height one at $P(z)=z-(z^k-1)/(kz^{k-1})$. The tangent
+    inequality $kx z^{k-1}\le x^k+(k-1)z^k$ follows from
+    Bernoulli's inequality and gives $1\le P(u)\le P(v)$.
+    If a group of size $s$ has total power below $s+a(z^k-1)$,
+    the power above one on any subset of size $r$ is below
+    $a(z^k-1)$. Applying the tangent there shows that the total
+    length on the subset is below $az+(r-a)P(z)$.
+
+    Suppose both powers fall short. Exchange the groups if
+    necessary so that $r'=|K\cap D|\le m$, and set $r=|J\cap D|$.
+    Apply the last estimate at $(a,z)=(m+1,u)$ and $(m,v)$.
+    The sum on $D$ is strictly below
+    \[
+        2m+2+(r+r'-2m-1)P(u)+(r'-m)(P(v)-P(u))
+        \le 2m+2 ,
+    \]
+    a contradiction.
+\end{proof}
+
+\begin{theorem}[Loss controlled by cycles in the given graph]
+    \label{thm:sharp_orbit_response}
+    \lean{Real.split_signs, Equiv.Perm.IsOrbitBlock.sum_changes,
+        Equiv.Perm.IsOrbitBlock.exists_best, Equiv.Perm.IsOrbitBlock.erase_bound,
+        Equiv.Perm.OrbitBound, Equiv.Perm.OrbitBound.of_cycleBound,
+        Equiv.Perm.exists_variation_matching_of_orbits, Equiv.Perm.IsOrbitBlock.twice_card_le,
+        Equiv.Perm.IsOrbitBlock.matched_lower, Equiv.Perm.IsOrbitBlock.exists_balanced_rounding,
+        Equiv.Perm.IsOrbitBlock.exists_sharp_rounding, Incidence.PairRelation,
+        Incidence.Packing.exists_power_matching_of_orbits,
+        Incidence.Packing.sum_power_le_matching_of_orbits, Incidence.HasPairCycle,
+        Incidence.HasPairCycle.card_le, Incidence.orbitBound_of_pairCycles,
+        Incidence.CyclicPairs.cycle_length,
+        ManyBody.Wire.exists_pair_response_comparison_of_orbits,
+        ManyBody.Wire.HasResponseExcess.bounds_of_orbits,
+        ManyBody.Wire.HasResponseExcess.bounds_of_cycles,
+        ManyBody.Wire.HasResponseExcess.exists_pairCycle,
+        ManyBody.Wire.HasResponseExcess.eq_zero_of_no_long_odd_cycles,
+        ManyBody.Wire.HasResponseExcess.le_of_odd_girth,
+        ManyBody.Wire.exists_pair_response_comparison_of_cycles}
+    \leanok
+    \uses{lem:two_power_budgets,lem:orbit_alternation,thm:cycle_rounding}
+    Let $c_0\ge0$ dominate $L_{p,k}$ only for those $p\ge2$
+    for which the given pair graph contains a simple cycle of
+    length $2p+1$. Then $M_k\le A_k\le(1+c_0)M_k$.
+    Thus a graph with no odd cycles longer than triangles has
+    $A_k=M_k$. If all such cycles have length at least $d\ge1$,
+    the excess is bounded by $1/(d-1+k)$. An observed excess
+    above $c_0$ forces a cycle with $L_{p,k}>c_0$.
+\end{theorem}
+\begin{proof}\leanok
+    The permutation from fractional rounding uses only labelled
+    pairs away from its fixed points. Its orbits are therefore
+    cycles in the graph. For an orbit of length $4m+3$, use the
+    signed jumps, their minimum absolute value $t$, total power
+    $S$ and optimal matching $M$. Removing a minimum edge gives
+    $S\le2M+t^k$. This suffices if $t=0$.
+
+    The smaller sign class $D$ has at most $2m+1$ jumps whose
+    total absolute length is at least $(2m+2)t$. Remove any
+    edge outside $D$. The two alternating matchings each have
+    size $2m+1$, and together they cover $D$.
+    Lemma~\ref{lem:two_power_budgets} gives
+    $M\ge(2m+1+B)t^k$. Combining the two deletions proves
+    $S\le2(1+L_{2m+1,k})M$. All other lengths already satisfy
+    the desired estimate by Theorem~\ref{thm:cycle_rounding}.
+    Unite the matchings and apply the physical matching formulas.
+    Finally use $L_{p,k}\le1/(2p+k)$.
+\end{proof}
+
+\begin{lemma}[A price certificate on an odd ring]
+    \label{lem:ring_prices}
+    \lean{Incidence.CyclicPairs.edge, Incidence.CyclicPairs.rotate_ne,
+        Incidence.CyclicPairs.edge_card, Incidence.CyclicPairs.cut_le,
+        Incidence.CyclicPairs.half_load, Incidence.CyclicPairs.half_packing,
+        Incidence.CyclicPairs.sharp}
+    \leanok
+    \uses{lem:site_price}
+    On a ring of length $2p+1\ge3$, suppose the edge rewards
+    are $w_i=z_i+z_{i+1}$, with $z_i\ge a\ge0$ and closing
+    reward $w_{2p}=2a$. The optimal fractional reward with
+    unit site budgets is $\sum_i z_i$. The maximum matching
+    has reward $\sum_i z_i-a$.
+\end{lemma}
+\begin{proof}\leanok
+    Assign half weight to each edge, saturating all vertices
+    and matching the price upper bound. Each matching misses
+    a vertex of price at least $a$. After removing the closing
+    edge the two alternating matchings have total reward
+    $2\sum_i z_i-2a$, giving equality.
+\end{proof}
+
+\begin{theorem}[Sharpness on every odd ring]
+    \label{thm:sharp_ring_response}
+    \lean{Incidence.AlternatingStaircase.edge, Incidence.AlternatingStaircase.edge_card,
+        Incidence.AlternatingStaircase.profile, Incidence.AlternatingStaircase.change,
+        Incidence.AlternatingStaircase.reward, Incidence.AlternatingStaircase.surplus,
+        Incidence.AlternatingStaircase.surplus_nonneg,
+        Incidence.AlternatingStaircase.surplus_of_ge, Incidence.AlternatingStaircase.price,
+        Incidence.AlternatingStaircase.half_le_price, Incidence.AlternatingStaircase.sum_price,
+        Incidence.AlternatingStaircase.reward_eq_prices, Incidence.AlternatingStaircase.cover,
+        Incidence.AlternatingStaircase.half_packing, Incidence.AlternatingStaircase.optima,
+        ManyBody.Wire.alternating_excess, ManyBody.Wire.ringExcesses,
+        ManyBody.Wire.cycleLoss_mem_ring, ManyBody.Wire.isGreatest_ringExcesses,
+        ManyBody.Wire.cycleLoss_mem, ManyBody.Wire.responseExcesses_le_of_lengths}
+    \leanok
+    \uses{thm:sharp_orbit_response,lem:ring_prices,thm:staircase_response}
+    For each $p\ge2$, the maximum relative excess on the
+    ring of length $2p+1$ is $L_{p,k}$. For $p=2m+1$, start
+    the field at zero, rise in alternating steps $u,v,u,\ldots,v,u$
+    and descend in $2m+2$ unit steps. Then
+    \[
+       M_k=2m+1+B,\qquad A_k=M_k+\tfrac12.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    Each simple cycle of length at least three on a ring must
+    traverse the entire ring. Indeed its distinct neighbors
+    at any visited site exhaust the two available neighbors,
+    so the cycle is closed under rotation. This gives the upper
+    bound. For $p$ even use Theorem~\ref{thm:staircase_response}.
+
+    For $p=2m+1$ put $\Delta=v^k-u^k$. Balancing gives
+    $u^k=1+m\Delta$. Give each vertex price $1/2$ and add
+    $j\Delta$ at site $2j$ and $(m-j)\Delta$ at site $2j+1$
+    for $0\le j\le m$. The surplus vanishes at both ends of
+    the rising arc and sums to $(m+1)m\Delta=B$. Adjacent
+    prices sum to the exact edge reward, so
+    Lemma~\ref{lem:ring_prices} applies. The two matching
+    optima are attainable by the qubit response theorems.
+\end{proof}
+
+\begin{lemma}[Bracketing the optimum by two even half-lengths]
+    \label{lem:three_cycle_bracket}
+    \lean{Real.cycleSlope, Real.cycleSlope_pos, Real.cycleDenom_tangent, Real.cycleExcess_compare,
+        Real.CycleBracket, Real.exists_cycleBracket, Real.CycleBracket.size,
+        Real.CycleBracket.lower_side, Real.CycleBracket.upper_side, Real.CycleBracket.outside,
+        Real.cycleSlope_mono, Real.threeCycleValue, Real.cappedCycleValue,
+        Real.cappedCycleValue_eq, Real.exists_cappedCycleValue, Real.exists_threeCycleValue,
+        Real.CycleBracket.cycleLoss_le_three, Real.CycleBracket.cycleLoss_le_capped}
+    \leanok
+    \uses{lem:balanced_slopes,lem:two_power_budgets}
+    Set $n=k-1$, $D(p)=1/g_{p,k}$ and
+    \[
+       s_n(p)=1+(1-n/p)(1+1/p)^n .
+    \]
+    For $j,p\ge1$ we have $D(j)\ge D(p)+(j-p)s_n(p)$.
+    Choose $m\ge1$ with $s_n(2m+2)\ge0$ and either $m=1$
+    or $s_n(2m)\le0$. Such a bracket always exists and
+    $4m+5\le\max\{9,2k+1\}$. For $p\ge2$ with $p\ne2m+1$,
+    \[
+       L_{p,k}\le g_{p,k}\le
+         \max\{g_{2m,k},g_{2m+2,k}\}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Multiply the power tangent at $1+1/p$ evaluated at $1+1/j$
+    by $j$ and collect terms. Interchanging $j,p$ shows that
+    the slopes are nondecreasing. Choose the least $m\ge1$
+    satisfying the right inequality, which holds once $2m+2\ge n$.
+    If $m>1$, then $2m<n$, proving the size bound. Apply the
+    supporting line at the left or right endpoint according to
+    which side contains $p$.
+\end{proof}
+
+\begin{theorem}[Exact gap on finite and unrestricted systems]
+    \label{thm:three_cycle_response}
+    \lean{ManyBody.Wire.isGreatest_responseExcesses, ManyBody.Wire.worstExcess_eq,
+        ManyBody.Wire.worstExcess_pos, ManyBody.Wire.cycleLoss_le_worst,
+        ManyBody.Wire.exists_worst_ring, ManyBody.Wire.isGreatest_worstExcess,
+        ManyBody.Wire.exists_sharp_pair_response, ManyBody.Wire.finiteExcesses,
+        ManyBody.Wire.finiteExcesses_subset, ManyBody.Wire.ringExcesses_subset,
+        ManyBody.Wire.finiteExcesses_trivial, ManyBody.Wire.zero_mem_finiteExcesses,
+        ManyBody.Wire.finiteExcesses_small, ManyBody.Wire.isGreatest_finiteExcesses,
+        ManyBody.Wire.finiteExcesses_saturated}
+    \leanok
+    \uses{lem:three_cycle_bracket,thm:sharp_ring_response,thm:sharp_orbit_response}
+    With any such bracket, the exact unrestricted coefficient is
+    \[
+       G_k=\max\{g_{2m,k},\, L_{2m+1,k},\, g_{2m+2,k}\}.
+    \]
+    It is attained on a single ring with at most $\max\{9,2k+1\}$
+    sites. The inequality $A_k\le(1+G_k)M_k$ holds also at zero
+    response, for all common budgets, and for positive interactions.
+
+    For at most $N\ge5$ sites, put $P=\lfloor(N-1)/2\rfloor$
+    and $r=2\min\{m,\lfloor P/2\rfloor\}$. The exact maximum
+    is instead the largest $L_{p,k}$ at
+    \[
+        p=r,\quad\min\{P,r+1\},\quad\min\{P,r+2\}.
+    \]
+    For $2\le N\le4$ the only excess is zero. For $N<2$
+    there is no positive denominator.
+\end{theorem}
+\begin{proof}\leanok
+    The three values dominate all cycle coefficients by
+    Lemma~\ref{lem:three_cycle_bracket}. Apply
+    Theorem~\ref{thm:sharp_orbit_response} to pass to arbitrary
+    input graphs, and Theorem~\ref{thm:sharp_ring_response} for
+    attainment. With a size restriction, every eligible cycle
+    satisfies $p\le P$. If $P<2m+2$, there is at most one candidate
+    above $r$. Every smaller $p\ge2$ satisfies $g_{p,k}\le g_{r,k}$
+    by monotonicity of the supporting slopes or $r=2$.
+    For $N\le4$ there is no long odd cycle and one pair suffices
+    to attain zero excess. With at most one vertex all median
+    costs vanish.
+\end{proof}
+
+\begin{theorem}[Small orders and a seven-cycle detection threshold]
+    \label{thm:seven_cycle_response}
+    \lean{Real.trialLoss, Real.trialLoss_anti, Real.cycleLoss_trial,
+        Real.threeCycleValue_eq_of_trial, Real.threeCycleValue_middle,
+        ManyBody.Wire.worstExcess_two, ManyBody.Wire.worstExcess_three,
+        ManyBody.Wire.worstExcess_four, ManyBody.Wire.worstExcess_five,
+        ManyBody.Wire.worstExcess_six, ManyBody.Wire.worstExcess_seven,
+        ManyBody.Wire.worstExcess_eight, ManyBody.Wire.worstExcess_nine,
+        ManyBody.Wire.eleven_cycle_strict, ManyBody.Wire.HasResponseExcess.forces_middle,
+        ManyBody.Wire.HasResponseExcess.forces_seven, ManyBody.Wire.largest_without_seven,
+        ManyBody.Wire.worstExcess_five_mem_iff}
+    \leanok
+    \uses{thm:three_cycle_response,lem:balanced_slopes,thm:sharp_orbit_response}
+    The first four gaps are $1/5$, $2/13$, $4/35$, and $8/97$.
+    At the next order
+    \[
+       0.062528350313\le G_5=L_{3,5}\le0.062528350314 .
+    \]
+    Any excess above $256/4149$ at this order forces a seven-cycle.
+    The threshold is attained on a nine-cycle. In particular
+    $G_5$ is attainable on at most $N$ vertices exactly when
+    $N\ge7$. The next four gaps are
+    \[
+       G_6=\frac{1024}{19721},\quad
+       G_7=\frac{4096}{94509},\quad
+       G_8=\frac{279936}{7444417},\quad
+       G_9=\frac{1679616}{50431303}.
+    \]
+    Both $G_7<g_{5,7}$ and $G_8<g_{5,8}$ are strict.
+\end{theorem}
+\begin{proof}\leanok
+    For $k=2,3,4,5,6$ use $m=1$, for $k=7,8$ use $m=2$,
+    and for $k=9$ use $m=3$. Check the signs of $s_n$ by
+    rational arithmetic. In each case choose trial $u$ and
+    determine $v$ by the length equation. In order the choices are
+    \[
+       \frac54,\quad \frac54,\quad \frac97,\quad
+       \frac{12846019871}{10^{10}},\quad
+       \frac97,\quad \frac{361}{306},\quad \frac{85}{72},\quad \frac{17}{15}.
+    \]
+    Bound $B$ between the two excess powers and compare the
+    resulting endpoints to the two even candidates. For $k=5$
+    both endpoints exceed $256/4149=g_{4,5}>g_{2,5}$.
+    Every other cycle length is covered by the latter two bounds.
+    The graph-specific comparison and the nine-site construction
+    prove sharpness of the threshold.
+\end{proof}

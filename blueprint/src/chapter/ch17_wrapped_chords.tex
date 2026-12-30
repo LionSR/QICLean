@@ -1,0 +1,88 @@
+\subsection{The sharp chord estimate without a common lift}
+\label{sec:charge_chord}
+
+Three phases at angles $0,2\pi/3,4\pi/3$ require a covering disk of
+radius one. Half their diameter is only $\sqrt{3}/2$. One can use the
+smaller quantity directly by exploiting the reality of the charge
+expectations.
+
+\begin{lemma}[Vector Grüss inequality]
+    \label{lem:charge_gruss}
+    \lean{Finset.norm_sum_smul_le_half_diameter}
+    \leanok
+    In any real normed space let $\sum_i r_i f_i=0$, $|a_i|\le r_i$
+    and $\lVert f_i-f_j\rVert\le D$ on a finite set, with $D\ge0$.
+    Then
+    \[
+        \left\lVert\sum_i a_i f_i\right\rVert
+        \le \frac D2\sum_i r_i.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Write $u_i=r_i+a_i$, $v_i=r_i-a_i$, $s=\sum_i r_i$. The identity
+    \[
+        2s\sum_i a_i f_i=\sum_{i,j}u_i v_j(f_i-f_j)
+    \]
+    gives the result since $(\sum u_i)(\sum v_j)\le s^2$. If $s=0$,
+    every response vanishes.
+\end{proof}
+
+\begin{lemma}[Commuting observables]
+    \label{lem:charge_diameter}
+    \lean{Matrix.exists_norm_inner_eq_of_normal, Matrix.norm_le_of_normal_of_inner,
+        Matrix.IsHermitian.ofReal_re_inner, Matrix.IsHermitian.norm_sub_re_le,
+        Matrix.norm_sum_smul_le_half_diameter}
+    \leanok
+    Under the same centering and diameter hypotheses for complex
+    $f_i$, commuting Hermitian matrices $A_i$ of norm at most $r_i$
+    satisfy $\lVert\sum f_i A_i\rVert\le Ds/2$. A scalar center of a
+    Hermitian matrix can be replaced by its real part without increasing
+    the resulting norm.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:charge_gruss}
+    A normal matrix has norm equal to its spectral radius. Choose a
+    unit eigenvector $v$ for an eigenvalue of largest modulus in positive
+    dimension. The mode is normal, so apply the vector inequality with
+    the real numbers $a_i=\langle v,A_i v\rangle$. Taking real parts of
+    scalar expectations also gives the claim about centers. The empty
+    matrix has norm zero.
+\end{proof}
+
+\begin{theorem}[Pairwise distances suffice]
+    \label{thm:charge_diameter}
+    \lean{ManyBody.IsOnSiteObservable.mode_commutator_bounds_of_norm,
+        ManyBody.IsOnSiteObservable.exists_localMode_le_diameter,
+        ManyBody.IsOnSiteObservable.mode_commutator_diameter,
+        ManyBody.IsOnSiteObservable.variance_chargeMode_le_diameter,
+        ManyBody.IsOnSiteObservable.variance_chargeMode_le_of_site, Real.PhaseWithin.chord_le,
+        ManyBody.IsOnSiteObservable.structureFactor_le_wrapped_weights,
+        ManyBody.IsOnSiteObservable.structureFactor_le_wrapped}
+    \leanok
+    \uses{def:charge_mode, def:charge_structure_factor, def:phase_radii}
+    Put $s_i=\sum_{x\in T_i}r_x$ and suppose the complex profile has
+    diameter at most $2b_i$ on $T_i$. In the oscillator-strength
+    estimates one may use $s_i b_i$ for the cost of each support.
+    In particular
+    \[
+        \delta\operatorname{Var}_\Omega Q(f)
+        \le 2\sum_i w_i s_i^2 b_i^2.
+    \]
+    If the pairwise phase differences on $T_i$ are at most $a_i$
+    modulo whole turns, take $b_i=\sin(\min(a_i/2,\pi/2))$.
+    For $r_x=m$ this gives
+    \[
+        \delta S(\theta)\le 2m^2
+        \max_x\sum_{i:x\in T_i}|T_i| w_i b_i^2.
+    \]
+    The uniform bound $2m^2 J\sin^2(a/2)$ for $0\le a\le\pi$
+    holds even for triples winding around the circle.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:charge_diameter, thm:charge_oscillator, thm:charge_structure_factor}
+    Subtract the $r$-weighted mean profile on each support, taking any
+    center when the total weight is zero. Use the normal mode bound
+    before estimating either commutator. The chord length follows from
+    the cosine of the wrapped difference, which is independent of the
+    chosen integer. Sum the local budgets over all sites.
+\end{proof}
