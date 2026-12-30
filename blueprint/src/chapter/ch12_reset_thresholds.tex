@@ -1,0 +1,400 @@
+\section{Sharp entanglement-breaking times for reset noise}
+\label{sec:reset_thresholds}
+
+Suppose the transmitted channel can change at every step and a
+reset discards its result and prepares a fixed state. We determine
+exactly when all transmissions must lose entanglement with an
+arbitrary reference. The answer for a fixed reset state depends on
+the two smallest eigenvalues, with multiplicity. The
+trace-memory coefficient of the noisy product can be evaluated
+without any eigenvalues of the reset state.
+
+\subsection{A two-eigenvalue test}
+
+\begin{lemma}[Local filters and the separable cone]\label{lem:reset_filters}
+    \lean{Matrix.IsSeparable.localFilters, Matrix.isSeparable_diagonal,
+        Matrix.IsEntanglementBreaking.add, Matrix.IsEntanglementBreaking.smul_nonneg,
+        Matrix.tracePrepareMap_isEntanglementBreaking,
+        Matrix.isEntanglementBreaking_transpose_comp_iff}
+    \leanok
+    \uses{def:entanglement_breaking_map, thm:entanglement_breaking_separable_choi}
+    Local filters preserve separability. Every nonnegative diagonal
+    matrix in a product basis is separable. Entanglement-breaking
+    maps form a convex cone containing all trace-and-prepare maps with
+    positive preparation. Output transposition preserves and reflects
+    entanglement breaking.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Filter each product term separately and expand diagonal matrices
+    in the product basis projectors. For a replacement the Choi matrix
+    is a positive product. Apply the Choi criterion for the cone
+    properties, and apply positive postprocessing by the transposition
+    twice for the last claim.
+\end{proof}
+
+\begin{theorem}[Weighted swap]\label{thm:reset_swap}
+    \lean{Matrix.isSeparable_swap_add_offDiagonal, Matrix.isSeparable_swap_add_ratios,
+        Matrix.weightedSwap, Matrix.weightedSwap_pair_bound,
+        Matrix.isSeparable_weightedSwap_of_ratios, Matrix.reset_ratio_le,
+        Matrix.isSeparable_weightedSwap_rows_iff}
+    \leanok
+    \uses{lem:reset_filters, lem:fourth_phase_swap_decomposition}
+    For $p\ge0$ put $W=pF+\operatorname{diag}(f_{ij})$, where $F$
+    is the swap. Positivity requires $p^2\le f_{ij}f_{ji}$ whenever
+    $i\ne j$. If $f_{ii}\ge0$ and positive numbers $s_i$ satisfy
+    $p s_i/s_j\le f_{ij}$ for $i\ne j$, then $W$ is separable.
+    For $f_{ij}=a_i\ge0$ the pairwise inequalities are necessary
+    and sufficient for separability.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Take the principal minor on $ij,ji$. For sufficiency, the
+    fourth-phase average without the duplicate-diagonal correction
+    gives the separable matrix
+    \[
+        F+\operatorname{diag}(\mathbf 1_{i\ne j}).
+    \]
+    Apply the local diagonal filters with entries $\sqrt{s_i}$ and
+    $1/\sqrt{s_j}$. They leave $F$ invariant and change the
+    off-diagonal populations to $s_i/s_j$. Scale by $p$ and add the
+    residual nonnegative diagonal. For row-constant populations,
+    take $s_i=\sqrt{a_i}$ if $a_i>0$, and $s_i=1$ otherwise.
+    For $p>0$ and any distinct pair both populations must be
+    positive, and $p\le\sqrt{a_i a_j}$ suffices.
+\end{proof}
+
+\begin{theorem}[Sharp reset threshold]\label{thm:reset_strength}
+    \lean{Matrix.resetLine, Matrix.resetLine_apply,
+        Matrix.choiMatrix_transpose_resetLine_diagonal,
+        Matrix.isEntanglementBreaking_resetLine_diagonal_iff,
+        Matrix.isEntanglementBreaking_resetLine_unitary,
+        Matrix.isEntanglementBreaking_resetLine_unitary_iff,
+        Matrix.isEntanglementBreaking_resetLine_iff,
+        Matrix.isEntanglementBreaking_resetLine_ordered_iff, Matrix.pair_product_iff_last_two,
+        Matrix.resetStrength, Matrix.resetStrength_nonneg,
+        Matrix.isEntanglementBreaking_resetLine_iff_strength,
+        Matrix.isEntanglementBreaking_resetStrength}
+    \leanok
+    \uses{thm:reset_swap, lem:reset_filters}
+    Let $\rho\ge0$ on $\C^d$ with $d\ge2$, and let
+    $\lambda_1\le\lambda_2\le\cdots\le\lambda_d$ be its eigenvalues.
+    Define $u(\rho)=\sqrt{\lambda_1\lambda_2}$ and
+    $D_\rho(X)=\tr(X)\rho$. For $p,q\ge0$,
+    \[
+      p\,\id+qD_\rho\text{ breaks entanglement}
+      \quad\Longleftrightarrow\quad p\le q\,u(\rho).
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    Diagonalize by a unitary, which gives reversible local filters.
+    The normalized Choi matrix after transposing the output is
+    $(p F+q\operatorname{diag}(\lambda_i)\otimes I)/d$.
+    Theorem~\ref{thm:reset_swap} gives the test on every distinct
+    pair. Ordering the list reduces the test to the bottom two.
+\end{proof}
+
+\begin{theorem}[Optimal state and purity cost]\label{thm:reset_purity}
+    \lean{Matrix.pair_bound_sum_sq, Matrix.resetStrength_sq_le_linearEntropy,
+        Matrix.resetStrength_le_inv, Matrix.eq_maximallyMixedOn_of_resetStrength,
+        Matrix.resetStrength_maximallyMixedOn, Matrix.resetStrength_eq_inv_iff}
+    \leanok
+    \uses{thm:reset_strength}
+    The reset strength satisfies
+    \[
+      d(d-1)u(\rho)^2+\tr(\rho^2)\le(\tr\rho)^2.
+    \]
+    In particular a density matrix has $u(\rho)\le 1/d$,
+    with equality exactly for $I/d$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Sum $u(\rho)^2\le\lambda_i\lambda_j$ over ordered distinct
+    pairs. Equality in the trace Cauchy--Schwarz bound
+    $(\tr\rho)^2\le d\tr(\rho^2)$ requires a scalar matrix.
+    Conversely the pair test is met at $p=1/d,q=1$ for $I/d$.
+\end{proof}
+
+\subsection{Schedules with noncommuting transmissions}
+
+\begin{lemma}[Propagating the reset contribution]\label{lem:reset_step}
+    \lean{Matrix.withReset, Matrix.withReset_apply, Matrix.withReset_isChannel,
+        Matrix.isEntanglementBreaking_resetLine_comp,
+        Matrix.forall_withReset_isEntanglementBreaking_iff,
+        Matrix.isEntanglementBreaking_of_segment, Matrix.IsResetDecomposition,
+        IsChannel.isResetDecomposition, Matrix.IsResetDecomposition.isEntanglementBreaking,
+        Matrix.IsResetDecomposition.step}
+    \leanok
+    \uses{thm:reset_strength, lem:ppt_filters, lem:reset_filters}
+    For a channel $T$ define $B(T,\rho,r)=rT+(1-r)D_\rho$, with
+    $0\le r\le1$ and $\rho$ a density matrix. Let $S,E$ be noisy
+    and clean composites. Maintain two scalars $P\ge0,W$ such that
+    $S=PE$ on traceless inputs and both
+    \[
+        S-PE,\qquad S+(W-P)E
+    \]
+    break entanglement. Start with $S=E$, $P=1$, $W=0$.
+    When appending $B(T,\rho,r)$ to $S$ and $T$ to $E$, the update
+    \[
+        P'=rP,\qquad W'=rW+(1-r)v
+    \]
+    works for any $v$ such that $v\,\id+D_\rho$ breaks entanglement.
+    This includes rectangular channels. If $P\le W$ then $S$ breaks
+    entanglement.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Trace preservation makes $D_\rho S=D_\rho E=D_\rho$ with the
+    appropriate input dimensions. The first difference becomes
+    $rT(S-PE)+(1-r)D_\rho$. The second becomes
+    $rT(S+(W-P)E)+(1-r)(v\,\id+D_\rho)TE$. This proves both
+    assertions by composition. When $0\le P\le W$, interpolate the
+    two endpoints, treating $W=0$ directly.
+\end{proof}
+
+\begin{theorem}[Memory equality and last reset]\label{thm:reset_memory}
+    \lean{Matrix.traceMemoryCoefficient_eq_of_traceless_smul,
+        Matrix.IsResetDecomposition.traceMemory, Matrix.traceMemoryCoefficient_withReset,
+        Matrix.noResetProbability, Matrix.lastResetWeight, Matrix.noResetProbability_succ,
+        Matrix.lastResetWeight_succ, Matrix.lastResetWeight_const, Matrix.noResetProbability_mem,
+        Matrix.isResetDecomposition_channelTimeWindow,
+        Matrix.isEntanglementBreaking_channelTimeWindow_withReset,
+        Matrix.traceMemoryCoefficient_channelTimeWindow_withReset,
+        Matrix.traceMemoryCoefficient_withReset_pow}
+    \leanok
+    \uses{lem:reset_step, def:trace_memory_time_windows,
+        thm:trace_memory_coefficient_characterizations}
+    Consider a chronological window of channels $T_i$ with resets
+    $\rho_i$ and survival probabilities $r_i$. Write $S,E$ for
+    the noisy and clean products in that order. Set
+    \[
+       P=\prod_i r_i,\qquad W=\sum_i(1-r_i)v_i\prod_{j>i}r_j.
+    \]
+    For any admissible strengths from Lemma~\ref{lem:reset_step},
+    $P\le W$ guarantees entanglement breaking. For the trace-memory
+    coefficient one always has $\eta(S)=P\eta(E)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The last-reset expression satisfies the affine recursion of the
+    lemma. The exact multiplication rule for $\eta$ follows by testing
+    all traceless Hermitian inputs. The output there is multiplied
+    by $P$ and the optimal constant scales by the same factor.
+\end{proof}
+
+\begin{theorem}[Exact worst-case lifetime]\label{thm:reset_time}
+    \lean{Matrix.channelTimeWindow_withReset_id, Matrix.forall_channelTimeWindow_withReset_iff,
+        Matrix.channelTimeWindow_const, Matrix.forall_pow_withReset_iff,
+        Matrix.forall_channelTimeWindow_uniformReset_iff, Matrix.forall_pow_uniformReset_iff,
+        Matrix.attenuationTime, Matrix.attenuationTime_le_iff,
+        Matrix.forall_pow_withReset_iff_attenuationTime,
+        Matrix.not_forall_pow_withReset_of_strength_zero, Matrix.exists_reset_forall_pow_iff}
+    \leanok
+    \uses{thm:reset_purity, thm:reset_memory}
+    In fixed dimension $d\ge2$ with a fixed reset state $\rho$, every
+    choice of the transmitted channels breaks entanglement over the
+    window exactly when
+    \[
+       P\le(1-P)u(\rho).
+    \]
+    The same equivalence holds for powers of a single noisy channel
+    when $r_i=p$ and $P=p^n$. For $0<p<1$ and $u>0$ the least
+    universal time is
+    \[
+      \left\lceil\frac{\log(1+1/u)}{-\log p}\right\rceil .
+    \]
+    For $u=0$ no finite time suffices at positive transmission.
+    Optimizing over all fixed reset states gives
+    $\lceil\log(d+1)/(-\log p)\rceil$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    At constant strength $u$, telescoping gives $W=(1-P)u$.
+    Identity transmissions give exactly $P\,\id+(1-P)D_\rho$,
+    so Theorem~\ref{thm:reset_strength} proves necessity as well.
+    Take logarithms for the integer time and use
+    Theorem~\ref{thm:reset_purity} for the optimum.
+\end{proof}
+
+\subsection{All-order lifetime estimates}
+
+\begin{lemma}[Kaluza's sign criterion and the endpoint mass]\label{lem:reset_kaluza}
+    \lean{Real.IsDecreasingLogConvex, Real.kaluzaCoeff, Real.kaluzaCoeff_eq,
+        Real.IsDecreasingLogConvex.kaluza_convolution, Real.IsDecreasingLogConvex.kaluza_nonneg,
+        Real.IsDecreasingLogConvex.kaluza_sum_le_one, Real.IsDecreasingLogConvex.summable_kaluza,
+        Real.IsDecreasingLogConvex.kaluza_tsum_le_one,
+        Real.IsDecreasingLogConvex.kaluza_partial_convolution,
+        Real.IsDecreasingLogConvex.summable_of_kaluza_tsum_lt_one,
+        Real.IsDecreasingLogConvex.kaluza_tsum_eq_one,
+        Real.IsDecreasingLogConvex.one_sub_kaluza_tsum, Real.momentSeries,
+        Real.IsDecreasingLogConvex.summable_moment,
+        Real.IsDecreasingLogConvex.summable_kaluza_moment,
+        Real.IsDecreasingLogConvex.one_le_momentSeries,
+        Real.IsDecreasingLogConvex.kaluza_moment_mul, Real.IsDecreasingLogConvex.inv_momentSeries}
+    \leanok
+    Let $a_0=1$ and let $a_i$ be positive and decreasing, with
+    nondecreasing ratios $a_{i+1}/a_i$. Define $c_n$ recursively by
+    \[
+       a_{n+1}=\sum_{i=0}^n c_i a_{n-i}.
+    \]
+    Then $c_i\ge0$ and $C=\sum_i c_i\le1$. On $0\le x<1$,
+    \[
+       \left(\sum_{i\ge0}a_i x^i\right)^{-1}
+          =1-x\sum_{i\ge0} c_i x^i.
+    \]
+    The endpoint satisfies $C=1$ for divergent $\sum_i a_i$ and
+    $1-C=1/\sum_i a_i$ otherwise.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Multiply the recurrence at $n-1$ by $a_{n+1}/a_n$ and
+    apply the ratio bound termwise. Induction gives the sign
+    of $c_n$. Replacing each $a_{n-i}$ in the recurrence by
+    the smaller $a_{n+1}$ proves the mass bound. The Cauchy product
+    gives the identity on the open radius of convergence and at one
+    if the original series converges. Otherwise $C<1$ would give
+    $\sum_{i=0}^n a_i\le1/(1-C)$ by summing the recurrence.
+\end{proof}
+
+\begin{lemma}[Exact range of a reciprocal remainder]\label{lem:reset_tail}
+    \lean{Real.kaluzaPolynomial, Real.IsDecreasingLogConvex.kaluzaPolynomial_sub_inv,
+        Real.IsDecreasingLogConvex.kaluzaPolynomial_bounds, Real.kaluzaTail,
+        Real.IsDecreasingLogConvex.summable_kaluzaTail,
+        Real.IsDecreasingLogConvex.continuousOn_kaluzaTail,
+        Real.IsDecreasingLogConvex.monotoneOn_kaluzaTail,
+        Real.IsDecreasingLogConvex.kaluzaTail_zero, Real.IsDecreasingLogConvex.kaluzaTail_one,
+        Real.IsDecreasingLogConvex.image_kaluzaTail}
+    \leanok
+    \uses{lem:reset_kaluza}
+    For $0\le x<1$ let $P_n(x)=1-x\sum_{i<n}c_i x^i$.
+    The difference from the reciprocal is $x^{n+1}H_n(x)$, where
+    $H_n(x)=\sum_{i\ge0} c_{n+i} x^i$ extends continuously to
+    $[0,1]$ with image $[c_n,C-\sum_{i<n}c_i]$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Split off the finite sum. Summability at one gives a uniform
+    majorant, and positivity gives monotonicity. The two endpoint
+    evaluations and the intermediate value theorem give the image.
+\end{proof}
+
+\begin{theorem}[Sharp reciprocal log expansion]\label{thm:reset_log}
+    \lean{Real.IsDecreasingLogConvex.kaluza_pos, Real.oddMoment, Real.oddMoment_logConvex,
+        Real.oddMoment_kaluza_pos, Real.not_summable_oddMoment, Real.oddMoment_kaluza_tsum,
+        Real.oddMoment_kaluza_first, Real.logCoordinate, Real.logCoordinate_mem_Icc,
+        Real.logCoordinate_mem_Ioo, Real.logCoordinate_involutive, Real.log_ratio_eq_oddMoment,
+        Real.inv_neg_log_eq_oddMoment, Real.reciprocalLogApprox, Real.reciprocalLogError,
+        Real.reciprocalLogApprox_sub_inv, Real.reciprocalLogApprox_sub_succ,
+        Real.reciprocalLogApprox_zero, Real.reciprocalLogApprox_two,
+        Real.continuousOn_reciprocalLogError, Real.strictAntiOn_reciprocalLogError,
+        Real.image_reciprocalLogError, Real.reciprocalLogApprox_bounds,
+        Real.image_reciprocalLogApprox_sub_inv, Real.inv_neg_log_leading, Real.inv_neg_log_fifth,
+        Real.strictAnti_reciprocalLogApprox, Real.reciprocalLogApprox_geometric,
+        Real.tendsto_reciprocalLogApprox}
+    \leanok
+    \uses{lem:reset_kaluza, lem:reset_tail}
+    Take $a_i=1/(2i+1)$. For $0<p<1$ put $z=(1-p)/(1+p)$ and
+    $A_n(p)=P_n(z^2)/(2z)$. The approximations decrease strictly
+    to $1/(-\log p)$. As $p$ runs through $(0,1)$,
+    \[
+      \frac{A_n(p)-1/(-\log p)}{z^{2n+1}}
+       \quad\text{runs through exactly}\quad
+      \left(\frac{c_n}{2},\,\frac{1-\sum_{i<n}c_i}{2}\right).
+    \]
+    In particular,
+    \[
+      A_0=\frac{1}{1-p}-\frac12,\qquad
+      A_2=A_0-\frac{z}{6}-\frac{2z^3}{45}.
+    \]
+    The respective error intervals are $(z/6,z/2)$ and
+    $(22z^5/945,13z^5/45)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The ratios increase strictly, so the term with $i=0$ in the
+    sign argument gives strict positivity. Harmonic divergence gives
+    $C=1$. The logarithm series gives
+    $-\log p=2z\sum_i a_i z^{2i}$. Thus the normalized error
+    equals $H_n(z^2)/2$. It decreases strictly with $p$ by the
+    strictly positive linear coefficient of the tail. Evaluate the
+    recurrence to get $c_0=1/3$, $c_1=4/45$, $c_2=44/945$.
+\end{proof}
+
+\begin{theorem}[Joint dimension and noise scaling]\label{thm:reset_joint}
+    \lean{Matrix.attenuationTime_bounds, Matrix.attenuationTime_relative,
+        Matrix.tendsto_attenuationTime_relative}
+    \leanok
+    \uses{thm:reset_time, thm:reset_log}
+    For $K>1$ put $T=\lceil\log K/(-\log p)\rceil$. Subtract
+    the two endpoint errors of Theorem~\ref{thm:reset_log} from
+    $A_n(p)$ in reverse order and multiply by $\log K$.
+    The resulting open interval, with one added to its upper endpoint,
+    contains $T$. In particular,
+    \[
+       p<\frac{T(1-p)}{\log K}<1+\frac{1-p}{\log K}.
+    \]
+    The middle quantity tends to one as $p\to1$ for every varying
+    $K$ bounded below by a constant greater than one. This includes
+    $K=d+1$ with $d\ge2$ growing arbitrarily fast.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Rounding increases a positive time by less than one. Use $n=0$
+    and $0<z<1$ for the relative bound, then squeeze.
+\end{proof}
+
+\begin{lemma}[Uniform precision by powers of two]\label{lem:reset_dyadic}
+    \lean{Real.reciprocalLogApprox_relative, Real.negLogApprox, Real.negLogApprox_bounds,
+        Real.negLogApprox_half_bounds, Real.dyadicExponent, Real.dyadicExponent_spec,
+        Real.dyadicExponent_eq, Real.logPrecision, Real.logPrecision_mem,
+        Real.tendsto_logPrecision, Real.dyadicLogApprox, Real.dyadicLogApprox_bounds,
+        Real.dyadicLogApprox_pos}
+    \leanok
+    \uses{thm:reset_log}
+    For $x\ge1$ choose $2^m\le x<2^{m+1}$ and put
+    \[
+       L_n(x)=\frac{m}{A_n(1/2)}+\frac{1}{A_n(2^m/x)},\qquad
+       r_n=1-9^{-n-1},
+    \]
+    defining $1/A_n(1)$ by continuity as zero. Then
+    $r_n\log x\le L_n(x)\le\log x$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The remaining mass is at most $P_n(z^2)$. The absolute
+    error estimate thus gives
+    $(1-z^{2n+2})A_n(p)<1/(-\log p)<A_n(p)$.
+    Both reduced arguments lie in $[1/2,1]$, so $z\le1/3$.
+    Invert and use $\log x=m\log 2-\log(2^m/x)$.
+\end{proof}
+
+\begin{theorem}[Two-candidate recovery of the lifetime]\label{thm:reset_estimate}
+    \lean{Matrix.attenuationEstimate, Matrix.attenuationEstimate_bounds,
+        Matrix.ceil_attenuationEstimate_le, Matrix.tendsto_attenuationEstimate,
+        Matrix.eventually_ceil_attenuationEstimate, Matrix.attenuationTime_le_estimate_add_one,
+        Matrix.attenuationTime_eq_estimate_ite, Matrix.attenuationEstimate_stopping_test,
+        Matrix.eventually_attenuationEstimate_stopping_test}
+    \leanok
+    \uses{thm:reset_time, lem:reset_dyadic}
+    Let $K\ge1$, $0<p<1$, $t=\log K/(-\log p)$ and $T=\lceil t\rceil$.
+    The finite estimate $B_n=r_n L_n(K)/L_n(1/p)$ satisfies
+    $r_n^2t\le B_n\le t$. Its ceiling $k$ eventually equals $T$,
+    including at integer $t$. As soon as $2(k+1)\le9^{n+1}$,
+    \[
+       T=\begin{cases}
+           k & Kp^k\le1,\\
+           k+1 & Kp^k>1 .
+         \end{cases}
+    \]
+    This test succeeds whenever $9^{n+1}\ge2(T+1)$. For rational
+    $K,p$ the entire comparison uses only rational arithmetic.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Divide the two bounds of Lemma~\ref{lem:reset_dyadic}.
+    Convergence from below gives eventual equality of the ceilings.
+    The test ensures $r_n^2(k+1)\ge k$, whence
+    $r_n^2t\le B_n\le k\le r_n^2(k+1)$.
+    Use Theorem~\ref{thm:reset_time} to choose between the two integers.
+\end{proof}

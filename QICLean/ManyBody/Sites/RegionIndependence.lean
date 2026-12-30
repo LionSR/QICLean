@@ -7,7 +7,8 @@ module
 
 public import QICLean.ManyBody.Sites.RegionState
 import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.TraceNorm.ProductCorrelation
+public import QICLean.Analysis.TraceNorm.ProductCorrelation
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.ManyBody.Sites.NearbyUnitary
 import QICLean.ManyBody.Sites.RegionUnion
 
@@ -17,9 +18,9 @@ import QICLean.ManyBody.Sites.RegionUnion
 Two unit vectors that have the same state on a region `P`, and nearly the same expectations of
 every product `A B` of an operator of `P` and an operator of a disjoint region `Q`, have nearly the
 same expectations of every operator of `P ∪ Q`, provided that the state on `P` is carried by a
-subspace of small dimension `D` up to a small weight. The number `D` enters through `D²` times the
-error on products. The projection onto this subspace is applied on one region only, so nothing is
-assumed of the rank of the state on `Q`.
+subspace of small dimension `D` up to a small weight. This costs at most `2D` times
+the error on products. The projection is applied on one region only, so nothing is assumed
+of the rank of the state on `Q`.
 
 By Uhlmann's theorem a unitary supported outside `P ∪ Q` then maps one vector close to the other.
 
@@ -29,8 +30,10 @@ By Uhlmann's theorem a unitary supported outside `P ∪ Q` then maps one vector 
 
 ## Main results
 
-* `ManyBody.norm_inner_sub_inner_le_of_product`: agreement on `P ∪ Q`.
-* `ManyBody.exists_supported_unitary_norm_sub_sq_le_of_product`: the unitary outside `P ∪ Q`.
+* `ManyBody.norm_inner_projected_sub_le_of_product` controls projected expectations.
+* `ManyBody.exists_supported_unitary_of_projected_product` bounds squared recovery error by
+  the product-test cost plus twice the total discarded weight of the two marginals.
+* `ManyBody.exists_supported_unitary_norm_sub_sq_le_linear` specializes to equal marginals.
 
 ## References
 
@@ -40,7 +43,7 @@ By Uhlmann's theorem a unitary supported outside `P ∪ Q` then maps one vector 
 
 @[expose] public section
 
-open Matrix
+open Matrix Matrix.Grothendieck
 open scoped Kronecker InnerProductSpace ComplexOrder Matrix.Norms.L2Operator
 
 namespace ManyBody
@@ -98,6 +101,30 @@ theorem norm_inner_toEuclideanLin_sub_le {n : Type*} [Fintype n] [DecidableEq n]
           ((norm_inner_le_norm _ _).trans (by gcongr; exact hZ _)))
     _ = _ := by ring
 
+/-- The squared norm of the part discarded by a local projection
+is exactly its weight in the marginal. Normalization is unnecessary. -/
+theorem norm_sub_place_projection_sq (ψ : EuclideanSpace ℂ (Config X))
+    {P₀ : Matrix (RegionConfig X P) (RegionConfig X P) ℂ} (hP₀ : IsStarProjection P₀) :
+    ‖ψ - toEuclideanLin (place P P₀) ψ‖ ^ 2 = ((1 - P₀) * regionState ψ P).trace.re := by
+  have h : (1 - P₀)ᴴ * (1 - P₀) = 1 - P₀ := by
+    rw [← star_eq_conjTranspose, hP₀.one_sub.isSelfAdjoint.star_eq,
+      hP₀.one_sub.isIdempotentElem.eq]
+  have he : ψ - toEuclideanLin (place P P₀) ψ =
+      toEuclideanLin (place P (1 - P₀)) ψ := by simp [place_sub, place_one]
+  rw [he, ← inner_self_eq_norm_sq (𝕜 := ℂ), ← LinearMap.adjoint_inner_right,
+    ← toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_apply,
+    ← place_conjTranspose, ← place_mul, h, inner_place, trace_mul_comm]
+  rfl
+
+private theorem inner_place_projection (ψ : EuclideanSpace ℂ (Config X))
+    {P₀ : Matrix (RegionConfig X P) (RegionConfig X P) ℂ} (hP₀ : IsStarProjection P₀)
+    (Z : Matrix (Config X) (Config X) ℂ) :
+    ⟪toEuclideanLin (place P P₀) ψ, toEuclideanLin Z (toEuclideanLin (place P P₀) ψ)⟫_ℂ =
+      ⟪ψ, toEuclideanLin (place P P₀ * Z * place P P₀) ψ⟫_ℂ := by
+  rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
+    ← place_conjTranspose, ← star_eq_conjTranspose, hP₀.isSelfAdjoint.star_eq,
+    ← toEuclideanLin_mul_apply, ← toEuclideanLin_mul_apply, Matrix.mul_assoc]
+
 /-- Cutting a unit vector by a projection `P₀` on a region changes the expectation of `Z` by at
 most `2 √τ ‖Z‖` when the regional state has weight at most `τ` outside `P₀`. -/
 theorem norm_inner_sub_inner_conj_projection_le {ψ : EuclideanSpace ℂ (Config X)} (hψ : ‖ψ‖ = 1)
@@ -105,30 +132,10 @@ theorem norm_inner_sub_inner_conj_projection_le {ψ : EuclideanSpace ℂ (Config
     (hτ : ((1 - P₀) * regionState ψ P).trace.re ≤ τ) (Z : Matrix (Config X) (Config X) ℂ) :
     ‖⟪ψ, toEuclideanLin Z ψ⟫_ℂ -
       ⟪ψ, toEuclideanLin (place P P₀ * Z * place P P₀) ψ⟫_ℂ‖ ≤ 2 * √τ * ‖Z‖ := by
-  set p := place P P₀ with hp
-  have hpH : pᴴ = p := by
-    rw [hp, ← place_conjTranspose, ← star_eq_conjTranspose, hP₀.isSelfAdjoint.star_eq]
-  have hpp : p * p = p := by rw [hp, ← place_mul, hP₀.isIdempotentElem.eq]
-  have hmul (A B : Matrix (Config X) (Config X) ℂ) (x : EuclideanSpace ℂ (Config X)) :
-      toEuclideanLin A (toEuclideanLin B x) = toEuclideanLin (A * B) x := by
-    simp [toLpLin_apply, mulVec_mulVec]
-  have hadj (A : Matrix (Config X) (Config X) ℂ) (x y : EuclideanSpace ℂ (Config X)) :
-      ⟪toEuclideanLin A x, y⟫_ℂ = ⟪x, toEuclideanLin Aᴴ y⟫_ℂ := by
-    rw [toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_right]
-  have h1 : ⟪ψ, toEuclideanLin (p * Z * p) ψ⟫_ℂ =
-      ⟪toEuclideanLin p ψ, toEuclideanLin Z (toEuclideanLin p ψ)⟫_ℂ := by
-    rw [hadj, hpH, hmul, hmul, Matrix.mul_assoc]
-  have h2 : ‖ψ - toEuclideanLin p ψ‖ ≤ √τ := by
-    refine Real.le_sqrt_of_sq_le (le_trans (le_of_eq ?_) hτ)
-    have h3 : ψ - toEuclideanLin p ψ = toEuclideanLin (1 - p) ψ := by simp
-    have h4 : (1 - p)ᴴ * (1 - p) = place P (1 - P₀) := by
-      rw [conjTranspose_sub, conjTranspose_one, hpH, place_sub, place_one, Matrix.sub_mul,
-        Matrix.mul_sub, Matrix.mul_sub, hpp, ← hp]
-      simp
-    have h5 := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (toEuclideanLin (1 - p) ψ)
-    rw [hadj, hmul, h4, inner_place, trace_mul_comm] at h5
-    rw [h3, h5]
-    norm_cast
+  set p := place P P₀
+  have h1 := (inner_place_projection ψ hP₀ Z).symm
+  have h2 : ‖ψ - toEuclideanLin p ψ‖ ≤ √τ :=
+    Real.le_sqrt_of_sq_le ((norm_sub_place_projection_sq ψ hP₀).le.trans hτ)
   have hpn : ‖toEuclideanLin p ψ‖ ≤ 1 := by
     refine (Matrix.norm_toEuclideanLin_apply_le _ _).trans ?_
     rw [hψ, mul_one]
@@ -138,21 +145,18 @@ theorem norm_inner_sub_inner_conj_projection_le {ψ : EuclideanSpace ℂ (Config
   calc _ ≤ ‖Z‖ * √τ * (1 + 1) := by rw [hψ]; gcongr
     _ = _ := by ring
 
-/-- **Expectations agree on two regions when they agree on product operators and one region has a
-small rank.** Let `ψ` and `φ` be unit vectors with the same state on `P`, and let `P₀` be a
-projection of rank `D` on `P` outside which this state has weight at most `τ`. If the expectations
-in `ψ` and in `φ` of `A B` differ by at most `ε ‖A‖ ‖B‖` for `A` supported on `P` and `B` supported
-on `Q`, then those of an operator `Z` supported on `P ∪ Q` differ by at most `(D² ε + 4 √τ) ‖Z‖`.
--/
-theorem norm_inner_sub_inner_le_of_product {ψ φ : EuclideanSpace ℂ (Config X)} (h : Disjoint P Q)
-    (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) (hP : regionState ψ P = regionState φ P) {ε τ : ℝ} (hε : 0 ≤ ε)
+/-- Agreement on products gives agreement on arbitrary joint tests
+after one local projection. This costs at most twice the smaller
+of the projection rank and the dimension of the opposite region. -/
+theorem norm_inner_projected_sub_le_of_product {ψ φ : EuclideanSpace ℂ (Config X)}
+    (h : Disjoint P Q) {ε : ℝ} (hε : 0 ≤ ε)
     (hprod : ∀ A ∈ supportedOperators X P, ∀ B ∈ supportedOperators X Q,
       ‖⟪ψ, toEuclideanLin (A * B) ψ⟫_ℂ - ⟪φ, toEuclideanLin (A * B) φ⟫_ℂ‖ ≤ ε * ‖A‖ * ‖B‖)
     {P₀ : Matrix (RegionConfig X P) (RegionConfig X P) ℂ} (hP₀ : IsStarProjection P₀)
-    (hτ : ((1 - P₀) * regionState ψ P).trace.re ≤ τ) {Z : Matrix (Config X) (Config X) ℂ}
-    (hZ : Z ∈ supportedOperators X (P ∪ Q)) :
-    ‖⟪ψ, toEuclideanLin Z ψ⟫_ℂ - ⟪φ, toEuclideanLin Z φ⟫_ℂ‖ ≤
-      ((P₀.rank : ℝ) ^ 2 * ε + 4 * √τ) * ‖Z‖ := by
+    {Z : Matrix (Config X) (Config X) ℂ} (hZ : Z ∈ supportedOperators X (P ∪ Q)) :
+    ‖⟪ψ, toEuclideanLin (place P P₀ * Z * place P P₀) ψ⟫_ℂ -
+      ⟪φ, toEuclideanLin (place P P₀ * Z * place P P₀) φ⟫_ℂ‖ ≤
+        testCost (min P₀.rank (Fintype.card (RegionConfig X Q))) * ε * ‖Z‖ := by
   obtain ⟨K, hK, rfl⟩ := exists_eq_placePair h hZ
   set Z := placePair h K
   -- the difference of the two expectations, as a functional on the operators of the two regions
@@ -175,7 +179,7 @@ theorem norm_inner_sub_inner_le_of_product {ψ φ : EuclideanSpace ℂ (Config X
     rw [placePair_kronecker]
     refine (hprod _ (place_mem_supportedOperators _) _ (place_mem_supportedOperators _)).trans ?_
     gcongr <;> exact norm_place_le _
-  have h1 := norm_map_conj_projection_le F hF hε hP₀ K
+  have h1 := norm_map_conj_projection_le_testCost F hF hε hP₀ K
   have h2 : F ((P₀ ⊗ₖ (1 : Matrix (RegionConfig X Q) (RegionConfig X Q) ℂ)) * K *
       (P₀ ⊗ₖ (1 : Matrix (RegionConfig X Q) (RegionConfig X Q) ℂ))) =
       ⟪ψ, toEuclideanLin (place P P₀ * Z * place P P₀) ψ⟫_ℂ -
@@ -184,9 +188,28 @@ theorem norm_inner_sub_inner_le_of_product {ψ φ : EuclideanSpace ℂ (Config X
     rw [placePair_mul, placePair_mul, placePair_kronecker, place_one, Matrix.mul_one]
     rfl
   rw [h2] at h1
+  exact h1.trans (mul_le_mul_of_nonneg_left hK (mul_nonneg (testCost_nonneg _) hε))
+
+/-- **Expectations agree on two regions when they agree on product operators and one region has a
+small rank.** Let `ψ` and `φ` be unit vectors with the same state on `P`, and let `P₀` be a
+projection of rank `D` on `P` outside which this state has weight at most `τ`. If the expectations
+in `ψ` and in `φ` of `A B` differ by at most `ε ‖A‖ ‖B‖` for `A` supported on `P` and `B` supported
+on `Q`, then those of an operator `Z` supported on `P ∪ Q` differ by at most
+`(min(d²,2d) ε + 4 √τ) ‖Z‖` with `d = min(D,dim Q)`.
+-/
+theorem norm_inner_sub_inner_le_of_product_testCost
+    {ψ φ : EuclideanSpace ℂ (Config X)} (h : Disjoint P Q)
+    (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) (hP : regionState ψ P = regionState φ P) {ε τ : ℝ} (hε : 0 ≤ ε)
+    (hprod : ∀ A ∈ supportedOperators X P, ∀ B ∈ supportedOperators X Q,
+      ‖⟪ψ, toEuclideanLin (A * B) ψ⟫_ℂ - ⟪φ, toEuclideanLin (A * B) φ⟫_ℂ‖ ≤ ε * ‖A‖ * ‖B‖)
+    {P₀ : Matrix (RegionConfig X P) (RegionConfig X P) ℂ} (hP₀ : IsStarProjection P₀)
+    (hτ : ((1 - P₀) * regionState ψ P).trace.re ≤ τ) {Z : Matrix (Config X) (Config X) ℂ}
+    (hZ : Z ∈ supportedOperators X (P ∪ Q)) :
+    ‖⟪ψ, toEuclideanLin Z ψ⟫_ℂ - ⟪φ, toEuclideanLin Z φ⟫_ℂ‖ ≤
+      (testCost (min P₀.rank (Fintype.card (RegionConfig X Q))) * ε + 4 * √τ) * ‖Z‖ := by
+  have h1 := norm_inner_projected_sub_le_of_product h hε hprod hP₀ hZ
   have h3 := norm_inner_sub_inner_conj_projection_le hψ hP₀ hτ Z
   have h4 := norm_inner_sub_inner_conj_projection_le hφ hP₀ (hP ▸ hτ) Z
-  have h5 : (P₀.rank : ℝ) ^ 2 * ε * ‖K‖ ≤ (P₀.rank : ℝ) ^ 2 * ε * ‖Z‖ := by gcongr
   rw [norm_sub_rev] at h4
   calc _ = ‖(⟪ψ, toEuclideanLin Z ψ⟫_ℂ - ⟪ψ, toEuclideanLin (place P P₀ * Z * place P P₀) ψ⟫_ℂ) +
         (⟪ψ, toEuclideanLin (place P P₀ * Z * place P P₀) ψ⟫_ℂ -
@@ -195,6 +218,25 @@ theorem norm_inner_sub_inner_le_of_product {ψ φ : EuclideanSpace ℂ (Config X
           ⟪φ, toEuclideanLin Z φ⟫_ℂ)‖ := by congr 1; ring
     _ ≤ _ := norm_add₃_le
     _ ≤ _ := by linarith
+
+/-- **Expectations agree on two regions when they agree on product operators and one region has a
+small rank.** Let `ψ` and `φ` be unit vectors with the same state on `P`, and let `P₀` be a
+projection of rank `D` on `P` outside which this state has weight at most `τ`. If the expectations
+in `ψ` and in `φ` of `A B` differ by at most `ε ‖A‖ ‖B‖` for `A` supported on `P` and `B` supported
+on `Q`, then those of an operator `Z` supported on `P ∪ Q` differ by at most `(D² ε + 4 √τ) ‖Z‖`.
+-/
+theorem norm_inner_sub_inner_le_of_product {ψ φ : EuclideanSpace ℂ (Config X)} (h : Disjoint P Q)
+    (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) (hP : regionState ψ P = regionState φ P) {ε τ : ℝ} (hε : 0 ≤ ε)
+    (hprod : ∀ A ∈ supportedOperators X P, ∀ B ∈ supportedOperators X Q,
+      ‖⟪ψ, toEuclideanLin (A * B) ψ⟫_ℂ - ⟪φ, toEuclideanLin (A * B) φ⟫_ℂ‖ ≤ ε * ‖A‖ * ‖B‖)
+    {P₀ : Matrix (RegionConfig X P) (RegionConfig X P) ℂ} (hP₀ : IsStarProjection P₀)
+    (hτ : ((1 - P₀) * regionState ψ P).trace.re ≤ τ) {Z : Matrix (Config X) (Config X) ℂ}
+    (hZ : Z ∈ supportedOperators X (P ∪ Q)) :
+    ‖⟪ψ, toEuclideanLin Z ψ⟫_ℂ - ⟪φ, toEuclideanLin Z φ⟫_ℂ‖ ≤
+      ((P₀.rank : ℝ) ^ 2 * ε + 4 * √τ) * ‖Z‖ := by
+  refine (norm_inner_sub_inner_le_of_product_testCost h hψ hφ hP hε hprod hP₀ hτ hZ).trans ?_
+  gcongr
+  exact testCost_le_sq (min_le_left _ _)
 
 /-- **Vectors that agree on product operators of two regions are related by a unitary outside the
 regions.** Let `ψ` and `φ` be unit vectors with the same state on `P`, and let `P₀` be a projection
@@ -213,5 +255,82 @@ theorem exists_supported_unitary_norm_sub_sq_le_of_product {ψ φ : EuclideanSpa
   exists_supported_unitary_norm_sub_sq_le fun _ hZ hZ1 ↦
     (norm_inner_sub_inner_le_of_product h hψ hφ hP hε hprod hP₀ hτ hZ).trans
       (mul_le_of_le_one_right (by positivity) hZ1)
+
+/-- **Recovery with a linear discarded weight.** Apply Uhlmann to
+the projected vectors first. The two sectors remain orthogonal under
+any unitary supported outside the tested regions, so their squared
+errors add. The vectors need neither normalization nor identical
+marginals. -/
+theorem exists_supported_unitary_of_projected_product {ψ φ : EuclideanSpace ℂ (Config X)}
+    (h : Disjoint P Q) {ε : ℝ} (hε : 0 ≤ ε)
+    (hprod : ∀ A ∈ supportedOperators X P, ∀ B ∈ supportedOperators X Q,
+      ‖⟪ψ, toEuclideanLin (A * B) ψ⟫_ℂ - ⟪φ, toEuclideanLin (A * B) φ⟫_ℂ‖ ≤ ε * ‖A‖ * ‖B‖)
+    {P₀ : Matrix (RegionConfig X P) (RegionConfig X P) ℂ} (hP₀ : IsStarProjection P₀) :
+    ∃ U ∈ unitaryGroup (Config X) ℂ, U ∈ supportedOperators X (P ∪ Q)ᶜ ∧
+      ‖toEuclideanLin U ψ - φ‖ ^ 2 ≤
+        testCost (min P₀.rank (Fintype.card (RegionConfig X Q))) * ε +
+        2 * ((1 - P₀) * (regionState ψ P + regionState φ P)).trace.re := by
+  let p := place P P₀
+  let L := toEuclideanLin p
+  obtain ⟨U, hu, hs, hu'⟩ := exists_supported_unitary_norm_sub_sq_le
+    (ψ := L ψ) (φ := L φ) (D := P ∪ Q)
+    (ε := testCost (min P₀.rank (Fintype.card (RegionConfig X Q))) * ε) fun Z hZ hZ1 ↦ by
+      unfold L p
+      rw [inner_place_projection ψ hP₀, inner_place_projection φ hP₀]
+      exact (norm_inner_projected_sub_le_of_product h hε hprod hP₀ hZ).trans
+        (mul_le_of_le_one_right (mul_nonneg (testCost_nonneg _) hε) hZ1)
+  refine ⟨U, hu, hs, ?_⟩
+  let x := toEuclideanLin U ψ - φ
+  have hcomm : Commute p U := commute_of_mem_supportedOperators_of_disjoint
+    (supportedOperators_mono Finset.subset_union_left (place_mem_supportedOperators _))
+    hs disjoint_compl_right
+  have hx : L x = toEuclideanLin U (L ψ) - L φ := by
+    unfold x L
+    rw [map_sub, ← toEuclideanLin_mul_apply, hcomm.eq, toEuclideanLin_mul_apply]
+  have hp : pᴴ = p := by
+    rw [show p = place P P₀ from rfl, ← place_conjTranspose, ← star_eq_conjTranspose,
+      hP₀.isSelfAdjoint.star_eq]
+  have hpp : p * p = p := by
+    unfold p
+    rw [← place_mul, hP₀.isIdempotentElem.eq]
+  have ho : ⟪L x, x - L x⟫_ℂ = 0 := by
+    unfold L
+    rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint, hp,
+      map_sub, ← toEuclideanLin_mul_apply, hpp, sub_self, inner_zero_right]
+  have hsplit : ‖x‖ ^ 2 = ‖L x‖ ^ 2 + ‖x - L x‖ ^ 2 := by
+    simpa only [add_sub_cancel, add_sub_cancel_left, ← sq] using
+      norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ ho
+  have htail : ‖x - L x‖ ≤ ‖ψ - L ψ‖ + ‖φ - L φ‖ := by
+    have he : x - L x = toEuclideanLin U (ψ - L ψ) - (φ - L φ) := by
+      rw [hx, map_sub]
+      unfold x
+      abel
+    rw [he]
+    exact (norm_sub_le _ _).trans (add_le_add_left ((Matrix.norm_toEuclideanLin_apply_le _ _).trans
+      (mul_le_of_le_one_left (norm_nonneg _)
+        (IsIsometry.l2_opNorm_le_one (mem_unitaryGroup_iff'.mp hu)))) _)
+  rw [hx] at htail
+  rw [hsplit, hx, Matrix.mul_add, trace_add, Complex.add_re,
+    ← norm_sub_place_projection_sq ψ hP₀, ← norm_sub_place_projection_sq φ hP₀]
+  refine add_le_add hu' ((pow_le_pow_left₀ (norm_nonneg _) htail 2).trans ?_)
+  change (‖ψ - L ψ‖ + ‖φ - L φ‖) ^ 2 ≤ 2 * (‖ψ - L ψ‖ ^ 2 + ‖φ - L φ‖ ^ 2)
+  nlinarith [sq_nonneg (‖ψ - L ψ‖ - ‖φ - L φ‖)]
+
+/-- For a common marginal with discarded weight `τ` and retained
+rank `D`, squared vector error is at most `2 D ε + 4 τ`. -/
+theorem exists_supported_unitary_norm_sub_sq_le_linear {ψ φ : EuclideanSpace ℂ (Config X)}
+    (h : Disjoint P Q) {ε : ℝ} (hε : 0 ≤ ε)
+    (hprod : ∀ A ∈ supportedOperators X P, ∀ B ∈ supportedOperators X Q,
+      ‖⟪ψ, toEuclideanLin (A * B) ψ⟫_ℂ - ⟪φ, toEuclideanLin (A * B) φ⟫_ℂ‖ ≤ ε * ‖A‖ * ‖B‖)
+    {P₀ : Matrix (RegionConfig X P) (RegionConfig X P) ℂ} (hP₀ : IsStarProjection P₀)
+    (hP : regionState ψ P = regionState φ P) {τ : ℝ}
+    (hτ : ((1 - P₀) * regionState ψ P).trace.re ≤ τ) :
+    ∃ U ∈ unitaryGroup (Config X) ℂ, U ∈ supportedOperators X (P ∪ Q)ᶜ ∧
+      ‖toEuclideanLin U ψ - φ‖ ^ 2 ≤ 2 * P₀.rank * ε + 4 * τ := by
+  obtain ⟨U, hu, hs, he⟩ := exists_supported_unitary_of_projected_product h hε hprod hP₀
+  refine ⟨U, hu, hs, he.trans (add_le_add ?_ ?_)⟩
+  · exact mul_le_mul_of_nonneg_right (testCost_le_two_mul (min_le_left _ _)) hε
+  · rw [← hP, Matrix.mul_add, trace_add, Complex.add_re]
+    linarith
 
 end ManyBody

@@ -201,6 +201,22 @@ theorem positivityImprovingIndex_le_wielandtIndex [NeZero D] {ι : Type*} [Finty
       Set.eq_empty_iff_forall_notMem.mpr fun q hq ↦ hEx ⟨q, hq⟩
     simp [positivityImprovingIndex, hemp]
 
+/-- **Exact indices from two adjacent powers.** A full word span at step `n+1`
+and failure of positivity improvement at step `n` sandwich both indices at `n+1`. -/
+theorem indices_eq_succ_of_wordSpan_eq_top_of_not_isPositivityImproving
+    [NeZero D] {ι : Type*} [Fintype ι] (K : ι → Mat) (hTP : IsTP K) {n : ℕ}
+    (hfull : wordSpan K (n + 1) = ⊤) (hprev : ¬ IsPositivityImproving (mapLM K ^ n)) :
+    positivityImprovingIndex (mapLM K) = n + 1 ∧ wielandtIndex K = n + 1 := by
+  have hCh := isChannel_mapLM K hTP
+  have h₁ : IsPositivityImproving (mapLM K ^ (n + 1)) :=
+    (isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan _ _).mpr
+      (vectorSpreadSpan_eq_top_of_wordSpan_eq_top K hfull)
+  have h₂ : ¬ positivityImprovingIndex (mapLM K) ≤ n := fun h ↦ hprev
+    (isPositivityImproving_pow_of_ge_positivityImprovingIndex hCh.pos hCh.tp ⟨n + 1, h₁⟩ h)
+  have := positivityImprovingIndex_le_wielandtIndex K hTP
+  have := wielandtIndex_le_of_wordSpan_eq_top_of_isTP K hTP hfull
+  omega
+
 /-- **Proposition 2 of arXiv:0909.5347.** For a primitive column-stochastic matrix \(a\)
 with \(2 \le D\), the embedded channel \(E_a\) satisfies \(q(E_a) = p(a) = i(a)\).
 Source: arXiv:0909.5347, Proposition 2, lines 478--494. -/

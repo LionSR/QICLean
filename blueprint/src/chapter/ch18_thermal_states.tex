@@ -34,8 +34,10 @@ state the mutual information bounds all connected correlations.
 \end{lemma}
 
 \begin{proof}\leanok
-    The function $x\mapsto x\log x+(1-x)\log(1-x)-2x^2$ is convex on $[0,1]$, with second derivative
-    $1/(x(1-x))-4\ge0$. Its graph lies above its tangent at $b$.
+    \uses{lem:vajda_affine, thm:thermal_tilt}
+    Exchange the two outcomes if necessary so that $a\ge b$.
+    In the affine estimate of Lemma~\ref{lem:vajda_affine} choose
+    $w=4(a-b)$ and use $F(w)\le w^2/8$.
 \end{proof}
 
 \begin{theorem}[Quantum Pinsker inequality]
@@ -51,9 +53,9 @@ state the mutual information bounds all connected correlations.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:binary_pinsker}
+    \uses{lem:binary_pinsker, lem:vajda_test}
     Let $P$ be the projection onto the support of $(\rho-\sigma)_+$, $a=\tr(\rho P)$ and $b=\tr(\sigma P)$.
-    Then $\|\rho-\sigma\|_1=2(a-b)$. Measuring $P$ does not increase the relative entropy; apply
+    Then $\|\rho-\sigma\|_1=2(a-b)$. Measuring $P$ can only decrease relative entropy. Apply
     Lemma~\ref{lem:binary_pinsker}. If $b\in\{0,1\}$, the kernel condition gives $a=b$.
 \end{proof}
 
@@ -742,6 +744,17 @@ inverse temperature $\beta$, a real number.
     $3/8\le K_n(t)-n\le5/8$ and $d_n(t)>4/27$.
     Heat traces are continuous by continuity of the matrix exponential.
 \end{proof}
+
+\input{chapter/ch18_quadratic_area}
+\input{chapter/ch18_independent_blocks}
+\input{chapter/ch18_separators}
+\input{chapter/ch18_specht}
+\input{chapter/ch18_vajda}
+\input{chapter/ch18_distance_independence}
+\input{chapter/ch18_stability}
+\input{chapter/ch18_robust_decoupling}
+\input{chapter/ch18_paired_area}
+\input{chapter/ch18_thermal_overlap}
 
 \section{Perturbation of a thermal state}
 \label{sec:thermal_perturbation}

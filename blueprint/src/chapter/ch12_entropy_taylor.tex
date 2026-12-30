@@ -1,0 +1,97 @@
+\section{Global Taylor estimates for entropy}
+\label{sec:entropy_taylor}
+
+\begin{theorem}[Analytic tails on rays]
+    \label{thm:entropy_exp_tail}
+    \lean{HasFPowerSeriesAt.exists_analytic_tail,
+        NormedSpace.exists_exp_analytic_tail, NormedSpace.exists_exp_second_order}
+    \leanok
+    For a function analytic at zero with coefficients $a_i$ and any natural
+    $k$, there is a function $g$ analytic at zero with $g(0)=a_k$ and
+    $f(t)=\sum_{i<k}t^ia_i+t^kg(t)$ for all $t$.
+    In a complete normed real algebra this applies to $e^{tH}$ with
+    $a_i=H^i/i!$. In particular $e^{tH}=1+t(H+tW(t))$ with $W$
+    continuous at zero and $W(0)=H^2/2$.
+\end{theorem}
+\begin{proof}\leanok
+    Iterate the divided difference at zero. It shifts the coefficients
+    down by one and extends analytically at zero. Restrict the power
+    series of the exponential to the line $t\mapsto tH$.
+\end{proof}
+
+\begin{definition}[Entropy polynomials]
+    \label{def:entropy_taylor}
+    \lean{Real.entropyTaylor, Matrix.entropyTaylor}
+    \leanok
+    Put
+    \[
+      p_k(x)=-x-\sum_{i=0}^{k-1}
+        \frac{(-x)^{i+2}}{(i+1)(i+2)},\qquad
+      P_k(A)=\operatorname{Re}\Tr p_k(A).
+    \]
+\end{definition}
+
+\begin{theorem}[Sharp uniform remainder on the positive half-line]
+    \label{thm:entropy_scalar_taylor}
+    \lean{Real.entropyTaylor_neg_one, Real.negMulLog_eq_entropyTaylor_sub,
+        Real.abs_negMulLog_sub_entropyTaylor_le}
+    \leanok
+    \uses{def:entropy_taylor}
+    For $x\ge-1$, with $\eta(y)=-y\log y$, one has
+    $\eta(1+x)=p_k(x)-(-x)^{k+2}r$ for some $0\le r\le1/(k+1)$.
+    Thus $|\eta(1+x)-p_k(x)|\le |x|^{k+2}/(k+1)$,
+    with equality at $x=-1$.
+\end{theorem}
+\begin{proof}\leanok
+    For $x>-1$ integrate the derivative of
+    $(1+x)\log(1+sx)-sx$ from zero to one. A finite geometric
+    expansion of the denominator gives the remainder
+    \[
+      r=\int_0^1\frac{(1-s)s^k}{1+sx}\,ds
+        \le\int_0^1 s^k\,ds.
+    \]
+    At $x=-1$ the sum telescopes to $p_k(-1)=1/(k+1)$.
+\end{proof}
+
+\begin{theorem}[Schatten moment bound for entropy]
+    \label{thm:entropy_matrix_taylor}
+    \lean{Matrix.IsHermitian.re_trace_pow,
+        Matrix.abs_vonNeumannEntropy_sub_entropyTaylor_le_sum,
+        Matrix.abs_vonNeumannEntropy_sub_entropyTaylor_le_trace,
+        Matrix.abs_vonNeumannEntropy_sub_entropyTaylor_le,
+        Matrix.tendsto_vonNeumannEntropy_sub_entropyTaylor}
+    \leanok
+    \uses{def:von_neumann_entropy, def:entropy_taylor}
+    For $1+A\ge0$ in dimension $d$,
+    \[
+      |S(1+A)-P_k(A)|\le
+        \frac{\sum_i|\lambda_i(A)|^{k+2}}{k+1}
+        \le\frac{\|A\|^k\Tr(A^2)}{k+1}
+        \le\frac{d\|A\|^{k+2}}{k+1}.
+    \]
+    For $A=tY(t)$ with $Y$ continuous at zero this error divided by
+    $t^{k+1}$ tends to zero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:entropy_scalar_taylor}
+    Apply the scalar estimate to each eigenvalue, using
+    $\Tr A^j=\sum_i\lambda_i^j$ and $|\lambda_i|\le\|A\|$.
+    The last bound after division is proportional to $|t|\|Y(t)\|^{k+2}$.
+\end{proof}
+
+\begin{lemma}[Cyclic binomial identities]
+    \label{lem:entropy_cyclic_words}
+    \lean{Matrix.trace_add_cube, Matrix.trace_add_fourth,
+        Matrix.trace_anticommutator_sq, Matrix.neg_trace_commutator_sq}
+    \leanok
+    Inside a trace, the degree three binomial formula holds for
+    arbitrary square matrices. At degree four replace the middle
+    term by $4\Tr(A^2B^2)+2\Tr(ABAB)$. Moreover
+    \[
+       \Tr(AB+BA)^2=2\Tr(A^2B^2)+2\Tr(ABAB),\qquad
+       -\Tr(AB-BA)^2=2\Tr(A^2B^2)-2\Tr(ABAB).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Expand distributively and group words related by cyclic rotation.
+\end{proof}

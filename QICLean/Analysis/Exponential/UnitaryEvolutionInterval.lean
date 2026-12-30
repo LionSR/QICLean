@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.EmptyIndex
+public import QICLean.Analysis.Calculus.PowerRemainder
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -78,22 +78,6 @@ theorem hasDerivWithinAt_ite_Icc {f g f' : ℝ → E} {a b c : ℝ}
   · refine (hR h.le).mono_of_mem_nhdsWithin ?_
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds h)] with s hs hsb
     exact ⟨hsb.le, hs.2⟩
-
-/-- A curve on `[0, T]` whose derivative is bounded by a continuous function `φ` moves by at most
-the integral of `φ`. -/
-theorem norm_sub_le_integral_of_hasDerivWithinAt_Icc {f f' : ℝ → E} {φ : ℝ → ℝ} {T : ℝ}
-    (hf : ∀ t ∈ Icc 0 T, HasDerivWithinAt f (f' t) (Icc 0 T) t) (hφ : Continuous φ)
-    (hbound : ∀ t ∈ Icc 0 T, ‖f' t‖ ≤ φ t) {t : ℝ} (ht : t ∈ Icc 0 T) :
-    ‖f t - f 0‖ ≤ ∫ s in (0 : ℝ)..t, φ s := by
-  have hB (s : ℝ) : HasDerivAt (fun r ↦ ∫ u in (0 : ℝ)..r, φ u) (φ s) s :=
-    intervalIntegral.integral_hasDerivAt_right (hφ.intervalIntegrable 0 s)
-      hφ.aestronglyMeasurable.stronglyMeasurableAtFilter hφ.continuousAt
-  have hc : ContinuousOn f (Icc 0 T) := fun s hs ↦ (hf s hs).continuousWithinAt
-  have hd (s : ℝ) (hs : s ∈ Ico 0 T) : HasDerivWithinAt (fun r ↦ f r - f 0) (f' s) (Ici s) s :=
-    ((hf s ⟨hs.1, hs.2.le⟩).mono_of_mem_nhdsWithin (Filter.mem_of_superset
-      (Icc_mem_nhdsGE hs.2) (Icc_subset_Icc_left hs.1))).sub_const (f 0)
-  exact image_norm_le_of_norm_deriv_right_le_deriv_boundary (hc.sub continuousOn_const) hd
-    (by simp) hB (fun s hs ↦ hbound s ⟨hs.1, hs.2.le⟩) ht
 
 end Glue
 

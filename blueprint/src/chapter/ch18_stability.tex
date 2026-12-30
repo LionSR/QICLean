@@ -1,0 +1,161 @@
+\section{Sharp response to changes in temperature and energy}
+\label{sec:thermal_stability}
+
+Write $\sigma_{\beta,H}=e^{-\beta H}/\tr e^{-\beta H}$.
+Adding a scalar to a Hamiltonian changes its partition function
+but leaves the state invariant. All radii below allow arbitrary
+scalar shifts. The estimates hold for signed inverse temperatures.
+
+\begin{lemma}[Entropy balance]
+    \label{lem:thermal_balance}
+    \lean{Matrix.trace_sub_smul_one_mul_sub, Matrix.abs_re_trace_mul_sub_le,
+        Matrix.traceNorm_sub_le_tanh_of_balance,
+        Matrix.quantumRelativeEntropy_le_logSpecht_of_balance}
+    \leanok
+    \uses{def:thermal_specht, def:quantum_relative_entropy}
+    Suppose faithful states $\rho,\sigma$ and a Hermitian $M$ satisfy
+    \[
+        D(\rho\|\sigma)+D(\sigma\|\rho)\le
+        \Re\tr M(\rho-\sigma).
+    \]
+    For any $c\in\R$, set $R=\|M-c1\|$. Then
+    $\|\rho-\sigma\|_1\le2\tanh(R/2)$ and $D(\rho\|\sigma)\le F(2R)$.
+    The distance estimate also holds for general $M$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:vajda_symmetric, thm:thermal_spectral_dual}
+    The trace on the right is unchanged by subtracting $c1$ from $M$,
+    hence its real part is bounded in modulus by $R\|\rho-\sigma\|_1$.
+    Apply the symmetric information inequality. For the directed
+    estimate, test the spectral dual bound with $c1-M$ on
+    $\sigma-\rho$ and cancel $D(\sigma\|\rho)$.
+\end{proof}
+
+\begin{theorem}[Change of thermal reference]
+    \label{thm:thermal_stability}
+    \lean{ManyBody.GlobalMarkov.quantumRelativeEntropy_gibbsState_change,
+        ManyBody.GlobalMarkov.quantumRelativeEntropy_gibbsState_sum,
+        ManyBody.GlobalMarkov.traceNorm_gibbsState_sub_le_tanh,
+        ManyBody.GlobalMarkov.quantumRelativeEntropy_gibbsState_le_logSpecht,
+        ManyBody.GlobalMarkov.traceNorm_gibbsState_sub_le_tanh_of_norm,
+        ManyBody.GlobalMarkov.quantumRelativeEntropy_gibbsState_le_logSpecht_of_norm,
+        ManyBody.GlobalMarkov.abs_quantumRelativeEntropy_gibbsState_change_le,
+        ManyBody.GlobalMarkov.abs_sqrt_freeEnergy_sub_le}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:thermal_specht}
+    Let $\sigma=\sigma_{\beta,H}$, $\tau=\sigma_{\gamma,K}$,
+    $M=\gamma K-\beta H$, $R=\|M-c1\|$. Then
+    \[
+       \|\sigma-\tau\|_1\le2\tanh(R/2),\qquad
+       D(\sigma\|\tau)\le F(2R).
+    \]
+    At fixed temperature one can take $R=|\beta|\|K-H-a1\|$ for any $a$.
+    For every state $\rho$, even singular,
+    \begin{align*}
+      D(\rho\|\tau)-D(\rho\|\sigma)-D(\sigma\|\tau)
+       &=\Re\tr M(\rho-\sigma),\\
+      \left|\sqrt{2D(\rho\|\tau)}-\sqrt{2D(\rho\|\sigma)}\right|&\le R .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_gibbs_variational, lem:thermal_balance, thm:thermal_tilt, thm:vajda_sharp}
+    Subtract the free-energy expressions at the two references. Evaluate
+    the resulting identity at $\rho=\tau$ to get equality in the entropy
+    balance for $\sigma,\tau$. For general $\rho$, bound the trace term by
+    $R\|\rho-\sigma\|_1\le R\sqrt{2D(\rho\|\sigma)}$. Use $F(2R)\le R^2/2$,
+    complete the square and exchange the two references.
+\end{proof}
+
+\begin{theorem}[Thermal decoupling]
+    \label{thm:thermal_decoupling}
+    \lean{ManyBody.quantumRelativeEntropy_sum_productOfMarginals,
+        ManyBody.traceNorm_productOfMarginals_sub_gibbsState_le_tanh_center,
+        ManyBody.traceNorm_productOfMarginals_sub_gibbsState_le_tanh,
+        ManyBody.quantumRelativeEntropy_productOfMarginals_le_logSpecht,
+        ManyBody.vajda_productOfMarginals_add_le}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:vajda, def:thermal_specht}
+    Split $H=L+K+N$ with $L,N$ supported in $A,A^c$.
+    Put $\sigma=\sigma_{\beta,H}$, $\tau_\rho=\rho_A\otimes\rho_{A^c}$,
+    $R=|\beta|\|K-c1\|$. Then
+    \[
+      \|\tau_\sigma-\sigma\|_1\le2\tanh(R/2),\qquad
+      D(\tau_\sigma\|\sigma)\le F(2R)
+    \]
+    with Hermitian $K$ for the second inequality. For any state $\rho$,
+    \[
+       V(\|\tau_\rho-\rho\|_1)+V(\|\tau_\rho-\sigma\|_1)
+       \le D(\rho\|\sigma)+R\|\tau_\rho-\rho\|_1 .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_quadratic, thm:thermal_vajda_marginal, lem:thermal_balance,
+        thm:vajda_sharp}
+    Replacing $\rho$ by $\tau_\rho$ preserves the expectations of $L,N$.
+    The free-energy balance gives
+    $D(\rho\|\tau_\rho)+D(\tau_\rho\|\sigma)
+      =D(\rho\|\sigma)+\beta\Re\tr K(\tau_\rho-\rho)$.
+    Use the entropy balance at $\rho=\sigma$ and the sharp one-sided
+    inequality on each term for general $\rho$.
+\end{proof}
+
+\begin{definition}[Tilted probability]
+    \label{def:thermal_tilt_probability}
+    \lean{Real.binaryTilt}
+    \leanok
+    \uses{def:thermal_tilt}
+    Write $T_w(p)=pe^w/Z(p,w)$ for $0\le p\le1$.
+\end{definition}
+
+\begin{lemma}[Joint response of two cyclic spins]
+    \label{lem:thermal_bond_response}
+    \lean{Real.binaryTilt_mem, Real.binaryPartition_binaryTilt, Real.binaryTilt_neg,
+        Real.binaryTiltInformation_neg, Real.continuousAt_binaryTilt,
+        Real.le_of_rational_degeneracies, Real.exists_binaryTilt_sub_eq_tanh,
+        Real.abs_tanh_half, ManyBody.gibbsState_reflection,
+        ManyBody.quantumRelativeEntropy_uniform_projection, ManyBody.SumBond.exists_response}
+    \leanok
+    \uses{def:thermal_tilt_probability, def:thermal_sum_bond}
+    For every $p=m/n\in[0,1]$ take a sum bond $H$ on two cyclic
+    spins of order $n$, with $m$ allowed sums. Write $w=2\beta$,
+    $q=T_w(p)$ and $\sigma=\sigma_{\beta,H}$. The product of the two
+    marginals is $\tau=\sigma_{\beta,0}$, and $\|H\|=1$. Then
+    \[
+      \|\tau-\sigma\|_1=2|q-p|,\qquad
+      D(\sigma\|\tau)=B(p,w),\qquad D(\tau\|\sigma)=B(q,-w).
+    \]
+    The right sides extend continuously to all real $p\in[0,1]$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_projection_distance, thm:thermal_tilt}
+    The scalar shift sends $1-2P$ at $\beta$ to $P$ at $-w$.
+    Apply the projection formulas and evaluate the reverse free-energy
+    difference at the flat state, obtaining $\log Z(p,w)-wp$.
+    Direct substitution gives $Z(q,-w)=1/Z(p,w)$, $T_{-w}(q)=p$
+    and the stated reverse entropy. Both denominators are positive.
+    Pass from rational degeneracies to any real $p$ by taking
+    $m=\lfloor pn\rfloor$.
+\end{proof}
+
+\begin{theorem}[Optimality of the response moduli]
+    \label{thm:thermal_stability_optimal}
+    \lean{ManyBody.GlobalMarkov.traceNorm_gibbsState_sub_bound_iff,
+        ManyBody.GlobalMarkov.quantumRelativeEntropy_gibbsState_bound_iff,
+        ManyBody.traceNorm_productOfMarginals_gibbsState_bound_iff,
+        ManyBody.quantumRelativeEntropy_productOfMarginals_bound_iff}
+    \leanok
+    \uses{thm:thermal_stability, thm:thermal_decoupling}
+    For $\|\gamma K-\beta H\|\le R$ both universal constants in the
+    equilibrium estimates of Theorem~\ref{thm:thermal_stability} are
+    best possible for every $R\ge0$. With $\|K\|\le1$, the equilibrium
+    estimates in Theorem~\ref{thm:thermal_decoupling} are also optimal
+    for every fixed $\beta$, with $R=|\beta|$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_bond_response, thm:thermal_tilt}
+    Test either problem with the two cyclic spins. For distance choose
+    $p=1/(1+e^\beta)$, so $q-p=\tanh(\beta/2)$.
+    For reverse entropy choose a maximizing $q$ for $B(q,-2\beta)$
+    and take $p=T_{-2\beta}(q)$. Approximation by rational degeneracies
+    proves necessity in both cases.
+\end{proof}

@@ -1,0 +1,196 @@
+\subsection{From many-site response to pair matchings}
+\label{sec:collective_response}
+
+The simple cut bound counts an active term at its full cost.
+A more precise estimate keeps the largest change reachable from
+the initial state. In particular one particle can only make one
+transfer, even on a large support.
+
+\begin{lemma}[Real diagonal weights]
+    \label{lem:diagonal_weights}
+    \lean{Matrix.norm_sum_le_of_diagonal_weights}
+    \leanok
+    Suppose $A_i=\operatorname{diag}(l_i)B_i\operatorname{diag}(r_i)$
+    for real weights and $\lVert B_i\rVert\le a_i$.
+    If $\sum_i a_i l_i(x)^2\le C$ for each row and
+    $\sum_i a_i r_i(y)^2\le D$ for each column, then
+    $\lVert\sum_i A_i\rVert\le\sqrt C\sqrt D$.
+\end{lemma}
+\begin{proof}\leanok
+    Between unit vectors $s,t$, take the absolute value after moving
+    the diagonal weights onto the two vectors. Cauchy--Schwarz gives
+    the geometric mean of the two sums of weighted squared norms.
+    Expand those norms one coordinate at a time and use the hypotheses.
+\end{proof}
+
+\begin{lemma}[Alternating products and intervals]
+    \label{lem:alternating_weights}
+    \lean{Matrix.norm_skew_schur_le, Matrix.exists_skew_schur_factor,
+        Matrix.norm_sum_le_of_skew_schur, Real.sq_interval_factor_le, Real.interval_factor_sub,
+        Real.exists_interval_factors}
+    \leanok
+    \uses{lem:diagonal_weights}
+    For a real vector $z_x=(u_x,v_x)$ at each index,
+    let $K_{xy}=u_xv_y-v_xu_y$. Entrywise multiplication by $K$
+    is contractive in operator norm when all $\lVert z_x\rVert_2\le1$.
+    In general, $K_{xy}^k A_{xy}$ factors through diagonal weights
+    $\lVert z_x\rVert_2^k$ on each side, with middle operator of norm
+    at most $\lVert A\rVert$. For a sum with different such factors
+    the load is $\sum_i\lVert A_i\rVert\lVert z_{i,x}\rVert_2^{2k}$.
+    On an interval $[c-a,c+a]$ containing $f_x$, one can choose
+    \[
+       z_x=\left((f_x-c)/\sqrt a,\sqrt a\right),\quad
+       K_{xy}=f_x-f_y,\quad
+       \lVert z_x\rVert_2^2\le a+|f_x-c|
+    \]
+    for indices in that interval, using zero vectors when $a=0$.
+\end{lemma}
+\begin{proof}\leanok
+    Take two terms in Lemma~\ref{lem:diagonal_weights}, with middle
+    matrices $A,-A$ and weights $(u,v),(v,u)$. Normalize nonzero
+    vectors and iterate the contraction. For the interval formula
+    use $(f_x-c)^2\le a|f_x-c|$. The right side of the squared
+    length estimate is the distance to the farther endpoint.
+\end{proof}
+
+\begin{theorem}[One starting state for all derivatives]
+    \label{thm:sector_response}
+    \lean{Matrix.commutatorCLM_pow_diagonal_apply, Matrix.exists_common_sector_response,
+        Matrix.norm_commutatorCLM_pow_sum_le_of_sectors, ManyBody.Wire.particleSector,
+        ManyBody.Wire.mem_particleSector, ManyBody.Wire.particleSector_eq_of_mem,
+        ManyBody.Wire.mem_particleSector_of_ne_zero, ManyBody.Wire.exists_particle_moves}
+    \leanok
+    \uses{lem:alternating_weights,thm:continuous_symmetry,thm:response_cut}
+    For real diagonal $F$ with values $f_x$, suppose $x\in S_i(x)$
+    and $(A_i)_{xy}\ne0$ implies $S_i(x)=S_i(y)$.
+    In nonzero dimension, for any $k\ge0$ there is one $x$ and
+    there are $y_i\in S_i(x)$ such that
+    \[
+      \left\lVert\operatorname{ad}_F^k\sum_i A_i\right\rVert
+        \le \sum_i\lVert A_i\rVert\,|f_x-f_{y_i}|^k .
+    \]
+    A uniform nonnegative bound on the right applies also in
+    dimension zero. In the occupation model with $k\ge1$ and
+    global conservation, there are sets $D,E_i$ with
+    $|D|=|E_i|$ and $D\mathbin{\triangle}E_i\subseteq T_i$ such that
+    \[
+      \left\lVert\operatorname{ad}_F^k H\right\rVert
+        \le\sum_i w_i\left|\sum_{x\in D} f_x-\sum_{y\in E_i} f_y\right|^k ,
+      \qquad w_i=\lVert h_i-z_i I\rVert .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    Each entry is multiplied by $(f_x-f_y)^k$. Choose the interval
+    from the minimum and maximum of $f$ on $S_i(x)$, which agrees
+    at both ends of every nonzero entry. Apply the alternating
+    factorization and choose one index maximizing the combined load.
+    In each sector choose a state at the farther endpoint.
+    For the second statement symmetrize, subtract the scalars,
+    and use the sector with fixed total occupation and fixed
+    configuration outside the support. Identify configurations
+    with occupied sets.
+\end{proof}
+
+\begin{lemma}[Disjoint refinement of a move]
+    \label{lem:move_refinement}
+    \lean{Incidence.Packing.refine, Incidence.Packing.refined_matching_le,
+        Real.abs_sum_pow_le_card, ManyBody.movePair, ManyBody.movePair_crosses,
+        ManyBody.movePair_disjoint, ManyBody.movePair_subset, ManyBody.moved_le_cutMultiplicity,
+        ManyBody.sum_sub_eq_moves, ManyBody.abs_sum_sub_pow_le_moves,
+        ManyBody.sum_moves_le_matchingValue, ManyBody.sum_moves_le_of_cut_load}
+    \leanok
+    \uses{lem:pair_rounding,lem:matching_value}
+    Suppose $D,E_i$ are as in Theorem~\ref{thm:sector_response}.
+    Put $n_i=|D\setminus E_i|$. Each move splits into $n_i$
+    disjoint pairs $P_{ij}=\{x_{ij},y_{ij}\}$ on $T_i$ going
+    from $D$ to its complement, and $n_i\le u_D(T_i)$.
+    The associated field change in absolute value to order $k\ge1$
+    is at most
+    \[
+         n_i^{k-1}\sum_j |f_{x_{ij}}-f_{y_{ij}}|^k .
+    \]
+    If $w_i n_i^{k-1}$ packs with common budget $B$,
+    the weighted sum of these bounds is at most $B$ times the
+    maximum matching value on any family containing the pairs.
+\end{lemma}
+\begin{proof}\leanok
+    Match $D\setminus E_i$ bijectively to $E_i\setminus D$.
+    The intersection cancels, giving the sum of signed differences.
+    Apply the triangle inequality and the finite power mean bound
+    $(\sum_{j=1}^n |a_j|)^k\le n^{k-1}\sum_j|a_j|^k$.
+    Replacing a term by disjoint subterms of the same weight
+    does not increase any site load. The refined terms cross
+    a common cut. Round the packing and lift the matching.
+\end{proof}
+
+
+\begin{theorem}[Sharp arity exponent]
+    \label{thm:collective_response}
+    \lean{ManyBody.availablePairs, ManyBody.pairMatching, ManyBody.mem_availablePairs,
+        ManyBody.exists_availablePair, ManyBody.availablePairs_represented,
+        ManyBody.pairMatching_nonneg, ManyBody.pairMatching_le_medianCost,
+        ManyBody.Wire.norm_hyperResponse_le_of_cut_load,
+        ManyBody.Wire.norm_hyperResponse_le_of_load, ManyBody.Wire.norm_hyperResponse_le,
+        ManyBody.Wire.norm_hyperCurrent_le, ManyBody.Wire.norm_hyperResponse_le_pairMatching,
+        ManyBody.Wire.norm_hyperCurrent_le_pairMatching, ManyBody.Wire.isGreatest_hyper_response,
+        ManyBody.Wire.norm_hyperCurrent_le_median}
+    \leanok
+    \uses{thm:sector_response,lem:move_refinement,thm:matching_lower,lem:response_positive}
+    Make a graph on the sites by joining every pair of distinct
+    sites in a common support. Let $P_k$ be its maximum matching
+    weight with rewards $|f_x-f_y|^k$. Then
+    \[
+       \lVert\operatorname{ad}_F^k H\rVert\le B_k P_k,\qquad
+       B_k=\max_{D,x}\sum_{i:x\in T_i}
+                    w_i u_D(T_i)^{k-1}
+        \le \max_x\sum_{i:x\in T_i}
+                    w_i\lfloor |T_i|/2\rfloor^{k-1} .
+    \]
+    Take zero for a maximum load on an empty set of sites.
+    Thus for site budget $B$ and at most $2r+1$ sites per term,
+    the bound is $B r^{k-1}P_k$. At first order there is no
+    arity dependence. If every graph edge is available as its own term,
+    \[
+       \max\mathcal R_k(B,f)=2\max\mathcal R_k^+(B,f)=B P_k
+    \]
+    for $k=1$ at any arity and for all $k\ge1$ through arity three.
+\end{theorem}
+\begin{proof}\leanok
+    Apply disjoint refinement to the moves from the common
+    initial state. Use $2u_D(T_i)\le |T_i|$.
+    The two indicated regimes give $B_k\le B$, and disjoint
+    exchanges on a maximizing graph matching attain the result.
+\end{proof}
+
+\begin{corollary}[A complete graph and a collective exchange]
+    \label{cor:collective_sharp}
+    \lean{Incidence.Packing.sum_medianCost_le, Incidence.Packing.sum_medianCost_pow_le,
+        Incidence.Packing.sum_medianCost_pow_le_region, ManyBody.Wire.response_of_single,
+        ManyBody.Wire.isGreatest_region_response, ManyBody.Wire.pairMatching_complete,
+        ManyBody.Wire.isGreatest_complete_current, ManyBody.Wire.pairMatching_cut_profile,
+        ManyBody.Wire.collective_response_sharp}
+    \leanok
+    \uses{thm:collective_response,lem:median_reversal,lem:response_positive,cor:median_step}
+    For $T_i\subseteq S$, $M_{T_i}(f)\le R$ and $R\ge0$, one has
+    \[
+       \sum_i w_i M_{T_i}(f)^k \le B M_S(f)R^{k-1}.
+    \]
+    In particular one may take $R=M_S(f)$. If $S$ itself occurs,
+    the full Hermitian optimum is $B M_S(f)^k$. At first order
+    the graph reward $P_1$ equals $M_S(f)$ whenever the graph on
+    $S$ is complete, and the same physical optimum holds if
+    all individual pairs are available.
+    On $2r$ sites with a balanced cut profile the complete graph has
+    $P_k=r$ for every $k\ge1$, while a single full support gives
+    $B r^k$. Hence the factor $r^{k-1}$ is attained simultaneously
+    in the formulas for all positive orders.
+\end{corollary}
+\begin{proof}\leanok
+    For a median $m$ on $S$, charge each site $|f_x-m|$
+    and sum over the terms. Bound the other $k-1$ powers by $R$.
+    Put the full weight on a single reversal to attain the full
+    support optimum. Applying the graph upper bound to that one term
+    forces the complete graph to pay at least $M_S(f)$ at order one.
+    Disjoint pairs cost at most that much. On a cut all pair rewards
+    are zero or one, so they are unchanged at higher orders.
+\end{proof}

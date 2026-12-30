@@ -6,15 +6,15 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import QICLean.Analysis.Calculus.Volterra
+import QICLean.Analysis.Calculus.IntegralGronwall
 
 /-!
 # Comparison of a Volterra system with a supersolution
 
 A finite system of linear Volterra inequalities `f i ≤ b i + ∑ j, a i j ∫ γ j f j` with nonnegative
 coefficients `a i j` and nonnegative continuous functions `γ j` of time is bounded by every `φ` with
-`b i + ∑ j, a i j ∫ γ j φ j ≤ φ i`. The weighted bounds of
-`Volterra.lean` are the case `φ i = c w i e^{v t}`; here `φ` may combine several functions of
+`b i + ∑ j, a i j ∫ γ j φ j ≤ φ i`. The weighted bounds in
+`Volterra.lean` use `φ i = c w i e^{v t}`. Here `φ` may combine several functions of
 time, as in the propagation bound for interactions of unbounded range.
 -/
 

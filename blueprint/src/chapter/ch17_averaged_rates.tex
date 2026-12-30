@@ -1,0 +1,212 @@
+\subsection{Optimizing the cutoff and keeping the rates}
+\label{sec:transport_cutoff_rates}
+
+The finite-size estimate separates the hypotheses on large and
+small supports. At each positive cutoff we need a tail bound
+averaged over the whole system and a local bound only for the
+retained terms. This distinction matters even for pair interactions.
+
+\begin{definition}[Two profiles and a budget per support]
+    \label{def:averaged_profiles}
+    \lean{ManyBody.HasSupportBudget, ManyBody.HasAveragedBound, ManyBody.HasStrengthPower}
+    \leanok
+    \uses{def:transport_diameter}
+    For nonnegative weights write $B_K\le |V| f(K)$ and
+    $M_K(x)\le g(K)$ for every $K\ge1$ and $x\in V$.
+    A budget $J$ per support means that
+    $\sum_{i:T_i=Z}a_i\le J$ for every $Z$. We say the
+    strength has a power bound if $|g(K)|\le bK^\kappa$
+    with $b,\kappa\ge0$.
+\end{definition}
+
+\begin{lemma}[Microscopic sufficient conditions]
+    \label{lem:averaged_profiles}
+    \lean{ManyBody.HasSupportBudget.of_injective, ManyBody.HasSupportBudget.sum_le,
+        ManyBody.subset_graphBall_of_supportDiameter_lt, ManyBody.truncatedStrength_le_of_sum,
+        ManyBody.HasSupportBudget.truncatedStrength_le, ManyBody.HasAveragedBound.mono,
+        ManyBody.rectangularTorusGraph.card_graphBall_pred_le,
+        ManyBody.rectangularTorusGraph.truncatedStrength_le_of_site,
+        ManyBody.rectangularTorusGraph.truncatedStrength_le_of_arity,
+        ManyBody.HasAveragedBound.tail_le, ManyBody.HasAveragedBound.strength_le,
+        ManyBody.hasStrengthPower_const, ManyBody.hasStrengthPower_pow}
+    \leanok
+    \uses{def:averaged_profiles}
+    The two estimates persist on decreasing the weights and
+    increasing the profiles. On any rectangular torus the
+    following bounds hold.
+    \begin{itemize}
+    \item If the unweighted sum of $a_i$ through $x$ below
+    cutoff $K$ is at most $M$, then $M_K(x)\le M(2K)^d$.
+    \item With a budget $J$ per support and at most $k+1$
+    sites in each retained support,
+    \[
+       M_K(x)\le (k+1)J(2K)^{dk}.
+    \]
+    If the same site sum bound $M$ also holds, one may
+    replace the right hand side by $(k+1)M$.
+    \end{itemize}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:sites_incident, lem:transport_diameter, thm:sites_lattice_quotients}
+    A retained support containing $x$ lies in the ball of
+    radius $K-1$ about $x$, with $v\le(2K)^d$ sites.
+    Bound its cardinality by $v$ or by $k+1$.
+    In the second case sum over the at most
+    $\sum_{i=0}^k\binom{v-1}{i}\le v^k$ supports through $x$.
+    For distinct supports a budget per label suffices.
+\end{proof}
+
+\begin{definition}[Finite-size envelope]
+    \label{def:averaged_cost}
+    \lean{ManyBody.averagedCost, ManyBody.averagedEnvelope, ManyBody.averagedError,
+        ManyBody.scaledAveragedError}
+    \leanok
+    \uses{def:averaged_profiles, def:cutoff_flow}
+    Write $P_K(R)=(\exp(2e|g(K)|)-1)\exp(-R/K)$ and put
+    \begin{align*}
+        C_{d,j}(L,R,K)&=(1+2e|g(K)|)^j
+              \bigl(P_K(R)+2L^d|f(K)|\bigr),\\
+        E_{d,j}(L,R)&=\inf_{K\ge1} C_{d,j}(L,R,K),\\
+        E_j(r)&=E_{0,j}(1,r+1),\\
+        E_{d,j,v,r}(L)&=L^v E_{d,j}(L,r(L)+1).
+    \end{align*}
+    The infimum runs over integers. Use $j=0$ for local
+    observables and transport, $j=1$ for current.
+\end{definition}
+
+\begin{theorem}[Optimized strip estimates]
+    \label{thm:averaged_cost}
+    \lean{ManyBody.cutoffPropagation_le_mul, ManyBody.cutoffPropagation_antitone,
+        ManyBody.averagedCost_nonneg, ManyBody.averagedEnvelope_nonneg,
+        ManyBody.averagedEnvelope_le, ManyBody.le_mul_averagedEnvelope,
+        ManyBody.averagedEnvelope_antitone, ManyBody.averagedError_nonneg,
+        ManyBody.averagedEnvelope_le_volume, ManyBody.scaledAveragedError_nonneg,
+        ManyBody.scaledAveragedError_antitone,
+        ManyBody.norm_propagator_sub_regionExpectation_le_averaged,
+        ManyBody.IsChargeDrive.torus_of_averagedStrength,
+        ManyBody.IsChargeDrive.torus_of_averagedRadius}
+    \leanok
+    \uses{def:averaged_cost, def:strip_bounds}
+    Assume the two profiles of Definition~\ref{def:averaged_profiles}
+    apply to the multi-site norms at each time on $[0,1]$.
+    For $0\le t\le1$ and $2w<\lfloor L/2\rfloor$ use
+    \begin{align*}
+        F(l)&=2t E_{d,0}(L,l+1),\\
+        B&=mt L^d E_{d,0}(L,w+1),\\
+        J&=m L^d E_{d,1}(L,w+1).
+    \end{align*}
+    The first estimate holds on any graph with $|V|\le L^d$.
+    All envelopes are nonnegative and decreasing in the
+    observation radius, so a common lower radius
+    $\lfloor L/n\rfloor$ suffices. Moreover
+    $E_{d,j}(L,r+1)\le(L+1)^d E_j(r)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:transport_averaged, thm:cutoff_locality, lem:averaged_profiles}
+    Take $M=|g(K)|$ and bound the unnormalized tail by
+    $L^d|f(K)|$. By convexity $P(K,M,t,R)\le tP_K(R)$.
+    In the current use $1+2Mt\le 1+2eM$. Each bound holds
+    for every positive $K$, so take the three infima
+    independently. For the last assertion majorize both
+    coefficients $1,L^d$ by $(L+1)^d$ before taking the infimum.
+\end{proof}
+
+\begin{lemma}[Rescaling the radius]
+    \label{lem:averaged_rescale}
+    \lean{ManyBody.HasPowerDecay.abs, ManyBody.HasStretchedRate.abs,
+        ManyBody.HasPowerDecay.rpow_mul, ManyBody.HasStretchedRate.rpow_mul,
+        ManyBody.HasStretchedRate.pow_mul_of_pos, ManyBody.HasStretchedRate.comp_of_rpow_le,
+        ManyBody.HasStretchedRate.comp_of_succ_rpow_le,
+        ManyBody.HasRapidDecay.comp_of_succ_rpow_le}
+    \leanok
+    \uses{lem:gap_stability_stretched_rate_operations, lem:gap_stability_power_decay_operations}
+    Multiplication by $(r+1)^s$, with $s$ real, subtracts $s$
+    from a power decay exponent and preserves every exponential
+    rate of the form $O(\exp(-c r^\alpha))$, $\alpha>0$, up to a
+    change of $c>0$. If $(r+1)^\rho\le C(\phi(r)+1)$ with
+    $C,\rho>0$, composing with $\phi$ multiplies the exponential
+    power by $\rho$ and preserves rapid decay. For exponential
+    rates $r^\rho\le C\phi(r)$ also suffices.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_power_decay_operations, lem:gap_stability_stretched_rate_operations}
+    Pay for the prefactor using half the exponential rate and
+    the next integer power above $s$. If $\phi(r)>0$, bound
+    $\phi(r)+1$ by $2\phi(r)$. The remaining radii are bounded.
+    For rapid decay take an arbitrarily large initial power.
+\end{proof}
+
+\begin{definition}[Balancing cutoff]
+    \label{def:averaged_cutoff}
+    \lean{ManyBody.propagationCutoff}
+    \leanok
+    \uses{def:averaged_profiles}
+    For $z\ge\kappa$, let $A=1+2eb$ and define
+    \[
+       K(r)=\max\{1,\lfloor((r+1)/A)^{1/(1+z)}\rfloor\}.
+    \]
+\end{definition}
+
+\begin{lemma}[Propagation at the balancing cutoff]
+    \label{lem:averaged_cutoff}
+    \lean{ManyBody.propagationCutoff_pos, ManyBody.le_mul_propagationCutoff,
+        ManyBody.propagationCutoff_rpow_le, ManyBody.HasStrengthPower.cutoffPropagation_le}
+    \leanok
+    \uses{def:averaged_cost, def:averaged_cutoff}
+    At $K=K(r)$,
+    $(r+1)^{1/(1+z)}\le 2 A^{1/(1+z)}K$ and
+    $P_K(r+1)\le e^A\exp(-K^z)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:averaged_cutoff, def:averaged_profiles}
+    Rounding costs at most a factor two. For $K>1$ use
+    $(r+1)/K\ge A K^z$ and $|g(K)|\le bK^z$.
+    At $K=1$ the constant $e^A$ covers the whole numerator.
+\end{proof}
+
+\begin{theorem}[Power, rapid and stretched-exponential rates]
+    \label{thm:averaged_rates}
+    \lean{ManyBody.HasStrengthPower.power_averagedError,
+        ManyBody.HasStrengthPower.rapid_averagedError,
+        ManyBody.HasStrengthPower.stretched_averagedError, ManyBody.HasStrengthPower.power_scaled,
+        ManyBody.HasStrengthPower.rapid_scaled, ManyBody.HasStrengthPower.stretched_scaled,
+        ManyBody.radius_le_div_succ, ManyBody.HasStrengthPower.power_div,
+        ManyBody.HasStrengthPower.rapid_div, ManyBody.HasStrengthPower.stretched_div,
+        ManyBody.HasStrengthPower.strip_powers}
+    \leanok
+    \uses{def:averaged_cost, def:averaged_cutoff}
+    Suppose $(L+1)^\rho\le C(r(L)+1)$ for $C,\rho>0$.
+    \begin{itemize}
+    \item If $f$ has power decay $p\ge j\kappa$, then
+    $E_{d,j,v,r}$ has power decay
+    \[
+        \rho\,\frac{p-j\kappa}{1+z}-d-v
+        \qquad(z\ge\kappa,\ z>0).
+    \]
+    \item Rapid decay of $f$ gives rapid decay of this same
+    profile.
+    \item If $|f(K)|\le C_0\exp(-cK^\alpha)$ with $\alpha,c>0$,
+    its stretched-exponential exponent becomes
+    $\rho\alpha/(1+\max(\alpha,\kappa))$.
+    \end{itemize}
+    In particular for $r(L)=\lfloor L/n\rfloor$, $n\ge1$,
+    take $\rho=1$. The local, transport and current power
+    exponents are respectively
+    \[
+      \frac{p}{1+z}-d,\qquad \frac{p}{1+z}-2d,\qquad
+      \frac{p-\kappa}{1+z}-2d .
+    \]
+    For $\kappa>0$ one can take $z=\kappa$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:averaged_rescale, lem:averaged_cutoff, thm:averaged_cost}
+    At the balancing cutoff
+    \[
+      E_j(r)\le A^j(K+1)^{j\kappa}\bigl(e^A\exp(-K^z)+2|f(K)|\bigr).
+    \]
+    For power decay the first term allows any power of $K$.
+    For the exponential rate take $z=\max(\alpha,\kappa)$.
+    Apply Lemma~\ref{lem:averaged_rescale} first to $K(r)$,
+    then to $r(L)$, and multiply by $(L+1)^{d+v}$.
+    Finally $L+1\le n(\lfloor L/n\rfloor+1)$ even for $L<n$.
+\end{proof}

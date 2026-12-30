@@ -1,0 +1,60 @@
+\begin{theorem}[Commuting regional projections]
+    \label{thm:sites_projection}
+    \lean{ManyBody.trace_regionExpectation_mul, ManyBody.regionExpectation_eq_of_forall_trace,
+        ManyBody.regionExpectation_mem_inter, ManyBody.regionExpectation_real_smul,
+        ManyBody.trace_regionExpectation_mul_eq, ManyBody.regionExpectation_inter,
+        ManyBody.trace_sub_regionExpectation_mul}
+    \leanok
+    \uses{def:sites_region_expectation}
+    The real and complex linear maps $E_D$ are self-adjoint for
+    the trace pairing. The value $E_D M$ is characterized among
+    operators on $D$ by $\Tr((M-E_D M)K)=0$ for every $K$ on $D$.
+    One has $E_D E_F=E_{D\cap F}$ and $E_D$ preserves support on $F$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation}
+    Use the bimodule property and trace preservation, then test
+    against the adjoint of the difference for uniqueness. A product
+    of on-site operators splits into parts on $D$ and its complement.
+    The latter becomes a scalar, so expectation preserves any support.
+    Thus $E_DE_F M$ is supported on $D\cap F$ and has the required
+    trace pairings there.
+\end{proof}
+
+\begin{definition}[Joint fluctuation]
+    \label{def:sites_joint_fluctuation}
+    \lean{ManyBody.jointFluctuation}
+    \leanok
+    \uses{def:sites_region_expectation}
+    For two regions write $J=1-E_D-E_F+E_{D\cap F}$ on operators.
+\end{definition}
+
+\begin{theorem}[Orthogonal splitting]
+    \label{thm:sites_joint_fluctuation}
+    \lean{ManyBody.jointFluctuation_comm, ManyBody.jointFluctuation_eq_sub,
+        ManyBody.jointFluctuation_mem_supportedOperators,
+        ManyBody.isHermitian_jointFluctuation,
+        ManyBody.regionExpectation_jointFluctuation_left,
+        ManyBody.regionExpectation_jointFluctuation_right,
+        ManyBody.jointFluctuation_eq_zero_iff, ManyBody.jointFluctuation_idem,
+        ManyBody.trace_jointFluctuation_mul, ManyBody.trace_jointFluctuation_sq,
+        ManyBody.re_trace_jointFluctuation_sq_le}
+    \leanok
+    \uses{def:sites_joint_fluctuation}
+    $J=(1-E_D)(1-E_F)$ is a symmetric function of the regions, an
+    orthogonal projection onto the common kernel preserving Hermiticity
+    and every support. Its kernel is the sum of the two regional algebras.
+    In particular
+    \[
+       \Tr((JH)^2)=\Tr H^2-\Tr((E_D H)^2)-\Tr((E_F H)^2)
+                        +\Tr((E_{D\cap F}H)^2).
+    \]
+    For Hermitian $H$ this is bounded by $\Tr H^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_projection}
+    Multiply the two commuting orthogonal projections. When
+    $JH=0$, use $H=E_F H+E_D(H-E_F H)$. For the trace
+    formula move one projection across the pairing, then use
+    idempotence. The discarded square has nonnegative trace.
+\end{proof}

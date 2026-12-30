@@ -11,7 +11,8 @@ import QICLean.ManyBody.Sites.Placement.Basic
 import Mathlib.Analysis.Convex.Integral
 import QICLean.Analysis.Norm.ContractionChain
 import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.TraceOrthogonal
+import QICLean.Analysis.Norm.WeylBasis
 
 /-!
 # Ordered product norms and on-site unitary expansions
@@ -490,90 +491,6 @@ end OrderedProductNorm
 
 section OnsiteUnitaryExpansion
 
-private noncomputable def rootOfUnity (d : ℕ) : ℂ := Complex.exp (2 * Real.pi * Complex.I / d)
-
-private theorem star_rootOfUnity_mul_self (d : ℕ) : star (rootOfUnity d) * rootOfUnity d = 1 := by
-  have hnorm : ‖rootOfUnity d‖ = 1 := by
-    rw [rootOfUnity, show (2 * Real.pi * Complex.I / d : ℂ) =
-      ((2 * Real.pi / d : ℝ) : ℂ) * Complex.I by push_cast; ring, Complex.norm_exp_ofReal_mul_I]
-  rw [RCLike.star_def, Complex.conj_mul', hnorm]; simp
-
-private theorem sum_star_rootOfUnity_mul (d : ℕ) [NeZero d] (b b' : Fin d) :
-    ∑ k : Fin d, star (rootOfUnity d ^ (b.val * k.val)) * rootOfUnity d ^ (b'.val * k.val) =
-      if b = b' then (d : ℂ) else 0 := by
-  have hpow (k : ℕ) : rootOfUnity d ^ k = Complex.exp (2 * Real.pi * Complex.I * k / d) := by
-    rw [rootOfUnity, ← Complex.exp_natCast_mul]; congr 1; ring
-  let r : ℂ := star (rootOfUnity d) ^ b.val * rootOfUnity d ^ b'.val
-  simp_rw [show ∀ k : Fin d, star (rootOfUnity d ^ (b.val * k.val)) *
-      rootOfUnity d ^ (b'.val * k.val) = r ^ k.val from fun k ↦ by
-    rw [star_pow, pow_mul, pow_mul, ← mul_pow]]
-  by_cases hbb' : b = b'
-  · subst hbb'
-    simp [show r = 1 by simp only [r, ← mul_pow, star_rootOfUnity_mul_self, one_pow]]
-  · rw [ite_eq_right hbb']
-    have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
-    have hself : rootOfUnity d ^ d = 1 := by
-      rw [hpow, mul_div_cancel_right₀ _ hd, Complex.exp_two_pi_mul_I]
-    have hrd : r ^ d = 1 := by
-      simp only [r, mul_pow, ← pow_mul, mul_comm _ d]
-      rw [pow_mul, pow_mul, ← star_pow, hself, star_one, one_pow, one_pow, mul_one]
-    have hr1 : r ≠ 1 := fun hr1 ↦ by
-      have heq : rootOfUnity d ^ b'.val = rootOfUnity d ^ b.val := by
-        calc rootOfUnity d ^ b'.val
-            = (rootOfUnity d ^ b.val * star (rootOfUnity d) ^ b.val) * rootOfUnity d ^ b'.val := by
-              rw [← mul_pow, mul_comm (rootOfUnity d), star_rootOfUnity_mul_self, one_pow, one_mul]
-          _ = rootOfUnity d ^ b.val * r := by simp [r, mul_assoc]
-          _ = rootOfUnity d ^ b.val := by rw [hr1, mul_one]
-      rw [hpow, hpow, Complex.exp_eq_exp_iff_exists_int] at heq
-      obtain ⟨m, hm⟩ := heq
-      have hpi : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by simp [Real.pi_ne_zero, Complex.I_ne_zero]
-      have h2 : ((b'.val : ℂ) - b.val) = (m : ℂ) * d := (div_eq_iff hd).mp <|
-        mul_left_cancel₀ hpi (by have h' := sub_eq_of_eq_add' hm; linear_combination h')
-      have h3 : (b'.val : ℤ) - (b.val : ℤ) = m * (d : ℤ) := by exact_mod_cast h2
-      have hne : (b'.val : ℤ) ≠ (b.val : ℤ) := by exact_mod_cast Ne.symm (Fin.val_ne_of_ne hbb')
-      have hm0 : m ≠ 0 := fun hm0 ↦ hne (by rw [hm0, zero_mul] at h3; omega)
-      rcases lt_or_gt_of_ne hm0 with hml | hmg
-      · have : m * (d : ℤ) ≤ -(d : ℤ) := by nlinarith only [hml]
-        omega
-      · have : (d : ℤ) ≤ m * (d : ℤ) := by nlinarith only [hmg]
-        omega
-    have hgeom : (∑ k : Fin d, r ^ k.val) * (r - 1) = 0 := by
-      rw [Fin.sum_univ_eq_sum_range (fun k ↦ r ^ k), geom_sum_mul, hrd, sub_self]
-    exact (mul_eq_zero.mp hgeom).resolve_right (sub_ne_zero.mpr hr1)
-
-private noncomputable def weylUnitary (d : ℕ) (a b : Fin d) :
-    Matrix (Fin d) (Fin d) ℂ :=
-  Matrix.of fun i j ↦ if i + a = j then rootOfUnity d ^ (b.val * i.val) else 0
-
-private theorem weylUnitary_mem_unitaryGroup (d : ℕ) [NeZero d] (a b : Fin d) :
-    weylUnitary d a b ∈ Matrix.unitaryGroup (Fin d) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff']; ext i j; rw [Matrix.mul_apply, Matrix.one_apply]
-  change ∑ k : Fin d, star (weylUnitary d a b k i) * weylUnitary d a b k j = if i = j then 1 else 0
-  rw [Finset.sum_eq_single (i - a)
-    (fun k _ hk ↦ by simp [weylUnitary, show k + a ≠ i from fun h ↦ hk (eq_sub_of_add_eq h)])
-    (by simp)]
-  simp only [weylUnitary, Matrix.of_apply, sub_add_cancel, ↓reduceIte]
-  by_cases hij : i = j
-  · subst hij; simp only [↓reduceIte, star_pow, ← mul_pow, star_rootOfUnity_mul_self, one_pow]
-  · simp [hij]
-
-private theorem trace_conjTranspose_weylUnitary_mul (d : ℕ) [NeZero d] (a b a' b' : Fin d) :
-    ((weylUnitary d a b)ᴴ * weylUnitary d a' b').trace =
-      if (a, b) = (a', b') then (d : ℂ) else 0 := by
-  rw [Matrix.trace]; simp only [Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [Finset.sum_comm]
-  have hinner (k : Fin d) : ∑ i : Fin d, star (weylUnitary d a b k i) * weylUnitary d a' b' k i =
-      if a = a' then star (rootOfUnity d ^ (b.val * k.val)) * rootOfUnity d ^ (b'.val * k.val)
-      else 0 := by
-    rw [Finset.sum_eq_single (k + a) (fun _ _ hi ↦ by simp [weylUnitary, Ne.symm hi]) (by simp)]
-    by_cases ha : a = a'
-    · subst ha; simp [weylUnitary]
-    · simp [weylUnitary, ha, show k + a' ≠ k + a from fun h ↦ ha (add_left_cancel h).symm]
-  simp_rw [hinner]
-  by_cases ha : a = a'
-  · subst ha; simp only [↓reduceIte, sum_star_rootOfUnity_mul, Prod.mk.injEq, true_and]
-  · simp [ha]
-
 section SystemExpansion
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
@@ -641,26 +558,20 @@ private theorem trace_conjTranspose_siteWeyl_mul (v : V)
     Matrix.submatrix_mul_equiv, htr]
   exact trace_conjTranspose_weylUnitary_mul (Fintype.card (X v)) p.1 p.2 q.1 q.2
 
-/-- **Shift-and-clock on-site unitary expansion**: any operator `M` supported on a region `Z`
+/-- **Linear-cost on-site unitary expansion**: any operator `M` supported on a region `Z`
 expands as a sum of products of on-site unitaries over `Z.toList` with
-`∑ k, ‖c k‖ ≤ (∏ v ∈ Z, (card (X v))²) * ‖M‖`. -/
-theorem exists_onsite_unitary_expansion (Z : Finset V)
+`∑ k, ‖c k‖ ≤ (∏ v ∈ Z, card (X v)) * ‖M‖`. -/
+theorem exists_onsite_unitary_expansion_le_prod (Z : Finset V)
     {M : Matrix (Config X) (Config X) ℂ} (hM : M ∈ supportedOperators X Z) :
     ∃ (n : ℕ) (c : Fin n → ℂ) (u : Fin n → V → Matrix (Config X) (Config X) ℂ),
       (∀ k v, u k v ∈ supportedOperators X {v}) ∧
       (∀ k v, u k v ∈ Matrix.unitaryGroup (Config X) ℂ) ∧
       M = ∑ k, c k • (Z.toList.map (u k)).prod ∧
-      ∑ k, ‖c k‖ ≤ (∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2) * ‖M‖ := by
+      ∑ k, ‖c k‖ ≤ (∏ v ∈ Z, (Fintype.card (X v) : ℝ)) * ‖M‖ := by
   obtain ⟨K, rfl⟩ := exists_eq_place_of_mem_supportedOperators hM
   let Idx := (v : Z) → Fin (Fintype.card (X v.val)) × Fin (Fintype.card (X v.val))
   let P (α : Idx) : Matrix (RegionConfig X Z) (RegionConfig X Z) ℂ :=
     piKronecker fun v : Z ↦ siteWeyl v.val (α v)
-  have hP_unit (α : Idx) : P α ∈ Matrix.unitaryGroup (RegionConfig X Z) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff', star_eq_conjTranspose]
-    simp only [P, conjTranspose_piKronecker, piKronecker_mul]
-    rw [show (fun v : Z ↦ (siteWeyl v.val (α v))ᴴ * siteWeyl v.val (α v)) = fun _ ↦ 1 from
-      funext fun v ↦ Matrix.mem_unitaryGroup_iff'.mp (siteWeyl_mem_unitaryGroup v.val (α v)),
-      piKronecker_one]
   have hP_orth (α β : Idx) :
       ((P α)ᴴ * P β).trace = if α = β then (Fintype.card (RegionConfig X Z) : ℂ) else 0 := by
     simp only [P, conjTranspose_piKronecker, piKronecker_mul, trace_piKronecker,
@@ -669,32 +580,11 @@ theorem exists_onsite_unitary_expansion (Z : Finset V)
     · subst h; simp [Fintype.card_pi]
     · rw [ite_eq_right h]; obtain ⟨v, hv⟩ := Function.ne_iff.mp h
       exact Finset.prod_eq_zero (Finset.mem_univ v) (ite_eq_right hv)
-  have htr_sum (f : Idx → ℂ) (α : Idx) :
-      ((P α)ᴴ * ∑ β : Idx, f β • P β).trace = f α * (Fintype.card (RegionConfig X Z) : ℂ) := by
-    simp only [Finset.mul_sum, Matrix.mul_smul, Matrix.trace_sum, Matrix.trace_smul,
-      smul_eq_mul, hP_orth]
-    rw [Finset.sum_eq_single α (fun _ _ hβα ↦ by simp [Ne.symm hβα]) (by simp)]; simp
-  have hcard_ne : (Fintype.card (RegionConfig X Z) : ℂ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  have hlin : LinearIndependent ℂ P := Fintype.linearIndependent_iff.mpr fun f hf α ↦ by
-    have htr : ((P α)ᴴ * ∑ β, f β • P β).trace = 0 := by rw [hf, Matrix.mul_zero, Matrix.trace_zero]
-    rw [htr_sum] at htr; exact (mul_eq_zero.mp htr).resolve_right hcard_ne
-  have hcard_eq : Fintype.card Idx =
-      Module.finrank ℂ (Matrix (RegionConfig X Z) (RegionConfig X Z) ℂ) := by
-    rw [Module.finrank_matrix, Module.finrank_self, mul_one, Fintype.card_pi, Fintype.card_pi]
+  have hcard : Fintype.card Idx =
+      Fintype.card (RegionConfig X Z) * Fintype.card (RegionConfig X Z) := by
+    rw [Fintype.card_pi, Fintype.card_pi]
     simp only [Fintype.card_prod, Fintype.card_fin, ← Finset.prod_mul_distrib]
-  let B := Module.Basis.mk hlin (le_of_eq (hlin.span_eq_top_of_card_eq_finrank hcard_eq).symm)
-  let c0 (α : Idx) : ℂ := B.repr K α
-  have hK_eq : K = ∑ α : Idx, c0 α • P α := by simpa [B, c0] using (B.sum_repr K).symm
-  have hc0_le (α : Idx) : ‖c0 α‖ ≤ ‖K‖ := by
-    have hc0 : c0 α = (Fintype.card (RegionConfig X Z) : ℂ)⁻¹ * ((P α)ᴴ * K).trace := by
-      rw [hK_eq, htr_sum, mul_comm (c0 α), inv_mul_cancel_left₀ hcard_ne]
-    rw [hc0, norm_mul, norm_inv, Complex.norm_natCast]
-    have hpos : (0 : ℝ) < (Fintype.card (RegionConfig X Z) : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
-    exact (mul_le_mul_of_nonneg_left (Matrix.norm_trace_le_card_mul_norm _)
-      (inv_nonneg.mpr hpos.le)).trans_eq (by
-      rw [inv_mul_cancel_left₀ hpos.ne', ← star_eq_conjTranspose,
-        CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hP_unit α))])
+  obtain ⟨c0, hK_eq, hcost⟩ := Matrix.exists_expansion_of_trace_orthogonal hP_orth hcard K
   let e := (Fintype.equivFin Idx).symm
   let u0 (α : Idx) (v : V) : Matrix (Config X) (Config X) ℂ :=
     singleSiteOp v (if hv : v ∈ Z then siteWeyl v (α ⟨v, hv⟩) else 1)
@@ -710,18 +600,18 @@ theorem exists_onsite_unitary_expansion (Z : Finset V)
         piKronecker_eq_place (D := Z) _ (fun w hw ↦ by simp [Finset.mem_toList, hw])]
       congr 2; simp only [P]; congr 1; funext w; simp [Finset.mem_toList, w.property]
   · rw [e.sum_comp fun α ↦ ‖c0 α‖, norm_place]
-    refine (Finset.sum_le_sum fun α _ ↦ hc0_le α).trans_eq ?_
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; congr 1; rw [Fintype.card_pi]
-    simp only [Fintype.card_prod, Fintype.card_fin, ← sq, Nat.cast_prod, Nat.cast_pow]
-    exact Finset.prod_coe_sort Z (fun v ↦ (Fintype.card (X v) : ℝ) ^ 2)
+    refine hcost.trans_eq ?_
+    congr 1
+    rw [Fintype.card_pi, Nat.cast_prod]
+    exact Finset.prod_coe_sort Z (fun v ↦ (Fintype.card (X v) : ℝ))
 
-/-- Left local-operator multiplication bound in `orderedProductNorm`. -/
-theorem orderedProductNorm_mul_left_le_of_supported {R₁ R₂ Z : Finset V}
+/-- Left local-operator multiplication with linear cost in `orderedProductNorm`. -/
+theorem orderedProductNorm_mul_left_le_of_supported_prod {R₁ R₂ Z : Finset V}
     (hcover : R₁ ∪ R₂ = Finset.univ) {M : Matrix (Config X) (Config X) ℂ}
     (hM : M ∈ supportedOperators X Z) (N : Matrix (Config X) (Config X) ℂ) :
     orderedProductNorm R₁ R₂ (M * N) ≤
-      (∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2) * ‖M‖ * orderedProductNorm R₁ R₂ N := by
-  obtain ⟨_, c, u, hsupp, hunit, hMeq, hcle⟩ := exists_onsite_unitary_expansion Z hM
+      (∏ v ∈ Z, (Fintype.card (X v) : ℝ)) * ‖M‖ * orderedProductNorm R₁ R₂ N := by
+  obtain ⟨_, c, u, hsupp, hunit, hMeq, hcle⟩ := exists_onsite_unitary_expansion_le_prod Z hM
   conv_lhs => rw [hMeq, Finset.sum_mul]
   refine (orderedProductNorm_sum_le hcover Finset.univ _).trans ?_
   have heq : ∑ k, orderedProductNorm R₁ R₂ ((c k • (Z.toList.map (u k)).prod) * N) =
@@ -732,17 +622,68 @@ theorem orderedProductNorm_mul_left_le_of_supported {R₁ R₂ Z : Finset V}
         Z.toList (u k) (fun v _ ↦ hsupp k v) (fun v _ ↦ hunit k v)]
   rw [heq]; exact mul_le_mul_of_nonneg_right hcle (orderedProductNorm_nonneg R₁ R₂ N)
 
+/-- Right local-operator multiplication with linear cost in `orderedProductNorm`. -/
+theorem orderedProductNorm_mul_right_le_of_supported_prod {R₁ R₂ Z : Finset V}
+    (hcover : R₁ ∪ R₂ = Finset.univ) {M : Matrix (Config X) (Config X) ℂ}
+    (hM : M ∈ supportedOperators X Z) (N : Matrix (Config X) (Config X) ℂ) :
+    orderedProductNorm R₁ R₂ (N * M) ≤
+      (∏ v ∈ Z, (Fintype.card (X v) : ℝ)) * ‖M‖ * orderedProductNorm R₁ R₂ N := by
+  rw [← orderedProductNorm_conjTranspose, conjTranspose_mul, ← star_eq_conjTranspose M,
+    ← star_eq_conjTranspose N]
+  have h := orderedProductNorm_mul_left_le_of_supported_prod (R₁ := R₂) (R₂ := R₁)
+    (by rw [Finset.union_comm, hcover]) (star_mem hM) (star N)
+  rwa [norm_star, star_eq_conjTranspose N, orderedProductNorm_conjTranspose] at h
+
+/-- Linear equivalence constant between the ordered product and operator norms. -/
+theorem orderedProductNorm_le_card_mul_norm {R₁ R₂ : Finset V}
+    (hcover : R₁ ∪ R₂ = Finset.univ) (M : Matrix (Config X) (Config X) ℂ) :
+    orderedProductNorm R₁ R₂ M ≤ (Fintype.card (Config X) : ℝ) * ‖M‖ := by
+  have h := orderedProductNorm_mul_left_le_of_supported_prod (Z := Finset.univ)
+    (M := M) hcover (by rw [supportedOperators_univ]; trivial) 1
+  rw [Matrix.mul_one] at h
+  rw [Fintype.card_pi, Nat.cast_prod]
+  exact h.trans ((mul_le_mul_of_nonneg_left (orderedProductNorm_one_le _ _)
+    (by positivity)).trans_eq (mul_one _))
+
+omit [Fintype V] [DecidableEq V] [∀ v, DecidableEq (X v)] in
+private theorem prod_card_le_prod_sq (Z : Finset V) :
+    ∏ v ∈ Z, (Fintype.card (X v) : ℝ) ≤ ∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2 := by
+  refine Finset.prod_le_prod₀ (fun _ _ ↦ Nat.cast_nonneg _) fun v _ ↦ ?_
+  exact le_self_pow₀ (by exact_mod_cast Fintype.card_pos) (by decide)
+
+/-- **Shift-and-clock on-site unitary expansion**: any operator `M` supported on a region `Z`
+expands as a sum of products of on-site unitaries over `Z.toList` with
+`∑ k, ‖c k‖ ≤ (∏ v ∈ Z, (card (X v))²) * ‖M‖`. -/
+theorem exists_onsite_unitary_expansion (Z : Finset V)
+    {M : Matrix (Config X) (Config X) ℂ} (hM : M ∈ supportedOperators X Z) :
+    ∃ (n : ℕ) (c : Fin n → ℂ) (u : Fin n → V → Matrix (Config X) (Config X) ℂ),
+      (∀ k v, u k v ∈ supportedOperators X {v}) ∧
+      (∀ k v, u k v ∈ Matrix.unitaryGroup (Config X) ℂ) ∧
+      M = ∑ k, c k • (Z.toList.map (u k)).prod ∧
+      ∑ k, ‖c k‖ ≤ (∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2) * ‖M‖ := by
+  obtain ⟨n, c, u, hs, hu, he, hc⟩ := exists_onsite_unitary_expansion_le_prod Z hM
+  exact ⟨n, c, u, hs, hu, he, hc.trans (mul_le_mul_of_nonneg_right
+    (prod_card_le_prod_sq (X := X) Z) (norm_nonneg _))⟩
+
+/-- Left local-operator multiplication bound in `orderedProductNorm`. -/
+theorem orderedProductNorm_mul_left_le_of_supported {R₁ R₂ Z : Finset V}
+    (hcover : R₁ ∪ R₂ = Finset.univ) {M : Matrix (Config X) (Config X) ℂ}
+    (hM : M ∈ supportedOperators X Z) (N : Matrix (Config X) (Config X) ℂ) :
+    orderedProductNorm R₁ R₂ (M * N) ≤
+      (∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2) * ‖M‖ * orderedProductNorm R₁ R₂ N := by
+  refine (orderedProductNorm_mul_left_le_of_supported_prod hcover hM N).trans ?_
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (prod_card_le_prod_sq (X := X) Z) (norm_nonneg _)) (orderedProductNorm_nonneg _ _ _)
+
 /-- Right local-operator multiplication bound in `orderedProductNorm`. -/
 theorem orderedProductNorm_mul_right_le_of_supported {R₁ R₂ Z : Finset V}
     (hcover : R₁ ∪ R₂ = Finset.univ) {M : Matrix (Config X) (Config X) ℂ}
     (hM : M ∈ supportedOperators X Z) (N : Matrix (Config X) (Config X) ℂ) :
     orderedProductNorm R₁ R₂ (N * M) ≤
       (∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2) * ‖M‖ * orderedProductNorm R₁ R₂ N := by
-  rw [← orderedProductNorm_conjTranspose, conjTranspose_mul, ← star_eq_conjTranspose M,
-    ← star_eq_conjTranspose N]
-  have h := orderedProductNorm_mul_left_le_of_supported (R₁ := R₂) (R₂ := R₁)
-    (by rw [Finset.union_comm, hcover]) (star_mem hM) (star N)
-  rwa [norm_star, star_eq_conjTranspose N, orderedProductNorm_conjTranspose] at h
+  refine (orderedProductNorm_mul_right_le_of_supported_prod hcover hM N).trans ?_
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (prod_card_le_prod_sq (X := X) Z) (norm_nonneg _)) (orderedProductNorm_nonneg _ _ _)
 
 end SystemExpansion
 

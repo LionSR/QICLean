@@ -1,0 +1,129 @@
+\subsection{Local corrections from a decomposition of the current}
+\label{sec:spatial_correction}
+
+We now use the filter to approximate the action of an observable on a
+whole ground space. We only need locality of its current $i[H,Q]$.
+The construction uses open boundaries and requires a gap for the full
+Hamiltonian alone.
+
+\begin{lemma}[Integrating a current]
+    \label{lem:window_current}
+    \lean{Telegraph.Window.integrated, Telegraph.Window.integrated_current,
+        Telegraph.Window.integrated_sum, Telegraph.Window.norm_integrated_le,
+        Telegraph.Window.integrated_mem, Telegraph.Window.isHermitian_integrated,
+        Telegraph.Window.integrated_mem_starSubalgebra, Telegraph.Window.commute_integrated,
+        Telegraph.Window.norm_integrated_sub_le}
+    \leanok
+    \uses{lem:telegraph_growth,thm:dynamics_heisenberg_derivative}
+    Define the linear map
+    \[
+       K_H(J)=-\left[\int_0^t e^{isH}J e^{-isH}\,ds\right]_\mu.
+    \]
+    Then $K_H(i[H,Q])=Q-\bar Q$. Every real linear constraint on the
+    orbit holds for $K_H(J)$. In particular it stays in any star
+    subalgebra containing $H,J$ and commutes with their common symmetries.
+    For Hermitian $H$ the map preserves Hermiticity and
+    $\lVert K_H(J)\rVert\le[|t|]_\mu\lVert J\rVert$.
+    If the evolutions under $H,H'$ differ on $J$ by at most
+    $C(e^{v|s|}-1)$ at time $s$, where $C\ge0$ and $v>0$, then
+    \[
+       \lVert K_H(J)-K_{H'}(J)\rVert
+         \le C\left(\frac{[e^{v|t|}-1]_\mu}{v}-[|t|]_\mu\right).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Integrate the Heisenberg derivative. Every real linear functional
+    vanishing on the orbit also vanishes on the integral by continuity
+    in finite dimension. The norm estimates follow by integrating the
+    constant and exponential bounds, reversing the interval for $t<0$.
+\end{proof}
+
+\begin{lemma}[Correcting a sector]
+    \label{lem:correct_sector}
+    \lean{Telegraph.Window.HasFilterBounds.norm_le, Telegraph.Window.HasFilterBounds.local_error,
+        Telegraph.Window.HasFilterBounds.residual_le,
+        Telegraph.Window.HasFilterBounds.corrected_le,
+        Telegraph.Window.HasFilterBounds.corrected_le_growth}
+    \leanok
+    \uses{lem:window_current,thm:short_filter}
+    Suppose $[|t|]_\mu\le L$, $[e^{v|t|}-1]_\mu\le b$, and for every $Q$
+    one has $\lVert\bar Q P-PQP\rVert\le r\lVert(1-P)QP\rVert$.
+    Write $i[H,Q]=\sum_i J_i$. Given approximants
+    $\lVert K_H(J_i)-K_i\rVert\le e_i$,
+    \[
+       \left\lVert\left(Q-\sum_i K_i\right)P-PQP\right\rVert
+         \le r\lVert(1-P)QP\rVert+\sum_i e_i.
+    \]
+    For $K_i=K_{H_i}(J_i)$ with Hermitian $H_i$ and propagation errors
+    $C_i(e^{v|s|}-1)$ one may take $e_i=bC_i/v$.
+    Each such term has norm at most $L\lVert J_i\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    Subtract $\bar Q P$. The remaining error is
+    $\sum_i(K_H(J_i)-K_i)P$. Use the contraction of the projection
+    and Lemma~\ref{lem:window_current}.
+\end{proof}
+
+\begin{theorem}[Any fixed fraction of the analytic exponent]
+    \label{thm:duration_cost}
+    \lean{Telegraph.durationCost, Telegraph.durationCost_pos,
+        Telegraph.Window.HasFilterBounds.mono, ManyBody.IsLowEnergyPatch.exists_rateFilter}
+    \leanok
+    \uses{thm:short_filter,thm:telegraph_excursion}
+    For a flat band at gap $\delta>0$, $v\ge0$, $0\le\kappa<1$ and $w\ge1$,
+    one can attain the three bounds of Lemma~\ref{lem:correct_sector}
+    with at most $2d+3$ nodes in dimension $d$ and
+    \[
+      L=\frac{\pi^2}{\delta(1-\kappa)},\qquad
+      r=4w^{-\kappa\theta},\qquad b=wr,\qquad
+      \theta=\frac{\delta}{\sqrt{\delta^2+v^2}} .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    Choose $T$ so that $e^{T\sqrt{\delta^2+v^2}}=w$.
+    In Theorem~\ref{thm:short_filter} reserve
+    $\varepsilon=\delta(1-\kappa)/2$ and take $\gamma=\delta-\varepsilon$.
+    Since $F\le 2e^{T\varepsilon}$, the suppression factor is at most
+    $4e^{-T(\delta-2\varepsilon)}=r$. Growth costs at most the additional
+    factor $e^{T\sqrt{\gamma^2+v^2}}\le w$.
+\end{proof}
+
+\begin{theorem}[Uniformly bounded corrections on collars]
+    \label{thm:spatial_correction}
+    \lean{ManyBody.Interaction.localPrimitive, ManyBody.Interaction.localPrimitive_mem,
+        ManyBody.Interaction.commute_localPrimitive,
+        ManyBody.Interaction.isHermitian_localPrimitive,
+        ManyBody.Interaction.norm_localPrimitive_le,
+        ManyBody.Interaction.norm_integrated_sub_localPrimitive_le,
+        ManyBody.Interaction.norm_integrated_sub_localPrimitive_le_of_buffer,
+        ManyBody.Interaction.localPrimitive_sum_le,
+        ManyBody.IsLowEnergyPatch.exists_localPrimitive}
+    \leanok
+    \uses{thm:boundary_weight,lem:correct_sector,thm:duration_cost}
+    Let a Hermitian interaction with flat band $P$ at gap $\delta>0$
+    have multi-site moment $M$ for $W$. Fix $v>0$, $v\ge2M$,
+    $0\le\kappa<1$ and a collar width $\ell$. One rule works
+    simultaneously for all $Q$ and decompositions $i[H,Q]=\sum_i J_i$
+    with $J_i$ supported on $S_i$. Choose $D_i\supseteq N_\ell(S_i)$
+    independently and let $K_i=K_{H_{D_i}}(J_i)$, retaining only the
+    interactions contained in $D_i$. Then $K_i$ is supported on $D_i$,
+    has norm at most $L\lVert J_i\rVert$ and
+    \[
+      \left\lVert\left(Q-\sum_i K_i\right)P-PQP\right\rVert
+        \le \frac{4}{W(\ell+1)^{\kappa\theta}}
+         \left(\lVert(1-P)QP\rVert+
+            \frac1v\sum_i |S_i|\lVert J_i\rVert\right).
+    \]
+    Here $L,\theta$ are as in Theorem~\ref{thm:duration_cost}.
+    Hermitian sources give Hermitian corrections. Each correction commutes
+    with any observable commuting with its source and all interaction terms.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:window_current}
+    The open-boundary estimate gives
+    $C_i=b_R(S_i,D_i^c)\lVert J_i\rVert$ for any cap $R$.
+    With $R=\ell+1$ this is at most
+    $|S_i|\lVert J_i\rVert/W(\ell+1)$. Use $w=W(\ell+1)$.
+    The support and symmetry claims follow from the corresponding
+    subalgebras and commutants in Lemma~\ref{lem:window_current}.
+\end{proof}

@@ -1,0 +1,102 @@
+\subsection{Propagation with a factorial denominator}
+
+Let $\Phi=(h_j)$ be a finite interaction with Hermitian terms on supports
+$T_j$ of graph diameter at most $R$. Write $H=\sum_j h_j$. For bounds
+using only the support sizes and the total strength at any site assume
+$|T_j|\le v$ and $\sum_{j:x\in T_j}\lVert h_j\rVert\le b$, with $b\ge0$.
+
+\begin{definition}[Weights of overlapping chains]
+    \label{def:dynamics_chain_weight}
+    \lean{ManyBody.LocalInteraction.chainWeight}
+    \leanok
+    \uses{def:dynamics_local_interaction}
+    Let $W_0(S)=1$ and
+    $W_{m+1}(S)=\sum_{j:T_j\cap S\ne\varnothing}\lVert h_j\rVert W_m(T_j)$.
+    Thus each chain contributes the product of its term norms.
+\end{definition}
+
+\begin{theorem}[Weight bound]
+    \label{thm:dynamics_chain_weight}
+    \lean{ManyBody.LocalInteraction.chainWeight_neg,
+        ManyBody.LocalInteraction.chainWeight_succ_le}
+    \leanok
+    \uses{def:dynamics_chain_weight}
+    Negating the interaction preserves each $W_m$.
+    Under the bounds $v,b$, $W_{m+1}(S)\le b|S|(bv)^m$.
+\end{theorem}
+
+\begin{proof}\leanok
+    The total weight of extensions from $Z$ is at most $b|Z|$,
+    with $|Z|\le v$ after the first step.
+\end{proof}
+
+\begin{theorem}[Derivative of the Heisenberg evolution]
+    \label{thm:dynamics_heisenberg_derivative}
+    \lean{ManyBody.hasDerivAt_heisenbergEvolution_commutator}
+    \leanok
+    \uses{def:dynamics_heisenberg}
+    For square matrices $H,A$ the derivative of
+    $\tau_t^H(A)=e^{itH}A e^{-itH}$ is $\tau_t^H(i[H,A])$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Differentiate both exponentials and use commutation with $H$.
+\end{proof}
+
+\begin{theorem}[Factorial bounds for commutators and perturbations]
+    \label{thm:dynamics_factorial}
+    \lean{ManyBody.norm_heisenbergEvolution_sub_le_chainWeight,
+        ManyBody.norm_heisenberg_commutator_le_chainWeight,
+        ManyBody.norm_heisenberg_commutator_le_factorial}
+    \leanok
+    \uses{def:sites_local_net, def:sites_observable_net, def:dynamics_chain_weight,
+        def:dynamics_heisenberg}
+    Let $A\in\mathcal A_S$ and suppose $d_G(x,y)>mR$ for all $x\in S$,
+    $y\in Y$. Let $K$ be Hermitian with $K-H$ commuting with all
+    observables supported away from $Y$. For all real $t$,
+    \begin{align}
+        \lVert\tau_t^H(A)-\tau_t^K(A)\rVert
+           &\le 2\lVert A\rVert W_{m+1}(S)
+             \frac{(2|t|)^{m+1}}{(m+1)!}, \notag\\
+        \lVert[\tau_t^H(A),B]\rVert
+           &\le 2\lVert A\rVert\lVert B\rVert W_{m+1}(S)
+             \frac{(2|t|)^{m+1}}{(m+1)!}. \notag
+    \end{align}
+    The second estimate holds for $B\in\mathcal F_Y$ in an observable
+    net. In either bound $W_{m+1}(S)$ may be replaced by $b|S|(bv)^m$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:dynamics_heisenberg_derivative, thm:dynamics_chain_weight,
+        lem:dynamics_commutator_ring}
+    Write $F_t(A)$ for either expression inside the norms and
+    $J=\sum_{j:T_j\cap S\ne\varnothing}h_j$. Until the supports meet,
+    \begin{align}
+        F_0(A)&=0, &
+        F'_t(A)&=i[\tau_t^H(J),F_t(A)]+i[F_t(J),P_t],\notag
+    \end{align}
+    with $P_t=\tau_t^K(A)$ or $\tau_t^H(A)$, respectively.
+    The first commutator generates isometries. Integrate the second
+    $m+1$ times, losing at most $R$ per step, and end with the trivial
+    norm bound. Reverse both Hamiltonians for negative time.
+\end{proof}
+
+\begin{theorem}[Truncation without a boundary factor]
+    \label{thm:dynamics_factorial_truncation}
+    \lean{ManyBody.norm_heisenbergEvolution_sub_spatial_truncation_le_factorial}
+    \leanok
+    \uses{def:dynamics_local_interaction, def:dynamics_heisenberg}
+    Put $H_L=\sum_{j:T_j\subseteq L} h_j$. If $L$ contains the closed
+    $(m+1)R$-neighbourhood of $S$ and $A\in\mathcal A_S$, then
+    \begin{align}
+        \lVert\tau_t^H(A)-\tau_t^{H_L}(A)\rVert
+          &\le 2\lVert A\rVert b|S|(bv)^m \frac{(2|t|)^{m+1}}{(m+1)!}.
+          \label{eq:dynamics_factorial_truncation}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:dynamics_factorial}
+    Every omitted support meets the complement of $L$, so its entire
+    support is farther than $mR$ from $S$. Take $Y$ to be their union.
+\end{proof}

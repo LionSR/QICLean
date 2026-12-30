@@ -1,0 +1,162 @@
+\section{How many interactions can touch one site?}
+\label{sec:sites_incident}
+
+For a nearest-neighbour pair Hamiltonian the number of couplings through
+a site grows linearly with the dimension. Counting subsets of the entire
+ball would give an exponential bound. We first retain the body order and
+then use the diameter constraint between every pair of sites.
+
+\begin{definition}[Incident subsets and weights]
+    \label{def:sites_incident}
+    \lean{Nat.incidentCount, Finset.incidentSubsets, Finset.mem_incidentSubsets,
+        ManyBody.incidentBudget, ManyBody.supportFamily, ManyBody.mem_supportFamily}
+    \leanok
+    \uses{def:dynamics_graph_ball}
+    For $x\in B$ and $v=|B|$, count the subsets of $B$ that contain $x$
+    and have at most $k$ elements. With a weight $J_j$ per $j$-site
+    support write
+    \[
+        N(v,k)=\sum_{j=0}^{k-1}\binom{v-1}{j},\qquad
+        B(v,k,J)=\sum_{j=0}^{k-1}\binom{v-1}{j}J_{j+1}.
+    \]
+    On a finite graph let $\mathcal F(x,r,k)$ consist of the supports
+    containing $x$ with cardinality at most $k$ and diameter at most $r$.
+\end{definition}
+
+\begin{lemma}[Exact neighbourhood census]
+    \label{lem:sites_incident}
+    \lean{Finset.sum_incidentSubsets, Finset.card_incidentSubsets,
+        Nat.incidentCount_zero, Nat.incidentCount_one, Nat.incidentCount_two,
+        Nat.incidentCount_mono, Nat.incidentCount_eq_pow, Nat.incidentCount_le_pow,
+        Nat.incidentCount_le_pow_arity, ManyBody.incidentBudget_const,
+        ManyBody.incidentBudget_two, ManyBody.incidentBudget_mono,
+        ManyBody.incidentBudget_eq_sum, ManyBody.card_le_incidentCount,
+        ManyBody.sum_le_incidentBudget}
+    \leanok
+    \uses{def:sites_incident}
+    The count and weighted sum for the full family are $N$ and $B$.
+    They are nondecreasing in $v$ for nonnegative weights, and $N$ is
+    nondecreasing in $k$. The first three counts are $0,1,v$. We have
+    $N(v,k)\le 2^{v-1}$, with equality for $k\ge v$, and
+    $N(v,k+1)\le v^k$. The same upper bounds apply to subfamilies,
+    allowing several labels per support if their total weight on
+    each $j$-site support is at most $J_j\ge0$.
+\end{lemma}
+\begin{proof}\leanok
+    Removing $x$ gives a bijection on the layer of size $j+1$ with
+    the $j$-subsets of $B\setminus\{x\}$. Sum over the layers,
+    grouping labels by their common support first. An induction gives
+    the polynomial bound since the next layer adds at most
+    $(v-1)^{k+1}\le v^k(v-1)$.
+\end{proof}
+
+\begin{lemma}[Graph bounds and covers]
+    \label{lem:sites_incident_graph}
+    \lean{ManyBody.supportFamily_mono, ManyBody.card_supportFamily_le_incidentCount,
+        ManyBody.card_supportFamily_two, ManyBody.incidentCount_le_card_supportFamily,
+        Finset.card_le_incidentCount_of_cover}
+    \leanok
+    \uses{def:sites_incident}
+    The family grows with $r,k$. Writing $v_s$ for the size of the
+    ball of radius $s$ about $x$, we have
+    \[
+        N(v_{\lfloor r/2\rfloor},k)
+        \le |\mathcal F(x,r,k)| \le N(v_r,k).
+    \]
+    At $k=2$ the answer is $v_r$. More generally if each support is
+    contained in one of $M$ sets of size at most $v$ then the count
+    is at most $M N(v,k)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:sites_incident, lem:dynamics_graph_ball}
+    The half-radius ball has diameter at most $r$. Every admissible
+    support lies in the full ball, and $y\mapsto\{x,y\}$ parametrizes
+    the family for $k=2$. Apply the census separately to each set in
+    the cover and sum.
+\end{proof}
+
+\begin{definition}[Active axes]
+    \label{def:sites_active_axes}
+    \lean{Finset.differingAxes, Finset.mem_differingAxes,
+        Finset.activeAxes, Finset.mem_activeAxes, Finset.activeAxes_mono,
+        Finset.eq_on_inactive, Nat.axisCount, Nat.axisCount_zero, Nat.axisCount_one,
+        Nat.axisCount_add_two, Nat.axisCount_mono, Finset.axesPatch,
+        Finset.mem_axesPatch}
+    \leanok
+    A coordinate is active on a set if it separates two points of
+    the set. A patch on a set of axes consists of points agreeing with
+    a given centre outside those axes. Write $m(k,r)=0$ for $k\le1$,
+    and for $k\ge2$ put
+    \[
+        m(k,r)=r+(k-2)\lfloor r/2\rfloor .
+    \]
+\end{definition}
+
+\begin{theorem}[Dimension of an admissible support]
+    \label{thm:sites_active_axes}
+    \lean{Finset.card_activeAxes_le}
+    \leanok
+    \uses{def:sites_active_axes}
+    In any product of alphabets, a set of $k$ points of Hamming
+    diameter at most $r$ has at most $m(k,r)$ active axes.
+\end{theorem}
+\begin{proof}\leanok
+    For each point record the axes that cease to be active when
+    it is removed. When there are at least three points the records
+    of any two points are disjoint. Indeed, on a shared axis each
+    point must agree with a third point, contrary to activity.
+    Every axis in either record separates the pair, so the two
+    records together have size at most $r$. Remove the point with
+    the smaller record. At most $\lfloor r/2\rfloor$ axes are lost.
+    Induct down to the last pair, which uses at most $r$ axes.
+\end{proof}
+
+\begin{definition}[Dimension-dependent count]
+    \label{def:sites_incident_lattice}
+    \lean{Nat.axesCountBound, Nat.latticeIncidentCount,
+        Nat.latticeIncidentCount_le, Nat.latticeIncidentCount_le_choose}
+    \leanok
+    \uses{def:sites_active_axes, def:sites_delannoy, def:sites_incident}
+    For $a=\min(d,m(k,r))$ set
+    \[
+       N_d(k,r)=\min\left\{N(D(d,r),k),\binom{d}{a} N(D(a,r),k)\right\}.
+    \]
+\end{definition}
+
+\begin{theorem}[Optimal dimension exponent in open and periodic geometry]
+    \label{thm:sites_incident_lattice}
+    \lean{Finset.card_le_axesCountBound, IntegerLattice.card_differingAxes_le,
+        IntegerLattice.card_axesPatch_le, ManyBody.integerBoxGraph.card_supportFamily_le,
+        ManyBody.rectangularTorusGraph.card_supportFamily_le,
+        ManyBody.choose_le_card_supportFamily_of_cube,
+        ManyBody.integerBoxGraph.choose_le_card_supportFamily,
+        ManyBody.rectangularTorusGraph.choose_le_card_supportFamily}
+    \leanok
+    \uses{def:sites_incident_lattice}
+    In every open box or rectangular torus of dimension $d$,
+    $|\mathcal F(x,r,k)|\le N_d(k,r)$. If $k\ge2$ and each side has
+    at least two sites then also
+    \[
+       \binom{d}{m(k,r)}\le|\mathcal F(x,r,k)|.
+    \]
+    For fixed $k,r$ this gives the exact power $m(k,r)$ of $d$.
+    For instance at $k=3,r=2$ this power is three, whereas the
+    full-ball census has degree four.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_incident_graph, thm:sites_active_axes, thm:sites_lattice_quotients}
+    Hamming distance is bounded by the length of an integral displacement.
+    Enlarge the active set to $a$ axes. Deleting the zero coordinates outside these axes injects the patch into the $a$-dimensional
+    integer ball of radius $r$. Apply the cover estimate to all choices
+    of $a$ axes, and also use the full ball.
+
+    For the converse choose one available unit step along each axis
+    from $x$. This embeds a binary cube. Within any chosen $m(k,r)$
+    axes reserve $\lceil r/2\rceil$ as a common core, and partition
+    the rest into $k-1$ blocks of size $\lfloor r/2\rfloor$. Take $x$
+    and the vertices reached by turning on the core together with
+    one block. Each has distance at most $r$ from $x$, and any two
+    are within $2\lfloor r/2\rfloor$ via the core. Empty blocks or
+    coincidences only reduce the size. The union of the coordinates
+    used recovers the chosen axes, giving the lower bound.
+\end{proof}

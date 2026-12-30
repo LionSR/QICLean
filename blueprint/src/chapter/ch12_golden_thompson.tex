@@ -1,0 +1,181 @@
+\section{Golden--Thompson with quantitative remainders}
+\label{sec:golden_thompson}
+
+For Hermitian $A,B$ put $Z(A)=\Tr e^A$.
+The trace error $\Tr e^A e^B-Z(A+B)$ has both a positive lower
+bound in terms of the half exponentials and an upper bound in terms
+of $[A,B]$. The leading coefficient at high temperature is exact.
+We use the operator norm $\|\cdot\|$ and the Hilbert--Schmidt norm
+$\|X\|_2^2=\Tr X^\dagger X$.
+
+\begin{lemma}[Power traces and singular values]
+    \label{lem:gt_power_trace}
+    \lean{Matrix.norm_trace_prod_le_schattenWeight, Matrix.norm_trace_prod_le_schattenNorm,
+        Matrix.norm_trace_pow_le_re_trace_abs_pow, Matrix.norm_trace_even_pow_le_re_trace_gram_pow}
+    \leanok
+    \uses{def:schatten_norm}
+    For arbitrary square matrices $M_j$, weights $\theta_j\ge0$
+    summing to one and $p_j=1/\theta_j$ with $1/0=\infty$,
+    \[
+        \left|\Tr\prod_j M_j\right|\le\prod_j\|M_j\|_{p_j}.
+    \]
+    In particular $|\Tr M^k|\le\Tr |M|^k$ and
+    $|\Tr M^{2m}|\le\Tr(M^\dagger M)^m$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_holder_schatten}
+    Write $M_j=U_j|M_j|$ by polar decomposition, then apply
+    trace H\"older with the $U_j$ as contractions. Use identical
+    factors with equal weights and $|M|^2=M^\dagger M$.
+\end{proof}
+
+\begin{definition}[Trace of a Lie product]
+    \label{def:gt_trace_lie}
+    \lean{Matrix.traceLieProduct}
+    \leanok
+    Write $T_m(A,B)=\operatorname{Re}\Tr(e^{A/m}e^{B/m})^m$
+    for $m\ge1$.
+\end{definition}
+
+\begin{theorem}[Dyadic refinement and equality in Golden--Thompson]
+    \label{thm:gt_dyadic}
+    \lean{Matrix.tendsto_traceLieProduct, Matrix.traceLieProduct_double_le,
+        Matrix.re_trace_exp_add_le_traceLieProduct, Matrix.traceLieProduct_two_gap,
+        Matrix.IsHermitian.goldenThompson, Matrix.half_commutator_sq_le_trace_exp_gap,
+        Matrix.re_trace_exp_add_eq_iff_commute}
+    \leanok
+    \uses{def:gt_trace_lie}
+    For Hermitian $A,B$ we have $T_m\to Z(A+B)$ and
+    \[
+       Z(A+B)\le T_{2m}\le T_m,\qquad
+       \Tr e^A e^B-Z(A+B)\ge T_1-T_2
+       =\tfrac12\|[e^{A/2},e^{B/2}]\|_2^2.
+    \]
+    The full gap vanishes precisely when $[A,B]=0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gt_power_trace}
+    Put $P=e^{A/(2m)}$ and $Q=e^{B/(2m)}$.
+    The Gram bound for $PQ$ gives
+    $T_{2m}\le\Tr(QP^2Q)^m=T_m$ by cyclicity. Iterate and
+    use the product formula, since $e^{tA}e^{tB}$ has derivative
+    $A+B$ at zero. Expand the squared commutator at $m=1$.
+    For equality the half exponentials must commute, so their
+    logarithms commute by functional calculus. The converse
+    follows by multiplying commuting exponentials.
+\end{proof}
+
+\begin{lemma}[Duhamel estimates with fixed total duration]
+    \label{lem:gt_duhamel}
+    \lean{ProductFormula.hasDerivAt_bridge, ProductFormula.norm_map_mul_exp_sub_exp_mul_le,
+        ProductFormula.norm_mul_exp_sub_exp_mul_le_growth,
+        Matrix.norm_trace_mul_exp_commutator_le, Matrix.traceNorm_exp_commutator_le,
+        Matrix.norm_exp_smul_le_of_le}
+    \leanok
+    If $\|e^{uA}\|\le e^{au}$ for $0\le u\le s$, then
+    $\|[B,e^{sA}]\|\le se^{as}\|[B,A]\|$.
+    This hypothesis follows from $A\le a1$ for Hermitian $A$.
+    For Hermitian $H,K$ and $s,t\ge0$ with $s+t=1$,
+    \[
+       \|[e^{tK},e^{sH}]\|_1\le st\|[H,K]\| Z(H)^s Z(K)^t.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_holder_multi}
+    The derivative of $e^{(s-u)A}Be^{uA}$ inserts $[B,A]$ in
+    place of $B$. Bound this derivative after applying any continuous
+    real-linear test map. For the second inequality, test against
+    a contraction using the trace. Apply the first argument twice
+    inside that trace. H\"older bounds the four exponential factors
+    with weights $s-u$, $t-v$, $v$, $u$, totaling one.
+\end{proof}
+
+\begin{theorem}[Quadratic commutator error]
+    \label{thm:gt_trace_error}
+    \lean{Matrix.re_trace_mul_skew_mul_eq, Matrix.trace_splitting_derivative_le,
+        Matrix.abs_re_trace_exp_mul_sub_exp_add_le,
+        Matrix.abs_re_trace_exp_mul_sub_exp_add_le_width, Matrix.tendsto_trace_exp_gap_div_fourth}
+    \leanok
+    Suppose $b1\le A\le a1$ and $B$ is Hermitian. Then
+    \begin{align*}
+        |\Tr e^A e^B-Z(A+B)|
+          &\le \frac{\|[A,B]\|^2}{120}\left(2Z(A+B)+3 e^a Z(B)\right)\\
+          &\le \frac{\|[A,B]\|^2}{120}(2+3e^{a-b}) Z(A+B),\\
+        \lim_{t\to0}\frac{\Tr e^{tA}e^{tB}-Z(t(A+B))}{t^4}
+          &=\frac{\|[A,B]\|_2^2}{24}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gt_duhamel}
+    With $H=A+B$, differentiate
+    $F(s)=\operatorname{Re}\Tr e^{(1-s)H}e^{sA}e^{sB}$.
+    Taking the adjoint reverses the order and negates the
+    skew-Hermitian commutator. Averaging the two expressions gives
+    \[
+      F'(s)=\tfrac12\operatorname{Re}\Tr [e^{sA},B]\,[e^{sB},e^{(1-s)H}].
+    \]
+    The two Duhamel estimates bound its magnitude by
+    \[
+      \tfrac12 s^2(1-s)\|[A,B]\|^2 Z(H)^{1-s}(e^a Z(B))^s.
+    \]
+    Use the weighted arithmetic mean and integrate. Then
+    $e^b Z(B)\le Z(H)$ by monotonicity of the trace exponential.
+    For the limit replace both exponents by $t$ times themselves.
+    Write $e^{uA}=1+uE_A(u)$, where $E_A$ is continuous and
+    $E_A(0)=A$. Extract $t^4$ from the commutators. The remaining
+    integrand is jointly continuous and equals
+    $s^2(1-s)\|[A,B]\|_2^2/2$ at $t=0$.
+\end{proof}
+
+\begin{definition}[Logarithmic trace gap]
+    \label{def:gt_gap}
+    \lean{Matrix.goldenThompsonGap}
+    \leanok
+    Set $G(A,B)=\log\Tr(e^A e^B)-\log Z(A+B)$.
+\end{definition}
+
+\begin{corollary}[Relative error and normalized coefficient]
+    \label{cor:gt_gap}
+    \lean{Matrix.goldenThompsonGap_nonneg, Matrix.goldenThompsonGap_eq_zero,
+        Matrix.goldenThompsonGap_eq_zero_iff, Matrix.goldenThompsonGap_comm,
+        Matrix.goldenThompsonGap_add_smul_one, Matrix.goldenThompsonGap_le_log_of_width,
+        Matrix.goldenThompsonGap_le_log, Matrix.goldenThompsonGap_le,
+        Matrix.goldenThompsonGap_neg_smul_le, Matrix.tendsto_goldenThompsonGap_div_fourth}
+    \leanok
+    \uses{def:gt_gap}
+    In positive dimension $d$ the gap is symmetric, nonnegative,
+    invariant under independent scalar shifts and zero exactly for
+    commuting exponents. For $w$ the width of any enclosing spectral
+    interval of either exponent, in particular $w=2\min(\|A\|,\|B\|)$,
+    \[
+       G(A,B)\le\log\left(1+\frac{2+3e^w}{120}\|[A,B]\|^2\right),
+       \qquad
+       \lim_{t\to0}\frac{G(tA,tB)}{t^4}=\frac{\|[A,B]\|_2^2}{24d}.
+    \]
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:gt_trace_error, thm:gt_dyadic}
+    Divide by $Z(A+B)$, take logarithms and use cyclicity.
+    Scalar factors cancel in the ratio. For the limit use the
+    continuous divided difference of $\log$ at one and $Z(0)=d$.
+\end{proof}
+
+\begin{theorem}[Two unnormalized weights]
+    \label{thm:gt_two_weights}
+    \lean{Matrix.IsHermitian.goldenThompson_log,
+        Matrix.re_trace_mul_sub_quantumRelativeEntropy_le_log_trace,
+        Matrix.neg_log_trace_mul_le_relativeEntropies}
+    \leanok
+    \uses{def:quantum_relative_entropy}
+    For a density matrix $\rho$, positive definite $X,Y$ and Hermitian $A$,
+    \begin{align*}
+       \Tr(\rho A)-D(\rho\|Y)&\le\log\Tr(e^A Y),\\
+       -\log\Tr(XY)&\le D(\rho\|X)+D(\rho\|Y)+S(\rho).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gt_dyadic, lem:klein_inequality_trace}
+    Apply Klein's inequality with normalized reference
+    $e^{A+\log Y}/Z(A+\log Y)$. Golden--Thompson gives
+    $Z(A+\log Y)\le\Tr(e^A Y)$. Set $A=\log X$ for the last claim.
+\end{proof}

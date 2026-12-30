@@ -9,7 +9,7 @@ public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Sites.GraphBall
-import QICLean.ManyBody.Dynamics.CommutatorRecursion
+import QICLean.ManyBody.Dynamics.WeightedCommutator
 import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 import QICLean.ManyBody.Dynamics.DecayPropagation
@@ -56,15 +56,6 @@ theorem norm_commutator_le_norm_sub_regionExpectation_compl {S : Finset V}
     (regionExpectation_mem_supportedOperators _ _) hA disjoint_compl_left
   simpa only [Matrix.sub_mul, Matrix.mul_sub, h.eq, sub_sub_sub_cancel_right] using
     norm_commutator_le (M - regionExpectation Sᶜ M) A
-
-/-- The commutator of an evolved operator is that of the other operator evolved backwards. -/
-private theorem norm_commutator_heisenbergEvolution_neg {H : Matrix (Config X) (Config X) ℂ}
-    (hH : H.IsHermitian) (t : ℝ) (A B : Matrix (Config X) (Config X) ℂ) :
-    ‖heisenbergEvolution H t A * B - B * heisenbergEvolution H t A‖ =
-      ‖heisenbergEvolution H (-t) B * A - A * heisenbergEvolution H (-t) B‖ := by
-  rw [norm_sub_rev (_ * A)]
-  simpa only [heisenbergEvolution_def, neg_neg] using norm_exp_commutator_eq (Complex.I • H)
-    (hH.isSelfAdjoint.I_smul_mem_skewAdjoint (K := ℂ)) A B t
 
 /-- **From single sites to regions.** If the commutators of the evolved unitaries at the sites `x`
 of `S` with the unitaries at the sites `y` of `T` are at most `g x y`, then

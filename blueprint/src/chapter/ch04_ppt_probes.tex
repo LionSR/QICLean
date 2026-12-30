@@ -1,0 +1,216 @@
+\section{Product probes for entanglement}\label{sec:ppt_probes}
+
+Consider $N$ product vectors $x_i\otimes y_i$ with local dimensions
+$a,b>0$. We can test for entanglement by measuring the corresponding
+rank-one expectations. We give the exact number of erasures this
+procedure tolerates in general position and a sharp bound for nonzero
+measurement errors. Both quantities admit exact product laws.
+
+\subsection{How many tests can be lost?}
+
+\begin{definition}[Unextendibility]\label{def:ppt_ue}
+    \lean{Matrix.ProductUnextendible, Matrix.productCount, Matrix.productDistance}
+    \leanok
+    The family is \emph{unextendible} if no pair of nonzero linear
+    functionals $u,v$ satisfies $u(x_i)v(y_i)=0$ for all $i$. Define
+    \[
+        d(x,y)=\min_{u,v\ne0}\#\{i:u(x_i)v(y_i)\ne0\}.
+    \]
+    These definitions work over any field. We impose no orthogonality
+    or normalization on the tests.
+\end{definition}
+
+\begin{lemma}[Partitions and dimension]\label{lem:ppt_partitions}
+    \lean{Matrix.ProductUnextendible.swap, Matrix.ProductUnextendible.eq_zero_or_eq_zero,
+        Matrix.exists_dotProduct_zero_of_card_lt, Matrix.productUnextendible_iff_partition,
+        Matrix.ProductUnextendible.card_le, Matrix.FullSpark.productUnextendible,
+        Matrix.ProductUnextendible.fullSpark_left, Matrix.productUnextendible_iff_fullSpark}
+    \leanok
+    \uses{def:ppt_ue, lem:ppt_spark}
+    For every partition $S,S^c$ one of the two families
+    $(x_i)_{i\in S}, (y_i)_{i\notin S}$ must span its own space.
+    This condition is equivalent to unextendibility, even with
+    functionals replaced by linear operators of arbitrary output sizes.
+    It forces $N\ge a+b-1$. Full spark in both factors suffices at
+    every such size and is necessary at equality.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Given a vanishing product, take $S$ to be the zero set of the
+    first functional. Conversely, two proper spans admit nonzero
+    annihilators. For operators take a nonzero row of each. If
+    $N\le a+b-2$, split the tests into at most $a-1$ on the first
+    side and at most $b-1$ on the second. For larger $N$ one of
+    the sets has at least the corresponding dimension, so full spark
+    suffices. At equality the complement of any $a$ indices has only
+    $b-1$ members. Thus the chosen $a$ must span. Interchange the factors.
+\end{proof}
+
+\begin{theorem}[Sharp distance and equality cases]\label{thm:ppt_distance}
+    \lean{Matrix.productDistance_le_count, Matrix.exists_productCount_eq_distance,
+        Matrix.le_productDistance_iff, Matrix.productDistance_pos_iff, Matrix.productDistance_le,
+        Matrix.productDistance_swap, Matrix.FullSpark.productDistance_eq,
+        Matrix.productDistance_eq_iff_fullSpark}
+    \leanok
+    \uses{lem:ppt_partitions}
+    The distance is the smallest number of erasures permitting an
+    extension. In particular, unextendibility means $d>0$. Always
+    \[
+        d(x,y)\le\max(0,N+2-a-b).
+    \]
+    Full spark on both sides gives equality. When $N\ge a+b-1$
+    it characterizes equality.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Erase exactly the detections of a minimizing pair of functionals.
+    In reverse, a pair witnessing extendibility after erasures can
+    have been detected only by the erased probes. Keeping at most
+    $a+b-2$ always permits an extension. Full spark survives every
+    deletion. If the distance attains the positive bound, every
+    subfamily of size $a+b-1$ is unextendible. Apply
+    Lemma~\ref{lem:ppt_partitions} to such a subfamily containing
+    any prescribed $a$ first indices or $b$ second indices.
+\end{proof}
+
+\begin{theorem}[Parallel repetition of the distance]\label{thm:ppt_distance_tensor}
+    \lean{Matrix.tensorTests, Matrix.contractLeft, Matrix.dotProduct_vecKronecker,
+        Matrix.vecKronecker_dotProduct_vecKronecker, Matrix.vecKronecker_ne_zero,
+        Matrix.ProductUnextendible.tensor, Matrix.productCount_tensorTests,
+        Matrix.productDistance_tensorTests}
+    \leanok
+    \uses{thm:ppt_distance}
+    For independent test lists put $(x\otimes z)_{ij}=x_i\otimes z_j$.
+    Group the two first factors and the two second factors together.
+    Then
+    \[
+        d(x\otimes z,y\otimes w)=d(x,y)d(z,w).
+    \]
+    Unextendibility is preserved even for infinite lists.
+\end{theorem}
+\begin{proof}
+    \leanok
+    For a nonzero joint functional $U$, select a basis vector $e_j$
+    of the second space with $U(\cdot,e_j)\ne0$. Do the same for
+    $V$ and $e_l$. At least $d(x,y)$ first tests leave both
+    $U(x_i,\cdot)$ and $V(y_i,\cdot)$ nonzero. Each such pair has
+    at least $d(z,w)$ detections. Tensor two minimizing pairs to
+    attain the bound. For arbitrary lists repeat the argument with
+    existence of a detection in place of its count.
+\end{proof}
+
+\subsection{A sharp witness with measurement errors}
+
+\begin{theorem}[Product kernel criterion]\label{thm:ppt_kernel}
+    \lean{Matrix.productProbe, Matrix.productProbe_eq, Matrix.productProbe_kronecker,
+        Matrix.PosSemidef.productProbe_eq_zero_iff,
+        Matrix.ProductUnextendible.eq_zero_of_orthogonal,
+        Matrix.ProductUnextendible.no_product_in_range,
+        Matrix.ProductUnextendible.eq_zero_of_isSeparable,
+        Matrix.ProductUnextendible.not_isSeparable,
+        Matrix.productUnextendible_iff_separable_probe, Matrix.not_isSeparable_of_product_kernel}
+    \leanok
+    \uses{def:ppt_ue, lem:ppt_partitions, def:is_separable}
+    Write $P_x=xx^*$, and set $p_i(A)=\operatorname{tr}(A(P_{x_i}\otimes
+    P_{y_i}))$. The tests are unextendible over $\mathbb C$ if and only
+    if the only separable $A$ with all $p_i(A)=0$ is zero.
+    If all test vectors lie in the kernel of a Hermitian matrix,
+    unextendibility excludes nonzero product vectors from its range.
+    In particular $a+b-1$ kernel vectors in local general position
+    certify entanglement of a nonzero positive operator.
+\end{theorem}
+\begin{proof}
+    \leanok
+    On each summand $B\otimes C$ of a separable decomposition
+    the expectation is $\langle x_i,Bx_i\rangle\langle y_i,Cy_i\rangle$.
+    This is nonnegative, and it vanishes precisely when $Bx_i=0$
+    or $Cy_i=0$. By Lemma~\ref{lem:ppt_partitions} each summand
+    vanishes. Conversely a product extension gives a rank-one separable
+    projector with zero expectations. The range assertion follows by
+    taking the orthogonal complement of the kernel.
+\end{proof}
+
+\begin{theorem}[Optimal gap and repetition]\label{thm:ppt_product_gap}
+    \lean{Matrix.vectorMass, Matrix.vectorMass_nonneg, Matrix.vectorMass_eq_zero_iff,
+        Matrix.vectorMass_vecKronecker, Matrix.productEnergy, Matrix.productEnergy_nonneg,
+        Matrix.productEnergy_eq_zero_iff, Matrix.productEnergy_smul,
+        Matrix.exists_min_productEnergy, Matrix.productGap, Matrix.exists_productEnergy_eq_gap,
+        Matrix.productGap_mul_le, Matrix.productGap_nonneg, Matrix.productGap_pos_iff,
+        Matrix.productEnergy_tensorTests, Matrix.productGap_mul_mul_le,
+        Matrix.productGap_tensorTests}
+    \leanok
+    \uses{def:ppt_ue, thm:ppt_distance_tensor}
+    Define the energy and its unit minimum by
+    \[
+        E(u,v)=\sum_i |u(x_i)v(y_i)|^2,\qquad
+        g(x,y)=\min_{\|u\|=\|v\|=1} E(u,v).
+    \]
+    Then $E(u,v)\ge g(x,y)\|u\|^2\|v\|^2$, with $g>0$ precisely for
+    unextendible tests. Moreover
+    \[
+        g(x\otimes z,y\otimes w)=g(x,y)g(z,w).
+    \]
+\end{theorem}
+\begin{proof}
+    \leanok
+    Compactness gives a minimizing unit pair. Use homogeneity and
+    nonnegativity of the summands. For parallel tests first contract
+    $U,V$ against $x_i,y_i$. Apply the second gap. The remaining sum is
+    \[
+        \sum_i\|U(x_i,\cdot)\|^2\|V(y_i,\cdot)\|^2
+        =\sum_{j,l} E(U(\cdot,e_j),V(\cdot,e_l)).
+    \]
+    Applying the first gap to every pair of slices gives the lower
+    bound. Tensor minimizing pairs to attain it.
+\end{proof}
+
+\begin{theorem}[Sharp separable threshold]\label{thm:ppt_product_signal}
+    \lean{Matrix.hasSchmidtRankLE_one_iff_exists_vecKronecker, Matrix.vectorMass_star,
+        Matrix.trace_vecMulVec_eq_vectorMass, Matrix.productSignal, Matrix.productSignal_pure,
+        Matrix.productSignal_sum, Matrix.exists_productSignal_eq_gap,
+        Matrix.IsSeparable.productGap_mul_trace_le, Matrix.isLeast_productSignal_separable,
+        Matrix.not_isSeparable_of_product_errors}
+    \leanok
+    \uses{thm:ppt_product_gap, thm:has_schmidt_number_le_one_iff_separable}
+    The minimum of $\sum_i\operatorname{Re}p_i(A)$ on trace-one
+    separable states is $g(x,y)$. Thus if every expectation is at most
+    $\varepsilon$ and $N\varepsilon<g(x,y)\operatorname{tr}A$,
+    a positive $A$ is entangled.
+\end{theorem}
+\begin{proof}
+    \leanok
+    A coefficient matrix of rank at most one factors as a column
+    times a row. On the resulting pure product projector the
+    expectation sum is exactly the energy of the conjugate functionals,
+    and the trace is the product of the squared norms. Add the
+    homogeneous estimate over a Schmidt-number-one decomposition.
+    A minimizing unit pair gives equality.
+\end{proof}
+
+\begin{theorem}[Direct channel test]\label{thm:ppt_product_transition}
+    \lean{Matrix.productTransition, Matrix.productTransition_eq,
+        Matrix.ProductUnextendible.eq_zero_of_isEntanglementBreaking,
+        Matrix.not_isEntanglementBreaking_of_product_transitions,
+        Matrix.IsEntanglementBreaking.productGap_mul_trace_le,
+        Matrix.IsEntanglementBreaking.productGap_mul_dim_le}
+    \leanok
+    \uses{thm:choi_rect_trace_pairing, thm:entanglement_breaking_separable_choi,
+        thm:ppt_kernel, thm:ppt_product_signal}
+    For a map $T$ from dimension $a$ to $b$, take the transitions
+    $q_i=\operatorname{tr}(P_{y_i}T(P_{x_i}^{\mathsf T}))$.
+    Every entanglement-breaking map satisfies
+    \[
+        \sum_i \operatorname{Re}q_i
+        \ \ge\ g(y,x)\operatorname{Re}\operatorname{tr}(T(I)).
+    \]
+    For trace-preserving maps the right side is $a g(y,x)$.
+    Under unextendibility of the probes, zero transitions force any
+    entanglement-breaking map to vanish.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The trace pairing identifies $q_i$ with $a$ times the expectation
+    of the normalized Choi matrix on $y_i\otimes x_i$. Its trace is
+    $\operatorname{tr}(T(I))/a$. Apply the separable bounds and use
+    injectivity of the Choi representation.
+\end{proof}

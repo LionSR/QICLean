@@ -11,7 +11,7 @@ companion file of TNLean, `docs/open_problems.md` there.
 
 ## How to read the status column
 
-Statuses were last reviewed on 19 December 2026.
+The survey dates from 19 December 2026. The PPT squared and word length entries were updated on 30 December 2026.
 
 - **Open**: no proof or refutation is known to the maintainers.
 - **Announced**: a proof or refutation has been made public and has not been
@@ -49,14 +49,45 @@ partial transposes.
 
 | Declaration | Source | Status |
 |---|---|---|
-| `PPTSquaredConjecture` | M. Christandl; arXiv:1807.01266, Conjecture 1.1 | Refutation announced: a trace-preserving map on $\mathcal{M}_{21}$ (`openai/math`, manuscript of 27 September 2026, with a Lean statement and proof in that collection). True for $d=3$. The negation is not proved in this library. |
-| `PPTSquaredCompositionConjecture` | arXiv:1807.01266, Conjecture 4.1 | Refutation announced: maps $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ (same manuscript). The negation is not proved in this library. |
+| `PPTSquaredConjecture` | M. Christandl; arXiv:1807.01266, Conjecture 1.1 | Refuted by `not_pptSquaredConjecture`. True for $d=3$. False for every $d\ge10$, even for channels fixed under both partial transposes. |
+| `PPTSquaredCompositionConjecture` | arXiv:1807.01266, Conjecture 4.1 | Refuted here by `not_pptSquaredCompositionConjecture`, even for trace-preserving maps of dimensions $10\to6\to10$. |
 | `PPTSchmidtNumberConjecture` | arXiv:1807.01266, Conjecture 2.1 | True for $d=2,3$. Proofs for $d=4$ announced (arXiv:2612.11228, arXiv:2612.24949). Open for $d\ge5$. |
 | `NPTBoundEntanglementConjecture` | arXiv:quant-ph/9910026, Section II; arXiv:quant-ph/9910022 | Proved downstream, for the definition of undistillability of this library: `NPTEnt.exists_npt_undistillable_iff_three_le` in [NPTEnt](https://github.com/LionSR/NPTEnt), after I. Faisal, arXiv:2611.34921. NPTEnt is built against an earlier revision of this library. |
 | `WernerQutritUndistillabilityConjecture` | arXiv:quant-ph/9910022, Section VI | Open. The states covered by arXiv:2611.34921 lie near the boundary of the states with positive partial transpose. |
 
-The library proves `PPTSquaredConjecture` from
-`PPTSquaredCompositionConjecture`, and `NPTBoundEntanglementConjecture` from
+The [proof](../QICLean/Channel/Entanglement/PPTSquaredRefutation.lean) uses
+the integer matrices and exterior construction from [OpenAI's
+dimension-ten example](https://github.com/openai/math). It checks
+two finite-field factorizations and proves independence for every
+selection by symmetry. A complementary-minor identity reduces each
+product transition to a determinant. Only nineteen of the twenty
+directions are needed. Theorem `exists_pptChannels_ten_six_ten` gives
+a trace-preserving pair.
+
+The library proves the two PPT squared statements equivalent, including
+the restriction to trace-preserving maps. For a composition
+$a\to b\to c$ that fails to break entanglement,
+`QuantumInfo.exists_pptChannel_not_entanglementBreaking_square` gives a
+trace-preserving counterexample in every dimension
+$d\ge \max(a,c,b+\min(a,c))$. The proof uses only two sectors and also
+handles singular maps. For $10\to6\to10$ this general reduction gives $16$.
+
+[Correia's dimension-ten construction](https://doi.org/10.5281/zenodo.25113569)
+folds the two maps into overlapping coordinates. The
+[formal proof](../QICLean/Channel/Entanglement/TenDimensional.lean)
+gives a channel on complex matrices with positive definite Choi matrix
+fixed by both partial transposes. For every $d\ge10$ its powers are
+entanglement breaking exactly from the third power onward.
+`QuantumInfo.not_pptChannelSquare_of_ten_le` rules out the single-channel
+conjecture in all those dimensions. The proof gives existence and does
+not require rational coefficients.
+
+At each fixed dimension and power, `QuantumInfo.pptPower_iff_strict_channels`
+shows that the universal test can be restricted to positivity-improving
+PPT channels. In particular the least counterexample dimension for the
+square is independent of these extra requirements.
+
+The library also proves `NPTBoundEntanglementConjecture` from
 `WernerQutritUndistillabilityConjecture`.
 
 ## Open problems not yet stated
@@ -65,15 +96,39 @@ The notions needed are in the library unless the entry says otherwise.
 
 | Problem | Source | Status |
 |---|---|---|
-| The largest primitivity index of a quantum channel on $D$ levels, and the largest injectivity length of a normal family of $D$-by-$D$ matrices | [Cirac, Garre-Rubio and Pérez-García, Question 2](https://arxiv.org/pdf/1903.09439) and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf) | Open in general. For $D\ge2$ both lie in $[D^2-D+1,D^2-1]$. The lower endpoint is sharp among families whose span contains a rank-one matrix. See the [proof and examples](new-results/exact-word-length.md). |
-| The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open; at least $4$. |
+| The largest injectivity length of a normal family of $D$-by-$D$ matrices | [Cirac, Garre-Rubio and Pérez-García, Question 3](https://arxiv.org/pdf/1903.09439) and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf) | For $D\ge4$ the maximum lies in $[D^2-D+1,D^2-1]$. See the [proved thresholds](#proved-wielandt-thresholds) and [proof and examples](new-results/exact-word-length.md). |
+| The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open. Between $4$ and $10$ by the qutrit result and [the formalization of Correia's construction](../QICLean/Channel/Entanglement/TenDimensional.lean). |
 | Undistillability of every two-qudit Werner state with non-positive partial transpose that is one-copy undistillable, for every $d\ge3$ | arXiv:quant-ph/9910026; arXiv:quant-ph/9910022 | Open. Two-copy undistillability of the whole range was announced in July 2026 (arXiv:2607.21367 and three independent manuscripts). |
-| The optimal bound on the least length at which the words of a normal family of $D\times D$ matrices span $\mathcal{M}_D$ | arXiv:quant-ph/0608197, Appendix A; arXiv:1903.09439 | The bound $D^2+2D-3$ is proved (`Kraus.wordSpan_eq_top_of_shitov_bound`). The optimum is open already for $D=2$, where it lies between $3$ and $5$, and for $D=3$, between $7$ and $12$; see the TNLean file. |
-| The optimal bound on the primitivity index of a primitive channel on $\mathcal{M}_D$ | arXiv:1903.09439 | Open; between $D^2-2D+2$ and $2(D-1)^2$ according to the source. |
 | Whether a positive map that is neither completely positive nor completely copositive can have all its tensor powers positive | A. Müller-Hermes, D. Reeb, M. M. Wolf, arXiv:1502.05630 | Open. |
 | Whether every absolutely PPT state on $\mathbb{C}^3\otimes\mathbb{C}^3$ is absolutely separable | S. Arunachalam, N. Johnston, V. Russo, arXiv:1405.5853 | Open. |
 | The number of mutually unbiased bases in $\mathbb{C}^6$ | G. Zauner, 1999; open problem 13 of the IQOQI Vienna list | "At most three" announced with interval-arithmetic certificates (arXiv:2611.06917). The library has no definition of mutually unbiased bases. |
 | The quantum PCP conjecture | D. Aharonov, I. Arad, T. Vidick, arXiv:1309.7495, Section 1.2 | Open. The library has no complexity classes. |
+
+## Proved Wielandt thresholds
+
+Here primitivity includes irreducibility. The positivity-improving index
+tests all nonzero positive semidefinite inputs. The word-span index tests
+when the products of exactly the given length span the matrix algebra,
+equivalently when the Choi matrix of the power is positive definite.
+
+| Dimension | Optimal universal power for each test | Lean declarations in `Kraus` |
+|---|---|---|
+| 2 | 3 | `forall_wordSpan_eq_top_fin_two_iff` and `forall_isPositivityImproving_pow_fin_two_iff` |
+| 3 | 7 | `forall_wordSpan_eq_top_fin_three_iff` and `forall_isPositivityImproving_pow_fin_three_iff` |
+
+For every $D\ge2$, `Kraus.exists_rank_two_indices` gives a trace-preserving
+example attaining $D^2-D+1$ for both indices. This is the exact maximum
+for primitivity by [`isGreatest_positivityImprovingIndex`](../QICLean/Kraus/Wielandt/ExactLength/StrictPositivity.lean).
+The older bound $2(D-1)^2$ quoted in the survey requires a
+[Schwarz hypothesis](paper-gaps/cgp19_primitivity_schwarz.tex).
+
+For injectivity the universal bound
+`Kraus.wielandtIndex_le_sq_sub_one` gives $D^2-1$. The shorter bound
+$D^2-D+1$ holds if the one-letter span consists of singular matrices,
+contains a singular nonnilpotent matrix, or has dimension at least $D$.
+It also holds whenever the span contains a rank-one matrix. Thus a larger index would require an invertible combination, fewer
+than $D$ independent generators and nilpotence of every singular
+combination. See the [proofs](../QICLean/Kraus/Wielandt/Inequality).
 
 ## Problems suited to a finite certificate
 
@@ -82,33 +137,28 @@ check once the data are exact. The library has a reduction of invariant
 matrices to blocks (`QICLean/Algebra/Matrix/InvariantBlocks.lean`) and a
 Choi-certificate soundness bridge (`QICLean/Channel/Entanglement/ChoiCertificate.lean`).
 
-1. `¬ PPTSquaredCompositionConjecture`, from the maps
-   $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ of the announced
-   counterexample. Complete positivity and complete copositivity follow from
-   explicit Kraus operators. The composition is shown not to be entanglement
-   breaking by twenty product vectors in the kernel of its Choi matrix that
-   are in general position; the general position is the costly part of the
-   published proof.
-2. A completely positive and completely copositive map on $\mathcal{M}_d$,
+1. A completely positive and completely copositive map on $\mathcal{M}_d$,
    $4\le d\le9$, whose square is not entanglement breaking, given by a
    rational Choi matrix and an entanglement witness.
-3. Partial results towards `WernerQutritUndistillabilityConjecture`: one-copy
+2. Partial results towards `WernerQutritUndistillabilityConjecture`: one-copy
    and two-copy undistillability at $\beta=\tfrac12$, and undistillability
    for every number of copies on a larger interval of $\beta$ by exact
    certificates of the kind used in arXiv:2611.34921. NPTEnt covers
    $\beta\le 8/5551$.
-4. The optimal word-span length for $D=2$ and $D=3$.
-5. A state on $\mathbb{C}^5\otimes\mathbb{C}^5$ with positive partial
+3. A state on $\mathbb{C}^5\otimes\mathbb{C}^5$ with positive partial
    transpose and Schmidt number five, given by a rational matrix and a
    witness, which would refute `PPTSchmidtNumberConjecture`.
 
-## Problems that need no certificate
+## Proved product-kernel criterion
 
-1. `PPTSquaredCompositionConjecture` from `PPTSquaredConjecture`, the
-   direction of arXiv:1807.01266, Section 4.1, that enlarges the dimension:
-   maps $T_1:\mathcal{M}_{d_1}\to\mathcal{M}_{d_2}$ and
-   $T_2:\mathcal{M}_{d_2}\to\mathcal{M}_{d_3}$ are combined into one map on
-   $\mathcal{M}_{d_1+d_2+d_3}$. With it, one counterexample refutes both
-   statements.
-2. A criterion for a positive semidefinite matrix not to be separable from
-   product vectors in its kernel, as used in item 1 above.
+In local dimensions $a,b>0$, any $a+b-1$ product vectors in the kernel
+of a nonzero positive operator certify entanglement if the two lists of
+local factors have full spark. The threshold is necessary for any such
+criterion based only on the specified kernel vectors. See
+`Matrix.not_isSeparable_of_product_kernel` and
+`Matrix.productUnextendible_iff_separable_probe`. For $N$ probes the
+sharp minimum number of detections in general position is
+$\max(0,N+2-a-b)$. The minimum count and the optimal lower bound on the
+summed expectation of a separable state both multiply under parallel
+tests (`Matrix.productDistance_tensorTests`, `Matrix.productGap_tensorTests`).
+The channel version is in [ProductChoi](../QICLean/Channel/Entanglement/ProductChoi.lean).

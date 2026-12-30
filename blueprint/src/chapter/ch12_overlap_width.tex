@@ -1,0 +1,256 @@
+\section{Optimal overlaps from the width of the log likelihood}
+\label{sec:overlap_width}
+
+For faithful states consider the additive log likelihood
+$L=\log\rho-\log\sigma$. Suppose $\|L-c1\|\le r$. We first
+keep the position of the interval, then optimize over its center.
+At fixed interval, the same two classical states minimize the
+overlap at every power. The thermal interpretation appears in
+Section~\ref{sec:gibbs_overlap}.
+
+\begin{definition}[Overlap exponent and center]
+    \label{def:overlap_exponent}
+    \lean{Real.logSinhc, Real.overlapExponent, Real.overlapCenter, Real.overlapMix}
+    \leanok
+    For $0\le s\le1$, $t=1-s$ and $r\ge0$ put
+    \begin{align*}
+       \ell(r)&=\log(\sinh(r)/r),\qquad \ell(0)=0,\\
+       J_s(r)&=\ell(r)-s\ell(sr)-t\ell(tr),\\
+       m_s(r)&=\ell(sr)-\ell(tr),\qquad
+       M_s(x)=s e^{tx}+t e^{-sx}.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Two-exponential bound]
+    \label{lem:overlap_mix}
+    \lean{Real.logSinhc_zero, Real.logSinhc_eq, Real.continuousAt_logSinhc,
+        Real.mul_exp_logSinhc, Real.logSinhc_nonneg, Real.logSinhc_lt,
+        Real.abs_overlapCenter_lt, Real.one_le_overlapMix, Real.convexOn_overlapMix,
+        Real.overlapMix_endpoint, Real.overlapMix_le_exp}
+    \leanok
+    \uses{def:overlap_exponent}
+    The function $\ell$ is continuous, with $0\le\ell(r)<r$ when
+    $r>0$. Thus $|m_s(r)|<r$ for positive radius. For $|x|\le r$,
+    \[
+       1\le M_s(m_s(r)+x)\le e^{J_s(r)} .
+    \]
+    Both endpoints give equality on the right.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_chord}
+    Write $\ell(r)=\log((e^{2r}-1)/(2r))-r$ and take the
+    continuous extension. Use $\sinh r\ge r$ and $e^{-2r}>1-2r$
+    for positive $r$. The lower bound for $M_s$ follows from
+    $e^u\ge1+u$. Multiply $M_s(m_s(r)+x)$ by $r e^{\ell(r)-J_s(r)}$.
+    The result is
+    $\sinh(sr)e^{tx}+\sinh(tr)e^{-sx}$, equal to $\sinh r$ at both
+    endpoints. Use convexity of the two exponentials between them.
+\end{proof}
+
+\begin{theorem}[Power dependence and narrow intervals]
+    \label{thm:overlap_expansion}
+    \lean{Real.hasDerivAt_mul_logSinhc, Real.hasDerivAt_mul_logSinhc_zero,
+        Real.hasDerivAt_overlapExponent, Real.overlapExponent_zero,
+        Real.overlapExponent_zero_left, Real.overlapExponent_one_sub,
+        Real.overlapExponent_half, Real.monotoneOn_overlapExponent,
+        Real.overlapExponent_le_log_cosh, Real.overlapExponent_le_sq,
+        Real.overlapExponent_remainder, Real.logSpecht_sub_le_sq,
+        Real.logSpecht_remainder_sub}
+    \leanok
+    \uses{def:overlap_exponent,def:thermal_specht}
+    The cost vanishes at zero radius or endpoint power.
+    It is symmetric under $s\leftrightarrow t$, increasing to its
+    maximum $J_{1/2}(r)=\log\cosh(r/2)$ on the first half interval.
+    Moreover $J_s(r)\le st r^2/2$ and
+    \[
+       0\le J_s(r)-\frac{st r^2}2+
+          \frac{1-s^5-t^5}{180}r^4
+       \le\frac{1-s^7-t^7}{2835}r^6 .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_tilt,thm:thermal_specht_remainder}
+    Differentiate $u\ell(u)$ to obtain the logarithmic Specht ratio
+    $F(2u)$, including at zero by continuity of $\ell$. Hence
+    $\partial_s J_s(r)=F(2tr)-F(2sr)$. Monotonicity of $F$ gives the
+    maximum, evaluated by the double-angle formula. On $0\le a\le b$,
+    $F(2b)-F(2a)\le(b^2-a^2)/2$ by the derivative bound.
+    For $G(u)=F(2u)-u^2/2+u^4/36$, the same comparison with the
+    sixth power as in Theorem~\ref{thm:thermal_specht_remainder} gives
+    $0\le G(b)-G(a)\le(b^6-a^6)/405$.
+    Apply these inequalities at $a=sr,b=tr$ on $s\le1/2$,
+    integrate from zero and reflect.
+\end{proof}
+
+\begin{theorem}[Wide intervals]
+    \label{thm:overlap_wide}
+    \lean{Real.overlapExponent_wide, Real.overlapExponent_wide_uniform,
+        Real.tendsto_overlapExponent_sub_linear}
+    \leanok
+    \uses{def:overlap_exponent}
+    With $h(s)=-s\log s-t\log t$ and $r>0$, $J_s(r)\le2str$ and
+    \[
+       0\le J_s(r)-2str+h(s)\le
+        \frac{s}{e^{2sr}-1}+\frac{t}{e^{2tr}-1}\le \frac1r ,
+    \]
+    using zero for a term of zero weight. In particular
+    $J_s(r)-2str\to-h(s)$ as $r\to\infty$.
+\end{theorem}
+\begin{proof}\leanok
+    Write $\ell(r)=r-\log(2r)+\log(1-e^{-2r})$.
+    Convexity gives $s(1-e^{-2r})\le1-e^{-2sr}$.
+    For the remainder use monotonicity of $1-e^{-2r}$ and
+    $-\log(1-e^{-2sr})\le1/(e^{2sr}-1)$ for positive $s$.
+    Add the corresponding inequalities for $t$, treating zero
+    weights directly.
+\end{proof}
+
+\begin{theorem}[Reverse log convexity of the partition function]
+    \label{thm:overlap_partition}
+    \lean{Matrix.IsHermitian.overlapMix_le, Matrix.trace_exp_interpolate_lower,
+        Matrix.log_trace_exp_interpolate}
+    \leanok
+    \uses{def:overlap_exponent}
+    Let $A,B$ be Hermitian, $\|A-B-c1\|\le r$, $C=sA+tB$,
+    $Z(A)=\tr e^A$ and $d=m_s(r)-c$. Then
+    \[
+        s e^{td} Z(A)+t e^{-sd} Z(B)\le e^{J_s(r)} Z(C) .
+    \]
+    In positive dimension
+    $s\log Z(A)+t\log Z(B)-\log Z(C)\le J_s(r)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:overlap_mix,thm:gt_dyadic}
+    Apply functional calculus to $X=A-B+d1$ to bound
+    $s e^{tX}+t e^{-sX}$ above by $e^{J_s(r)}1$.
+    Pair with $e^C$ and use Golden--Thompson on the two summands.
+    The sums of the exponents are $A+td1$ and $B-sd1$.
+    The geometric mean $Z(A)^s Z(B)^t$ is bounded by the left side.
+\end{proof}
+
+\begin{definition}[States and their log-Euclidean overlap]
+    \label{def:likelihood_radius}
+    \lean{Matrix.LogLikelihoodBound, Matrix.LogLikelihoodBound.nonneg,
+        Matrix.logEuclideanOverlap}
+    \leanok
+    \uses{def:petz_overlap}
+    A pair has a log-likelihood bound of radius $r$ if the states are
+    faithful and $\|\log\rho-\log\sigma-c1\|\le r$ for some real $c$.
+    In particular $r\ge0$. Write $E_s=\tr\exp(s\log\rho+t\log\sigma)$,
+    $P_s=\tr(\rho^s\sigma^t)$.
+\end{definition}
+
+\begin{theorem}[Sharp lower bounds on state overlaps]
+    \label{thm:overlap_width}
+    \lean{Matrix.petzOverlap_half_le_rootFidelity, Matrix.logEuclideanOverlap_le_petzOverlap,
+        Matrix.overlapMix_le_logEuclideanOverlap,
+        Matrix.exp_neg_overlapExponent_le_logEuclideanOverlap,
+        Matrix.exp_neg_overlapExponent_le_petzOverlap, Matrix.exp_neg_sq_le_petzOverlap,
+        Matrix.inv_cosh_le_petzOverlap, Matrix.inv_cosh_le_chernoffOverlapInf,
+        Matrix.neg_log_chernoffOverlapInf_le_log_cosh, Matrix.inv_cosh_le_rootFidelity}
+    \leanok
+    \uses{def:likelihood_radius,def:overlap_exponent,def:chernoff_overlap_inf,def:root_fidelity}
+    With the above radius and center,
+    \[
+       P_s\ge E_s\ge M_s(m_s(r)-c)e^{-J_s(r)}\ge e^{-J_s(r)}
+         \ge \max\{e^{-st r^2/2},1/\cosh(r/2)\}.
+    \]
+    In particular $\inf_s P_s$ and $F(\rho,\sigma)$ are both at least
+    $1/\cosh(r/2)$. The Chernoff information is at most $\log\cosh(r/2)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:overlap_partition,thm:overlap_expansion,lem:overlap_mix,
+        thm:gt_dyadic,thm:root_fidelity_variational}
+    Apply the partition function theorem to the two logarithms,
+    whose exponentials have unit trace. Golden--Thompson gives
+    $E_s\le P_s$. The identity unitary in the fidelity formula gives
+    $P_{1/2}\le F(\rho,\sigma)$.
+\end{proof}
+
+\begin{definition}[Binary likelihood pair]
+    \label{def:binary_log_pair}
+    \lean{BinaryLogPair}
+    \leanok
+    \uses{def:likelihood_radius}
+    For $0<a,b<1$ write $R(a)=\operatorname{diag}(a,1-a)$.
+    A binary pair for the interval $[c-r,c+r]$ satisfies
+    $\log(a/b)=c+r$ and $\log((1-a)/(1-b))=c-r$.
+\end{definition}
+
+\begin{theorem}[Simultaneous equality at fixed interval]
+    \label{thm:binary_log_pair}
+    \lean{BinaryLogPair.exists_of_lt, BinaryLogPair.exists_optimal,
+        BinaryLogPair.norm_sub_log_le, Matrix.petzOverlap_diagonal_ofReal,
+        Matrix.petzOverlap_binaryState, BinaryLogPair.petzOverlap_eq}
+    \leanok
+    \uses{def:binary_log_pair,def:overlap_exponent}
+    Every $|c|<r$ has a binary pair, as does $c=m_s(r)$ for $r\ge0$.
+    The pair satisfies the log-likelihood bound and, for every $s$,
+    \[
+       P_s(R(a),R(b))=a^s b^t+(1-a)^s(1-b)^t
+       =M_s(m_s(r)-c)e^{-J_s(r)}.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:overlap_mix}
+    Choose $b=(1-e^{c-r})/(e^{c+r}-e^{c-r})$ and $a=e^{c+r}b$.
+    For the zero interval take $a=b=1/2$. On finite positive
+    diagonals the overlap is the sum of $x^s y^t$ over corresponding
+    entries. Multiply each term by the endpoint identity for
+    $M_s(m_s(r)+\log(x/y)-c)$ and use unit mass.
+\end{proof}
+
+\begin{theorem}[Best dimension-free constants]
+    \label{thm:optimal_overlap_width}
+    \lean{Matrix.rootFidelity_eq_petzOverlap_of_commute, Matrix.exists_minimal_overlap,
+        Matrix.petzOverlap_logWidth_lower_iff, Matrix.exists_minimal_chernoff_fidelity,
+        Matrix.chernoffOverlapInf_logWidth_lower_iff, Matrix.rootFidelity_logWidth_lower_iff}
+    \leanok
+    \uses{def:likelihood_radius,def:overlap_exponent}
+    For every $r\ge0$, at fixed order the minimum of either
+    $E_s$ or $P_s$ is $e^{-J_s(r)}$. The minimum of either
+    the root fidelity or the Chernoff overlap is $1/\cosh(r/2)$.
+    In each case a universal lower bound holds exactly when it
+    is at most the indicated constant.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:overlap_width,thm:binary_log_pair,thm:overlap_expansion}
+    Choose $c=m_s(r)$, making $M_s(0)=1$.
+    At the middle power $c=0$ and the two square roots commute,
+    so their product is positive and its trace norm equals its trace.
+    The same pair minimizes the Chernoff overlap.
+\end{proof}
+
+\begin{theorem}[Independent perturbations]
+    \label{thm:overlap_products}
+    \lean{Matrix.rootFidelity_piKronecker, Matrix.LogLikelihoodBound.petzOverlap_prod,
+        Matrix.LogLikelihoodBound.chernoffOverlapInf_prod,
+        Matrix.LogLikelihoodBound.rootFidelity_prod,
+        Matrix.LogLikelihoodBound.traceDistance_prod, Matrix.LogLikelihoodBound.traceNorm_prod,
+        Matrix.LogLikelihoodBound.le_optimalHypothesisTestError_prod,
+        Matrix.exists_minimal_overlap_prod, Matrix.exists_minimal_chernoff_fidelity_prod}
+    \leanok
+    \uses{def:likelihood_radius,def:overlap_exponent,def:optimal_testing_error}
+    Let $\rho=\bigotimes_i\rho_i$ and $\sigma=\bigotimes_i\sigma_i$,
+    with log-likelihood radii $r_i$. Set $T=\sum_i\log\cosh(r_i/2)$.
+    Then
+    \[
+       P_s\ge e^{-\sum_i J_s(r_i)},\qquad
+       \inf_s P_s\ge e^{-T},\qquad F(\rho,\sigma)\ge e^{-T}.
+    \]
+    Each overlap bound is attained with qubits.
+    In full trace norm and with prior $p$ the consequences are
+    \[
+       \|\rho-\sigma\|_1\le2\sqrt{1-e^{-2T}}\le\sqrt{\sum_i r_i^2},
+       \qquad e\ge\frac{1-\sqrt{1-4p(1-p)e^{-2T}}}2 .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:testing_overlap_products,thm:overlap_width,thm:optimal_overlap_width,
+        thm:fidelity_testing,thm:weighted_fidelity,thm:overlap_expansion}
+    The Petz overlap multiplies for fixed $s$. The root fidelity
+    multiplies by the tensor rules for square roots and trace norms.
+    Use the optimal examples factor by factor, choosing the symmetric
+    pair for the last two bounds. Apply the weighted fidelity estimates,
+    $1-e^{-2T}\le2T$ and $8\log\cosh(r_i/2)\le r_i^2$.
+\end{proof}

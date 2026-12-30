@@ -1,0 +1,186 @@
+\section{A minimal kernel certificate for the second pencil}\label{sec:ppt_line}
+
+Correia's four integer blocks \cite{Correia2026Fourteen} allow two
+PPT maps to share coordinates in a single channel
+\cite{Correia2026Ten}. For this construction we give a second proof
+of entanglement in the rectangular composition. We only need nineteen
+singular inputs. Sixteen are permuted by field automorphisms, while
+three lie on a rational line and share a single output null vector.
+
+\begin{lemma}[Adjoining fixed columns]\label{lem:ppt_fixed_columns}
+    \lean{Matrix.FullSpark.linearIndependent, Matrix.FullSpark.map,
+        Matrix.fullSpark_sum_of_symmetric_columns}
+    \leanok
+    \uses{lem:ppt_spark}
+    Let $A$ be a spanning family in $K^m$ and $B$ a full spark family
+    in the same space. Suppose every permutation of $A$ is realized
+    by an automorphism of $K$ fixing the coordinates of $B$.
+    The combined family has full spark. If there are at least $m$
+    columns this property persists after embedding $K$ in a larger field.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Induct on the size of a selection of at most $m$ columns.
+    A selection from $B$ is independent. Otherwise remove a chosen
+    $a$ from $A$. If $a$ belonged to the span of the remaining
+    selection, then so would every unselected $a'$ from $A$.
+    Indeed, swap $a,a'$ and apply the corresponding automorphism
+    to the dependence relation. This would put all of $A$ in a
+    space of dimension at most $m-1$. Finally, nonzero maximal
+    determinants stay nonzero under an embedding.
+\end{proof}
+
+\begin{lemma}[A long prime cycle]\label{lem:ppt_long_cycle}
+    \lean{Equiv.Perm.IsCycle.support_subset_of_block,
+        Equiv.Perm.isPreprimitive_of_long_prime_cycle, Equiv.Perm.injective_orbit_segment,
+        Equiv.Perm.isPretransitive_of_cycle_and_images,
+        Equiv.Perm.surjective_of_prime_cycle_and_images}
+    \leanok
+    Let a permutation group on $n$ points contain a $q$-cycle
+    for a prime $q>n/2$, a transposition, and an element whose
+    orbits all have size greater than $n-q$. The group is $S_n$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Every orbit of the last element intersects the support of the
+    cycle. This proves transitivity. A nonsingleton block meeting
+    the support is stabilized by some nontrivial power of the cycle.
+    If the block contains a fixed point, use the cycle itself.
+    Otherwise use the power sending one of its points to another.
+    Since $q$ is prime, this power still acts transitively on the
+    support. Thus the block has size greater than $n/2$ and must
+    be the whole set. A primitive group with a transposition is
+    symmetric, as the connected components of the graph of
+    conjugate transpositions are blocks.
+\end{proof}
+
+\begin{lemma}[Modular displacement tests]\label{lem:ppt_displacement}
+    \lean{Polynomial.NatHorner.residueProduct, Polynomial.NatHorner.residueProduct_correct,
+        Polynomial.NatHorner.variableVector, Polynomial.NatHorner.return_pow,
+        Polynomial.NatHorner.ne_one_of_constant, Polynomial.NatHorner.annihilate_displacement,
+        Polynomial.NatHorner.pow_ne_of_inverse, Polynomial.NatHorner.swap_of_displacement}
+    \leanok
+    \uses{lem:ppt_horner, lem:ppt_cycle_tests}
+    Work modulo a separable monic polynomial $F$ of degree $m\ge2$
+    over the field of $p$ elements. Write $z$ for the residue of the
+    variable and set $D_j=z^{p^j}-z$. A return $D_j=0$ makes the
+    $j$th power of Frobenius the identity on the roots. If $D_j$
+    has an inverse, this power fixes no root. If $D_j$ has a
+    nonzero constant coefficient and is annihilated by a monic
+    quadratic, this power is a transposition.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Multiply in the power basis by Horner's rule, reducing each
+    shift. Evaluate each certificate at the roots. A nonzero
+    representative of degree below $m$ cannot vanish at all $m$
+    roots, and a quadratic can cover at most two moved points.
+\end{proof}
+
+\begin{theorem}[Sixteen permutable parameters]\label{thm:ppt_sixteen}
+    \lean{Polynomial.IntHorner.exists_symmetric_parameters, MatrixPencil.Line.leading,
+        MatrixPencil.Line.lowerTerms, MatrixPencil.Line.eliminant,
+        MatrixPencil.Line.eliminant_monic, MatrixPencil.Line.eliminant_degree,
+        MatrixPencil.Line.eliminant_mod11, MatrixPencil.Line.eliminant_mod13,
+        MatrixPencil.Line.eliminant_separable, MatrixPencil.Line.eliminant_full_symmetric,
+        MatrixPencil.Line.exists_symmetric_parameters, MatrixPencil.Line.residue11,
+        MatrixPencil.Line.separable_residue11, MatrixPencil.Line.images_residue11,
+        MatrixPencil.Line.residue13, MatrixPencil.Line.separable_residue13,
+        MatrixPencil.Line.cycle_residue13, MatrixPencil.Line.swap_residue13}
+    \leanok
+    \uses{lem:ppt_parameter_scale, lem:ppt_reduction, lem:ppt_displacement,
+        lem:ppt_long_cycle}
+    Put
+    \begin{align*}
+      f(t)={}&3t^{16}+t^{15}-290t^{14}+161t^{13}+3716t^{12}
+               -1427t^{11}-15536t^{10}\\
+             &+4459t^9+29084t^8-6337t^7-26714t^6+4307t^5\\
+             &+11655t^4-1292t^3-1952t^2+128t+16 .
+    \end{align*}
+    Its sixteen roots are distinct and every permutation is induced
+    by an automorphism of their common splitting field.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Apply Lemma~\ref{lem:ppt_parameter_scale} with $z=3t$.
+    At $p=11$ the eighth power of Frobenius is the identity,
+    and $D_2$ has an inverse. Each orbit has size at least four.
+    At $p=13$ the twenty-sixth power is the identity. The
+    displacements $D_2,D_{13}$ have constant coefficients $2,9$,
+    respectively, and $(z^2+4z+9)D_{13}=0$. The second power has
+    order thirteen and hence is a single thirteen-cycle, while the
+    thirteenth power is a transposition. Both returns certify
+    separability by divisibility into $X^{p^j}-X$.
+    Lift the two elements by Lemma~\ref{lem:ppt_reduction}
+    and apply Lemma~\ref{lem:ppt_long_cycle} with $16-13=3$.
+    Undoing the scaling commutes with the entire action.
+\end{proof}
+
+\begin{definition}[Pencil with a common null vector on a line]\label{def:ppt_line}
+    \lean{MatrixPencil.Line.blocksZ, MatrixPencil.Line.blocks, MatrixPencil.Line.pencil,
+        MatrixPencil.Line.inputCoeffs, MatrixPencil.Line.kernelCoeffs,
+        MatrixPencil.Line.inputPoint, MatrixPencil.Line.kernelPoint,
+        MatrixPencil.Line.map_inputPoint, MatrixPencil.Line.map_kernelPoint}
+    \leanok
+    \uses{lem:ppt_parameter_scale}
+    Use the four integer blocks $M_i$ of \cite{Correia2026Fourteen}
+    in the pencil $M(x)=\sum_{i=0}^3 x_i M_i$. For the finite
+    orbit use input and null coordinates $x(t),y(t)$ of degrees
+    at most nine and eight, respectively. In this parametrization
+    $x_2(t)=t x_3(t)$. All eight coefficient lists are integral.
+\end{definition}
+
+\begin{theorem}[Completing the orbit with three points]\label{thm:ppt_mixed}
+    \lean{MatrixPencil.Line.kernelEquation, MatrixPencil.Line.value_kernelEquation,
+        MatrixPencil.Line.pencil_mulVec_kernelPoint, MatrixPencil.Line.pencil_line_mulVec,
+        MatrixPencil.Line.inputQuadratic_surjective, MatrixPencil.Line.kernel_surjective,
+        MatrixPencil.Line.linePoint, MatrixPencil.Line.map_linePoint,
+        MatrixPencil.Line.linePoint_quadratic_independent, MatrixPencil.Line.fullSpark_mixed,
+        MatrixPencil.Line.exists_singular_directions}
+    \leanok
+    \uses{def:ppt_line, lem:ppt_fixed_columns, thm:ppt_sixteen,
+        lem:ppt_horner_product, lem:ppt_lifted_span}
+    Over any algebraically closed field of characteristic zero there
+    are nineteen inputs $x$ with full spark quadratic lifts $\nu(x)$
+    and with $M(x)$ singular in the sense of a nonzero right kernel.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Each of the six rows of $M(x(t))y(t)$ has degree at most
+    seventeen. Two reduction steps using $f$ give zero in every row.
+    The coefficient matrices of $y$ and of the reduced $\nu(x)$
+    have right inverses modulo seven. The corresponding values on
+    the roots span dimensions four and ten. By the permutation
+    symmetry, every $y(t)$ on the orbit is nonzero. The last column
+    of $M(a,b,0,0)$ vanishes for all $a,b$. Adjoin $e_0,e_1,e_0+e_1$.
+    Their three lifts are independent by inspecting coordinates
+    $00,11,01$. Apply Lemma~\ref{lem:ppt_fixed_columns} to the lifts.
+\end{proof}
+
+\begin{theorem}[A minimum-size product certificate]\label{thm:ppt_line_pair}
+    \lean{MatrixPencil.Line.blocks_symm, MatrixPencil.Line.blocks_conjTranspose,
+        MatrixPencil.Line.blocks_hermitian_symm, MatrixPencil.Line.pencilMap,
+        MatrixPencil.Line.pencilMap_cp, MatrixPencil.Line.pencilMap_copositive,
+        MatrixPencil.Line.pencilMap_transpose, MatrixPencil.Line.transpose_pencilMap,
+        MatrixPencil.Line.pencilMap_pure, MatrixPencil.Line.pencilMap_mulVec,
+        MatrixPencil.Line.pencilMap_det_eq_zero, MatrixPencil.Line.pencilMap_third_det,
+        MatrixPencil.Line.pencil_product_certificate, MatrixPencil.Line.pencil_minimal_kernel,
+        MatrixPencil.Line.pencilComposition_no_product,
+        MatrixPencil.Line.pencilComposition_not_entanglementBreaking}
+    \leanok
+    \uses{thm:ppt_mixed, lem:ppt_block_gram, thm:ppt_exterior,
+        thm:ppt_product_transition, thm:ppt_kernel}
+    For the Gram map $L$ of Definition~\ref{def:ppt_line} the two
+    exterior legs are PPT, and the Choi kernel of their composition
+    contains an unextendible family of nineteen products. The range
+    contains no nonzero product vector and the composition is not
+    entanglement breaking.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Verify $M_i^{\mathsf T}M_j=M_j^{\mathsf T}M_i$ over the
+    integers. Hence $L(P_x)=M(x)^*M(x)$. Its determinant is $56$
+    at $e_2$ and zero on the nineteen inputs just obtained.
+    Apply Theorem~\ref{thm:ppt_exterior}. Minimality follows from
+    the product-family lower bound $10+10-1=19$.
+\end{proof}

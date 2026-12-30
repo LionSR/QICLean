@@ -15,6 +15,7 @@ import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
 import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.Data.Nat.Log
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
@@ -56,6 +57,37 @@ Source: Wolf, Theorem 6.9; arXiv:0909.5347, Theorem 1. -/
 noncomputable def krausRank (K : ι → Matrix (Fin D) (Fin D) ℂ) : ℕ :=
   finrank ℂ (wordSpan K 1)
 
+/-- Counting words after removing linearly dependent letters gives an intrinsic
+dimension bound, even for a family indexed by an infinite type. -/
+theorem wordSpan_finrank_le_krausRank_pow (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
+    finrank ℂ (wordSpan K n) ≤ krausRank K ^ n := by
+  obtain ⟨B, _, hB, _⟩ := Submodule.exists_fun_fin_finrank_span_eq ℂ (Set.range K)
+  have heq : wordSpan K n = wordSpan B n := by
+    induction n with
+    | zero => simp
+    | succ m ih => rw [wordSpan_succ K m, wordSpan_succ B m, ih, wordSpan_one K, wordSpan_one B, hB]
+  rw [heq, wordSpan]
+  refine (finrank_range_le_card _).trans_eq ?_
+  rw [krausRank, wordSpan_one]
+  simp
+
+/-- A full span at length `n` needs at least `D²` words in any basis of letters. -/
+theorem sq_le_krausRank_pow_of_wordSpan_eq_top (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    {n : ℕ} (hn : wordSpan K n = ⊤) : D ^ 2 ≤ krausRank K ^ n := by
+  have h := wordSpan_finrank_le_krausRank_pow K n
+  rw [hn, finrank_top] at h
+  simpa [finrank_matrix, sq] using h
+
+/-- In dimension at least two, no single line of matrices generates a normal family. -/
+theorem IsNormal.two_le_krausRank {K : ι → Matrix (Fin D) (Fin D) ℂ}
+    (hK : IsNormal K) (hD : 2 ≤ D) : 2 ≤ krausRank K := by
+  obtain ⟨n, _, hn⟩ := hK
+  by_contra! h
+  have hle := (sq_le_krausRank_pow_of_wordSpan_eq_top K hn).trans
+    (Nat.pow_le_pow_left (show krausRank K ≤ 1 by omega) n)
+  rw [one_pow] at hle
+  exact (by nlinarith : 1 < D ^ 2).not_ge hle
+
 /-- The quantum Wielandt index is the least threshold `q` such that every
 word span `K_m` with `m ≥ q` is the full matrix algebra. This is the minimal
 `q` in Wolf, Theorem 6.8(3), used in Theorem 6.9. The source interpretation
@@ -75,6 +107,12 @@ theorem hasFullWordSpanFrom_wielandtIndex
       (isNormal_iff_exists_hasFullWordSpanFrom K).mp hFull
     exact ⟨q, hq⟩
   exact Nat.sInf_mem hNonempty
+
+/-- The ceiling logarithm gives a necessary word length in terms of Kraus rank. -/
+theorem clog_le_wielandtIndex (K : ι → Matrix (Fin D) (Fin D) ℂ) (hK : IsNormal K) :
+    Nat.clog (krausRank K) (D ^ 2) ≤ wielandtIndex K :=
+  Nat.clog_le_of_le_pow (sq_le_krausRank_pow_of_wordSpan_eq_top K
+    (hasFullWordSpanFrom_wielandtIndex K hK _ le_rfl))
 
 /-- The quantum Wielandt index is no larger than any admissible threshold. -/
 theorem wielandtIndex_minimal
@@ -176,6 +214,29 @@ theorem wolf_lemma_6_3 [Fintype ι] [NeZero D]
 
 /-! ## Exact-span forms of the three bounds -/
 
+/-- Start the invertible-element bound at any measured word length.
+Once the span contains an invertible generator every further step
+removes at least one missing dimension, until the space is full. -/
+theorem wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit_at
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hFull : IsNormal K)
+    {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ wordSpan K 1) (hInv : IsUnit X) (n : ℕ) :
+    wordSpan K (n + (D ^ 2 - finrank ℂ (wordSpan K n))) = ⊤ := by
+  have hu : IsUnit (oneStepAugment K X none) := by simpa only [oneStepAugment_none] using hInv
+  have h := wordSpan_eq_top_of_isNormal_of_isUnit_at _ none hu
+    (isNormal_oneStepAugment K hX hFull) n
+  rw [wordSpan_oneStepAugment_eq K hX n, wordSpan_oneStepAugment_eq K hX] at h
+  exact h
+
+/-- A posteriori bound on the Wielandt index in terms of a single
+exact-length word dimension. -/
+theorem wielandtIndex_le_of_isUnit_at
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hFull : IsNormal K)
+    {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ wordSpan K 1) (hInv : IsUnit X)
+    {n : ℕ} (hn : 0 < n) :
+    wielandtIndex K ≤ n + (D ^ 2 - finrank ℂ (wordSpan K n)) :=
+  wielandtIndex_minimal K fun _ h ↦ isNBlkInjective_of_le (by omega)
+    (wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit_at K hFull hX hInv n) h
+
 /-- The invertible branch of Wolf, Theorem 6.9: if `K₁` contains an
 invertible element, then `K_{D²-k+1}` is the full matrix algebra. -/
 theorem wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit
@@ -184,21 +245,8 @@ theorem wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit
     {X : Matrix (Fin D) (Fin D) ℂ}
     (hX : X ∈ wordSpan K 1) (hInv : IsUnit X) :
     wordSpan K (D ^ 2 - krausRank K + 1) = ⊤ := by
-  let B := oneStepAugment K X
-  have hFullB : IsNormal B :=
-    isNormal_oneStepAugment K hX hFull
-  have hInvB : IsUnit (B none) := by
-    simpa only [B, oneStepAugment_none] using hInv
-  have hBtop :=
-    wordSpan_eq_top_of_isNormal_of_isUnit B none hInvB hFullB
-  have hRank : finrank ℂ (wordSpan B 1) = finrank ℂ (wordSpan K 1) := by
-    dsimp only [B]
-    rw [wordSpan_oneStepAugment_eq K hX 1]
-  rw [hRank] at hBtop
-  change wordSpan (oneStepAugment K X)
-    (D ^ 2 - finrank ℂ (wordSpan K 1) + 1) = ⊤ at hBtop
-  rw [wordSpan_oneStepAugment_eq K hX] at hBtop
-  simpa only [krausRank] using hBtop
+  rw [Nat.add_comm]
+  exact wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit_at K hFull hX hInv 1
 
 /-- The nonzero-eigenvalue branch of Wolf, Theorem 6.9: if `K₁` contains
 an element with a nonzero eigenvalue, then `K_{D²}` is the full matrix
@@ -212,41 +260,18 @@ theorem wordSpan_eq_top_of_mem_wordSpan_one_of_nonzero_eigenvalue
     {μ : ℂ} {φ : Fin D → ℂ}
     (hμ : μ ≠ 0) (hφ : φ ≠ 0) (heig : X *ᵥ φ = μ • φ) :
     wordSpan K (D ^ 2) = ⊤ := by
-  let B := oneStepAugment K X
-  have hFullB : IsNormal B :=
-    isNormal_oneStepAugment K hX hFull
-  have heigB : B none *ᵥ φ = μ • φ := by
-    simpa only [B, oneStepAugment_none] using heig
   by_cases hInv : IsUnit X
-  · have hInvB : IsUnit (B none) := by
-      simpa only [B, oneStepAugment_none] using hInv
-    have hSharp :=
-      wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit K hFull hX hInv
-    have hSharpB : wordSpan B (D ^ 2 - krausRank K + 1) = ⊤ := by
-      change wordSpan (oneStepAugment K X) (D ^ 2 - krausRank K + 1) = ⊤
-      rw [wordSpan_oneStepAugment_eq K hX]
-      exact hSharp
-    have hSpan_ne_bot : wordSpan K 1 ≠ ⊥ := by
-      intro hbot
-      have hXzero : X = 0 := by
-        have : X ∈ (⊥ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
-          rwa [← hbot]
-        simpa only [Submodule.mem_bot] using this
-      exact not_isUnit_zero (hXzero ▸ hInv)
-    have hRank_pos : 1 ≤ krausRank K := by
-      unfold krausRank
-      exact Module.finrank_pos_iff.mpr
-        (Submodule.nontrivial_iff_ne_bot.mpr hSpan_ne_bot)
-    have hRank_le : krausRank K ≤ D ^ 2 := by
-      simpa only [krausRank] using wordSpan_finrank_le K 1
-    have hSharp_le : D ^ 2 - krausRank K + 1 ≤ D ^ 2 := by
-      omega
-    have hBtop :=
-      wordSpan_eq_top_of_ge_of_isUnit B none hInvB hSharpB hSharp_le
-    change wordSpan (oneStepAugment K X) (D ^ 2) = ⊤ at hBtop
-    rw [wordSpan_oneStepAugment_eq K hX] at hBtop
-    exact hBtop
-  · have hNotInvB : ¬ IsUnit (toLin' (B none)) := by
+  · have hRank : 0 < krausRank K := finrank_pos_iff_exists_ne_zero.mpr
+      ⟨⟨X, hX⟩, fun h ↦ hInv.ne_zero (congrArg Subtype.val h)⟩
+    exact isNBlkInjective_of_le (Nat.succ_pos _)
+      (wordSpan_eq_top_of_mem_wordSpan_one_of_isUnit K hFull hX hInv)
+      (by
+        have : 0 < D ^ 2 := pow_pos (NeZero.pos D) _
+        omega)
+  · let B := oneStepAugment K X
+    have hFullB : IsNormal B := isNormal_oneStepAugment K hX hFull
+    have heigB : B none *ᵥ φ = μ • φ := heig
+    have hNotInvB : ¬ IsUnit (toLin' (B none)) := by
       intro h
       apply hInv
       have h' : IsUnit (B none) := Matrix.isUnit_mulVecLin_iff.mp h

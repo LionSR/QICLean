@@ -517,13 +517,9 @@ theorem mem_supportedOperators_iff_forall_commute {D : Finset V}
     A ∈ supportedOperators X D ↔ ∀ B ∈ supportedOperators X Dᶜ, Commute A B := by
   refine ⟨fun hA _ hB ↦ commute_of_mem_supportedOperators_of_disjoint hA hB
     disjoint_compl_right, fun h ↦ ?_⟩
-  have hle := norm_sub_regionExpectation_le D A 0 fun y hy U hU _ ↦ by
-    have hU' : U ∈ supportedOperators X Dᶜ :=
-      supportedOperators_mono (Finset.singleton_subset_iff.mpr (Finset.mem_compl.mpr hy)) hU
-    rw [(h U hU').eq, sub_self, norm_zero]
-    rfl
-  simp only [Pi.zero_apply, Finset.sum_const_zero, norm_le_zero_iff, sub_eq_zero] at hle
-  rw [hle]
+  have hle := norm_sub_regionExpectation_le_of_compl D A (δ := 0) fun U hU _ ↦ by
+    rw [(h U hU).eq, sub_self, norm_zero]
+  rw [sub_eq_zero.mp (norm_le_zero_iff.mp hle)]
   exact regionExpectation_mem_supportedOperators D A
 
 /-- The continuous functional calculus preserves the support of an operator. -/

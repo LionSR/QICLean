@@ -12,7 +12,6 @@ public import QICLean.Channel.Schwarz.TwoPositive
 public import QICLean.Channel.Schwarz.Basic
 public import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
-import QICLean.Kraus.Wielandt.Inequality.Shitov
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 import QICLean.Channel.Schwarz.Closure
 import QICLean.Channel.Irreducible.AdjointFamily

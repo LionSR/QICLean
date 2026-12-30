@@ -1,0 +1,305 @@
+\section{A stronger area law for noncommuting interactions}
+\label{sec:paired_area}
+
+Let $A$ be a cut and $U$ a set of sites such that each support
+lies in $A\cup U$ or $A^c\cup U$. We compare the cut with the
+one obtained by moving all or part of $U$ to the opposite side.
+Each moved site pays for the two cuts together. Only the full
+Hamiltonian $H=\sum_i H_i$ must be Hermitian. No commutation or
+small-temperature-parameter hypothesis is needed.
+
+\begin{definition}[Coupling weights]
+    \label{def:paired_coupling}
+    \lean{ManyBody.Interaction.IsCouplingWeight, ManyBody.siteCoupling}
+    \leanok
+    \uses{def:thermal_separator_cost}
+    Write $Z_i$ for the support assigned to $H_i$. Weights $w_i$
+    are admissible if for every cut $D$ there are $L_i$ on $D$ and
+    $R_i$ on $D^c$ with $\|H_i-L_i-R_i\|\le w_i$.
+    The site budget is
+    \[
+       J_x=\sum_{i:\,x\in Z_i,\,|Z_i|\ge2} w_i,\qquad t_x=|\beta|J_x.
+    \]
+    A larger $t_x$ can be used in any of the estimates below.
+\end{definition}
+
+\begin{lemma}[Removing local fields]
+    \label{lem:paired_coupling}
+    \lean{ManyBody.Interaction.isCouplingWeight_norm,
+        ManyBody.Interaction.isCouplingWeight_center,
+        ManyBody.Interaction.isCouplingWeight_sub_onsite,
+        ManyBody.Interaction.IsCouplingWeight.nonneg,
+        ManyBody.Interaction.IsCouplingWeight.of_crossing,
+        ManyBody.Interaction.IsCouplingWeight.split,
+        ManyBody.siteCoupling_eq, ManyBody.siteCoupling_nonneg,
+        ManyBody.sum_siteCoupling, ManyBody.sum_crossingTerms_le_sum_siteCoupling}
+    \leanok
+    \uses{def:paired_coupling}
+    Term norms, norms after scalar shifts, and norms after subtraction
+    of arbitrary sums of one-site fields all give admissible weights.
+    It suffices to check nonnegative weights on cuts crossed by the
+    term. For every $D$ the Hamiltonian decomposes as $L+K+R$ with
+    $L,R$ on the two sides, $K$ Hermitian and
+    $\|K\|\le\sum_{i:\,Z_i\text{ crosses }D} w_i\le\sum_{x\in D}J_x$.
+    For any site function $g$,
+    \[
+       \sum_{x\in U}J_xg_x=
+       \sum_{i:\,|Z_i|\ge2} w_i\sum_{x\in Z_i\cap U}g_x .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Collect the one-site fields separately on $D$ and $D^c$.
+    A support contained on one side contributes no residual.
+    Sum the residuals of crossing terms and take the Hermitian part
+    of each of the three matrices. This preserves the specified
+    supports and cannot increase the norm. Interchange the two finite
+    sums and count each crossing support at least once in $D$.
+\end{proof}
+
+\begin{definition}[Response radius and local charge]
+    \label{def:paired_response}
+    \lean{Real.thermalResponse, ManyBody.cutEnergyChange, ManyBody.cutCharge}
+    \leanok
+    \uses{def:triangle_pairs}
+    Let $\sigma=\sigma_{\beta,H}$, $E=D(\rho\|\sigma)$,
+    $\tau_D=\rho_D\otimes\rho_{D^c}$ and write $I_D=I_\rho(D:D^c)$.
+    Define
+    \begin{align*}
+       R(t,E)&=\min\left(2,2\tanh(t/2)+\frac{\sqrt{2E}}{\cosh(t/2)}\right),\\
+       e_D(M)&=\beta\Re\tr M(\tau_D-\rho),\\
+       c_D(Z,g)&=\min\left(\sum_{x\in Z\cap D}g_x,\sum_{x\in Z\setminus D}g_x\right).
+    \end{align*}
+    Below $g_x=R(t_x,E)$ and $j_x=t_xg_x$ unless specified otherwise.
+\end{definition}
+
+\begin{lemma}[Local response]
+    \label{lem:paired_response}
+    \lean{Real.tanh_half_add_gap, Real.thermalResponse_nonneg,
+        Real.thermalResponse_le_two, Real.thermalResponse_zero,
+        Real.thermalResponse_add_le, Real.two_sub_thermalResponse,
+        Real.thermalResponse_mono, Real.thermalResponse_sum_le,
+        ManyBody.productOfMarginals_empty, ManyBody.cutEnergyChange_compl,
+        ManyBody.Interaction.IsCouplingWeight.cutEnergyChange_le,
+        ManyBody.Interaction.IsCouplingWeight.traceNorm_productOfMarginals_sub_le_sum,
+        ManyBody.Interaction.IsCouplingWeight.cutEnergyChange_le_min}
+    \leanok
+    \uses{def:paired_response, def:paired_coupling}
+    The radius is nonnegative, increasing and subadditive in $t\ge0$.
+    Then $\|\tau_D-\rho\|_1\le\sum_{x\in D}g_x$ and
+    $e_D(H_i)\le|\beta|w_i c_D(Z_i,g)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:paired_coupling, thm:triangle_decoupling, lem:thermal_cut_product}
+    Monotonicity follows from
+    $2-R(t,E)=\max(0,2e^{-t/2}-\sqrt{2E})/\cosh(t/2)$.
+    Subadditivity follows from the hyperbolic tangent addition formula
+    and decreasing sensitivity to $E$. Apply robust decoupling on $D$
+    with total field $\sum_{x\in D}t_x$. For the empty cut
+    $\tau_D=\rho$. Each term sees the same energy change if one
+    decouples just $D\cap Z_i$ or just $Z_i\setminus D$. Subtract the
+    two local operators appropriate for each smaller cut, then apply
+    trace duality and take the cheaper side.
+\end{proof}
+
+
+\begin{lemma}[Paying for two cuts together]
+    \label{lem:paired_charge}
+    \lean{ManyBody.cutCharge_nonneg, ManyBody.cutCharge_const,
+        ManyBody.cutCharge_add_symmDiff_le_of_subset,
+        ManyBody.cutCharge_add_symmDiff_le,
+        ManyBody.Interaction.cutEnergyChange_eq_sum,
+        ManyBody.Interaction.IsCouplingWeight.cutEnergyChange_add_le_two,
+        ManyBody.Interaction.IsCouplingWeight.cutEnergyChange_add_le,
+        ManyBody.Interaction.IsCouplingWeight.cutEnergyChange_add_symmDiff_le}
+    \leanok
+    \uses{def:paired_response}
+    For $T\subseteq U$ let $D=A\mathbin{\triangle}T$ denote symmetric difference.
+    Then $e_A(H)+e_D(H)\le \sum_{x\in U}j_x+\sum_{x\in U\setminus T}j_x$.
+    In particular $T=U$ charges each site at most once.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:paired_coupling, lem:paired_response}
+    If $Z_i\subseteq A\cup U$, pay for both cuts with the sites on
+    their right. These sets have union inside $Z_i\cap U$ and
+    intersection inside $Z_i\cap(U\setminus T)$. For
+    $Z_i\subseteq A^c\cup U$ pay with the left sides instead.
+    Sum the resulting bound for $c_A+c_D$ using the incidence identity.
+    At constant weights $c_A$ is the constant times the cut multiplicity.
+\end{proof}
+
+\begin{lemma}[Entropy cost of moving sites]
+    \label{lem:paired_move}
+    \lean{ManyBody.mixedCMI_add_inter_le_cut,
+        ManyBody.stateMutualInformation_add_inter_le_symmDiff,
+        ManyBody.stateMutualInformation_le_symmDiff,
+        ManyBody.mixedCMI_le_separating_cut, ManyBody.mixedCMI_le_symmDiff}
+    \leanok
+    \uses{def:paired_response}
+    With $I_x=I_{\{x\}}$ we have
+    \[
+       I_A+I_\rho(A\cap T:A^c\cap T)\le I_D+\sum_{x\in T}I_x .
+    \]
+    If $P,B,Q$ partition the sites with $P\subseteq A$, $Q\subseteq A^c$,
+    then $I_\rho(P:Q\mid B)\le I_D+\sum_{x\in T\setminus B}I_x$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_separator_price}
+    Submodularity of entropy for $(D,T)$ and $(D^c,T)$ gives
+    \[
+      I_\rho(D\setminus T:D^c\setminus T\mid T)
+       +I_\rho(D\cap T:D^c\cap T)\le I_D .
+    \]
+    The interiors do not change when $T$ switches sides. Apply the
+    separator estimate to $I_A$. For conditional information first
+    move $T\cap B$ at no cost, since any cut separating $P,Q$
+    dominates their conditional information. Move the remaining
+    sites using the first bound.
+\end{proof}
+
+\begin{theorem}[Adaptive separator estimate]
+    \label{thm:paired_adaptive}
+    \lean{ManyBody.stateMutualInformation_add_eq_cutEnergyChange,
+        ManyBody.productOfMarginals_relativeEntropy_nonneg,
+        ManyBody.stateMutualInformation_le_cutEnergyChange,
+        ManyBody.Interaction.IsCouplingWeight.paired_information_le,
+        ManyBody.Interaction.IsCouplingWeight.le_adaptive_of_move,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_le_adaptive,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_le_paired,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_le_response}
+    \leanok
+    \uses{def:paired_response}
+    For $D=A\mathbin{\triangle}U$,
+    \begin{align*}
+       2I_A+I_\rho(A\cap U:A^c\cap U)&+D(\tau_A\|\sigma)+D(\tau_D\|\sigma)\\
+       &\le 2E+\sum_{x\in U}(I_x+j_x).
+    \end{align*}
+    More generally suppose $y\le I_{A\mathbin{\triangle}T}+\sum_{x\in T}p_x$
+    for every $T\subseteq U$. Then
+    \[
+        y\le E+\sum_{x\in U}\min\bigl(j_x,(p_x+j_x)/2\bigr).
+    \]
+    Thus $y=I_A$ admits $p_x=I_x$. For $y=I_\rho(P:Q\mid B)$
+    the sites in $B$ may take $p_x=0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:paired_move, lem:paired_charge, thm:thermal_quadratic}
+    Add $I_F+D(\tau_F\|\sigma)=E+e_F(H)$ for the two cuts $F=A,D$,
+    then apply the two lemmas. For the general statement move precisely
+    the sites where $p_x\le j_x$. Discard the nonnegative reverse
+    entropies and use the comparison for $T$ and for the empty set.
+    Each unmoved site then contributes $2j_x$ before division by two.
+\end{proof}
+
+
+\begin{definition}[Prices per separator site]
+    \label{def:paired_price}
+    \lean{Real.pairedArea, Real.robustArea}
+    \leanok
+    \uses{def:paired_response, def:thermal_specht}
+    For $j=tR(t,E)$ put
+    \begin{align*}
+       G(t)&=\tfrac12\bigl(2t\tanh(t/2)+F(2t)\bigr),\\
+       G_E(t)&=\min\left(j,\tfrac12\bigl(F(2t)+E+t\sqrt{2E}+j\bigr)\right).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Temperature dependence]
+    \label{lem:paired_price}
+    \lean{Real.pairedArea_zero, Real.pairedArea_nonneg, Real.pairedArea_mono,
+        Real.pairedArea_le_min, Real.pairedArea_wide,
+        Real.tanh_cubic_remainder, Real.pairedArea_remainder,
+        Real.logSpecht_le_mul_tanh, Real.robustArea_zero, Real.robustArea_nonneg,
+        Real.robustArea_mono, Real.robustArea_le}
+    \leanok
+    \uses{def:paired_price}
+    The prices are nonnegative and increasing in $t\ge0$, with $G_0=G$.
+    For every $t\ge0$,
+    \begin{align*}
+       G(t)&\le\min(2t,3t^2/4),\\
+       0&\le G(t)-3t^2/4+t^4/18\le7t^6/1296,\\
+       G_E(t)&\le\min\left(2t,G(t)+E/2+
+          \frac{t\sqrt{2E}}{2}\left(1+\frac{1}{\cosh(t/2)}\right)\right).
+    \end{align*}
+    For $2t\ge1$, $G(t)\le2t-\tfrac12\log(2t)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:thermal_tilt, thm:thermal_specht_remainder, lem:paired_response}
+    At a maximizing prior Jensen's inequality gives
+    $F(2t)\le 2t(T_{2t}(q)-q)\le 2t\tanh(t/2)$.
+    This identifies the minimizing branch at zero error. Apply the
+    two Specht bounds and $\tanh x\le\min(1,x)$ for $x\ge0$.
+    Integrating $1-\tanh^2 x$ gives
+    $0\le\tanh x-x+x^3/3\le2x^5/15$. Combine it with the sixth-order
+    Specht remainder. Monotonicity follows from that of the response
+    and of $F$, and the large-field saving follows from the wide
+    spectrum estimate.
+\end{proof}
+
+\begin{theorem}[Noncommuting area law]
+    \label{thm:paired_area}
+    \lean{ManyBody.Interaction.IsCouplingWeight.single_site_information_le,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_le_robustArea,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_gibbsState_le_pairedArea,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_gibbsState_le_three_quarters,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_le_bufferArea,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_gibbsState_le_bufferArea,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_gibbsState_le_half_sum,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_gibbsState_le_buffer_sum}
+    \leanok
+    \uses{def:paired_price, def:paired_coupling}
+    In the notation above, $I_A\le E+\sum_{x\in U}G_E(t_x)$.
+    In particular
+    \[
+      I_\sigma(A:A^c)\le\sum_{x\in U}G(t_x)
+       \le\frac{3\beta^2}{4}\sum_{x\in U}J_x^2 .
+    \]
+    For conditional information $I_\rho(P:Q\mid B)$, replace the prices
+    at $x\in U\cap B$ by $t_xR(t_x,E)/2$. At equilibrium and $U\subseteq B$
+    the coefficient $3/4$ becomes $1/2$. In particular one may take
+    $U=B$ if no term meets both ends.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:paired_adaptive, thm:thermal_spectral_area, lem:paired_price}
+    Apply the spectral area inequality to one site.
+    The residual trace term is at most $t_x\|\rho-\sigma\|_1$,
+    hence $I_x\le F(2t_x)+E+t_x\sqrt{2E}$. Substitute this in
+    the adaptive bound, then put $E=0$ at equilibrium.
+\end{proof}
+
+\begin{theorem}[Lattice and interior cuts]
+    \label{thm:paired_lattice}
+    \lean{ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_le_of_separator,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_gibbsState_le_of_separator,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_le_of_separators,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_le_of_interior_cut,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_gibbsState_le_of_interior_cut,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_le_box,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_gibbsState_le_box,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_le_box,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_gibbsState_le_box,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_gibbsState_le_interior_box,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_le_circulant,
+        ManyBody.Interaction.IsCouplingWeight.stateMutualInformation_gibbsState_le_circulant,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_le_circulant,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_gibbsState_le_circulant,
+        ManyBody.Interaction.IsCouplingWeight.mixedCMI_gibbsState_le_interior_circulant}
+    \leanok
+    \uses{def:paired_price}
+    On an open integer box or a finite abelian Cayley graph take support
+    diameter at most $r$ and $J_x\le J$. With $e_D$ now denoting the number
+    of undirected boundary edges of $D$ and $t=|\beta|J$, we have
+    \[
+      I_A\le E+r e_A G_E(t),\qquad
+      I_\rho(P:Q\mid B)\le E+r\min(e_P,e_Q)G_E(t).
+    \]
+    If $P\subseteq D$, $Q\subseteq D^c$ and all supports crossing $D$
+    lie inside $B$, the latter bound can be replaced by
+    $E+r e_D tR(t,E)/2$. The same estimates hold on general graphs
+    with $r e_D$ replaced by any valid separator size bound.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_separator, thm:paired_area}
+    Apply the separator count and the uniform prices. For the interior
+    cut intersect its separator with $B$. No crossing support loses a
+    required separator site, and all remaining sites have the half price.
+\end{proof}

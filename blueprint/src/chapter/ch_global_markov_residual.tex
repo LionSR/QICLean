@@ -1,0 +1,165 @@
+\section{The extra cost of the marginal relaxation}
+\label{sec:gm_residual}
+
+Keep the notation $D=AB$, $F=BC$, $P=E_D$, $Q=E_F$,
+$T=E_B$ and $J=1-P-Q+T$. For a split Hamiltonian
+$H=L+R$, put $M=-\beta H$ and $\sigma=e^M/\Tr(e^M)$.
+
+\begin{definition}[Extension by maximally mixed noise]
+    \label{def:gm_lift}
+    \lean{ManyBody.GlobalMarkov.marginalLift}
+    \leanok
+    \uses{def:sites_place}
+    Write $\ell_S(X)=X\otimes1_{S^c}/d_{S^c}$ in cut coordinates.
+\end{definition}
+
+\begin{theorem}[Canonical Hermitian extension]
+    \label{thm:gm_lift}
+    \lean{ManyBody.GlobalMarkov.marginalLift_regionMatrix,
+        ManyBody.GlobalMarkov.regionMatrix_marginalLift,
+        ManyBody.GlobalMarkov.regionMatrix_regionExpectation,
+        ManyBody.GlobalMarkov.IsConsistentMarginals.existsUnique_extension}
+    \leanok
+    \uses{def:gm_lift, def:gm_gibbs_and_med, def:sites_joint_fluctuation}
+    Lifting the marginal gives $E_S$ and reducing a lift recovers
+    the original matrix. Each consistent pair $U,W$ on $D,F$ has
+    a unique trace-one Hermitian extension $\rho$ satisfying $J\rho=0$.
+    The extension can have negative eigenvalues.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_projection, thm:sites_joint_fluctuation}
+    Put $\rho=\ell_D U+\ell_F W-\ell_B V$, where $V$ is the
+    shared marginal. By consistency, projecting onto either region
+    cancels the other lift against $\ell_B V$. Conversely, $J\rho=0$
+    forces this formula.
+\end{proof}
+
+\begin{definition}[Regional logarithms and residual]
+    \label{def:gm_log_residual}
+    \lean{ManyBody.GlobalMarkov.regionLog, ManyBody.GlobalMarkov.logResidual}
+    \leanok
+    \uses{def:sites_region_expectation}
+    Write $K_S(M)=\log E_S(e^M)$ and
+    $G(M)=M-K_D(M)-K_F(M)+K_B(M)$.
+\end{definition}
+
+\begin{lemma}[Logarithmic identities]
+    \label{lem:gm_residual_identities}
+    \lean{ManyBody.GlobalMarkov.regionLog_mem,
+        ManyBody.GlobalMarkov.jointFluctuation_logResidual,
+        ManyBody.GlobalMarkov.regionMatrix_posDef, ManyBody.GlobalMarkov.regionLog_eq_place,
+        ManyBody.GlobalMarkov.posDef_regionExpectation, ManyBody.GlobalMarkov.logResidual_add_smul_one,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_eq_trace_logResidual,
+        ManyBody.GlobalMarkov.regionEntropyOf_sub_eq}
+    \leanok
+    \uses{def:gm_log_residual, def:gm_gibbs_and_med}
+    Both reduction and expectation preserve strict positivity.
+    $K_S$ is supported on $S$ and equals the placed $\log\sigma_S$
+    plus the scalar $\log(\Tr(e^M)/d_{S^c})$. Thus $G$ is invariant
+    under scalar shifts, and $JM=0$ implies $JG=0$. Moreover
+    \begin{align*}
+      I(A:C\mid B)_\sigma&=\Tr(\sigma G),\\
+      S(\sigma_S)-S(\rho_S)&=D(\rho_S\Vert\sigma_S)+
+        \Tr((\rho-\sigma)K_S).
+    \end{align*}
+    The latter identity applies to trace-one Hermitian extensions
+    of feasible marginals for $S=D,F,B$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gm_common_entropy, thm:gm_lift, thm:sites_projection}
+    Exponentiate the proposed expression for $K_S$ and use the lift
+    formula. Scalar terms cancel by inclusion-exclusion or by
+    tracelessness of $\rho-\sigma$. Apply the trace formula for
+    entropy and relative entropy.
+\end{proof}
+
+\begin{definition}[Marginal penalty]
+    \label{def:gm_marginal_penalty}
+    \lean{ManyBody.GlobalMarkov.marginalPenalty}
+    \leanok
+    \uses{def:quantum_relative_entropy}
+    Set $d_S=D(\rho_S\Vert\sigma_S)$ and $\mathcal P=d_D+d_F-d_B$.
+\end{definition}
+
+\begin{theorem}[A certificate for the relaxation error]
+    \label{thm:gm_residual_certificate}
+    \lean{ManyBody.GlobalMarkov.dpi_relabel,
+        ManyBody.GlobalMarkov.trace_sub_mul_le_marginalPenalty,
+        ManyBody.GlobalMarkov.med_gap_at_extension,
+        ManyBody.GlobalMarkov.med_gap_le_mixedCMI_add_residual,
+        ManyBody.GlobalMarkov.med_gap_sub_mixedCMI_bounds}
+    \leanok
+    \uses{def:gm_log_residual, def:gm_marginal_penalty, def:gm_gibbs_and_med}
+    For a feasible pair and its extension $\rho$ the exact free
+    energy minus the objective of the pair equals
+    $\Tr(\rho G)-\mathcal P$. For any $JZ=0$ one has
+    $|\operatorname{Re}\Tr((\rho-\sigma)Z)|\le\mathcal P+
+    9\|Z\|^2/2$. Consequently, for every real $c$,
+    \[
+       0\le\Delta-I(A:C\mid B)_\sigma\le\tfrac92\|G-c1\|^2.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_lift, lem:gm_residual_identities, thm:gm_med_reduction,
+        thm:relative_entropy_data_processing_support, thm:quantum_pinsker}
+    Subtract the Gibbs objective and apply the entropy variation
+    formula. For the trace estimate write $Z=PZ+QZ-TZ$.
+    Each pairing with $E_S Z$ is bounded by
+    $\|\rho_S-\sigma_S\|_1\|Z\|\le d_S/3+3\|Z\|^2/2$
+    by Pinsker and a completed square. Data processing under
+    relabeling and partial trace gives $d_B\le\min(d_D,d_F)$, so
+    $(d_D+d_F+d_B)/3\le\mathcal P$. Apply the estimate to
+    $G-c1$ and optimize. The Gibbs marginals give the lower bound.
+\end{proof}
+
+\begin{theorem}[Cubic residual]
+    \label{thm:gm_cubic_residual}
+    \lean{ManyBody.GlobalMarkov.norm_regionLog_sub_variance_le,
+        ManyBody.GlobalMarkov.regionVariance_cancel,
+        ManyBody.GlobalMarkov.norm_logResidual_le,
+        ManyBody.GlobalMarkov.norm_logResidual_le_shift}
+    \leanok
+    \uses{def:gm_log_residual}
+    For $V_S=E_S(M^2)-(E_S M)^2$ one has
+    $\|K_S(M)-E_S M-V_S/2\|\le\|M\|^3$.
+    Under the splitting assumption $V_D+V_F=V_B$ and
+    $\|G(M)\|\le3\|M-c1\|^3$ for every real $c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:operator_variance_cubic, thm:gm_centered_moments, lem:gm_residual_identities}
+    Apply the positive unital map bound to $E_S$. The two formulas
+    for $J(M^2)$ give the variance cancellation, and $JM=0$
+    cancels the linear terms. Shift and sum the three remainders.
+\end{proof}
+
+\begin{theorem}[Agreement through fifth order]
+    \label{thm:gm_relaxation_sixth}
+    \lean{ManyBody.GlobalMarkov.med_gap_sub_mixedCMI_le_sixth,
+        ManyBody.GlobalMarkov.mixedCMI_le_relativeEntropy_add_gibbs_add_sixth,
+        ManyBody.GlobalMarkov.tendsto_med_gap_div_fourth,
+        ManyBody.GlobalMarkov.tendsto_medGap_div_fourth,
+        ManyBody.GlobalMarkov.tendsto_interaction_mixedCMI_div_fourth}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:gm_path_med}
+    At every signed inverse temperature, for every $c\in\mathbb R$,
+    \[
+       0\le\Delta-I(A:C\mid B)_\sigma
+          \le\tfrac{81}{2}\beta^6\|H-c1\|^6 .
+    \]
+    The same upper bound holds for
+    $I(A:C\mid B)_\rho-D(\rho\Vert\sigma)-I(A:C\mid B)_\sigma$.
+    For any split, including any separated interaction hypergraph,
+    \[
+      \lim_{\beta\to0}\frac{\Delta}{\beta^4}
+      =\lim_{\beta\to0}\frac{I(A:C\mid B)_\sigma}{\beta^4}
+      =\frac{\|[H-QH,H-PH]\|_2^2}{24d}
+    \]
+    in total dimension $d$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_residual_certificate, thm:gm_cubic_residual, thm:gm_med_reduction,
+        thm:gm_gibbs_coefficients}
+    Apply the cubic estimate at exponent $-\beta H$ with shift
+    $-\beta c$. Square it in the certificate. The remainder divided
+    by $\beta^4$ tends to zero.
+\end{proof}

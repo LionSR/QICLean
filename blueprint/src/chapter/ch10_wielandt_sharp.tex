@@ -1,0 +1,380 @@
+\section{Sharp thresholds and examples}
+\label{sec:wielandt_sharp}
+
+Retain the notation $S_n=S^n$, $i(K)$ and $q(\mathcal E_K)$ from
+Section~\ref{sec:wielandt_dimension}. In this section $D\ge2$ unless
+specified otherwise, and normality means that $S_N=\MN{D}$ for some
+positive $N$.
+
+\subsection{Return times}
+
+\begin{theorem}[Saturation of a space of right multiples]
+    \label{thm:wielandt_return}
+    \lean{Kraus.IsNormal.rectSpan_eq_range_of_le_self,
+        Kraus.IsNormal.rectSpan_eq_range_of_le,
+        Kraus.IsNormal.rectSpan_eq_range_of_return}
+    \leanok
+    \uses{def:wielandt_head_map}
+    Suppose $K$ is normal and $p>0$. If $P S_{n+p}\subseteq P S_n$,
+    then $P S_n=P\MN{D}$, and fullness persists at every larger length.
+    If $P\ne0$ and $P R=P$ for some $R\in S_p$, then $P S_n=P\MN{D}$
+    for every $n\ge p(D\,\operatorname{rank}P-1)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Right multiplication propagates the inclusion to every later
+    pair, hence to $P S_{n+mp}\subseteq P S_n$. For the return,
+    $P S_{mp}\subseteq P R S_{mp}\subseteq P S_{(m+1)p}$.
+    Dimensions increase strictly from one to $D\,\operatorname{rank}P$.
+\end{proof}
+
+\begin{theorem}[Cumulative spreading and a nonzero sandwich]
+    \label{thm:wielandt_sandwich}
+    \lean{Kraus.IsNormal.cumulativeVectorSpan_eq_top,
+        Kraus.IsNormal.exists_nonzero_sandwich}
+    \leanok
+    \uses{def:kraus_exact_word_span}
+    For normal $K$ and $v\ne0$, the spaces $S_j v$ for $0\le j<D$
+    span $\C^D$. For any $P,Q\ne0$ there are $j<D$ and $X\in S_j$
+    with $P X Q\ne0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_cumulative_eigenvector_spreading}
+    The cumulative dimension increases strictly until full.
+    Use a nonzero column of $Q$ and the proper subspace $\ker P$.
+\end{proof}
+
+\begin{theorem}[Full word spans from a return]
+    \label{thm:wielandt_return_index}
+    \lean{Kraus.IsNormal.wordSpan_eq_top_of_rank_one_tail,
+        Kraus.IsNormal.wordSpan_eq_top_of_return,
+        Kraus.rank_one_sandwich,
+        Kraus.wielandtIndex_le_of_rank_one_return}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index}
+    Suppose $K$ is normal. If $v\ne0$ and $v\psi^{\mathsf T}\in S_n$
+    for every $\psi$ and $n\ge m$, then $S_{m+D-1}=\MN{D}$.
+    If $P\in S_k$ is nonzero and $P R=P$ for $R\in S_p$, $p>0$,
+    the same conclusion holds with $m=k+p(D\,\operatorname{rank}P-1)$.
+    For rank-one $P\in S_1$, $P X P$ is always proportional to $P$.
+    If it is nonzero for some $X\in S_j$, then
+    $i(K)\le D+(j+1)(D-1)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_return, thm:wielandt_sandwich}
+    Multiply the available rank-one matrices on the left by words
+    of length at most $D-1$, adjusting their starting length.
+    A return supplies all right multiples of $P$, so take $v$ in its
+    range. For $P X P=cP\ne0$ use $R=c^{-1}X P$.
+\end{proof}
+
+\subsection{Two-dimensional spans}
+
+\begin{theorem}[Completing a specified element]
+    \label{thm:wielandt_pair}
+    \lean{Kraus.wordSpan_one_eq_span_pair,
+        Kraus.exists_wordSpan_one_eq_span_pair}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index}
+    If $r=2$ and $0\ne P\in S$, there is $A\in S\setminus\C P$.
+    Every such pair $A,P$ spans $S$.
+\end{theorem}
+
+\begin{proof}\leanok
+    The line has dimension one. Adjoining $A$ increases it by one.
+\end{proof}
+
+\begin{theorem}[Independent quadratic products or zero divisors]
+    \label{thm:wielandt_binary_growth}
+    \lean{Kraus.eq_smul_one_of_intertwines_wordSpan_eq_top,
+        Kraus.finrank_wordSpan_two_of_krausRank_two,
+        Kraus.wielandtIndex_le_sq_sub_two_of_no_zero_products}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index}
+    If $S_n=\MN{D}$ and $M L=R M$ for every $M\in S_n$, then $L$ is
+    scalar. Suppose $K$ is normal, $S$ has basis $A,B$ with $A$
+    invertible, and $U V\ne0$ whenever $0\ne U,V\in S$.
+    Then $\dim S_2=4$ and $i(K)\le D^2-2$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_pair, thm:wielandt_adaptive}
+    Substitution of the identity gives $R=L$ in the first assertion.
+    A dependence would give $A U=B V$ with $U,V\in S$ not both zero.
+    They are independent, since $(cA-B)V=0$ is impossible for $V\ne0$.
+    Also $V$ is invertible, since $A^2\in\spn\{A,B\}V$.
+
+    If $M L=R M$ on $S$, put $T=A R A^{-1}$. Then
+    $T B V=T A U=A R U=A U L=B V L=B R V$.
+    Cancel $V$ to get $M R=T M$ on $S$. Starting with $L=A^{-1}B$,
+    $R=B A^{-1}$ and iterating gives the first assertion at a spanning
+    length, a contradiction. Use Theorem~\ref{thm:wielandt_adaptive} at $n=2$.
+\end{proof}
+
+\subsection{A two-operator channel attaining $D^2-D+1$}
+
+\begin{definition}[Shift and reset]
+    \label{def:wielandt_shift_reset}
+    \lean{Kraus.ShiftReset.shift, Kraus.ShiftReset.outputBasis,
+        Kraus.ShiftReset.reset, Kraus.twoAmplitudeShiftReset, Kraus.ShiftReset.Reachable}
+    \leanok
+    Number the basis from $0$ to $D-1$. Let $A e_j=e_{j+1}$ for
+    $j<D-1$, $A e_{D-1}=0$, $U=aI+bA$ and $B=U E_{0,D-1}$, where
+    $E_{ij}$ are matrix units. Take $K=(A,B)$.
+    Call $(i,j)$ reachable at $n$ if there exist $x,y\in\N$ with
+    \begin{align}
+        n=i+1+j+x(D-1)+yD. \label{eq:wi_reach}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Exact ranks for the shift and reset]
+    \label{thm:wielandt_reach}
+    \lean{Kraus.ShiftReset.shift_pow_apply,
+        Kraus.ShiftReset.outputBasis_det_isUnit, Kraus.twoAmplitudeShiftReset_isTP,
+        Kraus.ShiftReset.shift_reset_shift, Kraus.ShiftReset.unit_mem_wordSpan,
+        Kraus.ShiftReset.wordSpan_eq_span_reachable, Kraus.ShiftReset.finrank_wordSpan,
+        Kraus.ShiftReset.reachable_of_isPositivityImproving}
+    \leanok
+    \uses{def:wielandt_shift_reset, def:tp_kraus}
+    One has $(A^m)_{ij}=\mathbf{1}_{i=j+m}$ and
+    $A^i B A^j=U E_{i,D-1-j}$. The matrix $U$ is invertible when $a\ne0$.
+    If $|a|^2+|b|^2=1$, the map is trace-preserving.
+    For $ab\ne0$ each reachable pair contributes its matrix
+    $U E_{i,D-1-j}$ to $S_n$. For $n\ge D$ these matrices form a basis.
+    In particular $\dim S_n$ counts reachable pairs, and positivity
+    improvement at such an $n$ requires every pair to be reachable.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_positivity_improving_from_spreading}
+    The columns of $U$ are translates of the reset vector.
+    The only nonzero $B A^m B$ are $bB$ at $m=D-2$ and $aB$ at $m=D-1$.
+    For $n\ge D$ the pure shift vanishes. Missing $(i,j)$ excludes
+    $U e_i$ from $S_n e_{D-1-j}$.
+\end{proof}
+
+\begin{theorem}[Detecting coincident indices]
+    \label{thm:wielandt_indices}
+    \lean{Kraus.indices_eq_succ_of_wordSpan_eq_top_of_not_isPositivityImproving}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index, def:positivity_improving_index}
+    For a trace-preserving family, if $S_{m+1}=\MN{D}$ but
+    $\mathcal E_K^m$ fails to improve positivity, then
+    $q(\mathcal E_K)=i(K)=m+1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:positivity_improving_persistence, lem:wolf_wielandt_index_minimal,
+        thm:kraus_positivity_improving_from_spreading}
+    Full spans give positivity improvement, and both properties persist.
+\end{proof}
+
+\begin{theorem}[Quadratic lower bound for both indices]
+    \label{thm:wielandt_shift_indices}
+    \lean{Kraus.twoAmplitudeShiftReset_wordSpan_eq_top_iff, Kraus.twoAmplitudeShiftReset_indices,
+        Kraus.exists_rank_two_indices}
+    \leanok
+    \uses{def:wielandt_shift_reset, def:positivity_improving_index,
+        def:wolf_kraus_rank_wielandt_index}
+    For $ab\ne0$, $S_n=\MN{D}$ exactly when $n\ge D^2-D+1$.
+    With $|a|^2+|b|^2=1$ the two indices equal $D^2-D+1$.
+    In particular every $D\ge2$ admits a trace-preserving normal family
+    of Kraus rank two attaining both values.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_reach, thm:wielandt_indices, thm:wielandt_rank_growth}
+    For $n\ge D^2-D+1$ divide $n-i-1-j$ by $D-1$ with quotient $u$
+    and remainder $v$. Then $u\ge D-2\ge v$, so $(x,y)=(u-v,v)$
+    solves~(\ref{eq:wi_reach}). At $n=D(D-1)$ the pair $(D-1,D-1)$
+    would force $D-1\mid y+1$ and $y+1<D-1$. Take $a=3/5$, $b=4/5$.
+\end{proof}
+
+
+\subsection{Qubits and qutrits}
+
+\begin{theorem}[Normal families on a qubit]
+    \label{thm:wielandt_qubit}
+    \lean{Kraus.IsNormal.exists_mul_ne_zero_and_mul_ne_zero,
+        Kraus.IsNormal.exists_isUnit_mem_wordSpan_one_fin_two,
+        Kraus.wielandtIndex_add_krausRank_le_five_fin_two,
+        Kraus.wielandtIndex_le_three_fin_two}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index}
+    For any normal family and any $M\ne0$ there is $B\in S$ with
+    $B M\ne0$ and $M B\ne0$. In dimension two, $S$ contains an
+    invertible element, $i(K)+r\le5$ and $i(K)\le3$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_adaptive, thm:wielandt_rank_growth}
+    A full word span supplies each nonzero product separately.
+    Add the witnesses if necessary. If all elements were singular,
+    polarizing $A\operatorname{adj}(A)=0$ would give
+    $B\operatorname{adj}(A)B=0$ for $A,B\in S$. Apply the first
+    assertion to the rank-one adjugate of a nonzero $A$.
+    Now $i(K)\le5-r$ and $r\ge2$.
+\end{proof}
+
+\begin{definition}[Qubit measurement and preparation]
+    \label{def:wielandt_qubit_channel}
+    \lean{Kraus.qubitPreparation}
+    \leanok
+    Set $u=(3/5,4/5)^{\mathsf T}$.
+    Measure in the basis $e_0,e_1$, preparing $u,e_0$, respectively.
+    The two operators are $u e_0^{\mathsf T}$ and $e_0 e_1^{\mathsf T}$.
+\end{definition}
+
+\begin{theorem}[Optimal qubit thresholds]
+    \label{thm:wielandt_qubit_optimal}
+    \lean{Kraus.qubitPreparation_isTP, Kraus.qubitPreparation_wordSpan_three_eq_top,
+        Kraus.qubitPreparation_not_isPositivityImproving_sq, Kraus.qubitPreparation_indices,
+        Kraus.qubitPreparation_irreducible_primitive, Kraus.qubitPreparation_not_unital,
+        Kraus.qubitPreparation_not_schwarz, Kraus.forall_wordSpan_eq_top_fin_two_iff,
+        Kraus.forall_isPositivityImproving_pow_fin_two_iff}
+    \leanok
+    \uses{def:wielandt_qubit_channel, def:wolf_kraus_rank_wielandt_index,
+        def:positivity_improving_index}
+    The measurement and preparation map is a primitive trace-preserving
+    channel. It is nonunital and fails the Schwarz inequality.
+    Its square fails to improve positivity and $S_3=\MN{2}$.
+    Both indices are three. In dimension two each of the following
+    properties is equivalent to $n\ge3$.
+    \begin{enumerate}
+        \item $S_n=\MN{2}$ for every normal family.
+        \item $\mathcal E^n$ improves positivity for every primitive channel.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_qubit, thm:wielandt_indices, thm:wolf_cycle_schwarz_unital_kronecker,
+        thm:kraus_irreducible_from_spreading, thm:kraus_primitive_from_tp_spreading,
+        thm:wolf_6_8_kraus_equivalences}
+    The pure input $e_1$ goes to $e_0$ and then to $u$.
+    With $A=E_{01}$ and $B=5u e_0^{\mathsf T}$, the products
+    $ABB,ABA,BAB,BBA$ span. The identity goes to
+    $u u^*+e_0 e_0^*\ne I$. A trace-preserving Schwarz map is unital.
+    For the scope of the Schwarz bound see~\cite{gap:cgp19_primitivity_schwarz}.
+\end{proof}
+
+\begin{theorem}[Obstructions to normality]
+    \label{thm:wielandt_no_grading}
+    \lean{Kraus.IsNormal.eq_zero_of_forall_mulVec_eq_zero,
+        Kraus.IsNormal.eq_of_intertwines_swap,
+        Kraus.IsNormal.exists_not_isNilpotent_fin_three}
+    \leanok
+    \uses{def:kraus_exact_word_span}
+    For normal $K$ the common kernel of $S$ is zero. If $M P=Q M$
+    and $M Q=P M$ for every $M\in S$, then $P=Q$.
+    In dimension three $S$ contains a nonnilpotent matrix.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:nilpotent_space_three_grading}
+    A common kernel persists in every positive length. Odd products
+    interchange $P,Q$, and their span eventually contains the identity.
+    The grading of an all-nilpotent qutrit span would give such a pair
+    with $P\ne Q$.
+\end{proof}
+
+\begin{theorem}[Optimal qutrit thresholds]
+    \label{thm:wielandt_qutrit_optimal}
+    \lean{Kraus.wielandtIndex_le_seven_fin_three,
+        Kraus.forall_wordSpan_eq_top_fin_three_iff,
+        Kraus.forall_isPositivityImproving_pow_fin_three_iff}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index, def:positivity_improving_index}
+    Every normal qutrit family has $i(K)\le7$. In dimension three
+    each of the two properties in Theorem~\ref{thm:wielandt_qubit_optimal}
+    is equivalent to $n\ge7$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_qubit_optimal, thm:wl_singular,
+        thm:wielandt_improved, thm:wielandt_rank_growth,
+        thm:wl_kraus, thm:wielandt_binary_growth,
+        thm:wielandt_shift_indices, thm:wolf_6_8_kraus_equivalences}
+    An entirely singular span suffices. With a unit only $r=2$
+    remains. Apply Theorem~\ref{thm:wl_kraus} if $S$ contains a
+    rank-one matrix. Otherwise two nonzero ranks sum to at least four,
+    excluding zero products. Apply Theorem~\ref{thm:wielandt_binary_growth}.
+    The shift and reset attain seven.
+\end{proof}
+
+\subsection{A two-step threshold in the Choi rank}
+
+\begin{theorem}[Two-step spanning at small codimension]
+    \label{thm:wielandt_high_rank}
+    \lean{Kraus.submodule_mul_self_eq_top_of_codim_lt,
+        Kraus.wordSpan_two_eq_top_of_high_rank,
+        Kraus.wielandtIndex_le_two_of_high_rank}
+    \leanok
+    \uses{def:wolf_kraus_rank_wielandt_index}
+    Any subspace $S\subseteq\MN{D}$ of codimension $c<D-1$ satisfies
+    $S^2=\MN{D}$. In particular, $r\ge D^2-D+2$ implies $i(K)\le2$
+    without a normality assumption.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_image_dimension}
+    If $0\ne X$ annihilates $S^2$ under trace, then
+    $D\,\operatorname{rank}X-c\le\dim XS\le c$, so $X=uv^{\mathsf T}$.
+    The map $A\mapsto(Au,v^{\mathsf T}A)$ has rank at least $2D-1$.
+    On $S$ its image lies in $Su$ times the annihilator of $Su$,
+    of total dimension $D$. Thus $c\ge D-1$.
+\end{proof}
+
+\begin{theorem}[Choi ranks of powers]
+    \label{thm:wielandt_choi_powers}
+    \lean{Kraus.choiRank_mapLM_pow, Channel.choiRank_pow_le,
+        Channel.choiMatrix_pow_posDef_of_high_rank,
+        Kraus.finrank_wordSpan_stochasticFamily}
+    \leanok
+    \uses{def:stochastic_kraus_embedding, def:kraus_exact_word_span}
+    For a completely positive map with finite Kraus family $K$,
+    the Choi rank of $\mathcal E_K^n$ equals $\dim S_n\le r^n$,
+    where $r$ is the initial Choi rank. If $D^2-r<D-1$, its Choi
+    matrix is positive definite at every power $n\ge2$.
+    For the classical embedding of a nonnegative matrix $P$, $\dim S_n$
+    is the number of nonzero entries of $P^n$ for $n>0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_rank_growth, thm:wielandt_high_rank,
+        thm:periodic_choi_rank_kraus_span, thm:kraus_transfer_map_block,
+        thm:kraus_iterate_choi_posdef_iff_word_span, thm:stochastic_kraus_iterates}
+    Use the blocked family and the Choi rank formula.
+    The classical Choi matrix is diagonal with entries $(P^n)_{ij}/D$.
+\end{proof}
+
+\begin{definition}[Uniform transitions]
+    \label{def:wielandt_uniform_transition}
+    \lean{Kraus.uniformTransition}
+    \leanok
+    Given finite target sets $F_j$, put $P_{ij}=1/|F_j|$ for
+    $i\in F_j$ and zero elsewhere.
+\end{definition}
+
+\begin{theorem}[Sharpness of the two-step threshold]
+    \label{thm:wielandt_high_rank_sharp}
+    \lean{Kraus.uniformTransition_mem_colStochastic, Kraus.uniformTransition_pos_iff,
+        Kraus.krausRank_uniformTransition, Kraus.exists_high_rank_indices_three}
+    \leanok
+    \uses{def:wielandt_uniform_transition, def:stochastic_kraus_embedding,
+        def:wolf_kraus_rank_wielandt_index, def:positivity_improving_index}
+    For nonempty $F_j$ the matrix is column-stochastic with positive
+    entries precisely at the targets, and its embedding has rank
+    $\sum_j |F_j|$. In every dimension $D\ge4$ there is a trace-preserving
+    normal family with $r=D^2-D+1$ and both indices equal to three.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_choi_powers, thm:stochastic_positive_power_spans,
+        thm:wielandt_indices}
+    Choose distinct $x,y,z,w$. Allow only $x,y$ from $x$, all but $w$
+    from $y$, and every transition elsewhere. There are $D-1$ missing
+    edges. No two-step walk joins $x$ to $w$, while
+    $j\to y\to z\to i$ works for every $i,j$.
+\end{proof}

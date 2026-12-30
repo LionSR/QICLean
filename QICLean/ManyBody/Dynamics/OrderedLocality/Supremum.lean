@@ -31,17 +31,21 @@ namespace ManyBody
 
 /-! ### Explicit numerical constants depending only on `(D, d, r_H)` -/
 
-/-- Upper bound `(2 r_H + 1)^D` on the size of a subset of `ℓ¹`-diameter at most `r_H` in `ℤ^D`. -/
+/-- Upper bound on the number of sites in any interaction of ℓ¹-diameter at most `r_H`. -/
 def localBallCard (D r_H : ℕ) : ℕ :=
-  (2 * r_H + 1) ^ D
+  IntegerLattice.diameterBound D r_H
 
-/-- On-site unitary expansion overhead `(max d 1)^(2 (2 r_H + 1)^D)` for a diameter-`r_H` set. -/
+/-- On-site expansion cost for the trace-orthogonal product basis. -/
+def localExpansionCost (D d r_H : ℕ) : ℝ :=
+  ((max d 1 : ℕ) : ℝ) ^ localBallCard D r_H
+
+/-- The number of expansion coefficients, useful when counting terms. -/
 def localExpansionFactor (D d r_H : ℕ) : ℝ :=
   ((max d 1 : ℕ) : ℝ) ^ (2 * localBallCard D r_H)
 
-/-- Per-step commutator expansion factor `a₀ = 2 · (2 r_H + 1)^D · (max d 1)^(2 (2 r_H + 1)^D)`. -/
+/-- Per-step commutator factor using the ℓ¹ cost of the coefficients. -/
 def localityStepFactor (D d r_H : ℕ) : ℝ :=
-  2 * (localBallCard D r_H : ℝ) * localExpansionFactor D d r_H
+  2 * (localBallCard D r_H : ℝ) * localExpansionCost D d r_H
 
 /-- Explicit velocity prefactor `v₀(D, d, r_H) = a₀(D, d, r_H) · e² ≥ 1` in Proposition 2. -/
 noncomputable def localityVelocityFactor (D d r_H : ℕ) : ℝ :=
@@ -53,17 +57,22 @@ noncomputable def localityPrefactor (D _d r_H : ℕ) : ℝ :=
     (1 - Real.exp (-(1 / (max r_H 1 : ℝ))))) ^ D)
 
 theorem one_le_localBallCard (D r_H : ℕ) : 1 ≤ localBallCard D r_H :=
-  Nat.one_le_pow D (2 * r_H + 1) (Nat.succ_pos _)
+  IntegerLattice.one_le_diameterBound D r_H
 
-theorem one_le_localExpansionFactor (D d r_H : ℕ) : 1 ≤ localExpansionFactor D d r_H := by
-  unfold localExpansionFactor
-  have h1 : (1 : ℝ) ≤ ((max d 1 : ℕ) : ℝ) := by exact_mod_cast le_max_right d 1
-  exact one_le_pow₀ h1
+theorem one_le_localExpansionCost (D d r_H : ℕ) : 1 ≤ localExpansionCost D d r_H :=
+  one_le_pow₀ (by exact_mod_cast le_max_right d 1)
+
+theorem localExpansionCost_le_factor (D d r_H : ℕ) :
+    localExpansionCost D d r_H ≤ localExpansionFactor D d r_H :=
+  pow_le_pow_right₀ (by exact_mod_cast le_max_right d 1) (by omega)
+
+theorem one_le_localExpansionFactor (D d r_H : ℕ) : 1 ≤ localExpansionFactor D d r_H :=
+  (one_le_localExpansionCost D d r_H).trans (localExpansionCost_le_factor D d r_H)
 
 theorem two_le_localityStepFactor (D d r_H : ℕ) : 2 ≤ localityStepFactor D d r_H := by
   unfold localityStepFactor
   have h1 : (1 : ℝ) ≤ (localBallCard D r_H : ℝ) := by exact_mod_cast one_le_localBallCard D r_H
-  have h2 : (1 : ℝ) ≤ localExpansionFactor D d r_H := one_le_localExpansionFactor D d r_H
+  have h2 : (1 : ℝ) ≤ localExpansionCost D d r_H := one_le_localExpansionCost D d r_H
   nlinarith
 
 theorem one_le_localityVelocityFactor (D d r_H : ℕ) : 1 ≤ localityVelocityFactor D d r_H := by
@@ -104,30 +113,27 @@ theorem union_AB_BC_eq_univ {V : Type*} [Fintype V] [DecidableEq V] {A B C : Fin
   tauto
 
 /-- On-site expansion product bound on any subset of diameter at most `r_H`. -/
+theorem prod_card_le_localExpansionCost {D d : ℕ} {a b : Fin D → ℤ}
+    {X : integerBox a b → Type*} [∀ v, Fintype (X v)]
+    (hd : ∀ v, Fintype.card (X v) ≤ d) {r_H : ℕ} {Z : Finset (integerBox a b)}
+    (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
+    ∏ v ∈ Z, (Fintype.card (X v) : ℝ) ≤ localExpansionCost D d r_H := by
+  have hbase : (1 : ℝ) ≤ ((max d 1 : ℕ) : ℝ) := by exact_mod_cast le_max_right d 1
+  refine le_trans (b := ∏ _v ∈ Z, ((max d 1 : ℕ) : ℝ)) ?_ ?_
+  · exact Finset.prod_le_prod₀ (fun _ _ ↦ Nat.cast_nonneg _) fun v _ ↦ by
+      exact_mod_cast (hd v).trans (le_max_left d 1)
+  rw [Finset.prod_const]
+  exact pow_le_pow_right₀ hbase (card_subset_le_diameterBound_of_diam_le hdiam)
+
+/-- On-site expansion product bound on any subset of diameter at most `r_H`. -/
 theorem prod_card_sq_le_localExpansionFactor {D d : ℕ} {a b : Fin D → ℤ}
     {X : integerBox a b → Type*} [∀ v, Fintype (X v)]
     (hd : ∀ v, Fintype.card (X v) ≤ d) {r_H : ℕ} {Z : Finset (integerBox a b)}
     (hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) :
     ∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2 ≤ localExpansionFactor D d r_H := by
-  have hbase : (1 : ℝ) ≤ ((max d 1 : ℕ) : ℝ) := by exact_mod_cast le_max_right d 1
-  have hprod_le : ∀ S : Finset (integerBox a b),
-      ∏ v ∈ S, (Fintype.card (X v) : ℝ) ^ 2 ≤ (((max d 1 : ℕ) : ℝ) ^ 2) ^ S.card := by
-    intro S
-    induction S using Finset.induction_on with
-    | empty => simp
-    | insert v S hv ih =>
-      rw [Finset.prod_insert hv, Finset.card_insert_of_notMem hv,
-        pow_succ' (((max d 1 : ℕ) : ℝ) ^ 2)]
-      have hv_le : (Fintype.card (X v) : ℝ) ^ 2 ≤ ((max d 1 : ℕ) : ℝ) ^ 2 := by
-        have h1 : (Fintype.card (X v) : ℝ) ≤ ((max d 1 : ℕ) : ℝ) := by
-          exact_mod_cast (hd v).trans (le_max_left d 1)
-        exact pow_le_pow_left₀ (Nat.cast_nonneg _) h1 2
-      exact mul_le_mul hv_le ih (Finset.prod_nonneg fun _ _ ↦ sq_nonneg _) (sq_nonneg _)
-  calc ∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2
-      ≤ (((max d 1 : ℕ) : ℝ) ^ 2) ^ Z.card := hprod_le Z
-    _ = ((max d 1 : ℕ) : ℝ) ^ (2 * Z.card) := by rw [← pow_mul]
-    _ ≤ ((max d 1 : ℕ) : ℝ) ^ (2 * localBallCard D r_H) :=
-        pow_le_pow_right₀ hbase (Nat.mul_le_mul_left 2 (card_subset_le_of_diam_le hdiam))
+  rw [Finset.prod_pow, localExpansionFactor, mul_comm 2, pow_mul]
+  exact pow_le_pow_left₀ (Finset.prod_nonneg fun _ _ ↦ Nat.cast_nonneg _)
+    (prod_card_le_localExpansionCost hd hdiam) 2
 
 /-- A product of on-site operators whose sites all lie in `R` is supported on `R`. -/
 theorem onsiteProd_mem_supportedOperators_of_subset {V : Type*} [Fintype V] [DecidableEq V]
@@ -149,17 +155,17 @@ theorem onsiteProd_mem_supportedOperators_of_subset {V : Type*} [Fintype V] [Dec
 
 section LocalitySup
 
-variable {D : ℕ} {a b : Fin D → ℤ}
-variable {X : integerBox a b → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] [SupportRange Ω]
+variable {X : Ω → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
 /-- The supremum `G_{A:C|B}(t)` of `orderedNorm A B C (U(t))` over all piecewise-constant local
 Hamiltonians of range `r_H` and local strength `J` (Kim, Eq. 254). -/
-noncomputable def orderedLocalitySup (X : integerBox a b → Type*) [∀ v, Fintype (X v)]
-    [∀ v, DecidableEq (X v)] (A B C : Finset (integerBox a b)) (r_H : ℕ) (J β t : ℝ) : ℝ :=
+noncomputable def orderedLocalitySup (X : Ω → Type*) [∀ v, Fintype (X v)]
+    [∀ v, DecidableEq (X v)] (A B C : Finset Ω) (r_H : ℕ) (J β t : ℝ) : ℝ :=
   sSup { x : ℝ | ∃ P : List (LocalStep X r_H J),
     x = orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t) }
 
-theorem orderedLocalitySup_bddAbove {A B C : Finset (integerBox a b)}
+theorem orderedLocalitySup_bddAbove {A B C : Finset Ω}
     (hcover : A ∪ B ∪ C = Finset.univ) (r_H : ℕ) (J β t : ℝ) :
     BddAbove { x : ℝ | ∃ P : List (LocalStep X r_H J),
       x = orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t) } := by
@@ -171,14 +177,14 @@ theorem orderedLocalitySup_bddAbove {A B C : Finset (integerBox a b)}
     CStarRing.norm_le_one_of_mem_unitary (pieceEvolution_mem_unitaryGroup _ β P t)
   exact h1.trans (by nlinarith [sq_nonneg (Fintype.card (Config X) : ℝ)])
 
-theorem orderedNorm_pieceEvolution_le_orderedLocalitySup {A B C : Finset (integerBox a b)}
+theorem orderedNorm_pieceEvolution_le_orderedLocalitySup {A B C : Finset Ω}
     (hcover : A ∪ B ∪ C = Finset.univ) {r_H : ℕ} {J : ℝ} (β : ℝ)
     (P : List (LocalStep X r_H J)) (t : ℝ) :
     orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t) ≤
       orderedLocalitySup X A B C r_H J β t :=
   le_csSup (orderedLocalitySup_bddAbove hcover r_H J β t) ⟨P, rfl⟩
 
-theorem orderedLocalitySup_le_card_sq {A B C : Finset (integerBox a b)}
+theorem orderedLocalitySup_le_card_sq {A B C : Finset Ω}
     (hcover : A ∪ B ∪ C = Finset.univ) (r_H : ℕ) (J β t : ℝ) :
     orderedLocalitySup X A B C r_H J β t ≤ (Fintype.card (Config X) : ℝ) ^ 2 := by
   refine csSup_le ⟨orderedNorm A B C 1, [], rfl⟩ ?_
@@ -189,20 +195,32 @@ theorem orderedLocalitySup_le_card_sq {A B C : Finset (integerBox a b)}
     CStarRing.norm_le_one_of_mem_unitary (pieceEvolution_mem_unitaryGroup _ β P t)
   exact h1.trans (by nlinarith [sq_nonneg (Fintype.card (Config X) : ℝ)])
 
-theorem one_le_orderedLocalitySup [∀ v, Nonempty (X v)] {A B C : Finset (integerBox a b)}
+/-- Linear upper bound on the supremum over all schedules. -/
+theorem orderedLocalitySup_le_card [∀ v, Nonempty (X v)] {A B C : Finset Ω}
+    (hcover : A ∪ B ∪ C = Finset.univ) (r_H : ℕ) (J β t : ℝ) :
+    orderedLocalitySup X A B C r_H J β t ≤ (Fintype.card (Config X) : ℝ) := by
+  refine csSup_le ⟨orderedNorm A B C 1, [], rfl⟩ ?_
+  rintro x ⟨P, rfl⟩
+  have h1 := orderedProductNorm_le_card_mul_norm (union_AB_BC_eq_univ hcover)
+    (pieceEvolution (fun _ ↦ True) β P t)
+  have h2 : ‖pieceEvolution (fun _ ↦ True) β P t‖ ≤ 1 :=
+    CStarRing.norm_le_one_of_mem_unitary (pieceEvolution_mem_unitaryGroup _ β P t)
+  exact h1.trans (mul_le_of_le_one_right (Nat.cast_nonneg _) h2)
+
+theorem one_le_orderedLocalitySup [∀ v, Nonempty (X v)] {A B C : Finset Ω}
     (hcover : A ∪ B ∪ C = Finset.univ) (r_H : ℕ) (J β t : ℝ) :
     1 ≤ orderedLocalitySup X A B C r_H J β t := by
   have h := orderedNorm_pieceEvolution_le_orderedLocalitySup hcover β
     ([] : List (LocalStep X r_H J)) t
   simpa [pieceEvolution, orderedNorm] using h
 
-theorem orderedLocalitySup_nonneg {A B C : Finset (integerBox a b)}
+theorem orderedLocalitySup_nonneg {A B C : Finset Ω}
     (hcover : A ∪ B ∪ C = Finset.univ) (r_H : ℕ) (J β t : ℝ) :
     0 ≤ orderedLocalitySup X A B C r_H J β t :=
   (orderedProductNorm_nonneg _ _ _).trans
     (orderedNorm_pieceEvolution_le_orderedLocalitySup hcover β ([] : List (LocalStep X r_H J)) t)
 
-theorem monotoneOn_orderedLocalitySup {A B C : Finset (integerBox a b)}
+theorem monotoneOn_orderedLocalitySup {A B C : Finset Ω}
     (hcover : A ∪ B ∪ C = Finset.univ) (r_H : ℕ) (J β : ℝ) :
     MonotoneOn (orderedLocalitySup X A B C r_H J β) (Set.Ici 0) := by
   intro t₁ ht₁ t₂ _ hle
@@ -213,7 +231,7 @@ theorem monotoneOn_orderedLocalitySup {A B C : Finset (integerBox a b)}
 
 /-- The ordered product norm of a Duhamel integral over a schedule is at most `β` times the integral
 of a bound for its integrand. -/
-theorem orderedProductNorm_integral_activeHam_le {R₁ R₂ : Finset (integerBox a b)}
+theorem orderedProductNorm_integral_activeHam_le {R₁ R₂ : Finset Ω}
     (hcover : R₁ ∪ R₂ = Finset.univ) {r_H : ℕ} {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β)
     (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t)
     {F : LocalTermFamily X r_H J → ℝ → Matrix (Config X) (Config X) ℂ}
@@ -235,8 +253,9 @@ theorem orderedProductNorm_integral_activeHam_le {R₁ R₂ : Finset (integerBox
 
 /-- **Approximate factorization bound** (Kim, Eq. 278):
 `‖U(t)‖_{A:C|B} ≤ 1 + β ∫_0^t ‖D_{K_R(s)}(s)‖_{A:C|B} ds`. -/
-theorem orderedNorm_pieceEvolution_sub_one_le {A B C : Finset (integerBox a b)}
-    (hcover : A ∪ B ∪ C = Finset.univ) {r_H : ℕ} (hdist : r_H < regionDist A C)
+theorem orderedNorm_pieceEvolution_sub_one_le_of_split {A B C : Finset Ω}
+    (hcover : A ∪ B ∪ C = Finset.univ) (hAC : Disjoint A C) {r_H : ℕ}
+    (hsep : ∀ Z : Finset Ω, SupportRange.allowed r_H Z → Z ⊆ A ∪ B ∨ Z ⊆ B ∪ C)
     {J : ℝ} (hJ : 0 ≤ J) {β : ℝ} (hβ : 0 ≤ β)
     (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t) :
     orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t) ≤
@@ -283,7 +302,7 @@ theorem orderedNorm_pieceEvolution_sub_one_le {A B C : Finset (integerBox a b)}
           (add_le_add (orderedProductNorm_one_le _ _) le_rfl)
     _ ≤ 1 + β * ∫ s in (0 : ℝ)..t,
           orderedNorm A B C (differenceOp B C β P s (KR (activeHam hJ P s))) := by
-        rw [orderedNorm, factorization_integral_eq hcover hdist hJ β P ht]
+        rw [orderedNorm, factorization_integral_eq_of_split hAC hsep hJ β P ht]
         refine add_le_add le_rfl (orderedProductNorm_integral_activeHam_le hcov hJ hβ P ht hF
           (intervalIntegrable_activeHam_comp hJ P ht (fun K s ↦ orderedNorm A B C
             (differenceOp B C β P s (KR K))) fun K ↦
@@ -292,6 +311,30 @@ theorem orderedNorm_pieceEvolution_sub_one_le {A B C : Finset (integerBox a b)}
           orderedProductNorm_mul_unitary_left (hUAB_s s) (hUAB_u s), orderedNorm]
 
 end LocalitySup
+
+section IntegerBox
+
+variable {D : ℕ} {a b : Fin D → ℤ}
+variable {X : integerBox a b → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+
+/-- **Approximate factorization bound** (Kim, Eq. 278):
+`‖U(t)‖_{A:C|B} ≤ 1 + β ∫_0^t ‖D_{K_R(s)}(s)‖_{A:C|B} ds`. -/
+theorem orderedNorm_pieceEvolution_sub_one_le {A B C : Finset (integerBox a b)}
+    (hcover : A ∪ B ∪ C = Finset.univ) {r_H : ℕ} (hdist : r_H < regionDist A C)
+    {J : ℝ} (hJ : 0 ≤ J) {β : ℝ} (hβ : 0 ≤ β)
+    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t) :
+    orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t) ≤
+      1 + β * ∫ s in (0 : ℝ)..t,
+        orderedNorm A B C (differenceOp B C β P s
+          ((activeHam hJ P s).hamOf (fun Z ↦ Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B)))) := by
+  have hAC : Disjoint A C := Finset.disjoint_left.mpr fun x hxA hxC ↦ by
+    have h1 : regionDist A C ≤ l1Dist x.val x.val := regionDist_le hxA hxC
+    simp at h1
+    omega
+  exact orderedNorm_pieceEvolution_sub_one_le_of_split hcover hAC
+    (fun _ he ↦ subset_union_of_diam_lt_regionDist hcover he hdist) hJ hβ P ht
+
+end IntegerBox
 
 /-! ### Partial-sum polynomials for the `N`-step Duhamel induction -/
 

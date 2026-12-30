@@ -14,8 +14,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # The Grönwall inequality for an integrable function
 
-An integrable function `g` with `g s ≤ 1 + ∫₀ˢ φ g`, where `φ` is continuous and nonnegative, is at
-most `exp (∫₀ᵀ φ)` at `T`. Neither continuity nor boundedness of `g` is assumed. Used in Isaac H.
+An integrable function `g` with `g s ≤ c + ∫₀ˢ φ g`, where `φ` is continuous and nonnegative, is at
+most `c exp (∫₀ᵀ φ)` at `T`. Neither continuity nor boundedness of `g` is assumed. Used in Isaac H.
 Kim, *Global Markov property of quantum Gibbs states*, Sections 3–5.
 -/
 
@@ -23,14 +23,15 @@ public section
 
 open Set MeasureTheory
 
-/-- **Grönwall's inequality for an integrable function.** The right side `k` of the inequality is
-continuous and satisfies the same inequality, so `w = 1 + ∫ φ k` is differentiable with
+/-- **Grönwall for signed, integrable data and any real initial bound.**
+The right side `k` of the inequality is
+continuous and satisfies the same inequality, so `w = c + ∫ φ k` is differentiable with
 `w' = φ k ≤ φ w`, and `w exp (-∫ φ)` is antitone. -/
-theorem le_exp_integral_of_le_one_add_integral {T : ℝ} (hT : 0 ≤ T) {g φ : ℝ → ℝ}
+theorem le_mul_exp_integral_of_le_add_integral (c : ℝ) {T : ℝ} (hT : 0 ≤ T) {g φ : ℝ → ℝ}
     (hφ : ContinuousOn φ (Icc 0 T)) (hφ0 : ∀ s ∈ Icc 0 T, 0 ≤ φ s)
     (hg : IntervalIntegrable g volume 0 T)
-    (h : ∀ s ∈ Icc 0 T, g s ≤ 1 + ∫ u in (0 : ℝ)..s, φ u * g u) :
-    g T ≤ Real.exp (∫ u in (0 : ℝ)..T, φ u) := by
+    (h : ∀ s ∈ Icc 0 T, g s ≤ c + ∫ u in (0 : ℝ)..s, φ u * g u) :
+    g T ≤ c * Real.exp (∫ u in (0 : ℝ)..T, φ u) := by
   have hprim {f : ℝ → ℝ} (hf : IntervalIntegrable f volume 0 T) :
       ContinuousOn (fun s ↦ ∫ u in (0 : ℝ)..s, f u) (Icc 0 T) := by
     simpa [uIcc_of_le hT] using intervalIntegral.continuousOn_primitive_interval' hf left_mem_uIcc
@@ -43,9 +44,9 @@ theorem le_exp_integral_of_le_one_add_integral {T : ℝ} (hT : 0 ≤ T) {g φ : 
   have hφg : IntervalIntegrable (fun u ↦ φ u * g u) volume 0 T :=
     hg.continuousOn_mul (by rwa [uIcc_of_le hT])
   -- `k` is continuous and satisfies the same inequality; `w` is differentiable
-  set k : ℝ → ℝ := fun s ↦ 1 + ∫ u in (0 : ℝ)..s, φ u * g u
-  set w : ℝ → ℝ := fun s ↦ 1 + ∫ u in (0 : ℝ)..s, φ u * k u
-  have hk : ContinuousOn k (Icc 0 T) := (hprim hφg).const_add 1
+  set k : ℝ → ℝ := fun s ↦ c + ∫ u in (0 : ℝ)..s, φ u * g u
+  set w : ℝ → ℝ := fun s ↦ c + ∫ u in (0 : ℝ)..s, φ u * k u
+  have hk : ContinuousOn k (Icc 0 T) := (hprim hφg).const_add c
   have hφk : ContinuousOn (fun u ↦ φ u * k u) (Icc 0 T) := hφ.mul hk
   have hkw : ∀ s ∈ Icc 0 T, k s ≤ w s := fun s hs ↦ by
     have hsub : uIcc 0 s ⊆ uIcc 0 T := by
@@ -58,9 +59,9 @@ theorem le_exp_integral_of_le_one_add_integral {T : ℝ} (hT : 0 ≤ T) {g φ : 
   have hanti : AntitoneOn (fun s ↦ w s * Real.exp (-Φ s)) (Icc 0 T) := by
     have hd (s : ℝ) (hs : s ∈ Ioo 0 T) : HasDerivAt (fun s ↦ w s * Real.exp (-Φ s))
         (φ s * k s * Real.exp (-Φ s) + w s * (Real.exp (-Φ s) * -φ s)) s :=
-      ((hderiv hφk hs).const_add 1).mul (hderiv hφ hs).neg.exp
+      ((hderiv hφk hs).const_add c).mul (hderiv hφ hs).neg.exp
     refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 T)
-      (((hprim (hφk.intervalIntegrable_of_Icc hT)).const_add 1).mul
+      (((hprim (hφk.intervalIntegrable_of_Icc hT)).const_add c).mul
         (hprim (hφ.intervalIntegrable_of_Icc hT)).neg.rexp)
       (fun s hs ↦ (hd s (by simpa using hs)).hasDerivWithinAt) fun s hs ↦ ?_
     have hs' : s ∈ Icc 0 T := interior_subset hs
@@ -70,5 +71,32 @@ theorem le_exp_integral_of_le_one_add_integral {T : ℝ} (hT : 0 ≤ T) {g φ : 
   have h1 := hanti (left_mem_Icc.2 hT) (right_mem_Icc.2 hT) hT
   simp only [w, Φ, intervalIntegral.integral_same, neg_zero, Real.exp_zero, add_zero,
     mul_one] at h1
-  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_one (Real.exp_pos _)] at h1
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _)] at h1
   exact ((h T (right_mem_Icc.2 hT)).trans (hkw T (right_mem_Icc.2 hT))).trans h1
+
+/-- **Grönwall's inequality for an integrable function.** The right side `k` of the inequality is
+continuous and satisfies the same inequality, so `w = 1 + ∫ φ k` is differentiable with
+`w' = φ k ≤ φ w`, and `w exp (-∫ φ)` is antitone. -/
+theorem le_exp_integral_of_le_one_add_integral {T : ℝ} (hT : 0 ≤ T) {g φ : ℝ → ℝ}
+    (hφ : ContinuousOn φ (Icc 0 T)) (hφ0 : ∀ s ∈ Icc 0 T, 0 ≤ φ s)
+    (hg : IntervalIntegrable g volume 0 T)
+    (h : ∀ s ∈ Icc 0 T, g s ≤ 1 + ∫ u in (0 : ℝ)..s, φ u * g u) :
+    g T ≤ Real.exp (∫ u in (0 : ℝ)..T, φ u) := by
+  simpa only [one_mul] using le_mul_exp_integral_of_le_add_integral 1 hT hφ hφ0 hg h
+
+/-- The integral form of Grönwall's inequality. This is the scalar comparison
+used after weighting the finite-volume commutator recursion. -/
+theorem le_mul_exp_of_le_const_add_integral
+    (f : ℝ → ℝ) (hf : Continuous f) (c v T : ℝ)
+    (hc : 0 ≤ c) (hv : 0 ≤ v)
+    (hNonneg : ∀ t ∈ Icc 0 T, 0 ≤ f t)
+    (hBound : ∀ t ∈ Icc 0 T, f t ≤ c + v * ∫ s in (0 : ℝ)..t, f s) :
+    ∀ t ∈ Icc 0 T, f t ≤ c * Real.exp (v * t) := by
+  intro t ht
+  -- The integral comparison also applies to signed data.
+  have _ := And.intro hc hNonneg
+  have h := le_mul_exp_integral_of_le_add_integral c ht.1 (φ := fun _ ↦ v)
+    continuousOn_const (fun _ _ ↦ hv) (hf.intervalIntegrable 0 t) (fun s hs ↦ by
+      rw [intervalIntegral.integral_const_mul]
+      exact hBound s ⟨hs.1, hs.2.trans ht.2⟩)
+  simpa only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm t v] using h

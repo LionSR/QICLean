@@ -88,25 +88,21 @@ section AreaLaw
 
 variable [∀ v, Nonempty (X v)] {A B : Finset V} {H HA Hc HB : Matrix (Config X) (Config X) ℂ}
 
-/-- **The exact form of the thermal area law.** For the Gibbs state `ρ` of `H = H_A + H_∂ + H_B`,
-with `A` and `B` complementary, and any real `β`,
-`I(A : B) + D(ρ_A ⊗ ρ_B ‖ ρ) = β tr(H_∂ (ρ_A ⊗ ρ_B - ρ))`. The relative entropy is the excess free
-energy that arXiv:0704.3906 discards in eq. `QthermalArea`. -/
-theorem stateMutualInformation_gibbsState_add_relativeEntropy (hAB : Disjoint A B)
+/-- **Free-energy balance off equilibrium.** Taking the product of the
+marginals changes only the crossing energy and the mutual information.
+The two relative entropies measure the initial and final free-energy excess. -/
+theorem stateMutualInformation_add_relativeEntropy_eq (hAB : Disjoint A B)
     (hU : A ∪ B = Finset.univ) (hA : HA ∈ supportedOperators X A)
     (hB : HB ∈ supportedOperators X B) (hH : H.IsHermitian)
-    (hsplit : H = HA + Hc + HB) (β : ℝ) :
-    stateMutualInformation (gibbsState β H) (gibbsState_isHermitian β hH) A B +
-        quantumRelativeEntropy (productOfMarginals (gibbsState β H) A B)
-          (gibbsState β H) =
-      β * (Hc * (productOfMarginals (gibbsState β H) A B -
-        gibbsState β H)).trace.re := by
-  have hρ := gibbsState_posSemidef β hH
-  have hρ1 := gibbsState_trace β hH
-  set ρ := gibbsState β H
+    (hsplit : H = HA + Hc + HB) (β : ℝ)
+    {ρ : Matrix (Config X) (Config X) ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
+    stateMutualInformation ρ hρ.isHermitian A B +
+        quantumRelativeEntropy (productOfMarginals ρ A B) (gibbsState β H) =
+      quantumRelativeEntropy ρ (gibbsState β H) +
+        β * (Hc * (productOfMarginals ρ A B - ρ)).trace.re := by
   have hD := quantumRelativeEntropy_gibbsState_eq_freeEnergy_add_log β hH
     (productOfMarginals_posSemidef hAB hU hρ) (trace_productOfMarginals hAB hU hρ1)
-  have hF := freeEnergy_gibbsState_eq_neg_log β hH
+  have hF := quantumRelativeEntropy_gibbsState_eq_freeEnergy_add_log β hH hρ hρ1
   have hS : vonNeumannEntropy (productOfMarginals ρ A B)
       (productOfMarginals_posSemidef hAB hU hρ).isHermitian =
       regionEntropyOf ρ hρ.isHermitian A + regionEntropyOf ρ hρ.isHermitian B :=
@@ -127,6 +123,23 @@ theorem stateMutualInformation_gibbsState_add_relativeEntropy (hAB : Disjoint A 
   unfold stateMutualInformation
   rw [← h3]
   linarith
+
+/-- **The exact form of the thermal area law.** For the Gibbs state `ρ` of `H = H_A + H_∂ + H_B`,
+with `A` and `B` complementary, and any real `β`,
+`I(A : B) + D(ρ_A ⊗ ρ_B ‖ ρ) = β tr(H_∂ (ρ_A ⊗ ρ_B - ρ))`. The relative entropy is the excess free
+energy that arXiv:0704.3906 discards in eq. `QthermalArea`. -/
+theorem stateMutualInformation_gibbsState_add_relativeEntropy (hAB : Disjoint A B)
+    (hU : A ∪ B = Finset.univ) (hA : HA ∈ supportedOperators X A)
+    (hB : HB ∈ supportedOperators X B) (hH : H.IsHermitian)
+    (hsplit : H = HA + Hc + HB) (β : ℝ) :
+    stateMutualInformation (gibbsState β H) (gibbsState_isHermitian β hH) A B +
+        quantumRelativeEntropy (productOfMarginals (gibbsState β H) A B)
+          (gibbsState β H) =
+      β * (Hc * (productOfMarginals (gibbsState β H) A B -
+        gibbsState β H)).trace.re := by
+  simpa only [quantumRelativeEntropy_self, zero_add] using
+    stateMutualInformation_add_relativeEntropy_eq hAB hU hA hB hH hsplit β
+      (gibbsState_posSemidef β hH) (gibbsState_trace β hH)
 
 /-- **Area law for the mutual information of a thermal state** (arXiv:0704.3906, eq.
 `QthermalArea`). For the Gibbs state `ρ` of `H = H_A + H_∂ + H_B`, with `A` and `B` complementary,

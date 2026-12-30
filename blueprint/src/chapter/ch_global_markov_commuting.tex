@@ -1,0 +1,95 @@
+\section{Commutators and the Markov error}
+\label{sec:gm_commuting}
+Let $A,B,C$ partition the sites. Take $H=L+R$ with $L,R$ Hermitian,
+supported on $AB,BC$ respectively. The middle region can be empty.
+Write $\Delta$ for the optimal free energy minus its relaxation
+over pairs of consistent marginals, and $\sigma_\beta$ for the
+Gibbs state. All estimates hold for signed inverse temperatures.
+
+\begin{theorem}[The Markov error is bounded by a trace gap]
+    \label{thm:gm_commuting_gap}
+    \lean{ManyBody.GlobalMarkov.IsConsistentMarginals.neg_log_trace_mul_le,
+        ManyBody.GlobalMarkov.neg_log_trace_exp_mul_le_medFreeEnergy,
+        ManyBody.GlobalMarkov.med_gap_le_goldenThompsonGap,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_le_goldenThompsonGap,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_le_goldenThompsonGap}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:gt_gap}
+    Every density operator $\rho$ satisfies
+    \[
+        I(A:C\mid B)_\rho-D(\rho\Vert\sigma_\beta)
+           \le \Delta\le G(-\beta L,-\beta R).
+    \]
+    In particular this bounds the Gibbs conditional mutual information.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_med_reduction, thm:gm_tripartition_trace_factorization,
+        thm:relative_entropy_data_processing_support, thm:gt_two_weights}
+    Let $U,W$ be any feasible pair with common reduction $V$ on $B$.
+    Denote the local exponential weights on $AB,BC$ by $M,N$ and their
+    partial traces on $B$ by $X,Y$. The objective is
+    \[
+        D(U\Vert M)+D(W\Vert N)+S(V)
+          \ge D(V\Vert X)+D(V\Vert Y)+S(V)\ge-\log\Tr_B(XY)
+    \]
+    by data processing and the two-weight inequality.
+    Trace factorization identifies $\Tr_B(XY)$ with
+    $\Tr(e^{-\beta L} e^{-\beta R})$. Take the infimum, subtract
+    from the exact free energy and apply the marginal reduction.
+\end{proof}
+
+\begin{corollary}[Exactness for commuting sums]
+    \label{cor:gm_zero_gap}
+    \lean{ManyBody.GlobalMarkov.mixedCMI_le_relativeEntropy_of_commute,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_eq_zero_of_commute,
+        ManyBody.GlobalMarkov.optimalMedFreeEnergy_eq_of_commute,
+        ManyBody.GlobalMarkov.split_hamiltonian_props,
+        ManyBody.GlobalMarkov.medGap_le_goldenThompsonGap,
+        ManyBody.GlobalMarkov.medGap_eq_zero_of_commute_across,
+        ManyBody.GlobalMarkov.medGap_eq_zero_of_pairwise_commute,
+        ManyBody.GlobalMarkov.mixedCMI_le_relativeEntropy_of_pairwise_commute,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_eq_zero_of_pairwise_commute}
+    \leanok
+    \uses{def:gm_path_med}
+    When $[L,R]=0$ both $\Delta$ and $I(A:C\mid B)_{\sigma_\beta}$
+    vanish, and $I(A:C\mid B)_\rho\le D(\rho\Vert\sigma_\beta)$.
+    For a separated interaction, assign every term supported inside
+    $AB$ to $L$ and all others to $R$. The trace gap bound applies
+    to this split, and commutation across the assignment suffices for
+    exactness. This includes pairwise commuting interactions.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:gm_commuting_gap, cor:gt_gap}
+    Commutation gives zero trace gap. Apply the bound at equilibrium
+    and use strong subadditivity. The canonical sums have the stated
+    supports by separation, and the commutator is bilinear.
+\end{proof}
+
+\begin{definition}[Fourth-order commutator bound]
+    \label{def:gm_commutator_cost}
+    \lean{ManyBody.GlobalMarkov.commutatorCost}
+    \leanok
+    Put $K_\beta=\beta^4\|[L,R]\|^2
+       (2+3\exp(2|\beta|\min(\|L\|,\|R\|)))/120$.
+\end{definition}
+
+\begin{theorem}[Fourth-order Markov error]
+    \label{thm:gm_commutator_cost}
+    \lean{ManyBody.GlobalMarkov.med_gap_le_commutatorCost,
+        ManyBody.GlobalMarkov.mixedCMI_le_relativeEntropy_add_commutatorCost,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_le_commutatorCost,
+        ManyBody.GlobalMarkov.eventually_med_gap_le_fourth,
+        ManyBody.GlobalMarkov.medGap_le_commutatorCost}
+    \leanok
+    \uses{def:gm_commutator_cost, def:gm_path_med}
+    In the general and canonical splits one has $\Delta\le K_\beta$
+    and $I(A:C\mid B)_\rho\le D(\rho\Vert\sigma_\beta)+K_\beta$.
+    In total dimension $d$, for every $c>\|[L,R]\|_2^2/(24d)$
+    one has $\Delta\le c\beta^4$ for all sufficiently small
+    nonzero $|\beta|$. Here $\|\cdot\|_2$ is the Hilbert--Schmidt norm.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_commuting_gap, cor:gt_gap}
+    Apply the relative error and limit estimates for the logarithmic
+    trace gap, using $\log(1+x)\le x$ for $x\ge0$.
+\end{proof}

@@ -1,0 +1,204 @@
+\subsection{Why an average tail alone cannot control transport}
+\label{sec:transport_wire}
+
+The extension of Proposition~2.5 to Corollary~2.6 in
+\cite{BachmannBolsDeRoeckFraas2020} raises a uniformity issue.
+Taken literally, the displayed hypotheses allow many distinct
+bounded couplings through a few sites. We prove a counterexample
+in every dimension $D\ge2$. A uniform Lieb--Robinson estimate
+would be an additional assumption. The example leaves the index
+theorem and the finite-range proposition intact.
+See also \cite{gap:bbdf_averaged_tail}.
+
+\begin{lemma}[Number transport by a permutation]
+    \label{lem:transport_permutation}
+    \lean{ManyBody.Wire.occupation, ManyBody.Wire.onSite, ManyBody.Wire.norm_occupation,
+        ManyBody.Wire.field, ManyBody.Wire.field_indicator, ManyBody.Wire.norm_field_of_sum_zero,
+        ManyBody.Wire.conjugate_occupation, ManyBody.Wire.conjugate_field,
+        ManyBody.Wire.norm_permutation_transport, ManyBody.Wire.commute_total,
+        ManyBody.Wire.norm_increment_swap}
+    \leanok
+    \uses{def:onsite_charge, def:transport_cover}
+    Let $q_x$ be the projector onto occupation at a qubit site $x$.
+    These are norm-one on-site charges. If $P$ implements a site
+    permutation $p$, it commutes with the total charge. For any
+    real $f$ on the sites, set $Q_f=\sum_x f(x)q_x$. Then
+    \[
+      \lVert P^*Q_f P-Q_f\rVert
+        =\tfrac12\sum_x|f(p(x))-f(x)|.
+    \]
+    For the indicator of a region and a single swap across its
+    boundary this norm is exactly one.
+\end{lemma}
+\begin{proof}\leanok
+    Relabeling gives $Pq_xP^*=q_{p(x)}$. The difference has weights
+    summing to zero. Its largest eigenvalue is the sum of their
+    positive parts, attained by occupying just those sites.
+    The negative parts have the same total magnitude.
+\end{proof}
+
+\begin{lemma}[Two paths and a bridge]
+    \label{lem:transport_wire_word}
+    \lean{ManyBody.Wire.Edge, ManyBody.Wire.src, ManyBody.Wire.dst, ManyBody.Wire.kept,
+        ManyBody.Wire.edge, ManyBody.Wire.word, ManyBody.Wire.length_word, ManyBody.Wire.gate,
+        ManyBody.Wire.prod_gate, ManyBody.Wire.prod_kept}
+    \leanok
+    On distinct sites $p_0,\ldots,p_{2n+2}$ write $s_{ij}$ for the swap
+    of $p_i,p_j$. Let $F=\prod_{i=0}^{2n-1}s_{i,i+2}$ in increasing order,
+    $a=s_{2n,2n+2}$ and $b=s_{2n+1,2n+2}$.
+    The word $F(aba)F^{-1}s_{01}$ has length $4n+4$ and evaluates to the
+    identity. Deleting the two bridge couplings $a,b$ leaves $s_{01}$.
+\end{lemma}
+\begin{proof}\leanok
+    The three bridge swaps $aba$ exchange $p_{2n}$ and $p_{2n+1}$.
+    Induction along the two paths shows that $F$ takes these to
+    $p_0,p_1$. Thus conjugation gives the correcting swap.
+\end{proof}
+
+\begin{lemma}[Embedding and exact deletion]
+    \label{lem:transport_wire_sites}
+    \lean{ManyBody.Wire.Site, ManyBody.Wire.point, ManyBody.Wire.edist_point,
+        ManyBody.Wire.point_eq_iff, ManyBody.Wire.offset, ManyBody.Wire.axis,
+        ManyBody.Wire.column, ManyBody.Wire.column_injective, ManyBody.Wire.edge_pos,
+        ManyBody.Wire.offset_le, ManyBody.Wire.axis_ne, ManyBody.Wire.axis_zero_mem,
+        ManyBody.Wire.axis_one_notMem, ManyBody.Wire.point_mem_strip,
+        ManyBody.Wire.axis_src_notMem_far, ManyBody.Wire.heights, ManyBody.Wire.mem_heights,
+        ManyBody.Wire.heights_injective, ManyBody.Wire.tags, ManyBody.Wire.card_tags_le,
+        ManyBody.Wire.tag_eq_iff, ManyBody.Wire.tags_injective, ManyBody.Wire.tags_union_compl,
+        ManyBody.Wire.tags_inter_compl, ManyBody.Wire.Label, ManyBody.Wire.sites,
+        ManyBody.Wire.disjoint_pair_tags, ManyBody.Wire.sites_injective,
+        ManyBody.Wire.sites_card_le, ManyBody.Wire.sites_diameter, ManyBody.Wire.sites_subset_iff,
+        ManyBody.Wire.sites_not_subset_far}
+    \leanok
+    \uses{def:torus_strips, lem:transport_wire_word, def:transport_diameter}
+    Suppose $2n+1\le w\le2n+2$, $8w\le L$ and $m\le2n$.
+    Put $p_i=(-i,0,\ldots)$ for $i\le2n+1$ and
+    $p_{2n+2}=(-(2n+3),0,\ldots)$. Label the paths by
+    $i=0,\ldots,2n-1$, the bridges by $2n,2n+1$ and the
+    correction by $2n+2$.
+    Tag the endpoints of edge $i$ with extra sites in the
+    column of first coordinate $-(i+1)$, using column zero for
+    the correction. Include heights $1,m+2$ and an arbitrary
+    subset of heights $2,\ldots,m+1$. The supports are distinct,
+    have size at most $m+4$ and diameter between $m+1$ and $m+5$.
+    Keeping only supports contained in the strip of width parameter
+    $w$ about zero deletes precisely the bridges. The strip at
+    $L/2$ or $L/2-1$ keeps nothing.
+\end{lemma}
+\begin{proof}\leanok
+    Within a half-period the two coordinate distances add.
+    The first coordinates of one support span at most three
+    steps. The two required heights force the lower diameter bound.
+    Removing the horizontal axis recovers the tags, whose column
+    and heights recover the label. Only the common endpoint of
+    the bridges needs to pass outside the near strip. Every
+    support has a point near zero, excluding containment in the
+    far strip.
+\end{proof}
+
+\begin{lemma}[Positive generators with exact support]
+    \label{lem:transport_wire_generator}
+    \lean{ManyBody.Wire.singlet, ManyBody.Wire.singlet_sq, ManyBody.Wire.singlet_pos,
+        ManyBody.Wire.norm_singlet_le, ManyBody.Wire.singlet_mem, ManyBody.Wire.exp_singlet,
+        ManyBody.Wire.tagged, ManyBody.Wire.tagged_pos, ManyBody.Wire.tagged_mem,
+        ManyBody.Wire.tagged_conserves, ManyBody.Wire.norm_tagged_le, ManyBody.Wire.exp_add_turn,
+        ManyBody.Wire.exp_pair, ManyBody.Wire.opSupport_tagged, ManyBody.Wire.Operator,
+        ManyBody.Wire.basic, ManyBody.Wire.avg, ManyBody.Wire.basic_pair, ManyBody.Wire.exp_avg,
+        ManyBody.Wire.norm_basic_le}
+    \leanok
+    \uses{lem:transport_permutation, lem:transport_wire_sites,
+        thm:dynamics_quadratic_exp, lem:region_charge}
+    For an edge exchanging two spins let $S$ implement the swap and
+    $P=(1-S)/2$. For tag set $A$ take $H_A=\pi P+4\pi Q_A$.
+    Each $H_A$ is positive, conserves charge and has norm at most
+    $\pi(1+4|A|)$. Every nonzero scalar multiple has the stated least
+    support. For the mean $\bar H$ over all masks,
+    $e^{i\bar H}=S$ on the full Hilbert space.
+\end{lemma}
+\begin{proof}\leanok
+    $P$ is a projection and $e^{i\pi P}=1-2P=S$.
+    A single occupied site of the support has strictly positive
+    diagonal energy, while the vacuum has zero energy. Complementary
+    masks have constant union and intersection, so their charges sum
+    to the same operator for every pair. Their mean generator is
+    $\pi P+2\pi(Q_A+Q_{A'})$. Both integer charges commute with
+    the exchange and contribute the identity to the exponential.
+\end{proof}
+
+\begin{lemma}[Smooth closed evolution]
+    \label{lem:transport_wire_end}
+    \lean{ManyBody.Wire.drive, ManyBody.Wire.drive_smooth, ManyBody.Wire.drive_pos,
+        ManyBody.Wire.drive_conserves, ManyBody.Wire.drive_support, ManyBody.Wire.norm_drive_le,
+        ManyBody.Wire.sum_norm_drive_le, ManyBody.Wire.drive_hamiltonian,
+        ManyBody.Wire.drive_near, ManyBody.Wire.drive_far, ManyBody.Wire.endpoints}
+    \leanok
+    \uses{thm:dynamics_word_schedule, lem:transport_wire_generator,
+        lem:transport_wire_word, lem:transport_permutation, def:transport_cover}
+    For a smooth schedule of peak $M$ and edge controls $\beta_i$,
+    assign $\Phi_{i,A}(s)=2^{-m}\beta_i(s)H_A$.
+    These terms give
+    \[
+       U(1)=Y_+(1)=1,\qquad Y_-(1)=S_{01},\qquad
+       \lVert T(U(1))-T(Y_-(1))-T(Y_+(1))\rVert=1 .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Sum first over masks to get the mean generator of each edge.
+    The same controls implement all three words by deleting
+    generators at the Hamiltonian level. Only the near strip
+    exchanges sites on opposite sides of the half-torus.
+\end{proof}
+
+\begin{lemma}[Exponential tail and strength bounds]
+    \label{lem:transport_wire_cost}
+    \lean{ManyBody.Wire.cap, ManyBody.Wire.cap_nonneg, ManyBody.Wire.cap_antitone,
+        ManyBody.Wire.profile, ManyBody.Wire.cap_le_profile, ManyBody.Wire.profile_rate,
+        ManyBody.Wire.profile_rapid, ManyBody.Wire.speed_cap_le, ManyBody.Wire.norm_term_le_cap,
+        ManyBody.Wire.sum_norm_le_cap, ManyBody.Wire.tail_drive_le, ManyBody.Wire.tail_cap_le,
+        ManyBody.Wire.truncated_drive_le}
+    \leanok
+    \uses{lem:transport_wire_sites, lem:transport_wire_end,
+        def:transport_diameter}
+    Let $n\ge1$, $r=\lfloor\log_2 n\rfloor$, $m=2r$ and $M=16n$.
+    Set
+    \[
+       b_r=32\pi(8r+9)2^{-r},\qquad
+       E(R)=b_{\max(0,\lfloor(R-5)/2\rfloor)} .
+    \]
+    Each term has norm at most $b_r$. With instantaneous norm
+    weights, $B_R\le L^D E(R)$ and
+    $M_R(x)\le 2^R b_0(R+4)$. For $D\ge3$ the same tail bound
+    even holds with all weights replaced by $b_r$.
+\end{lemma}
+\begin{proof}\leanok
+    The sum at any time is at most $16n\pi(8r+9)\le 2^{2r}b_r$.
+    This gives the single-term bound by the equal distribution
+    of each speed. Since $2^{2r}\le L^2$ and $2n+3\le L$,
+    the volume bounds follow by monotonicity of $b_r$ and the
+    upper diameter bound. The lower diameter bound makes the
+    truncated sum zero unless $R>2r+1$. In that case use the
+    total norm and the support size bound. The geometric factor
+    in $b_r$ absorbs the linear factor with any smaller exponent.
+\end{proof}
+
+\begin{theorem}[An obstruction even for a closed loop]
+    \label{thm:transport_wire}
+    \lean{ManyBody.Wire.HasLoop, ManyBody.Wire.hasLoop, ManyBody.Wire.paper_strips,
+        ManyBody.Wire.index_strips, ManyBody.Wire.no_vanishing_bound}
+    \leanok
+    \uses{lem:transport_wire_cost, lem:transport_wire_end}
+    Under the two displayed conditions of
+    \cite[Corollary~2.6]{BachmannBolsDeRoeckFraas2020}, taken
+    without a further uniform locality estimate, no vanishing
+    bound on the strip error holds. This already occurs with
+    qubits, exact least supports for nonzero terms and smooth
+    charge-conserving generators. It holds for every $3\le w\le L/8$,
+    including the stated $L/12$ regions and the $L/8$ convention.
+\end{theorem}
+\begin{proof}\leanok
+    Take $n=\lfloor(w-1)/2\rfloor$. The peak $16n$ exceeds the word
+    length. The preceding estimates give fixed-cutoff bounds and a
+    uniform exponential volume tail. The unit error persists even
+    along multiples of twelve. Reversing time exchanges the two
+    generator sign conventions while preserving these endpoints.
+\end{proof}

@@ -88,12 +88,12 @@ threading (arXiv:1810.07351, eq. \texttt{Hall G}) is a charge-conserving interac
 bound on these nets, in \doclink{QICLean/ManyBody/ChargeTransport/FluxGenerator}. The index theorems for
 Hamiltonians are not yet restated for a net.
 
-For spin systems, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order}, the
+For spins, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order}, the
 additivity of the index and the fractional Lieb--Schultz--Mattis theorem (Corollary
-\texttt{cor:LSM} and eq.~\texttt{eq: lsm physical}) hold for the charges of finite range of Section
-\texttt{sec:charge}, with the on-site statements as the case $R_q=0$. The consequences for
-half-odd-integer spins and for a unique ground state (arXiv:1810.07351, Section \texttt{sec: example
-two}) are stated for on-site charges, as in that source. For on-site charges the local charge
+\texttt{cor:LSM} and eq.~\texttt{eq: lsm physical}) hold for the finite-range charges of Section
+\texttt{sec:charge}. The case $R_q=0$ gives the on-site statements.
+The results for half-odd-integer spins and a unique ground state use on-site charges,
+as in Example~2 of \cite{BachmannBolsDeRoeckFraas2020}. For on-site charges the local charge
 conservation of arXiv:1810.07351 (Section \texttt{sec: case of gapped}),
 $X\subseteq Y\Rightarrow[\Phi_X,Q_Y]=0$, is equivalent to $[\Phi_X,Q_\Lambda]=0$ for every term,
 because $Q_\Lambda-Q_Y$ is supported outside $X$; the theorems of that source therefore assume what
@@ -102,9 +102,10 @@ theorems take terms commuting with $Q_\Lambda$, and the averaging that produces 
 see the section on the rational index.
 
 Proposition \texttt{prop:Nu if connected to 1} holds for generators that depend on time.
-Corollary \texttt{cor: u connected} is proved only for terms with a pairwise
-stretched-exponential decay bound, not under the average tail condition of the source; see the
-section on unitary operators connected to the identity.
+The displayed hypotheses of Corollary \texttt{cor: u connected} in
+\cite{BachmannBolsDeRoeckFraas2020} permit a counterexample even for positive qubit
+interactions. The distinction between a pair bound and an average tail is explained in
+the section on unitary operators connected to the identity.
 
 The commutator recursion of the Lieb--Robinson bound uses only the locality
 (\ref{eq:bbdf_locality}) and norms. The step that localizes an operator onto a region $D$ uses the
@@ -128,26 +129,53 @@ concern the unitary $U$ at the end of the evolution
     i\,\partial_sU(s) & =G(s)U(s), \qquad U(0)=1 ,
     \label{eq:bbdf_flow}
 \end{align}
-where $G(s)$ is a local charge-conserving Hamiltonian that may depend on $s$. The theorem
-\leanid{ManyBody.exists_hasRapidDecay_propagatorTransport} in
-\doclink{QICLean/ManyBody/ChargeTransport/TorusConnected} proves them for a family $G(s)$ that is
-continuous on $[0,1]$, with a decay bound of stretched-exponential type uniform in $s$, at every
-time $t\in[0,1]$. Its flow is written $\partial_sU(s)=iG(s)U(s)$, which is (\ref{eq:bbdf_flow}) for
-the family $-G(s)$; this family has the same norms, supports and charge conservation. The source
-requires a finite range $R$, which the decay bound covers. Corollary \texttt{cor: u connected}
-allows terms of every diameter and asks only that
-$|\Lambda|^{-1}\sum_{\operatorname{diam}X\ge R}\lVert\Phi_X(s)\rVert=\mathcal O(R^{-\infty})$; the
-pairwise bound is stronger, so the corollary is proved only under it. A proof of the corollary in
-the form of the source would truncate the terms at $R=L^\varepsilon$, bound the norm of the tail by
-$|\Lambda|\,\mathcal O(L^{-\infty})$, and apply the Lieb--Robinson bound to the truncated family. It
-needs a bound on the strength of the truncated family, for instance
-$\sum_{X\ni x}\lVert\Phi_X(s)\rVert\le m$ uniformly in $x$, $s$ and $L$; the source does not say how
-the strength may depend on $R$, so this bound would be a reading of the source. The locality of the flow between two times $r\le t$ is
-the Lieb--Robinson bound of \doclink{QICLean/ManyBody/Dynamics/DecayPropagationLocalization} for the
-generator shifted in time, $u\mapsto G(\min(r+u,1))$, whose solution is $U(r+u)U(r)^\dagger$ by the
-uniqueness of solutions of linear differential equations. The comparison of two flows by Duhamel's
-formula is \leanid{ManyBody.norm_propagator_conj_sub_le} in
-\doclink{QICLean/ManyBody/ChargeTransport/ConnectedTransport}.
+where $G(s)$ is a local charge-conserving Hamiltonian that may depend on $s$.
+The formal convention is $\partial_s U=iG(s)U$, equivalent to (\ref{eq:bbdf_flow})
+for $-G$, with the same norms, supports and conservation laws.
+
+For a continuous spin drive let $q_x$ be the on-site charge, $\lVert q_x\rVert\le m$,
+and let $Q=Q_\Gamma$. Write $U,U_-,U_+$ for the full and two restricted
+evolutions at time $t\in[0,1]$ and $T(V)=V^*QV-Q$. A radial weight $W$ is
+increasing, submultiplicative, and $W(0)=1$. A sufficient spatial moment bound
+is
+\begin{align}
+  \sup_{s,x}\sum_{\substack{X\ni x\\|X|>1}}
+    \lVert\Phi_X(s)\rVert\sum_{y\in X}W(d(x,y)) &\le M .
+  \label{eq:bbdf_moment}
+\end{align}
+For strips centered at zero and the half-period of radius $w$ with $2w<L/2$,
+the error satisfies
+\begin{align}
+ \lVert T(U)-T(U_-)-T(U_+)\rVert
+    &\le mL^d\frac{e^{2Mt}-1}{W(w+1)} .
+    \label{eq:bbdf_moment_error}
+\end{align}
+A pair across the cut at distance at most $w$ lies in a common strip. Each
+crossing term is charged for its reach and for propagation from its sites
+to the complement of the strip. The product of the two weights is at least
+$W(w+1)$, giving (\ref{eq:bbdf_moment_error}) after integration of the
+current. On-site fields are unrestricted. If the sum of multi-site term
+norms through each pair is bounded by a rapidly decaying function of the
+distance, polynomial moment bounds of every order follow by summing over
+distance spheres in (\ref{eq:bbdf_moment}). Optimizing over weights yields
+one rapid envelope. Stretched exponential bounds retain their exponent.
+\footnote{See \leanid{ManyBody.IsCutCover.norm_transport_sub_le},
+\leanid{ManyBody.IsChargeDrive.torus} and
+\leanid{ManyBody.hasStretchedRate_torusTransport}. The earlier interface
+\leanid{ManyBody.exists_hasRapidDecay_propagatorTransport} specializes these bounds.}
+
+The volume average in Corollary~2.6 of
+\cite{BachmannBolsDeRoeckFraas2020}, even with bounded individual terms,
+does not imply the strip estimate. A closed circuit of exchanges along
+two interleaved paths can be driven in unit time with a large strength
+through a few sites. The two restricted evolutions leave one swap
+across the cut, giving an error of norm one even with exponential
+decay of the averaged tail. A separate note,
+\emph{An Averaged Tail and the Charge Transported by a Closed Spin Circuit},
+gives the construction and explains the additional uniform locality
+assumption suggested by the paragraph introducing that corollary.
+\footnote{See \leanid{ManyBody.Wire.no_vanishing_bound} in
+\doclink{QICLean/ManyBody/ChargeTransport/Wire/Counterexample}.}
 
 The theorem \leanid{ManyBody.exists_hasRapidDecay_regionTransport} is the case of a generator that
 does not depend on $s$, derived from the general theorem. It suffices for Bloch's theorem,

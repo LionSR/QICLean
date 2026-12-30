@@ -1,0 +1,235 @@
+\section{A spin chain attaining both powers}
+\label{sec:gm_spin}
+
+The two exponents in Theorem~\ref{thm:gm_relaxation_sixth}
+already occur on three qubits. We derive the entire temperature
+dependence with unequal couplings, including sharp upper bounds for
+every $\beta$. As before, $P=E_{AB}$, $Q=E_{BC}$, $T=E_B$, and
+$d$ is the full Hilbert space dimension.
+
+\begin{theorem}[Flat overlap]
+    \label{thm:gm_flat}
+    \lean{ManyBody.GlobalMarkov.gibbsState_mem_supportedOperators,
+        ManyBody.GlobalMarkov.trace_exp_mul_exp_of_flat,
+        ManyBody.GlobalMarkov.optimalMedFreeEnergy_of_flat,
+        ManyBody.GlobalMarkov.med_gap_eq_goldenThompsonGap_of_flat}
+    \leanok
+    \uses{def:gm_gibbs_and_med, def:gt_gap}
+    For Hermitian $L,R$ supported on $AB,BC$, write
+    $Z_K=\Tr e^{-\beta K}$ and $\sigma_K=e^{-\beta K}/Z_K$.
+    If $T\sigma_L=1/d$ then
+    $\Tr(e^{-\beta L}e^{-\beta R})=Z_LZ_R/d$.
+    If also $T\sigma_R=1/d$, then
+    \[
+      F^\star_{\mathrm{MED}}=-\log Z_L-\log Z_R+\log d,\qquad
+      \Delta=G(-\beta L,-\beta R).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_place_exp, lem:gm_common_entropy, thm:gm_commuting_gap}
+    Gibbs states belong to the same local algebras as their generators.
+    Hence $Q\sigma_L=QP\sigma_L=T\sigma_L$. Move $Q$ across the
+    trace pairing with $\sigma_R$ to obtain the product identity.
+    Under both flatness conditions the separate marginals agree on $B$.
+    Their relaxed entropy is $S(\sigma_L)+S(\sigma_R)-\log d$, so
+    this feasible pair reaches the bound of Theorem~\ref{thm:gm_commuting_gap}.
+\end{proof}
+
+\begin{definition}[Two anticommuting bonds]
+    \label{def:gm_spin_pair}
+    \lean{ManyBody.GlobalMarkov.IsSpinPair}
+    \leanok
+    \uses{def:sites_place, thm:sites_region_expectation}
+    Take Hermitian $L,R$ in the two local algebras, with
+    $L^2=R^2=1$, $LR=-RL$ and $QL=PR=0$.
+    We use $H=aL+bR$ with real $a^2+b^2=1$.
+\end{definition}
+
+\begin{lemma}[Thermodynamics of a spin]
+    \label{lem:gm_involution}
+    \lean{Matrix.IsHermitian.exp_smul_of_sq_eq_one,
+        Matrix.IsHermitian.trace_exp_smul_of_sq_eq_one,
+        ManyBody.GlobalMarkov.gibbsState_involution,
+        ManyBody.GlobalMarkov.vonNeumannEntropy_gibbsState_involution,
+        ManyBody.GlobalMarkov.IsSpinPair.hermitian,
+        ManyBody.GlobalMarkov.IsSpinPair.sq_eq_one,
+        ManyBody.GlobalMarkov.IsSpinPair.trace_eq_zero,
+        ManyBody.GlobalMarkov.IsSpinPair.norm_eq_one}
+    \leanok
+    \uses{def:gm_spin_pair, def:thermal_ising}
+    All three matrices $L,R,H$ are traceless Hermitian involutions
+    of norm one. For any such $K$,
+    \[
+      e^{tK}=\cosh(t)\,1+\sinh(t)\,K,\qquad
+      Z_K=d\cosh\beta,\qquad
+      \sigma_K=\frac{1-\tanh(\beta)K}{d}.
+    \]
+    The entropy is $\log d-f(\beta)$ with
+    $f(t)=t\tanh t-\log\cosh t$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:gm_spin_pair, def:gm_gibbs_and_med, thm:dynamics_quadratic_exp}
+    The mixed terms in $H^2$ cancel, and the trace preserves both
+    conditional means. The quadratic identity gives the exponential
+    by interpolation on $\{-1,1\}$. Taking traces gives
+    $\Tr(\sigma_K K)=-\tanh\beta$, hence the stated entropy.
+\end{proof}
+
+\begin{definition}[Effective fields and binary divergence]
+    \label{def:gm_spin_fields}
+    \lean{Real.effectiveField, Real.binaryGibbsCost, Real.spinPairGap, Real.spinPairCMI}
+    \leanok
+    \uses{def:thermal_ising}
+    Write $\gamma_a(t)=\operatorname{artanh}(a\tanh t)$ and
+    $D(x,y)=\log\cosh x-\log\cosh y-(x-y)\tanh y$.
+    Define the two scalar functions
+    \begin{align*}
+       g(t)&=\log\cosh(at)+\log\cosh(bt)-\log\cosh t,\\
+       i(t)&=f(t)-f(\gamma_a(t))-f(\gamma_b(t)).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Exact reduction to two binary systems]
+    \label{thm:gm_spin_exact}
+    \lean{Real.effectiveField_zero, Real.tanh_effectiveField,
+        Real.spinPairGap_sub_spinPairCMI, ManyBody.GlobalMarkov.IsSpinPair.med_gap,
+        ManyBody.GlobalMarkov.IsSpinPair.gibbs_marginals,
+        ManyBody.GlobalMarkov.IsSpinPair.gibbs_cmi}
+    \leanok
+    \uses{def:gm_spin_pair, def:gm_spin_fields}
+    With $t=\beta$, one has $\Delta=g(t)$ and
+    $I(A:C\mid B)_{\sigma_H}=i(t)$. Their difference equals
+    $D(at,\gamma_a(t))+D(bt,\gamma_b(t))$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gm_involution, lem:gm_common_entropy, thm:gm_flat}
+    The separate thermal states have flat overlap. The projected full
+    state $P\sigma_H$ is the Gibbs state of $L$ with field $\gamma_a(t)$,
+    since $\tanh\gamma_a(t)=a\tanh t$. Similarly $Q\sigma_H$ has
+    field $\gamma_b(t)$, and $T\sigma_H=1/d$. Substitute the three
+    entropies and use $a^2+b^2=1$.
+\end{proof}
+
+\begin{lemma}[Cubic field shift and sixth-order cost]
+    \label{lem:gm_spin_shift}
+    \lean{Real.hasDerivAt_artanh, Real.hasDerivAt_sub_effectiveField,
+        Real.tendsto_sub_effectiveField_div_cube, Real.binaryGibbsCost_mean_value,
+        Real.binaryGibbsCost_bounds, Real.tendsto_binaryGibbsCost_effectiveField_div_sixth}
+    \leanok
+    \uses{def:gm_spin_fields}
+    For $a^2\le1$,
+    \[
+      \lim_{t\to0}\frac{at-\gamma_a(t)}{t^3}=\frac{a(1-a^2)}{3},
+      \qquad
+      \lim_{t\to0}\frac{D(at,\gamma_a(t))}{t^6}
+        =\frac{a^2(1-a^2)^2}{18}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_ising_expansion}
+    The derivative of the field shift is
+    $a(1-a^2)\tanh^2 t/(1-a^2\tanh^2 t)$. Use l'Hôpital's rule.
+    Cauchy's mean value theorem applied to $D(x,x+s(y-x))$ and
+    $s^2$ gives $D(x,y)=(x-y)^2(1-\tanh^2\xi)/2$
+    for $\xi$ between $x$ and $y$. This also bounds $D$ between
+    zero and $(x-y)^2/2$.
+\end{proof}
+
+
+\begin{definition}[Fourth moment of the polarization]
+    \label{def:gm_spin_moment}
+    \lean{Real.tanhFourthIntegral}
+    \leanok
+    Write $u=\tanh t$, $U=t-u$ and $W=U-u^3/3$.
+\end{definition}
+
+\begin{lemma}[Polarization estimates]
+    \label{lem:gm_spin_moments}
+    \lean{Real.tanh_nonneg, Real.mul_tanh_add_cube_le, Real.tanhFourthIntegral_zero,
+        Real.hasDerivAt_tanhFourthIntegral, Real.le_tanhFourthIntegral,
+        Real.sub_tanh_add_fourth_le, Real.scaled_tanh_gap_le,
+        Real.le_scaled_effectiveField_gap}
+    \leanok
+    \uses{def:gm_spin_moment, def:gm_spin_fields}
+    For $t\ge0$, $a^2\le1$ and $q=1-a^2$,
+    \begin{align*}
+      W&\ge t u^4/5,\qquad U+2W/3\le t^3/3,\\
+      a(\tanh(at)-au)&\le a^2q(U-2a^2W/3),\\
+      a(at-\gamma_a(t))&\ge a^2q(U+a^2W).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gm_spin_shift, lem:thermal_ising_expansion}
+    Differentiate $U$ and $W$ to obtain $u^2$ and $u^4$.
+    The line from the origin to $(t,u)$ lies below $\tanh$ on $[0,t]$,
+    giving the lower bound for $W$. Consequently $t\ge u+u^3/3$.
+    Square and integrate to obtain the upper bound for $U+2W/3$.
+    For $a\ge0$, put $r=a(u+qu^3/3)$. Then
+    \[
+      1-r^2-(1-u^2)(1+qu^2)
+        =qu^4(1-2a^2/3-a^2qu^2/9)\ge0.
+    \]
+    Thus $(\operatorname{artanh}r)'\le a$, giving $r\le\tanh(at)$.
+    Squaring this bound for $|a|$ and integrating the derivative of
+    $a(\tanh(at)-au)$ gives the second line. In the derivative of the
+    field shift use $(1-a^2u^2)^{-1}\ge1+a^2u^2$.
+\end{proof}
+
+\begin{theorem}[Two sharp global bounds]
+    \label{thm:gm_spin_sharp}
+    \lean{Real.spinPair_quartic, Real.spinPair_sixth,
+        Real.tendsto_spinPair_div_sixth, Real.tendsto_spinPair_div_fourth,
+        ManyBody.GlobalMarkov.IsSpinPair.bounds, ManyBody.GlobalMarkov.IsSpinPair.sharp}
+    \leanok
+    \uses{thm:gm_spin_exact}
+    With $p=a^2b^2$ and $I=I(A:C\mid B)_{\sigma_H}$, for every real $t=\beta$,
+    \[
+       \frac{p\tanh^4 t}{6}\le I\le\Delta\le\frac{pt^4}{6},
+       \qquad \Delta-I\le\frac{pt^6}{18}.
+    \]
+    Both $I/t^4$ and $\Delta/t^4$ tend to $p/6$ at zero.
+    The limit of $(\Delta-I)/t^6$ is $p/18$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gm_spin_shift, lem:gm_spin_moments, thm:gm_spin_exact}
+    By evenness take $t\ge0$. Summing the last two estimates of
+    Lemma~\ref{lem:gm_spin_moments} for the two fields yields
+    $g'\le p(2U-2W/3)$ and $i'\ge p(1-u^2)(2U+W)$.
+    Integration gives the quartic comparisons. To retain the
+    leading constant in the difference, use
+    \begin{align*}
+       g'-i'&\le p\bigl(2u^2 U-(5/3-u^2)W\bigr)\\
+             &\le p(2u^2t^3/3-5W/3)
+              \le pt(2u^2t^2-u^4)/3\le pt^5/3.
+    \end{align*}
+    Integration proves the sixth-order bound. The quartic limits
+    follow by squeezing. Sum the two binary cost limits for the last one.
+\end{proof}
+
+\begin{definition}[One-site Pauli observable]
+    \label{def:gm_pauli_site}
+    \lean{ManyBody.pauliAt}
+    \leanok
+    \uses{def:sites_place}
+    On a finite qubit system write $X_x,Y_x,Z_x$ for the three
+    Pauli matrices acting on site $x$.
+\end{definition}
+
+\begin{corollary}[Three active qubits suffice]
+    \label{cor:gm_three_qubits}
+    \lean{ManyBody.isHermitian_pauliAt, ManyBody.pauliAt_sq, ManyBody.trace_pauliAt,
+        ManyBody.pauliAt_mem, ManyBody.pauliAt_commute, ManyBody.pauliAt_XZ,
+        ManyBody.regionExpectation_pauliAt_mul, ManyBody.GlobalMarkov.isSpinPair_pauliAt,
+        ManyBody.GlobalMarkov.exists_sharp_pauli_chain}
+    \leanok
+    \uses{def:gm_pauli_site, def:gm_spin_pair}
+    On any qubit tripartition with $x\in A$, $y\in B$, $z\in C$,
+    take $L=Z_xX_y$, $R=Z_z Z_y$. The norm-one Hamiltonian
+    $H=(L+R)/\sqrt{2}$ gives the three limits $1/24,1/24,1/72$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:sites_place_hom, thm:gm_spin_sharp}
+    Distinct sites commute, whereas $X_y Z_y=-Z_y X_y$. Tracing
+    out either external Pauli operator kills its bond. Apply
+    Theorem~\ref{thm:gm_spin_sharp} with $p=1/4$.
+\end{proof}

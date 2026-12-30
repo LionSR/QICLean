@@ -1,0 +1,137 @@
+\subsection{Full-gap ground correlations and boundary sums}
+\label{sec:full_gap_clustering}
+
+\begin{lemma}[Gaussian averaging of a capped growth estimate]
+    \label{lem:balanced_average}
+    \lean{GaussianFilter.integral_exp_abs_le, GaussianFilter.balanced_exponents,
+        GaussianFilter.norm_integral_le_balanced,
+        ManyBody.norm_map_gaussianFilteredTerm_le_balanced,
+        ManyBody.norm_commutator_gaussianFilteredTerm_le_balanced}
+    \leanok
+    \uses{thm:cauchy_power}
+    Write $\theta=\theta(\eta,v)$ for the power of Theorem~\ref{thm:cauchy_power}.
+    Let $\eta>0$, $q=2\theta L\ge0$, $t\sim N(0,q/\eta^2)$.
+    If $\lVert f(t)\rVert\le D\min(1,e^{-L+v|t|})$, then
+    \[
+        \left\lVert\mathbb E f(t)\right\rVert\le 2D e^{-q/2}.
+    \]
+    This applies to every continuous linear test of an evolved observable.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:cauchy_tilt}
+    Set $u=\min(v,\eta)$. The minimum is bounded by
+    $\exp(-L+(v-u)q/\eta+u|t|)$.
+    For $v\le\eta$ this is the original exponential.
+    For $v\ge\eta$ the two original bounds cross at $q/\eta=L/v$ and
+    the new exponential dominates on both sides.
+    Use $e^{u|t|}\le e^{ut}+e^{-ut}$ and the Gaussian moment generating function.
+    The exponent $-L+(v-u)q/\eta+qu^2/(2\eta^2)$ is $-q/2$ in both cases.
+\end{proof}
+
+\begin{theorem}[Full-gap estimate without symmetrization]
+    \label{thm:ground_full_gap}
+    \lean{ManyBody.toEuclideanCLM_kernelProjection_sub,
+        ManyBody.IsGapped.norm_compressed_commutator_le,
+        ManyBody.IsGapped.norm_gaussian_leakage_le,
+        ManyBody.IsGapped.norm_compressed_commutator_le_rpow,
+        ManyBody.IsGapped.norm_excursion_le_rpow}
+    \leanok
+    \uses{lem:ground_state_patch,thm:band_selection}
+    Let $P$ be the entire ground projection at energy $E$ with gap $\gamma>0$,
+    $D=\lVert A\rVert\lVert B\rVert$, $v,C\ge0$ and $\theta=\theta(\gamma,v)$.
+    Under $\lVert[A(t),B]\rVert\le 2D C(e^{v|t|}-1)$,
+    \[
+    \begin{aligned}
+        \lVert[PAP,PBP]\rVert &\le 6 C^\theta D,\\
+        \lVert PA(1-P)BP\rVert &\le 9 C^\theta D .
+    \end{aligned}
+    \]
+    For the first bound one may replace $e^{v|t|}-1$ by $e^{v|t|}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:balanced_average,thm:hastings05_low_energy_commutator}
+    The projection onto $\ker(H-E)$ has the same fixed vectors as the orthogonal
+    ground projection. Gaussian averaging with variance $q/\gamma^2$ preserves
+    $PAP$ and gives $\lVert (1-P)\bar A P\rVert\le e^{-q/2}\lVert A\rVert$.
+    Apply this also to $A^*$, so the compressed commutator costs
+    at most $\lVert[\bar A,B]\rVert+2D e^{-q/2}$.
+    For $0<C\le1$ use $L=-\log C$ in Lemma~\ref{lem:balanced_average},
+    with $2D$ as the uniform commutator bound. Continuity covers $C=0$.
+    For $C\ge1$ use the norm bound at $q=0$.
+    Subtract half the compressed commutator from $D_{1/2}(A,B)$ and
+    apply Theorem~\ref{thm:band_selection} at $\eta=\gamma$.
+\end{proof}
+
+\begin{definition}[Directional boundary weight]
+    \label{def:boundary_weight}
+    \lean{ManyBody.boundaryWeight}
+    \leanok
+    \uses{def:rapid_moment}
+    Given a radial weight $W$ and a finite cap $R$, set
+    \[
+        b_R(S,Y)=\sum_{x\in S} W\bigl(\min(R,d(x,Y))\bigr)^{-1},
+        \qquad C_R=\min\{b_R(S,Y),b_R(Y,S)\}.
+    \]
+    The cap allows infinite distances, including the distance to an empty region.
+\end{definition}
+
+\begin{theorem}[Propagation from a weighted boundary]
+    \label{thm:boundary_weight}
+    \lean{ManyBody.Interaction.multiWeight_smul, ManyBody.HasSiteMoment.smul,
+        ManyBody.Interaction.isRegionalFlow_smul, ManyBody.boundaryWeight_nonneg,
+        ManyBody.IsGraphSeparated.boundaryWeight_le,
+        ManyBody.IsGraphSeparated.min_boundaryWeight_le,
+        ManyBody.IsGraphSeparated.disjoint_of_separation,
+        ManyBody.Interaction.norm_heisenberg_sub_restrict_le_boundaryWeight,
+        ManyBody.Interaction.norm_heisenberg_commutator_le_boundaryWeight,
+        ManyBody.Interaction.norm_heisenberg_commutator_le_of_moment}
+    \leanok
+    \uses{def:boundary_weight,def:rapid_moment}
+    Let the multi-site part of a Hermitian interaction have site moment $M\ge0$
+    for $W$. Take $A,B$ on disjoint regions $S,Y$, respectively.
+    For $S\subseteq D$ and $A_D(t)$ evolved by the terms contained in $D$,
+    \[
+    \begin{aligned}
+       \lVert A(t)-A_D(t)\rVert &\le
+           \lVert A\rVert b_R(S,D^c)(e^{2M|t|}-1),\\
+       \lVert[A(t),B]\rVert &\le
+           2\lVert A\rVert\lVert B\rVert C_R(e^{2M|t|}-1).
+    \end{aligned}
+    \]
+    If $d(S,Y)>\ell$ and $R>\ell$,
+    then $C_R\le\min(|S|,|Y|)/W(\ell+1)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:rapid_test,thm:rapid_moment}
+    Rescale the interaction by $-t$ and run for unit time. Restrictions scale
+    linearly and moments scale by $|t|$. Test the cut estimate with
+    $w(x)=1/W(\min(R,d(x,D^c)))$. This equals one outside $D$ and the
+    triangle inequality gives $w(y)\le W(\min(R,d(x,y)))w(x)$.
+    Take $D=Y^c$, commute the restricted observable through $B$, and also
+    apply the estimate with $A,B$ exchanged and time reversed.
+    The final bound follows termwise by monotonicity of $W$.
+\end{proof}
+
+\begin{corollary}[Ground locality from one spatial moment]
+    \label{cor:moment_clustering}
+    \lean{ManyBody.IsLowEnergyPatch.norm_connected_le_boundaryWeight,
+        ManyBody.IsGapped.norm_excursion_le_boundaryWeight,
+        ManyBody.IsGapped.norm_compressed_commutator_le_boundaryWeight,
+        ManyBody.IsGapped.norm_ground_correlation_le_boundaryWeight,
+        ManyBody.IsGapped.norm_excursion_le_of_moment}
+    \leanok
+    \uses{thm:boundary_weight,thm:ground_full_gap,thm:band_selection}
+    Under the preceding hypotheses take $C=C_R$, $v=2M$ in
+    Theorems~\ref{thm:band_selection} and~\ref{thm:ground_full_gap}.
+    This gives the full-gap bound $9 C_R^{\theta(\gamma,2M)}D$ on the ordinary
+    ground excursion, with constant $6$ for a unique ground vector or for the
+    compressed commutator. A band of width $w<\gamma$ has the bound
+    $6 C_R^{\theta((\gamma-w)/2,2M)}D$.
+\end{corollary}
+\begin{proof}\leanok
+    Substitute the second estimate of Theorem~\ref{thm:boundary_weight}.
+    Neither a volume growth assumption nor a bound on the fields at individual
+    sites enters the propagation argument. For instance $W(r)=(1+r)^p$ gives
+    power $p\theta$ in distance, while $W(r)=e^{ar^\alpha}$ with $0<\alpha\le1$
+    gives the same stretch exponent $\alpha$ with coefficient $a\theta$.
+\end{proof}

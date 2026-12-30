@@ -50,6 +50,10 @@ import QICLean
 
 ## What is formalized
 
+See the [guide to sharp bounds](docs/new-results/scaling-and-sharp-thresholds.md)
+for the qutrit word length, the PPT squared counterexamples, optimal Gibbs
+perturbation bounds, and sharp propagation speeds and response laws for spin chains.
+
 ### States, channels, and entanglement (Wolf Ch. 1–4)
 
 - **Foundations of finite-dimensional quantum mechanics:** density matrices, partial traces, POVMs and measurements, the Schmidt decomposition, purification and steering, and Wigner's theorem (`wigner_rigidity_fin`, `wolf_wigner_pureStateMatrix`).
@@ -60,7 +64,7 @@ import QICLean
 
 - **Operator inequalities:** the Kadison–Schwarz inequality (`kadison_schwarz`), multiplicative domains, conditional expectations, operator convexity, operator Jensen's inequality, matrix means, and Lieb concavity.
 - **Quantum Perron–Frobenius theory and asymptotics:** irreducibility, primitivity, strictly positive stationary states (`exists_posDef_traceAdjoint_stationaryState`), peripheral spectra, fixed-point algebras, and asymptotic channel decompositions.
-- **Quantum Wielandt theory** gives a $D^2-1$ bound for normal families and a sharp $D^2-D+1$ bound when the span contains a rank-one matrix. A [shift and coherent reset](docs/new-results/exact-word-length.md) attains the latter for both injectivity and strict positivity.
+- **Quantum Wielandt theory** gives a $D^2-1$ bound for normal families and a sharp $D^2-D+1$ bound when the span contains a rank-one matrix. A [shift and coherent reset](docs/new-results/exact-word-length.md) attains the latter for both injectivity and strict positivity. This length is the maximum for strict positivity in every dimension $D\ge2$, and for injectivity on [qubits](QICLean/Kraus/Wielandt/Inequality/QubitChannel.lean) and [qutrits](QICLean/Kraus/Wielandt/Inequality/Qutrit.lean).
 
 ```lean
 theorem Kraus.wielandtIndex_le_sq_sub_one
@@ -95,6 +99,7 @@ theorem strongSubadditivity
 
 - **Spectral filters and area-law tools:** polynomial, Chebyshev, and Gaussian spectral filters, the detectability lemma, viable subspaces, Gaussian replacement of Schmidt sources, surprisal concentration, and symmetric-replica metrics and entropy transport.
 - **Systems of sites and interactions:** placed operators on finite site lattices, Heisenberg dynamics and Lieb–Robinson commutator bounds, ground spaces, martingale spectral gaps, low-energy bases, translations on rings, and the high-temperature cluster expansion.
+- [Local simulation](QICLean/Circuit/Simulation/RegionalProductFormula.lean) combines [factorial propagation](QICLean/ManyBody/Dynamics/FactorialPropagation.lean) with the [nested-commutator Strang estimate](QICLean/Analysis/Exponential/ProductFormula.lean). For terms supported in $L$ on at most $v$ sites, with total norm at most $b$ at any site, the propagator error is at most $(2v-1)|L|b^3|t|^3/(6n^2)$. The [symmetric circuit](QICLean/Circuit/Simulation/StrangCircuit.lean) uses depth at most $2n(m-1)+1$ for $n$ steps and $m$ colours.
 - **Quantum circuits and protocols:** two-level unitary gates, unitary and Kraus-family circuits on geometries, measurement circuits, channel protocols, the quantum Fourier transform, and phase estimation.
 
 ## Library organization

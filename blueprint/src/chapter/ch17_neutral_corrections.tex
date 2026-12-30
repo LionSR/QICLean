@@ -1,0 +1,121 @@
+\subsection{Neutral corrections at two boundaries}
+\label{sec:neutral_corrections}
+
+The charge fluctuation problem admits a direct application of
+Theorem~\ref{thm:spatial_correction}. This construction can depend on the
+width. It approximates the action needed for low variance and makes no
+claim of exponential approximation to the particular spectral flow
+generator of Theorem~\ref{thm:local_charge_generator}.
+
+\begin{lemma}[Two surface sums for the current]
+    \label{lem:cut_current}
+    \lean{ManyBody.IsOnSiteObservable.chargeCurrent_eq_inter,
+        ManyBody.IsOnSiteObservable.chargeCurrent_mem,
+        ManyBody.IsOnSiteObservable.chargeCurrent_eq_zero,
+        ManyBody.IsOnSiteObservable.mode_commutator_single,
+        ManyBody.IsOnSiteObservable.commute_chargeCurrent,
+        ManyBody.IsOnSiteObservable.norm_chargeCurrent_le_cut,
+        ManyBody.IsOnSiteObservable.sum_neg_chargeCurrent,
+        ManyBody.IsOnSiteObservable.sum_weight_norm_chargeCurrent_le,
+        ManyBody.IsOnSiteObservable.sum_norm_chargeCurrent_le, ManyBody.cutMoment_nonneg,
+        ManyBody.cutMoment_mono, ManyBody.cutMoment_one_le_two}
+    \leanok
+    \uses{def:charge_current,lem:charge_center_twice,def:cut_moment}
+    Let $q_x$ be arbitrary Hermitian on-site charges, $Q=Q_\Gamma$,
+    $\lVert q_x-c_x I\rVert\le m$ and $\lVert h_i-z_i I\rVert\le w_i$,
+    with $m\ge0$. Suppose each $h_i$ commutes with the total charge.
+    Write $u_i=\min(|T_i\cap\Gamma|,|T_i\setminus\Gamma|)$ and set
+    \[
+        C_1=\sum_i w_i u_i,\quad C_2=\sum_i w_i u_i^2,\quad
+        S_1=\sum_i |T_i|w_i u_i.
+    \]
+    The sources $J_i=i[h_i,Q]$ are supported on $T_i$, commute with
+    the total charge, vanish off the crossing terms and satisfy
+    $\lVert J_i\rVert\le 2m w_i u_i$. Thus for any $g_i\ge0$,
+    $\sum_{i\in I}g_i\lVert J_i\rVert\le 2m\sum_i g_i w_i u_i$.
+    The cut moments increase with $w$ and $C_1\le C_2$.
+\end{lemma}
+\begin{proof}\leanok
+    The charge outside $T_i$ commutes with $h_i$. Subtracting the
+    total charge switches to the opposite side of the cut. Apply the
+    centered commutator estimate to the smaller side. The sum follows
+    by positivity, and $u_i\le u_i^2$ since $u_i$ is an integer.
+\end{proof}
+
+\begin{theorem}[Two exactly neutral corrections]
+    \label{thm:neutral_corrections}
+    \lean{ManyBody.collarFluctuation, ManyBody.collarFluctuation_union,
+        ManyBody.collarFluctuation_eq_of_const, ManyBody.norm_collarFluctuation_le_of_const,
+        ManyBody.norm_collarFluctuation_le, ManyBody.IsOnSiteObservable.collarFluctuation_mem,
+        ManyBody.IsOnSiteObservable.isHermitian_collarFluctuation,
+        ManyBody.IsOnSiteObservable.commute_collarFluctuation,
+        ManyBody.IsOnSiteObservable.norm_collarFluctuation_le_cut,
+        ManyBody.IsOnSiteObservable.collarFluctuation_le, ManyBody.IsNeutralOn,
+        ManyBody.HasSiteMoment.symmetrize,
+        ManyBody.IsOnSiteObservable.norm_add_norm_collarFluctuation_le,
+        ManyBody.IsOnSiteObservable.exists_neutralCorrections_of_filter,
+        ManyBody.IsOnSiteObservable.exists_neutralCorrections}
+    \leanok
+    \uses{lem:cut_current,thm:continuous_symmetry,thm:spatial_correction}
+    Assume the Hermitian Hamiltonian $H=\sum_i h_i$ conserves the total
+    charge. Individual Hermitian terms can break the symmetry.
+    Suppose every crossing support lies in $B_1$ or $B_2$.
+    Under the spectral and propagation hypotheses of
+    Theorem~\ref{thm:spatial_correction}, there are Hermitian $K_j$
+    supported on $N_\ell(B_j)$, each commuting with the total charge,
+    such that for $A=Q-K_1-K_2$,
+    \begin{align*}
+      \lVert K_1\rVert+\lVert K_2\rVert
+         &\le 2m L C_1,\\
+      \lVert AP-PQP\rVert
+         &\le 4 W(\ell+1)^{-\kappa\theta}
+             \bigl(\lVert(1-P)QP\rVert+2m S_1/v\bigr).
+    \end{align*}
+    Here $L=\pi^2/(\delta(1-\kappa))$ is independent of width, and
+    $\theta=\delta/\sqrt{\delta^2+v^2}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:local_twirl}
+    Symmetrize the interaction. This preserves the Hamiltonian, support
+    constraints and Hermiticity, and can only decrease each term norm
+    and each distance to a scalar. The site moment therefore still holds.
+    Assign all terms contained in $B_1$ to the first group and the
+    remaining terms contained in $B_2$ to the second. Take the sum of
+    the primitives in each group. A common collar for a group allows
+    integration of its net current. Taking individual collars $N_\ell(T_i)$
+    guarantees the displayed supports. Apply Lemma~\ref{lem:cut_current}
+    with $g_i=1$ for the joint norm and $g_i=|T_i|$ for propagation.
+\end{proof}
+
+\begin{theorem}[Variance and compression from the same residual]
+    \label{thm:collar_variance}
+    \lean{ManyBody.IsOnSiteObservable.norm_charge_transition_le,
+        ManyBody.IsOnSiteObservable.exists_ground_corrections,
+        ManyBody.IsOnSiteObservable.exists_variance_corrections,
+        Matrix.norm_block_le_sectorResidual, Matrix.norm_compression_sub_le_sectorResidual,
+        Matrix.norm_commutator_le_sectorResidual, Matrix.vectorVariance_le_of_sectorResidual,
+        ManyBody.vectorVariance_le_of_ground_residual}
+    \leanok
+    \uses{thm:neutral_corrections,thm:charge_area,thm:ground_excitation_sum,
+        lem:projection_transition_block}
+    For the ground projection of a Hamiltonian gapped by $\delta>0$,
+    let $C\ge C_1$ and $S\ge S_1$. The corrections above give
+    \[
+      \lVert AP-PQP\rVert\le
+      e=4m W(\ell+1)^{-\kappa\theta}
+         \left(\min\left\{\frac{2C}{\delta},\sqrt{\frac S\delta}\right\}
+                     +\frac{2S}{v}\right).
+    \]
+    Both $\lVert[A,P]\rVert$ and $\lVert PAP-PQP\rVert$ are at most $e$.
+    If $P$ is the line of a unit vector $\Omega$, then
+    $\operatorname{Var}_\Omega A\le e^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:surface_second_moment}
+    The current norm divided by the gap controls $\lVert(1-P)QP\rVert$.
+    The second estimate follows by taking square roots of the charge
+    area law and using $2C_2\le S_1$. Left multiplication of the residual
+    by $P$ or $1-P$ gives the two compression blocks. Hermiticity gives
+    equality of the off-diagonal norm and the commutator norm.
+    The squared outgoing norm on a line is the variance.
+\end{proof}

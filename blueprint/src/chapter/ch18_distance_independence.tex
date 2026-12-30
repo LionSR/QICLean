@@ -1,0 +1,99 @@
+\section{Distance from independence}
+\label{sec:thermal_distance_independence}
+
+In mutual information the second state is fixed by the first. This
+constraint still permits the optimal trace-norm dependence of
+Theorem~\ref{thm:vajda_sharp}.
+
+\begin{theorem}[Information and correlations]
+    \label{thm:thermal_vajda_marginal}
+    \lean{Matrix.vajda_le_mutualInformation, Matrix.vajda_correlation_le_mutualInformation,
+        ManyBody.productOfMarginals_posDef, ManyBody.productOfMarginals_kernel_le,
+        ManyBody.stateMutualInformation_eq_quantumRelativeEntropy,
+        ManyBody.traceNorm_productOfMarginals_sub_lt_two,
+        ManyBody.vajda_le_stateMutualInformation}
+    \leanok
+    \uses{def:vajda, def:state_mutual_information}
+    Put $\tau=\rho_A\otimes\rho_{A^c}$ in the original site coordinates.
+    Then $\ker\tau\subseteq\ker\rho$, with $\tau$ faithful whenever
+    $\rho$ is faithful. For $d=\|\rho-\tau\|_1$,
+    \[
+       d<2,\qquad I_\rho(A:A^c)=D(\rho\|\tau)\ge V(d).
+    \]
+    For matrices $M,N$ on opposite factors the bound also holds with
+    $d$ replaced by the modulus of the connected correlation divided
+    by $\|M\|\|N\|$, taken as zero for a vanishing factor.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:vajda_sharp, thm:vajda_strong, thm:bipartite_correlation_mutual_information}
+    Transport the two partial traces, their product and the support
+    inclusion through the cut equivalence. The relative entropy
+    formula is invariant under this permutation. Apply the sharp
+    inequality, then trace duality to $(\rho-\tau)(M\otimes N)$
+    and monotonicity of $V$.
+\end{proof}
+
+\begin{lemma}[Distance of a two-level state]
+    \label{lem:thermal_projection_distance}
+    \lean{Matrix.IsHermitian.unitary_reflection, Matrix.traceNorm_centered_projection,
+        ManyBody.trace_projection_of_flat, ManyBody.traceNorm_gibbsState_projection_sub_uniform,
+        ManyBody.productOfMarginals_eq_uniform, ManyBody.traceNorm_productOfMarginals_sub_projection,
+        ManyBody.SumBond.projection_comm, ManyBody.SumBond.projection_statistics}
+    \leanok
+    \uses{def:thermal_tilt, def:thermal_sum_bond, lem:thermal_reflection}
+    For a projection $P$ with both conditional means $p1$ on a space
+    of dimension $N$, let $\rho=e^{wP}/(NZ(p,w))$. Then $\tr P=Np$,
+    $\tau=1/N$ times the identity, and
+    \[
+       \|\rho-\tau\|_1=2\left|\frac{pe^w}{Z(p,w)}-p\right|,
+       \qquad I_\rho(A:A^c)=B(p,w).
+    \]
+    In particular a sum bond has these values for $p=|T|/|G|$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_reflection, lem:thermal_sum_chain, thm:thermal_vajda_marginal}
+    Trace preservation gives the rank fraction. Both reduced states
+    coincide with those at zero inverse temperature, whose mutual
+    information is zero. Multiplication by the unitary $2P-1$
+    takes $P-p1$ to $(1-p)P+p(1-P)\ge0$. Thus $\|P-p1\|_1=2Np(1-p)$.
+    Multiply by $|e^w-1|/(NZ)$ and exchange the spins as needed.
+\end{proof}
+
+\begin{lemma}[Exact distance with rational reference weights]
+    \label{lem:thermal_binary_likelihood}
+    \lean{exists_binaryTilt_of_target, exists_rational_binaryTilt}
+    \leanok
+    \uses{def:vajda_binary, def:thermal_tilt, def:vajda}
+    Every interior binary pair is realized by an exponential tilt.
+    For $0\le d<2$ and $\epsilon>0$ one may impose a rational
+    $p=m/n\in(0,1)$ with
+    $2|pe^w/Z-p|=d$ and $B(p,w)<V(d)+\epsilon$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:vajda_sharp}
+    To reach $a$ from $p$ take $w=\log(a/p)-\log((1-a)/(1-p))$.
+    Then $B(p,w)=D_2(a\|p)$. Starting with an interior minimizing
+    pair, round the reference probability down on a grid of mesh
+    $1/n$ and choose the target as the rounded probability plus
+    $d/2$. Both remain interior eventually. Apply continuity there.
+\end{proof}
+
+\begin{theorem}[Sharp information at prescribed distance from independence]
+    \label{thm:thermal_marginal_optimal}
+    \lean{ManyBody.exists_diagonal_near_vajda,
+        ManyBody.stateMutualInformation_lower_bound_iff}
+    \leanok
+    \uses{def:vajda, def:state_mutual_information}
+    For fixed $0\le d<2$, the inequality $c\le I_\rho(A:A^c)$ holds
+    for every finite tensor product and state with
+    $\|\rho-\rho_A\otimes\rho_{A^c}\|_1=d$ if and only if $c\le V(d)$.
+    The infimum is approached by faithful diagonal states of two
+    cyclic spins with uniform marginals, keeping $d$ exact.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_vajda_marginal, lem:thermal_binary_likelihood,
+        lem:thermal_projection_distance}
+    The upper restriction on $c$ follows by choosing $m$ of the $n$
+    possible sums in $\mathbb Z/n\mathbb Z$ and applying the preceding
+    two lemmas for every tolerance. The universal bound supplies the converse.
+\end{proof}

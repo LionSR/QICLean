@@ -1,0 +1,76 @@
+\section{Fidelity and unequal prior probabilities}
+\label{sec:weighted_fidelity}
+
+The testing problem naturally involves two operators with different
+traces. Working directly with their factors also gives a short proof
+of the usual bound for states.
+
+\begin{lemma}[Polarization of Gram matrices]
+    \label{lem:polarized_gram}
+    \lean{Matrix.norm_frobeniusEquivEuclidean_eq_sqrt,
+        Matrix.traceNorm_mul_conjTranspose_le_sqrt,
+        Matrix.traceNorm_sub_gram_sq_le, Matrix.traceNorm_sub_gram_sq_add_overlap_le,
+        Matrix.traceDistance_gram_squared}
+    \leanok
+    \uses{def:trace_norm}
+    For rectangular $X,Y$ of the same size write $u=\|X\|_2^2$,
+    $v=\|Y\|_2^2$ using the Hilbert--Schmidt norm. Then
+    $\|XY^*\|_1\le\sqrt{uv}$ and
+    \[
+        \|XX^*-YY^*\|_1^2\le \|X+Y\|_2^2\|X-Y\|_2^2
+        =(u+v)^2-4(\Re\tr Y^*X)^2 .
+    \]
+    Thus at $u=v=1$ the trace distance is at most $\|X-Y\|_2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:trace_norm_duality_any_index,thm:trace_norm_triangle}
+    Take a maximizing unitary $U$ in the trace norm formula.
+    The trace pairing becomes the Euclidean inner product of the
+    coordinates of $X$ and $UY$. Apply Cauchy--Schwarz.
+    Now expand $2(XX^*-YY^*)$ as
+    $(X+Y)(X-Y)^*+(X-Y)(X+Y)^*$ and apply the product estimate twice.
+    At unit norms $\|X+Y\|_2\le2$.
+\end{proof}
+
+\begin{theorem}[Weighted fidelity bound]
+    \label{thm:weighted_fidelity}
+    \lean{Matrix.rootFidelity_smul, Matrix.traceNorm_sub_sq_add_four_mul_rootFidelity_sq_le,
+        Matrix.traceNorm_weighted_sub_sq_le, Matrix.traceDistance_sq_add_rootFidelity_sq_le,
+        Matrix.rootFidelity_le_one, Matrix.rootFidelity_eq_one_iff}
+    \leanok
+    \uses{def:root_fidelity,def:trace_distance}
+    For any two positive semidefinite matrices,
+    \[
+       \|\rho-\sigma\|_1^2+4F(\rho,\sigma)^2\le(\tr\rho+\tr\sigma)^2.
+    \]
+    At unit mass this gives $d_{\rm tr}^2+F^2\le1$, so $F\le1$
+    with equality exactly for identical states. Also for $0\le p\le1$,
+    \[
+       \|p\rho-(1-p)\sigma\|_1^2\le1-4p(1-p)F(\rho,\sigma)^2 .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:polarized_gram,thm:root_fidelity_variational}
+    Take $X=\sqrt\rho U$ and $Y=\sqrt\sigma$ with the unitary chosen
+    so $\tr Y^*X=F(\rho,\sigma)$. The Gram matrices are $\rho,\sigma$.
+    Rescaling the inputs by $p,q\ge0$ scales the fidelity by $\sqrt{pq}$.
+\end{proof}
+
+\begin{theorem}[Testing error at arbitrary prior]
+    \label{thm:fidelity_testing}
+    \lean{Matrix.rootFidelity_sq_le_error_mul_success,
+        Matrix.le_optimalHypothesisTestError_of_le_rootFidelity,
+        Matrix.mul_rootFidelity_sq_le_optimalHypothesisTestError}
+    \leanok
+    \uses{def:optimal_testing_error,def:root_fidelity}
+    Write $e$ for the smallest average error for states $\rho,\sigma$
+    with priors $p,1-p$. Then $p(1-p)F^2\le e(1-e)\le e$.
+    For every $0\le b\le F$,
+    \[
+       e\ge\frac{1-\sqrt{1-4p(1-p)b^2}}2 .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:optimal_testing_error,thm:weighted_fidelity}
+    Substitute $1-2e=\|p\rho-(1-p)\sigma\|_1$ into the weighted bound.
+\end{proof}

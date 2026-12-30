@@ -234,7 +234,8 @@ section Single
 variable (c : (overlapGraph T).Coloring (Fin m))
   (V : (k : κ) → Matrix (RegionConfig X (T k)) (RegionConfig X (T k)) ℂ) (n : ℕ)
 
-private theorem kraus_productLayer_single (i : Fin m)
+/-- The Kraus operator of one colour is the product of the placed operators of its gates. -/
+theorem kraus_productLayer_single (i : Fin m)
     (p : (productLayer (G := KrausGate) c (fun k ↦ KrausFamily.single (V k)) i).Index) :
     (productLayer (G := KrausGate) c (fun k ↦ KrausFamily.single (V k)) i).kraus KrausGate.ev p =
       ((colourClass c i).toList.map fun k ↦ place (T k) (V k)).reverse.prod := by

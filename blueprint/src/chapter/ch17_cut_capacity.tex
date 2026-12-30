@@ -1,0 +1,114 @@
+\subsection{What support data alone imply at a cut}
+\label{sec:cut_capacity}
+
+A cut can intersect many terms through the same site. An estimate that
+charges the full local strength for each of them may grow even when the
+total strength available there stays bounded. The following optimization
+gives the smallest prefactor for the first cut moment given the individual
+supports and the available strength at each site.
+
+\begin{lemma}[Packing and covering]
+    \label{lem:site_price}
+    \lean{Incidence.Packing, Incidence.Cover, Incidence.sum_exchange, Incidence.gap_eq,
+        Incidence.Packing.le, Incidence.Packing.eq_iff}
+    \leanok
+    Given finite supports $T_i$, let $w_i\ge0$ have site loads
+    $l_x=\sum_{i:x\in T_i}w_i\le b_x$. Let $c_x\ge0$ have support sums
+    $p_i=\sum_{x\in T_i}c_x\ge d_i$. Then
+    \[
+       \sum_x b_xc_x-\sum_i w_id_i
+          =\sum_x (b_x-l_x)c_x+\sum_iw_i(p_i-d_i)\ge0 .
+    \]
+    Equality holds exactly when each positive price $c_x$ has $l_x=b_x$
+    and each positive weight $w_i$ has $p_i=d_i$.
+\end{lemma}
+\begin{proof}\leanok
+    Both cross sums count $\sum_{i,x\in T_i}w_ic_x$.
+    Every summand in each slack sum is nonnegative.
+\end{proof}
+
+\begin{theorem}[Optimal site prices]
+    \label{thm:site_price_minimax}
+    \lean{Incidence.exists_optimal_pair, Incidence.packing_le_iff_exists_cover}
+    \leanok
+    \uses{lem:site_price}
+    Assume $b_x,d_i\ge0$ and $T_i\ne\varnothing$ when $d_i>0$.
+    The largest packing profit $\sum_iw_id_i$ equals the least covering
+    cost $\sum_x b_x c_x$. Both extrema are attained. Thus a uniform
+    profit bound $r$ holds exactly when some covering costs at most $r$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:finite_game_minimax_certificate}
+    Set aside zero demands and terms incident to any zero capacity.
+    For the remaining rows play the game with entries $1/(d_i b_x)$ if
+    $x\in T_i$, and zero otherwise. If a row remains, let $p,q$ be optimal
+    row-minimizing and column-maximizing probabilities. The value $v$
+    is positive since some $p_i>0$ and its row has a positive entry.
+    Put $w_i=p_i/(vd_i)$ and $c_x=q_x/(vb_x)$ at positive capacities.
+    The saddle inequalities give feasibility. The profit is $1/v$
+    and the cost is at most $1/v$, forcing equality. If no row remains
+    start with zero weights and prices. Extend by zero weights and give
+    each zero-capacity site price $\sum_i d_i$, which costs nothing.
+\end{proof}
+
+\begin{definition}[Cut capacity]
+    \label{def:cut_capacity}
+    \lean{ManyBody.cutCapacity, ManyBody.cutMoment_first}
+    \leanok
+    \uses{def:cut_moment,lem:site_price}
+    Put $u_i=\min(|T_i\cap\Gamma|,|T_i\setminus\Gamma|)$.
+    The capacity $\mathcal C_\Gamma(b)$ is the supremum of
+    $\sum_i w_i u_i$ over packings at budgets $b_x$. Write
+    $\mathcal C_\Gamma=\mathcal C_\Gamma(\mathbf 1)$.
+\end{definition}
+
+\begin{theorem}[Exact cut certificate]
+    \label{thm:cut_capacity}
+    \lean{ManyBody.exists_cutCapacity, ManyBody.cutMoment_le_cutCapacity,
+        ManyBody.cutCapacity_nonneg, ManyBody.cutCapacity_le_iff,
+        ManyBody.cutCapacity_eq_of_tight, ManyBody.cutCapacity_scale,
+        ManyBody.cutMoment_le_mul_cutCapacity, ManyBody.cutCapacity_mono,
+        ManyBody.cutCapacity_regular}
+    \leanok
+    \uses{def:cut_capacity,thm:site_price_minimax}
+    For $b_x\ge0$ the capacity is attained and equals
+    \[
+       \min_{c\ge0}\left\{\sum_x b_x c_x:
+               \sum_{x\in T_i}c_x\ge u_i\text{ for all }i\right\}.
+    \]
+    The equality test of Lemma~\ref{lem:site_price} certifies optimality.
+    The capacity is nonnegative, increasing in $b$ and homogeneous for
+    nonnegative scalars. In particular a uniform strength $J$ gives the
+    sharp coefficient $J\mathcal C_\Gamma$.
+    If every site belongs to $s>0$ supports and $u_i=p|T_i|$ for every
+    term, then $\mathcal C_\Gamma=p|V|$.
+\end{theorem}
+\begin{proof}\leanok
+    Use demands $d_i=u_i$. Positive demand implies nonempty support.
+    Scale the weights and keep the same optimal prices to scale the
+    value. Higher budgets allow every old packing. For the regular
+    case take $w_i=1/s$ and $c_x=p$. Every constraint is tight.
+\end{proof}
+
+\begin{corollary}[Geometric bounds on the capacity]
+    \label{cor:geometric_capacity}
+    \lean{ManyBody.cutCapacity_le_of_pairs, ManyBody.cutCapacity_le_of_cover,
+        ManyBody.cutCapacity_le_min, ManyBody.cutCapacity_le_half,
+        ManyBody.integerBoxGraph.cutCapacity_le, ManyBody.cutCapacity_le_circulant}
+    \leanok
+    \uses{thm:cut_capacity,lem:sites_cut_cover}
+    It suffices to pay $c_x+c_y\ge1$ for every pair on opposite sides
+    in a common support. Either side alone covers, so
+    $\mathcal C_\Gamma(b)\le
+      \min(\sum_{x\in\Gamma}b_x,\sum_{x\notin\Gamma}b_x)$
+    and $\mathcal C_\Gamma\le |V|/2$.
+    In an open integer box or finite abelian Cayley graph with support
+    diameters at most $R$,
+    $\mathcal C_\Gamma\le R|\partial_E\Gamma|$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:sites_open_cut,thm:sites_cayley_cut}
+    Pair the sites on the smaller side injectively into the larger one
+    within each support. Sum their prices. For the lattice bounds apply
+    the crossing inequalities to the optimal unit-budget packing.
+\end{proof}

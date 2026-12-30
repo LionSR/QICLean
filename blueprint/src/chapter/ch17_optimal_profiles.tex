@@ -1,0 +1,175 @@
+\subsection{Optimal local response to a spatial field}
+\label{sec:median_cost}
+
+A real potential has more structure than its oscillation. On a long
+support where a single site has a large value, the diameter estimate
+can count that jump once per site. The next formula counts it only once.
+
+\begin{lemma}[One reversal for every threshold]
+    \label{lem:median_reversal}
+    \lean{Finset.IsMedianReversal, Finset.IsMedianReversal.mem_iff, Finset.IsMedianReversal.map,
+        Finset.exists_medianReversal_in, Finset.exists_medianReversal, Finset.medianCost,
+        Finset.sum_displacement_le, Finset.IsMedianReversal.displacement,
+        Finset.IsMedianReversal.isLeast, Finset.IsMedianReversal.medianCost_eq,
+        Finset.medianCost_nonneg, Finset.medianCost_le, Finset.isGreatest_displacement,
+        Finset.IsMedianReversal.total_displacement, Finset.medianCost_add_le,
+        Finset.medianCost_add_eq_of_monotone}
+    \leanok
+    For a real function $f$ and finite $S$ put
+    \[
+        M_S(f)=\min_{a\in\R}\sum_{x\in S}|f_x-a|.
+    \]
+    There is an involution $\pi$ fixing the complement of $S$ and a center
+    $m$ between $f_x$ and $f_{\pi x}$ for every $x\in S$. One may choose
+    $m$ in any closed interval containing the values on $S$. Then
+    \[
+       2M_S(f)=2\sum_{x\in S}|f_x-m|
+        =\sum_{x\in S}|f_{\pi x}-f_x|
+        =\max_{\tau}\sum_{x\in S}|f_{\tau x}-f_x|
+    \]
+    over permutations fixing the complement. The same $\pi$ and center
+    $u(m)$ work for every increasing $u\circ f$, allowing ties.
+    The cost is nonnegative and subadditive, with equality for two
+    increasing functions of the same profile.
+\end{lemma}
+\begin{proof}\leanok
+    Pair a minimum and maximum, remove them and recurse in their
+    value interval. Stop at constant or empty data. Each pair crosses the
+    resulting center, so the triangle inequality through it is an equality.
+    For arbitrary center and permutation the triangle inequality gives
+    the upper bound twice the cost at that center. This proves both
+    extrema. For sums use the two centers added together. For increasing
+    transforms the deviations from the respective centers have the same
+    sign and the sum also has the same reversal.
+\end{proof}
+
+\begin{corollary}[Step potentials]
+    \label{cor:median_step}
+    \lean{ManyBody.cutProfile, ManyBody.sum_abs_cutProfile, ManyBody.medianCost_cutProfile,
+        ManyBody.sum_medianCost_cutProfile}
+    \leanok
+    \uses{lem:median_reversal,def:cut_moment}
+    For the real indicator of $\Gamma$, $M_S(\mathbf 1_\Gamma)$ is
+    $u_S=\min(|S\cap\Gamma|,|S\setminus\Gamma|)$. Each cut moment
+    of positive order $k$ is therefore $\sum_iw_i M_{T_i}(\mathbf 1_\Gamma)^k$.
+\end{corollary}
+\begin{proof}\leanok
+    At center $a$ the cost is
+    $|S\cap\Gamma||1-a|+|S\setminus\Gamma||a|$.
+    It is at least $u_S$ with equality at zero or one.
+\end{proof}
+
+\begin{lemma}[Centering an entire commutator orbit]
+    \label{lem:commutator_orbit}
+    \lean{Matrix.commutatorCLM_pow_sub, Matrix.commutatorCLM_pow_eq_of_sub_commute,
+        Matrix.norm_commutatorCLM_pow_le, Matrix.commutatorCLM_pow_of_intertwine,
+        Matrix.norm_commutatorCLM_pow_of_unitary}
+    \leanok
+    \uses{thm:hastings_commutator_iter_hermitian}
+    Write $\operatorname{ad}_A B=AB-BA$. If $A$ commutes with $L$
+    and $A-L$ with $B$, then
+    $\operatorname{ad}_A^kB=\operatorname{ad}_L^k B$ for all $k$.
+    Its norm is at most $(2\lVert L\rVert)^k\lVert B\rVert$.
+    At positive order any part of $B$ commuting with $A$ may be removed.
+    Conversely if $AB=B(A+D)$ and $D$ commutes with $A$, then
+    $\operatorname{ad}_A^kB=BD^k$, of norm $\lVert D\rVert^k$
+    for unitary $B$ and Hermitian $D$ in positive dimension.
+\end{lemma}
+\begin{proof}\leanok
+    The remainder commutes with every iterated commutator with $L$ by
+    induction. For the second identity each step gives one more right
+    factor $D$. Apply the spectral theorem.
+\end{proof}
+
+\begin{theorem}[Mode derivatives of all orders]
+    \label{thm:charge_derive}
+    \lean{ManyBody.IsOnSiteObservable.commute_chargeMode_localMode,
+        ManyBody.exists_localMode_median, ManyBody.IsOnSiteObservable.commutator_pow_eq_local,
+        ManyBody.IsOnSiteObservable.norm_commutator_pow_le,
+        ManyBody.IsOnSiteObservable.norm_commutator_pow_le_median,
+        ManyBody.IsOnSiteObservable.norm_hamiltonian_commutator_pow_le,
+        ManyBody.IsOnSiteObservable.norm_hamiltonian_commutator_pow_le_median}
+    \leanok
+    \uses{lem:commutator_orbit,lem:median_reversal,lem:charge_center_twice}
+    Let $Q_f=\sum f_xq_x$ with Hermitian on-site observables. If $B$
+    on $S$ conserves total charge, the derivation on $B$ can use the
+    centered local mode of Definition~\ref{def:charge_mode} at all orders.
+    In particular for any bound $b$ on its norm,
+    $\lVert\operatorname{ad}_{Q_f}^kB\rVert\le
+    (2b)^k\lVert B-zI\rVert$ for $k\ge1$. For a globally conserving
+    interaction with arbitrary real profile and site radii at most $m$,
+    \[
+      \lVert\operatorname{ad}_{Q_f}^kH\rVert
+        \le\sum_i \big(2mM_{T_i}(f)\big)^k\lVert h_i-z_iI\rVert .
+    \]
+    The same holds for complex profiles with the individual local norm
+    bounds $b_i$ in place of $mM_{T_i}(f)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:continuous_symmetry}
+    The local mode commutes with the global one, and the difference
+    commutes with the conserving operator. For real profiles use a median
+    independently on each support. Symmetrization preserves the sum
+    and contracts distances to scalars. Sum the local bounds.
+\end{proof}
+
+\begin{theorem}[Exact local susceptibility to all orders]
+    \label{thm:optimal_exchange}
+    \lean{ManyBody.Wire.field_eq_chargeMode, ManyBody.Wire.isHermitian_field,
+        ManyBody.Wire.commute_field, ManyBody.Wire.norm_centered_occupation,
+        ManyBody.Wire.norm_field_commutator_pow_le, ManyBody.Wire.norm_field_commutator_pow_perm,
+        ManyBody.Wire.norm_field_commutator_pow_reversal, ManyBody.Wire.exists_optimal_exchange,
+        ManyBody.Wire.isGreatest_field_commutator_pow,
+        ManyBody.Wire.norm_field_commutator_pow_le_of_pos,
+        ManyBody.Wire.exists_hermitian_exchange, ManyBody.Wire.exists_positive_exchange}
+    \leanok
+    \uses{thm:charge_derive,lem:transport_permutation,lem:median_reversal}
+    For qubit occupations $n_x$, write $F=\sum f_x n_x$.
+    The maximum of $\lVert\operatorname{ad}_F^k B\rVert$ over
+    total-number conserving contractions supported on $S$ is
+    $M_S(f)^k$. One Hermitian unitary attains every order and all
+    increasing transforms of $f$ simultaneously. Restricting to positive
+    contractions gives exactly half this value for every $k\ge1$.
+\end{theorem}
+\begin{proof}\leanok
+    Center the occupations at $1/2$. For a permutation unitary $U$,
+    $D=U^* F U-F$ commutes with $F$ and has norm
+    $\frac12\sum_x|f_{\pi x}-f_x|$.
+    Apply Lemma~\ref{lem:commutator_orbit} and take a reversal.
+    For a positive contraction subtract its norm times $I/2$.
+    The projection $(I-U)/2$ attains the resulting bound since the
+    scalar part disappears at the first commutation.
+\end{proof}
+
+\begin{theorem}[Sharp aggregate response with local capacities]
+    \label{thm:profile_opt}
+    \lean{ManyBody.Wire.fieldResponses, ManyBody.Wire.fieldResponses_of_packing,
+        ManyBody.Wire.fieldResponses_le_of_cover, ManyBody.Wire.isGreatest_fieldResponses_of_eq,
+        ManyBody.Wire.exists_optimal_fieldResponses, ManyBody.Wire.field_cutProfile,
+        ManyBody.Wire.norm_chargeCurrent_eq, ManyBody.Wire.isGreatest_cut_responses,
+        ManyBody.Wire.norm_cut_commutator_le}
+    \leanok
+    \uses{thm:optimal_exchange,thm:site_price_minimax,thm:cut_capacity}
+    For $k\ge1$ impose $\sum_{i:x\in T_i}\lVert h_i\rVert\le b_x$
+    and total-number conservation of each term. Among Hermitian terms
+    the exact maximum of $\sum_i\lVert\operatorname{ad}_F^k h_i\rVert$
+    is
+    \[
+       \max_{w\ \mathrm{packing}}\sum_i w_i M_{T_i}(f)^k
+       =\min_{c\ge0}\left\{\sum_x b_x c_x:
+                           \sum_{x\in T_i}c_x\ge M_{T_i}(f)^k\right\}.
+    \]
+    For positive terms the maximum is half as large.
+    For $k=1$ and a step potential this gives the sum of outgoing
+    current norms with optimum $\mathcal C_\Gamma(b)$ in the Hermitian
+    case. It bounds the norm of the total current even when conservation
+    is only global and the budget uses distances to scalar matrices.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{cor:median_step,lem:cut_current}
+    Norms give a packing. Conversely, for any packing choose the optimal
+    exchanges multiplied by its weights term by term. Apply the duality
+    theorem, noting that an empty support has demand zero. The total
+    bound follows by the globally conserving mode estimate. Attainment
+    for the sum of norms alone requires no common maximizing vector.
+\end{proof}

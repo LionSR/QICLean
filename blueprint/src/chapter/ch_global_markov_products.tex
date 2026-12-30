@@ -1,0 +1,177 @@
+\subsection{The dimension cost of general couplings}
+
+Write $d_Z=\prod_{x\in Z}|X_x|$ for the dimension of a region $Z$.
+The next estimates distinguish the cost of splitting at a single cut from
+that of a full expansion into one-site operators.
+
+\begin{theorem}[Passing from a pair of unitaries to a regional operator]
+    \label{thm:gm_convex_pair}
+    \lean{ManyBody.exists_scaled_of_convex_unitary_products}
+    \leanok
+    \uses{def:regions_test_cost, def:sites_supported}
+    Let $P,Q$ be disjoint. If a convex set $\mathcal S$ contains
+    every product of a unitary on $P$ and a unitary on $Q$, then each
+    $M$ supported on $P\cup Q$ satisfies
+    \begin{align}
+        M \in L(\min(d_P,d_Q))\|M\|\,\mathcal S .
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_unitary_products, lem:sites-regional-union}
+    Place the convex decomposition of the regional matrix in the
+    whole system. Placement preserves products, mixtures and the norm.
+\end{proof}
+
+\begin{definition}[Cost at a single cut]
+    \label{def:gm_cut_expansion}
+    \lean{ManyBody.cutExpansion, ManyBody.cutExpansion_nonneg,
+        ManyBody.cutExpansion_le_one, ManyBody.cutExpansion_le_half_pow}
+    \leanok
+    \uses{def:regions_test_cost}
+    Set $K_R(Z)=L(\min(d_{Z\cap R},d_{Z\setminus R}))\ge0$.
+    It is at most one if $Z$ does not cross $R$.
+    For $|Z|\le k$ and local dimensions at most $d\ge1$,
+    $K_R(Z)\le 2d^{\lfloor k/2\rfloor}$ since one side has at most
+    $\lfloor k/2\rfloor$ sites.
+\end{definition}
+
+\begin{theorem}[Ordered multiplication across a cut]
+    \label{thm:gm_cut_expansion}
+    \lean{ManyBody.orderedProductNorm_mul_left_le_cut, ManyBody.orderedProductNorm_mul_right_le_cut,
+        ManyBody.orderedProductNorm_le_cut}
+    \leanok
+    \uses{def:gm_ordered_norm, def:gm_cut_expansion}
+    Suppose $R\cup S$ covers the system, with arbitrary overlap.
+    For $M$ supported on $Z$ and any $N$,
+    \begin{align}
+        \|MN\|_{R:S} &\le K_R(Z)\|M\|\|N\|_{R:S},\\
+        \|NM\|_{R:S} &\le K_S(Z)\|M\|\|N\|_{R:S},\\
+        \|M\|_{R:S} &\le \min(K_R(Z),K_S(Z))\|M\|.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_convex_pair, thm:gm_ordered_norm_unitary, thm:gm_ordered_norm_axioms}
+    Split $Z$ at $R$. Both kinds of unitaries preserve the ordered norm
+    on the left, since operators on $Z\setminus R$ commute past the left
+    factors. Apply convexity, then take adjoints for the right bound.
+\end{proof}
+
+\begin{theorem}[Products, mixtures and lower bounds for on-site cost]
+    \label{thm:gm_cost_products}
+    \lean{ManyBody.HasOnsiteCost.one, ManyBody.HasOnsiteCost.real_smul,
+        ManyBody.HasOnsiteCost.mix, ManyBody.HasOnsiteCost.mul_of_subset,
+        ManyBody.HasOnsiteCost.enlarge, ManyBody.HasOnsiteCost.mul,
+        ManyBody.HasOnsiteCost.of_unitaries, ManyBody.HasOnsiteCost.of_singleton,
+        ManyBody.HasOnsiteCost.norm_map_le_of_product}
+    \leanok
+    \uses{def:gm_onsite_cost}
+    Cost bounds are homogeneous, preserved by mixtures at fixed cost,
+    and valid on every larger region. The identity costs at most one.
+    If $M,N$ have costs bounded by $c,d$ on $P,Q$ then $MN$ has cost
+    at most $cd$ on the union, including for overlapping regions.
+    A uniform cost bound $c$ for unitaries on $P$ gives $c\|M\|$
+    for every $M$ on $P$. On a single site the norm is the least cost.
+    Any linear functional of modulus at most one on products of
+    unitaries on $P,Q$ has modulus bounded by the cost on $P\cup Q$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:regions_average_unitaries, thm:gm_cost_calculus}
+    Insert each factor of the first expansion into the second,
+    padding with identities. Use two unitaries for a general
+    matrix. For the lower bound group every product into two
+    regional unitaries and sum with absolute coefficients.
+\end{proof}
+
+\begin{definition}[Uniform cost on a region]
+    \label{def:gm_onsite_factor}
+    \lean{ManyBody.IsOnsiteFactor, ManyBody.IsOnsiteFactor.nonneg,
+        ManyBody.IsOnsiteFactor.estimate, ManyBody.IsOnsiteFactor.mono,
+        ManyBody.IsOnsiteFactor.min_factor, ManyBody.IsOnsiteFactor.singleton,
+        ManyBody.IsOnsiteFactor.dimension}
+    \leanok
+    \uses{thm:gm_cost_products, thm:gm_onsite_unitary_expansion}
+    A factor $c_Z$ bounds the cost of every unitary on $Z$.
+    Such bounds are nonnegative, closed under increase and finite
+    minima, and give cost $c_Z\|M\|$ for all operators on $Z$.
+    One may take $c_Z=d_Z$ or, for one site, $c_Z=1$.
+\end{definition}
+
+\begin{definition}[Arity and local dimension]
+    \label{def:gm_arity_cost}
+    \lean{ManyBody.arityCost, ManyBody.one_le_arityCost, ManyBody.arityCost_two}
+    \leanok
+    For $\bar d=\max(1,d)$ define
+    $H_k(d)=\min\{\bar d^k,(2\bar d)^{\max(k-1,0)}\}\ge1$.
+    In particular $H_2(d)=2d$ for $d\ge2$.
+\end{definition}
+
+\begin{theorem}[Omitting one local dimension]
+    \label{thm:gm_arity_cost}
+    \lean{ManyBody.IsOnsiteFactor.union, ManyBody.IsOnsiteFactor.insert_site,
+        ManyBody.IsOnsiteFactor.erase, ManyBody.IsOnsiteFactor.arity}
+    \leanok
+    \uses{def:gm_arity_cost, def:gm_onsite_factor, def:regions_test_cost}
+    For disjoint $P,Q$ one may take $c_{P\cup Q}=L(\min(d_P,d_Q))c_Pc_Q$.
+    Thus for any chosen $x\in Z$ one may use
+    $\prod_{y\in Z\setminus\{x\}}L(|X_y|)$.
+    If $|Z|\le k$ and $1\le |X_y|\le d$ on $Z$, the factor $H_k(d)$ suffices.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_convex_pair, thm:gm_cost_products, thm:gm_onsite_unitary_expansion}
+    A product of two regional unitaries costs at most $c_Pc_Q$.
+    Apply Theorem~\ref{thm:gm_convex_pair}, split off singletons down to $x$,
+    and compare with the trace-orthogonal expansion.
+\end{proof}
+
+\subsection{Sharpness from the swap}
+
+\begin{theorem}[Completeness of a trace-orthogonal basis]
+    \label{thm:gm_swap_expansion}
+    \lean{Matrix.sum_trace_smul_of_orthogonal, Matrix.sum_kronecker_conjTranspose_eq_smul_swapMatrix,
+        Matrix.swapMatrix_eq_sum_weyl}
+    \leanok
+    \uses{lem:gm_parseval, def:flip_operator}
+    For any basis of $d$-dimensional matrices with
+    $\tr(P_i^\dagger P_j)=d\delta_{ij}$,
+    \begin{align}
+        \sum_i\tr(P_i^\dagger M)P_i &=dM, &
+        \sum_i P_i\otimes P_i^\dagger &=dF .
+    \end{align}
+    In particular $F=d^{-1}\sum_{a,b}W_{a,b}\otimes W_{a,b}^\dagger$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gm_parseval, thm:gm_weyl}
+    Apply reconstruction to $M=E_{lj}$ and take entry $(i,k)$.
+    This gives the $(ij,kl)$ entry of the swap identity.
+\end{proof}
+
+\begin{definition}[Swap of two regions]
+    \label{def:gm_region_swap}
+    \lean{ManyBody.regionSwap, ManyBody.regionSwap_supported,
+        ManyBody.regionSwap_sq, ManyBody.regionSwap_isHermitian,
+        ManyBody.regionSwap_mem_unitaryGroup}
+    \leanok
+    \uses{def:flip_operator, def:sites_supported}
+    Identify the configurations of disjoint $P,Q$ with the same
+    $d$ labels. Place the flip $F$ on their union to obtain $F_{P,Q}$.
+    It is a Hermitian unitary with square $\Id$.
+\end{definition}
+
+\begin{theorem}[Exact cost of exchanging two regions]
+    \label{thm:gm_region_swap}
+    \lean{ManyBody.regionSwap_expansion, ManyBody.regionSwap_dual, ManyBody.regionSwap_cost_ge,
+        ManyBody.orderedProductNorm_regionSwap, ManyBody.regionSwap_cost_iff}
+    \leanok
+    \uses{def:gm_region_swap, def:gm_onsite_cost, def:gm_ordered_norm}
+    With nonempty local spaces,
+    $\|F_{P,Q}\|_{P:Q}=d$, even if the two regions omit some sites.
+    Every on-site expansion costs at least $d$. For two single sites
+    the minimum is exactly $d$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_swap_expansion, thm:gm_cost_products, thm:gm_ordered_norm_duality_submult}
+    Use the $d^2$ Weyl products for the upper bound. For spectator
+    dimension $s$, test with $M\mapsto\tr(F_{P,Q}M)/(sd)$.
+    Its value on $F_{P,Q}$ is $d$ and on a product of regional
+    contractions it is $\tr(UV)/d$ in regional coordinates.
+\end{proof}

@@ -243,7 +243,10 @@ end Matrix
 
 /-! ### Relative entropy of diagonal states -/
 
-private theorem quantumRelativeEntropy_diagonal_fin_two (p q : Fin 2 → ℝ) :
+/-- The diagonal trace-log formula on any finite alphabet. On the support
+of the reference it is the usual classical relative entropy. -/
+theorem Matrix.quantumRelativeEntropy_diagonal_ofReal {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (p q : ι → ℝ) :
     quantumRelativeEntropy (diagonal fun k => (p k : ℂ)) (diagonal fun k => (q k : ℂ))
       = ∑ k, (p k * log (p k) - p k * log (q k)) := by
   rw [quantumRelativeEntropy, CFC.log, CFC.log,
@@ -331,7 +334,7 @@ theorem binaryRelativeEntropy_le_quantumRelativeEntropy
   have hdp := quantumRelativeEntropy_partialTraceRight_le_support
     (hρ.mul_mul_conjTranspose_same V) (hσ.mul_mul_conjTranspose_same V) hsuppV
   rw [quantumRelativeEntropy_conj_isometry hρ.isHermitian hσ.isHermitian V hV,
-    hρout, hσout, quantumRelativeEntropy_diagonal_fin_two] at hdp
+    hρout, hσout, quantumRelativeEntropy_diagonal_ofReal] at hdp
   -- support of the outcome distributions
   have hsuppout : ∀ k, q k = 0 → p k = 0 := by
     intro k hk

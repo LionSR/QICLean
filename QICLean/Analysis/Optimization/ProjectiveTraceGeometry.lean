@@ -11,8 +11,7 @@ public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 public import QICLean.Analysis.TraceNorm.JordanSupport
 public import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import QICLean.Analysis.Real.Tanh
 import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
@@ -204,28 +203,6 @@ theorem traceDistance_le_projectiveContractionFactor [DecidableEq n] {A B : Herm
   (traceDistance_le_reciprocal_sub_upperRatio hA hB htA htB).trans
     (reciprocal_sub_upperRatio_le_projectiveContractionFactor hA hB htA htB)
 
-private lemma tanh_le_self {x : ℝ} (hx : 0 ≤ x) : Real.tanh x ≤ x := by
-  let f : ℝ → ℝ := fun t ↦ t * (Real.exp t + Real.exp (-t)) - (Real.exp t - Real.exp (-t))
-  have hderiv (t : ℝ) : HasDerivAt f (t * (Real.exp t - Real.exp (-t))) t := by
-    have hneg : HasDerivAt (fun s : ℝ ↦ Real.exp (-s)) (-Real.exp (-t)) t := by
-      simpa only [mul_neg_one] using (hasDerivAt_id' t).fun_neg.exp
-    have hsum := (Real.hasDerivAt_exp t).fun_add hneg
-    have hdiff := (Real.hasDerivAt_exp t).fun_sub hneg
-    have h := ((hasDerivAt_id' t).fun_mul hsum).fun_sub hdiff
-    convert h using 1
-    ring
-  have hmono : MonotoneOn f (Set.Ici (0 : ℝ)) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-    · exact fun t _ ↦ (hderiv t).continuousAt.continuousWithinAt
-    · exact fun t _ ↦ (hderiv t).hasDerivWithinAt
-    · intro t ht
-      have ht₀ : 0 ≤ t := le_of_lt (interior_Ici.subset ht)
-      exact mul_nonneg ht₀ (sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith)))
-  have hf0 : 0 ≤ f x := by
-    simpa only [f, zero_mul, neg_zero, sub_self] using hmono (Set.mem_Ici.mpr le_rfl) hx hx
-  rw [Real.tanh_eq_sinh_div_cosh, div_le_iff₀ (Real.cosh_pos x), Real.sinh_eq, Real.cosh_eq]
-  linarith [show f x = x * (Real.exp x + Real.exp (-x)) - (Real.exp x - Real.exp (-x)) from rfl]
-
 /-- Wolf Equation (8.75): the trace norm \(\lVert A - B \rVert_1\) between
 density matrices is bounded by half their extended Hilbert projective distance,
 holding trivially when the distance is infinite. -/
@@ -252,7 +229,7 @@ theorem traceNorm_le_half_projectiveEDist {D : ℕ} {A B : HermitianMatrix (Fin 
     rw [ProperCone.projectiveContractionFactor, ite_eq_right hTop, ENNReal.toReal_ofReal htanh₀]
   rw [hfac] at htd
   have hlin : Matrix.traceNorm (toMatrix (Fin D) A - toMatrix (Fin D) B) ≤ d / 2 := by
-    have hle := tanh_le_self (div_nonneg hd₀ (by norm_num : (0 : ℝ) ≤ 4))
+    have hle := Real.tanh_le_self (div_nonneg hd₀ (by norm_num : (0 : ℝ) ≤ 4))
     linarith
   calc
     ENNReal.ofReal (Matrix.traceNorm (toMatrix (Fin D) A - toMatrix (Fin D) B))

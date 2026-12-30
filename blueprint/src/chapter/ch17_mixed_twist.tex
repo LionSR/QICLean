@@ -1,0 +1,178 @@
+\subsection{A phase estimate with no volume loss on the charge variance}
+\label{sec:mixed_twist}
+
+Continue with the notation of Section~\ref{sec:transport_fluctuation}.
+The mixed matrix element
+\[
+     \chi(t)=\omega\bigl(U e^{itB'}e^{-itB}\bigr)
+\]
+starts at $\omega(U)$ and uses the boundary opposite to the
+one where we measure transport. Keeping $U$ inside the expectation
+lets us work throughout with the variance of the initial charge $P$.
+
+\begin{lemma}[A scalar comparison for a covariance]
+    \label{lem:mixed_scalar}
+    \lean{Complex.norm_sub_exp_le_of_covariance}
+    \leanok
+    \uses{lem:transport_integrated}
+    Let $\chi(0)=z$, $|z|\le1$, $1-|z|^2\le v$ and $a\in\mathbb R$.
+    For $p,q,v\ge0$, suppose that on $[0,s]$,
+    \[
+       |\chi'(t)-ia\chi(t)|\le p+q\sqrt{1-|\chi(t)|^2},
+       \qquad |\chi(t)|\le1 .
+    \]
+    Then
+    \[
+       |\chi(s)-e^{isa}z|\le
+       \frac{(\sqrt{v+2ps}+qs)^2-v}{2}.
+    \]
+    For $v=p=0$ the leading coefficient is sharp, as seen from
+    $\chi(t)=\cos(qt)$ with $a=0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_integrated}
+    Put $F(t)=e^{-ita}\chi(t)-z$. The reverse triangle inequality gives
+    $1-|\chi(t)|^2\le v+2|F(t)|$.
+    For $r>p$ take $c=\sqrt{v+2rs}$ and
+    $H(t)=rt+qct+q^2t^2/2$. At a contact $|F(t)|=H(t)$,
+    \[
+        |F'(t)|\le p+q\sqrt{v+2H(t)}
+        \le p+q(c+qt)<H'(t).
+    \]
+    Comparison on the interval gives $|F(s)|\le H(s)$. Let $r$ decrease to $p$.
+\end{proof}
+
+\begin{lemma}[Covariances with an inserted unitary]
+    \label{lem:mixed_covariance}
+    \lean{Matrix.sqrt_vectorVariance_unitary_mul_le, Matrix.norm_inner_commutator_le_variance,
+        Matrix.norm_inner_unitary_conj_sub_le, Matrix.norm_inner_unitary_centered_le}
+    \leanok
+    \uses{def:vector_variance}
+    Let $U,W,L$ be unitaries, $P$ Hermitian and $[D,L]=0$. Then
+    \begin{align*}
+       \sigma_{UW}&\le\sigma_W+|\omega(W)|\sigma_U,\\
+       |\omega([P,L])|&\le2\sigma_P\sigma_L,\\
+       |\omega(WUW^\dagger)-\omega(U)|&\le2\sigma_W(\sigma_W+\sigma_U),\\
+       |\omega(UDL)-\omega(D)\omega(UL)|
+         &\le\sigma_U\sigma_D+|\omega(DL)-\omega(D)\omega(L)|.
+    \end{align*}
+    The first inequality allows arbitrary $W$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_covariance, lem:vector_variance_basic}
+    Subtract the scalar $\omega(W)\omega(U)$ when estimating
+    the first deviation. Express the two middle differences
+    as differences of covariances, using the first bound for
+    $\sigma_{UW^\dagger}$. For the last inequality put
+    $R=(D-\omega(D))L$. Then $\sigma_R\le\lVert R\Omega\rVert
+    =\sigma_D$. Apply Cauchy--Schwarz to the covariance of $U,R$.
+\end{proof}
+
+\begin{lemma}[Evolution of the opposite twist]
+    \label{lem:mixed_path}
+    \lean{Matrix.hasDerivAt_inner_mul_path, Matrix.norm_mixedTwist_sub_exp_le}
+    \leanok
+    \uses{lem:transport_corrected}
+    Write $d=\omega(D)$, $D=A'-A$, $L(t)=e^{itB'}e^{-itB}$,
+    $P=A+Q_{\mathrm m}+B$ and $P'=A'+Q_{\mathrm m}+B'$.
+    With $p=\varepsilon+\nu\sigma_D+\lVert D\rVert\zeta$ we have
+    \[
+       |\chi(s)-e^{-isd}\omega(U)|\le
+       H_*=\frac{(\sqrt{\nu^2+2ps}+2\kappa s)^2-\nu^2}{2}.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mixed_covariance, lem:mixed_scalar, lem:transport_corrected}
+    Differentiation gives $L'(t)=i(B'L-LB)$. The two algebras
+    commute, hence the following identity is exact.
+    \[
+        U(B'L-LB)=(UP'-PU)L+[P,UL]-UDL.
+    \]
+    The first summand has norm at most $\varepsilon$.
+    The expectation of the second is bounded by
+    $2\kappa\sqrt{1-|\chi|^2}$. For the last, subtract
+    $d\chi$ from $\omega(UDL)$ and use Lemma~\ref{lem:mixed_covariance}
+    and clustering between $D$ and $L$.
+    Apply Lemma~\ref{lem:mixed_scalar} with $a=-d$, $q=2\kappa$.
+\end{proof}
+
+\begin{lemma}[Return at a period]
+    \label{lem:mixed_period}
+    \lean{Matrix.vectorVariance_boundaryUnitary_le, Matrix.norm_opposite_path_sub_le,
+        Matrix.norm_inner_mixed_sub_le, Matrix.norm_exp_mixedBoundary_sub_one_le}
+    \leanok
+    \uses{lem:mixed_path}
+    Set $\tau_*=\varepsilon_c+s(\varepsilon_T+\varepsilon_U)$.
+    At the period $s=2\pi$,
+    \begin{align*}
+      \lVert e^{isB'}-U^\dagger e^{isB}U\rVert&\le\tau_*,\\
+      |\chi(s)-\omega(U)|&\le \tau_*+\nu^2+3(s^2\kappa^2+2\zeta),\\
+      |e^{isd}-1|&\le H_*+\tau_*+3\nu^2+3(s^2\kappa^2+2\zeta).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:transport_exponentials, lem:vector_variance_factor,
+        lem:mixed_covariance, lem:mixed_path}
+    Insert $e^{is(Q_1+T_1)}$ to the left of $e^{isB'}$, at cost
+    $\varepsilon_c$. Compare the generator $Q+T_1+T_2-K_2'$
+    with $U^\dagger(Q-K_2)U$ and use the periodicity of
+    $Q_1,Q_{\mathrm m}$. In the mixed expectation this gives
+    $\omega(WUW^\dagger)$ up to $\tau_*$, where $W=e^{isB}$.
+    Both factors of $e^{isA}W=e^{isP}$ have variance at most
+    $s^2\kappa^2+2\zeta$. Apply Lemma~\ref{lem:mixed_covariance}
+    and $2\nu\sigma_W\le\nu^2+\sigma_W^2$.
+    The triangle inequality now controls
+    $|\omega(U)|\,|e^{isd}-1|$. Dropping the modulus costs at
+    most $2(1-|\omega(U)|)\le2\nu^2$.
+\end{proof}
+
+\begin{definition}[Mixed transport error]
+    \label{def:mixed_error}
+    \lean{Matrix.mixedTransportError}
+    \leanok
+    \uses{lem:mixed_period}
+    With the actual norm and standard deviation of $D$, put
+    \[
+        E_*=\min\left\{\frac12,\varepsilon_U+2M\nu+
+          \frac{H_*+\tau_*+3\nu^2+3(s^2\kappa^2+2\zeta)}4\right\}.
+    \]
+\end{definition}
+
+\begin{theorem}[Absolute cost for the charge variance]
+    \label{thm:mixed_index}
+    \lean{Matrix.mixedTransportError_le, Matrix.exists_int_norm_inner_transport_errors,
+        Matrix.exists_int_norm_inner_transport_rates,
+        Matrix.exists_int_norm_inner_transport_sub_le_mixed, Matrix.transportError_le_volume}
+    \leanok
+    \uses{def:mixed_error, def:transport_total_error}
+    There is a single $k\in\mathbb Z$ with
+    $|\omega(T_1)-k|\le\min(E,E_*)$. The mixed estimate gives
+    \[
+       E_*\le4\varepsilon_T+\varepsilon_c/4+9\varepsilon_U+
+       \nu^2+90\kappa^2+10M\nu+(2+8M)\zeta .
+    \]
+    Only $\lVert T_1\rVert,\lVert K_1\rVert\le M$ are needed.
+    With the additional two-sided bounds of
+    Theorem~\ref{thm:transport_variance}, set
+    $W=\varepsilon_T+\varepsilon_U+(1+M)(\nu+\kappa+\sqrt\zeta)$.
+    The ordinary twist also gives
+    \[
+       E\le 4(\varepsilon_T+\varepsilon_c+\varepsilon_U)+2M\nu+360W^2.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:transport_variance, lem:mixed_period, lem:phase_near_one,
+        lem:transport_corrected}
+    Apply the phase estimate to the smaller of the two bounds
+    on the same chord. For the mixed estimate, completing the square gives
+    $H_*\le\nu^2/4+3ps/2+6s^2\kappa^2$.
+    Use $\sigma_D\le\lVert D\rVert\le3M+\varepsilon_U$
+    and $s<6.3$. When $\nu+\zeta\le5/7$ the product of
+    $\varepsilon_U$ and $\nu+\zeta$ fits in the stated
+    coefficient of $\varepsilon_U$. Otherwise $\nu^2+2\zeta\ge1/2$.
+    For the last estimate it suffices to consider $\varepsilon_U\le1$.
+    Then $\sigma_D\le6W$, $\delta\zeta\le3W^2$,
+    $\delta\kappa\le3W$, $I\le40W$ and $J\le168\kappa W$.
+    Thus $H\le1270W^2$ and the commutator error at the
+    endpoint is at most $160W^2$.
+\end{proof}

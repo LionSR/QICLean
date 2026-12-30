@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.IntegerBox
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # Nearest-neighbor graphs of integer boxes
@@ -75,18 +76,38 @@ theorem connected (hne : (integerBox a b).Nonempty) : (integerBoxGraph a b).Conn
   refine ⟨fun u v ↦ reachable_of_edist_ne_top ?_⟩
   simp
 
+/-- The Delannoy number is the full lattice ball volume. -/
+theorem card_graphBall_le_delannoy (x : integerBox a b) (r : ℕ) :
+    (graphBall (integerBoxGraph a b) x r).card ≤ Nat.delannoy D r := by
+  refine le_trans (card_le_card fun y hy ↦ ?_) (card_l1Ball_le_delannoy x r)
+  exact mem_filter.mpr ⟨mem_univ _, by simpa only [mem_graphBall, edist, Nat.cast_le] using hy⟩
+
+/-- A box sphere embeds in the exact integer sphere. -/
+theorem card_sphere_le_lattice (x : integerBox a b) (r : ℕ) :
+    (univ.filter fun y ↦ (integerBoxGraph a b).edist x y = r).card ≤
+      (IntegerLattice.sphere D r).card := by
+  refine card_le_card_of_injOn (fun y ↦ x.val - y.val) ?_
+    (fun _ _ _ _ h ↦ Subtype.ext (sub_right_injective h))
+  intro y hy
+  apply IntegerLattice.mem_sphere.mpr
+  exact (show l1Dist x.val y.val = r by simpa only [edist, Nat.cast_inj] using (mem_filter.mp hy).2)
+
+/-- Linear dependence on dimension and one fewer power of the radius. -/
+theorem card_sphere_le_sharp (x : integerBox a b) (r : ℕ) :
+    ((univ.filter fun y ↦ (integerBoxGraph a b).edist x y = r).card : ℝ) ≤
+      max 1 (2 * (D : ℝ)) * ((r : ℝ) + 1) ^ (D - 1) := by
+  exact_mod_cast (card_sphere_le_lattice x r).trans (IntegerLattice.card_sphere_le_add_one D r)
+
 /-- Uniform polynomial growth with coefficient and exponent depending only on dimension. -/
 theorem card_sphere_le (x : integerBox a b) (d : ℕ) :
     ((univ.filter fun y ↦ (integerBoxGraph a b).edist x y = d).card : ℝ) ≤
       2 ^ D * ((d : ℝ) + 1) ^ D := by
-  have h : (univ.filter fun y ↦ (integerBoxGraph a b).edist x y = d) ⊆
-      (univ.filter fun y : integerBox a b ↦ l1Dist x.val y.val ≤ d) := by
-    intro y hy
-    simp only [mem_filter, mem_univ, edist, Nat.cast_inj, true_and] at hy ⊢
-    exact hy.le
-  have hcard := (card_le_card h).trans (card_l1Ball_le x d)
+  have h := (card_sphere_le_lattice x d).trans
+    (card_le_card (show IntegerLattice.sphere D d ⊆ IntegerLattice.ball D d from filter_subset _ _))
+  rw [IntegerLattice.card_ball] at h
   rw [← mul_pow]
-  exact_mod_cast hcard.trans (Nat.pow_le_pow_left (by omega : 2 * d + 1 ≤ 2 * (d + 1)) D)
+  exact_mod_cast h.trans ((IntegerLattice.delannoy_le_pow D d).trans
+    (Nat.pow_le_pow_left (by omega : 2 * d + 1 ≤ 2 * (d + 1)) D))
 
 end integerBoxGraph
 

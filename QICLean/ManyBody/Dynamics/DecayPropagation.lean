@@ -166,25 +166,22 @@ theorem LocalInteraction.continuousOn_hamiltonian {I : Set ℝ}
   continuousOn_finsetSum _ fun k _ ↦ hcont k
 
 omit [Fintype V] in
-/-- **The commutator recursion for a propagator.** Let `A` act on `Y` and `B` on a disjoint region.
-The norm of `[U(t)ᴴ A U(t), B]` is at most the integral of `2 ‖A‖ ∑ β_k g_k` over the terms that
-meet `Y` and are not contained in `Y`, where `g_k(s)` bounds the commutators of `B` with the evolved
-operators of norm one on `T k`. The terms contained in `Y` generate an evolution of the operators
-on `Y`, which preserves the norm and is removed first. -/
-private theorem norm_commutator_propagator_le_integral
+/-- Remove the terms inside the initial region before estimating its
+commutator. The initial estimate must hold on the whole local algebra. -/
+private theorem norm_commutator_propagator_le_integral [hnet : IsLocalNet 𝓡]
     (hHerm : ∀ t ∈ Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian)
     (hcont : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Icc 0 1)) (hβc : ∀ k, Continuous (β k))
     (hβ : ∀ t ∈ Icc (0 : ℝ) 1, ∀ k, 1 < (T k).card → ‖(Φ t).term k‖ ≤ β k t) (hU0 : U 0 = 1)
     (hU : ∀ t ∈ Icc (0 : ℝ) 1,
       HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Icc 0 1) t)
-    {Y Z : Finset V} (hYZ : Disjoint Y Z) {A B : Matrix n n ℂ}
-    (hA : A ∈ 𝓡 Y) (hB : B ∈ 𝓕 Z) {g : κ → ℝ → ℝ} (hg : ∀ k, Continuous (g k))
+    {Y : Finset V} {A B : Matrix n n ℂ} (hA : A ∈ 𝓡 Y) {u : ℝ}
+    (hB : ∀ M ∈ 𝓡 Y, ‖M * B - B * M‖ ≤ u * ‖M‖)
+    {g : κ → ℝ → ℝ} (hg : ∀ k, Continuous (g k))
     (hgB : ∀ s ∈ Icc (0 : ℝ) 1, ∀ k, ‖conjCommutatorMap (𝓡 := 𝓡) B (T k) (U s)‖ ≤ g k s) {t : ℝ}
     (ht : t ∈ Icc (0 : ℝ) 1) :
-    ‖(U t)ᴴ * A * U t * B - B * ((U t)ᴴ * A * U t)‖ ≤ 2 * ‖A‖ *
+    ‖(U t)ᴴ * A * U t * B - B * ((U t)ᴴ * A * U t)‖ ≤ u * ‖A‖ + 2 * ‖A‖ *
       ∑ k, if Disjoint Y (T k) ∨ T k ⊆ Y then 0 else ∫ s in (0 : ℝ)..t, β k s * g k s := by
   classical
-  have hnet : IsLocalNet 𝓡 := IsObservableNet.toIsLocalNet (field := 𝓕)
   -- the terms inside `Y`, and the terms that cross its boundary
   set Hin : ℝ → Matrix n n ℂ := fun s ↦ ∑ k with T k ⊆ Y, (Φ s).term k with hHin
   set Hcr : ℝ → Matrix n n ℂ :=
@@ -259,9 +256,8 @@ private theorem norm_commutator_propagator_le_integral
     (fun s hs ↦ hconj ((hHherm s hs).sub (hinH s hs)) s)
     (((continuous_star.comp_continuousOn hPc).mul hcrc).mul hPc) (fun s hs ↦ hconj (hcrH s hs) s)
     (by simp [hW, hP0, hU0]) hWd hcomm ?_ (fun s hs ↦ ?_) ht
-  · rw [hback A t ht, (IsObservableNet.commute_field hYZ hA'Y hB).eq, sub_self, norm_zero, zero_add,
-      hA'n] at hmain
-    refine hmain.trans_eq ?_
+  · rw [hback A t ht, hA'n] at hmain
+    refine hmain.trans (add_le_add (by simpa only [hA'n] using hB _ hA'Y) (le_of_eq ?_))
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_finsetSum]
     · congr 1
       refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -432,6 +428,76 @@ private theorem HasDecayBound.eq_zero_of_neg {G : SimpleGraph V} {F : ℕ∞ →
   nlinarith [hF (G.edist x y)]
 
 omit [Fintype V] in
+/-- **Propagation of an initial commutator estimate.** On a family `Z` of
+regions, a fixed matrix `B` starts with local commutator bound `u`.
+Add this initial value to the recursion over crossing interactions.
+On other regions the trivial bound suffices. This allows `B` to be a
+sum of perturbations with overlapping supports. -/
+theorem norm_commutator_propagator_le_of_initial [IsLocalNet 𝓡]
+    (hHerm : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian)
+    (hcont : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1)) (hβc : ∀ k, Continuous (β k))
+    (hβ0 : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, 0 ≤ β k t)
+    (hβ : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, 1 < (T k).card → ‖(Φ t).term k‖ ≤ β k t) (hU0 : U 0 = 1)
+    (hU : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t)
+    {Z : Set (Finset V)} {Y : Finset V} (hY : Y ∈ Z) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 Y) {u : Finset V → ℝ} (hu : ∀ S ∈ Z, 0 ≤ u S)
+    (hB : ∀ S ∈ Z, ∀ M ∈ 𝓡 S, ‖M * B - B * M‖ ≤ u S * ‖M‖)
+    {ψ : κ → ℝ → ℝ} (hψ : ∀ k, Continuous (ψ k))
+    (hψ1 : ∀ s ∈ Icc (0 : ℝ) 1, ∀ k, T k ∉ Z → 2 * ‖B‖ ≤ ψ k s)
+    (hψs : ∀ s ∈ Icc (0 : ℝ) 1, ∀ k, T k ∈ Z →
+      u (T k) + 2 * ∑ j, (if Disjoint (T k) (T j) ∨ T j ⊆ T k then 0 else
+        ∫ r in (0 : ℝ)..s, β j r * ψ j r) ≤ ψ k s)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    ‖(U t)ᴴ * A * U t * B - B * ((U t)ᴴ * A * U t)‖ ≤ u Y * ‖A‖ + 2 * ‖A‖ *
+      ∑ j, if Disjoint Y (T j) ∨ T j ⊆ Y then 0 else ∫ r in (0 : ℝ)..t, β j r * ψ j r := by
+  -- the propagator, extended continuously to all times
+  set P : ℝ → Matrix n n ℂ := IccExtend zero_le_one fun s ↦ U s.val with hP
+  have hPU (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : P s = U s := IccExtend_of_mem zero_le_one _ hs
+  have hPc : Continuous P := Continuous.Icc_extend'
+    (continuousOn_iff_continuous_domRestrict.mp fun s hs ↦ (hU s hs).continuousWithinAt)
+  set g : κ → ℝ → ℝ := fun k s ↦ ‖conjCommutatorMap (𝓡 := 𝓡) B (T k) (P s)‖ with hg
+  have hgc (k : κ) : Continuous (g k) :=
+    ((continuous_conjCommutatorMap (𝓡 := 𝓡) B (T k)).comp hPc).norm
+  have hgB (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) (k : κ) :
+      ‖conjCommutatorMap (𝓡 := 𝓡) B (T k) (U s)‖ ≤ g k s := by rw [hg, ← hPU s hs]
+  have hcomp := finite_volterra_le_of_supersolution (f := fun s k ↦ g k s)
+    (φ := fun s k ↦ ψ k s) (γ := fun s k ↦ β k s) (T := 1) (continuous_pi hgc)
+    (continuous_pi hψ)
+    (a := fun k j ↦ if Disjoint (T k) (T j) ∨ T j ⊆ T k then 0 else 2)
+    (fun k j ↦ by split_ifs <;> norm_num) (continuous_pi hβc) (b := fun k ↦ u (T k)) hβ0
+    {k | T k ∈ Z} (fun s hs k hk ↦ ?_) (fun s hs k hk ↦ ?_) (fun s hs k hk ↦ ?_)
+  · exact norm_commutator_propagator_le_integral hHerm hcont hβc hβ hU0 hU hA (hB Y hY)
+      hψ (fun s hs k ↦ (hgB s hs k).trans (hcomp s hs k)) ht
+  · have hUu := MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc
+      (fun s hs ↦ LocalInteraction.isHermitian_hamiltonian (hHerm s hs)) hU0 hU hs
+    simp only [hg]
+    rw [hPU s hs]
+    refine (norm_conjCommutatorMap_le (M := 2 * ‖B‖) (by positivity) fun A _ ↦ ?_).trans
+      (hψ1 s hs k hk)
+    refine (norm_commutator_le _ _).trans_eq ?_
+    rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq hUu hUu]
+  · have hint (j : κ) : 0 ≤ ∫ r in (0 : ℝ)..s, β j r * g j r :=
+      intervalIntegral.integral_nonneg hs.1 fun r hr ↦
+        mul_nonneg (hβ0 r ⟨hr.1, hr.2.trans hs.2⟩ j) (norm_nonneg _)
+    simp only [hg]
+    rw [hPU s hs]
+    refine norm_conjCommutatorMap_le (add_nonneg (hu _ hk)
+      (Finset.sum_nonneg fun j _ ↦ ?_)) fun A hA ↦ ?_
+    · split_ifs
+      · simp
+      · exact mul_nonneg zero_le_two (hint j)
+    · refine (norm_commutator_propagator_le_integral hHerm hcont hβc hβ hU0 hU hA (hB _ hk)
+        hgc hgB hs).trans_eq ?_
+      rw [add_mul, Finset.mul_sum, Finset.sum_mul]
+      congr 1
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      split_ifs
+      · simp
+      · ring
+  · simpa only [Finset.mul_sum, ite_mul, zero_mul, mul_ite, mul_zero] using hψs s hs k hk
+
+omit [Fintype V] in
 /-- **Propagation bound from a supersolution of the recursion.** Let `B` act on `Z` and let the
 continuous functions `ψ k` satisfy `1 ≤ ψ k` for the terms that meet `Z` and
 `2 ∑_j ∫₀ˢ β_j ψ_j ≤ ψ k s` for the others, where the sum is over the terms that meet `T k` and are
@@ -454,26 +520,11 @@ theorem norm_commutator_propagator_le_of_supersolution
     {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     ‖(U t)ᴴ * A * U t * B - B * ((U t)ᴴ * A * U t)‖ ≤ 2 * ‖A‖ * ‖B‖ *
       (2 * ∑ j, if Disjoint Y (T j) ∨ T j ⊆ Y then 0 else ∫ u in (0 : ℝ)..t, β j u * ψ j u) := by
-  -- the propagator, extended continuously to all times
-  set P : ℝ → Matrix n n ℂ := IccExtend zero_le_one fun s ↦ U s.val with hP
-  have hPU (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : P s = U s := IccExtend_of_mem zero_le_one _ hs
-  have hPc : Continuous P := Continuous.Icc_extend'
-    (continuousOn_iff_continuous_domRestrict.mp fun s hs ↦ (hU s hs).continuousWithinAt)
-  set g : κ → ℝ → ℝ := fun k s ↦ ‖conjCommutatorMap (𝓡 := 𝓡) B (T k) (P s)‖ with hg
-  have hgc (k : κ) : Continuous (g k) :=
-    ((continuous_conjCommutatorMap (𝓡 := 𝓡) B (T k)).comp hPc).norm
-  have hgB (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) (k : κ) :
-      ‖conjCommutatorMap (𝓡 := 𝓡) B (T k) (U s)‖ ≤ g k s := by rw [hg, ← hPU s hs]
-  -- comparison with the bounding function
-  have hcomp := finite_volterra_le_of_supersolution (f := fun s k ↦ g k s)
-    (φ := fun s k ↦ 2 * ‖B‖ * ψ k s) (γ := fun s k ↦ β k s) (T := 1) (continuous_pi hgc)
-    (continuous_pi fun k ↦ (hψ k).const_mul _)
-    (a := fun k j ↦ if Disjoint (T k) (T j) ∨ T j ⊆ T k then 0 else 2)
-    (fun k j ↦ by split_ifs <;> norm_num) (continuous_pi hβc) (b := fun _ ↦ 0) hβ0
-    {k | Disjoint (T k) Z} (fun s hs k hk ↦ ?_) (fun s hs k hk ↦ ?_) (fun s hs k hk ↦ ?_)
-  · refine (norm_commutator_propagator_le_integral hHerm hcont hβc hβ hU0 hU hYZ hA hB
-      (g := fun k s ↦ 2 * ‖B‖ * ψ k s) (fun k ↦ (hψ k).const_mul _)
-      (fun s hs k ↦ (hgB s hs k).trans (hcomp s hs k)) ht).trans_eq ?_
+  have he (S : Finset V) (s : ℝ) :
+      2 * ∑ j, (if Disjoint S (T j) ∨ T j ⊆ S then 0 else
+        ∫ r in (0 : ℝ)..s, β j r * (2 * ‖B‖ * ψ j r)) =
+      2 * ‖B‖ * (2 * ∑ j, if Disjoint S (T j) ∨ T j ⊆ S then 0 else
+        ∫ r in (0 : ℝ)..s, β j r * ψ j r) := by
     rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     split_ifs
@@ -481,41 +532,17 @@ theorem norm_commutator_propagator_le_of_supersolution
     · simp only [mul_left_comm (β j _)]
       rw [intervalIntegral.integral_const_mul]
       ring
-  · -- the trivial bound for the terms that meet `Z`
-    have hUu := MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc
-      (fun s hs ↦ LocalInteraction.isHermitian_hamiltonian (hHerm s hs)) hU0 hU hs
-    simp only [hg]
-    rw [hPU s hs]
-    refine (norm_conjCommutatorMap_le (M := 2 * ‖B‖) (by positivity) fun A _ ↦ ?_).trans
-      (le_mul_of_one_le_right (by positivity) (hψ1 s hs k hk))
-    refine (norm_commutator_le _ _).trans_eq ?_
-    rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq hUu hUu]
-  · -- the recursion for the other terms
-    have hint (j : κ) : 0 ≤ ∫ u in (0 : ℝ)..s, β j u * g j u :=
-      intervalIntegral.integral_nonneg hs.1 fun u hu ↦
-        mul_nonneg (hβ0 u ⟨hu.1, hu.2.trans hs.2⟩ j) (norm_nonneg _)
-    simp only [hg]
-    rw [hPU s hs, zero_add]
-    refine norm_conjCommutatorMap_le (Finset.sum_nonneg fun j _ ↦ ?_) fun A hA ↦ ?_
-    · split_ifs
-      · simp
-      · exact mul_nonneg zero_le_two (hint j)
-    · refine (norm_commutator_propagator_le_integral hHerm hcont hβc hβ hU0 hU hk hA hB hgc hgB
-        hs).trans_eq ?_
-      rw [Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      split_ifs
-      · simp
-      · ring
-  · refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_left (hψs s hs k hk)
-      (by positivity : (0 : ℝ) ≤ 2 * ‖B‖))
-    rw [zero_add, Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    split_ifs
-    · simp
-    · simp only [mul_left_comm (β j _)]
-      rw [intervalIntegral.integral_const_mul]
-      ring
+  refine (norm_commutator_propagator_le_of_initial (Z := {S | Disjoint S Z}) (u := fun _ ↦ 0)
+    (ψ := fun k s ↦ 2 * ‖B‖ * ψ k s) hHerm hcont hβc hβ0 hβ hU0 hU hYZ hA
+    (fun _ _ ↦ le_rfl) (fun S hS M hM ↦ ?_) (fun k ↦ (hψ k).const_mul _)
+    (fun s hs k hk ↦ le_mul_of_one_le_right (by positivity) (hψ1 s hs k hk))
+    (fun s hs k hk ↦ ?_) ht).trans_eq ?_
+  · rw [(IsObservableNet.commute_field (show Disjoint S Z from hS) hM hB).eq,
+      sub_self, norm_zero, zero_mul]
+  · rw [zero_add, he]
+    exact mul_le_mul_of_nonneg_left (hψs s hs k hk) (by positivity)
+  · rw [zero_mul, zero_add, mul_comm 2 ‖A‖, mul_assoc, he]
+    ring
 
 /-- **Propagation bound with a time-dependent rate and the boundaries of the regions.** Let the
 weights `β k t` of the terms at the time `t ∈ [0, 1]` have an `F`-decay bound `b t`. For operators

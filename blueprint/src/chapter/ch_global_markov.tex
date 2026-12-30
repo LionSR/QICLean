@@ -14,6 +14,10 @@ entropy decomposition (Theorem~\ref{thm:gm_med_accuracy}), the conditional
 mutual information bound for arbitrary states
 (Theorem~\ref{thm:gm_cmi_arbitrary}), and exponential decay of conditional
 mutual information in quantum Gibbs states (Theorem~\ref{thm:gm_cmi_gibbs}).
+Section~\ref{sec:gm_paths} extends the bounds to arbitrary interaction
+hypergraphs, with a full power of inverse temperature per separating
+interaction at high temperature. Theorem~\ref{thm:gm_box_normalized}
+compares the two estimates on boxes.
 
 \section{Strip Poisson kernel, Hirschman bound, and Gr\"onwall inequality}
 \label{sec:gm_strip_poisson}
@@ -21,34 +25,62 @@ mutual information in quantum Gibbs states (Theorem~\ref{thm:gm_cmi_gibbs}).
 On the vertical strip $\{z \in \C : 0 < \re z < 1/2\}$, bounds on the modulus of a function at
 the boundary give an estimate of its derivative at $z = 0$.
 
-\begin{theorem}[Hyperbolic-sine integral bounds]
-    \label{thm:gm_sinh_integrals}
-    \lean{Complex.integrable_pi_mul_sq_div_sinh_sq,
-        Complex.integral_pi_mul_sq_div_sinh_sq_le,
-        Complex.integrableOn_tail_pi_mul_abs_div_sinh_sq,
-        Complex.integral_tail_pi_mul_abs_div_sinh_sq_le}
+\begin{theorem}[Exact moments of the strip kernel]
+    \label{thm:gm_sinh_moments}
+    \lean{Real.integral_abs_pow_div_sinh_sq, Real.integral_pi_mul_sq_div_sinh_sq_eq,
+        Real.integrable_pi_mul_sq_div_sinh_sq, Real.integrable_abs_pow_div_sinh_sq,
+        Complex.integrable_pi_mul_sq_div_sinh_sq,
+        Complex.integral_pi_mul_sq_div_sinh_sq_le}
     \leanok
-    The function $t \mapsto \pi t^2 / \sinh^2(\pi t)$ is integrable on $\R$ and
-    satisfies
+    For $a>0$ and an integer $m\ge2$ the following moments converge, with
+    $\zeta(m)=\sum_{j\ge1} j^{-m}$.
     \begin{align}
-        \int_{-\infty}^{\infty} \frac{\pi t^2}{\sinh^2(\pi t)}\,dt \le 2.
+        \int_{\R}\frac{\pi |t|^m}{\sinh^2(at)}\,dt
+          &= \frac{4\pi}{a}\frac{m!}{(2a)^m}\zeta(m),
+        \label{eq:gm_sinh_moments}\\
+        \int_{\R}\frac{\pi t^2}{\sinh^2(at)}\,dt
+          &= \frac{1}{3}\left(\frac{\pi}{a}\right)^3.
         \label{eq:gm_sinh_sq_int}
     \end{align}
-    For every $T \ge 1$, the function $t \mapsto \pi |t| / \sinh^2(\pi t)$ is
-    integrable on $\{t \in \R : |t| > T\}$ and satisfies
-    \begin{align}
-        \int_{|t| > T} \frac{\pi |t|}{\sinh^2(\pi t)}\,dt
-        \le 20\,e^{-T/2}.
-        \label{eq:gm_sinh_tail_int}
-    \end{align}
+    In particular the second moment at $a=\pi$ is $1/3$.
 \end{theorem}
 
 \begin{proof}\leanok
-    As $u^2 \le \sinh^2 u$, $\pi t^2 / \sinh^2(\pi t)\le1/\pi$ on $[-1, 1]$. For $|t| \ge 1$,
-    $\sinh^2(\pi t) \ge e^{2\pi |t|}/16$, so $\pi t^2 / \sinh^2(\pi t) \le (32/\pi) e^{-\pi |t|}$ and
-    $\pi |t| / \sinh^2(\pi t) \le 16 e^{-\pi |t|}$. The first integral, split at $|t|=1$, is at most
-    $2/\pi + 64 e^{-\pi}/\pi^2 \le 2/3 + 8/9 \le 2$, and the second at most
-    $(32/\pi) e^{-\pi T} \le 20 e^{-T/2}$.
+    For $t\ne0$, differentiation of the geometric series gives
+    $\sinh^{-2}(at)=4\sum_{j\ge1} j e^{-2aj|t|}$.
+    Integrating the nonnegative terms uses
+    $\int_0^\infty t^m e^{-2ajt}\,dt=m!/(2aj)^{m+1}$.
+    The resulting series converges, and $\zeta(2)=\pi^2/6$.
+\end{proof}
+
+\begin{theorem}[Exponential moments and tails]
+    \label{thm:gm_sinh_integrals}
+    \lean{Real.exp_mul_sinh_sq_le, Real.sinh_moment_weight_le,
+        Real.integral_sinh_moment_weight_le,
+        Complex.integrableOn_tail_pi_mul_abs_div_sinh_sq_pos,
+        Complex.integrableOn_tail_pi_mul_abs_div_sinh_sq,
+        Complex.integral_tail_pi_mul_abs_div_sinh_sq_le_rate,
+        Complex.integral_tail_pi_mul_abs_div_sinh_sq_le_third,
+        Complex.integral_tail_pi_mul_abs_div_sinh_sq_le}
+    \leanok
+    Set $K(t)=\pi/\sinh^2(\pi t)$ and $M_\delta=(\pi/(\pi-\delta))^3/3$.
+    For $0\le\delta<\pi$ and $T>0$ one has
+    \begin{align}
+        \int_{\R} e^{2\delta |t|} t^2 K(t)\,dt &\le M_\delta,
+        \label{eq:gm_sinh_tilt}\\
+        \int_{|t|>T}|t|K(t)\,dt &\le \frac{e^{-2\delta T}}{T}M_\delta .
+        \label{eq:gm_sinh_tail_int}
+    \end{align}
+    For $T\ge1$ the tail is at most $e^{-T}/3$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:gm_sinh_moments}
+    The exponential formula for $\sinh$ gives
+    $e^{2\delta|t|}\sinh^2(at)\le\sinh^2((a+\delta)t)$ for $a\ge0$.
+    Take $a=\pi-\delta$ and use (\ref{eq:gm_sinh_sq_int}).
+    On the tail $|t|\le t^2/T$. Taking $\delta=\pi/2$ gives the last
+    claim since $e^{(\pi-1)T}\ge8$.
 \end{proof}
 
 \begin{definition}[Strip Poisson kernel]
@@ -226,7 +258,7 @@ nearest-neighbor ($\ell^1$) graph metric
 
 \begin{theorem}[Region distance and diameter separation]
     \label{thm:gm_region_dist_props}
-    \lean{ManyBody.regionDist_le, ManyBody.siteRegionDist_le,
+    \lean{ManyBody.regionDist_le, ManyBody.regionDist_comm, ManyBody.siteRegionDist_le,
         ManyBody.regionDist_le_siteRegionDist, ManyBody.siteRegionDist_triangle,
         ManyBody.nonempty_of_regionDist_pos,
         ManyBody.disjoint_of_diam_lt_regionDist,
@@ -234,6 +266,7 @@ nearest-neighbor ($\ell^1$) graph metric
     \leanok
     \uses{def:gm_integer_box}
     Let $A, B, C, Z \subseteq \Lambda$ be regions in a finite integer box.
+    Symmetry of $d_1$ gives $\operatorname{dist}(A,C)=\operatorname{dist}(C,A)$.
     \begin{enumerate}
         \item For every $x \in A$ and $y \in C$,
         $\operatorname{dist}(A, C) \le \operatorname{dist}(A, y) \le d_1(x, y)$.
@@ -305,7 +338,7 @@ nearest-neighbor ($\ell^1$) graph metric
 \begin{theorem}[Ball cardinality and boundary crossing weight bound]
     \label{thm:gm_ball_card_and_crossing}
     \lean{ManyBody.card_l1Ball_le, ManyBody.card_subset_le_of_diam_le,
-        ManyBody.sum_weight_crossing_le}
+        ManyBody.sum_weight_crossing_le_delannoy, ManyBody.sum_weight_crossing_le}
     \leanok
     \uses{def:gm_integer_box}
     Every $\ell^1$ ball of radius $r$ in $\Lambda$, and hence every subset
@@ -320,7 +353,11 @@ nearest-neighbor ($\ell^1$) graph metric
         w_i \le (2 r_H + 1)^D J\,|\partial A|.
         \label{eq:gm_crossing_weight_sum}
     \end{align}
-    Counted are the sets that cross the boundary of $A$, here red:
+    The ball factor may be reduced to $D(D,r_H-1)$, the Delannoy
+    volume in dimension $D$ at radius $\max(0,r_H-1)$.
+    Theorem~\ref{thm:sites_open_cut} gives a further estimate
+    $r_H J|\delta A|$ in terms of the actual boundary edges.
+    The red supports in the diagram cross the cut.
     \begin{tnmath}
         \[
             \tn[lattice, gap=1.2]{ A : region, blue, below \on (3,1)..(8,3) \\
@@ -332,11 +369,12 @@ nearest-neighbor ($\ell^1$) graph metric
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:gm_integer_box, thm:gm_box_boundary_geodesic}
-    The ball lies in the cube $\prod_k [x_k - r, x_k + r]$ of $(2r + 1)^D$ sites. By
-    Theorem~\ref{thm:gm_box_boundary_geodesic} a crossing $S_i$ contains some $x\in A$ within $r_H$ of some
-    $u \in \partial A$. Exchange the sums in
-    $w_i\le\sum_{u \in \partial A}\sum_{x \in B(u, r_H)} \mathbf{1}_{x \in S_i} w_i$.
+    \uses{def:gm_integer_box, thm:gm_box_boundary_geodesic, thm:sites_lattice_quotients}
+    A shortest path from the inside endpoint of a crossing to its
+    outside endpoint uses at least one step after reaching the inner
+    boundary. Thus every crossing meets the union of balls of radius
+    $r_H-1$ around that boundary. Sum the site budgets there and bound
+    each ball by its full lattice volume. For $r_H=0$ there is no crossing.
 \end{proof}
 
 \begin{theorem}[Graph distance in a finite box]
@@ -570,9 +608,60 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
     Monotonicity is in Theorem~\ref{thm:gm_ordered_norm_axioms}.
 \end{proof}
 
+\begin{lemma}[Linear cost of trace-orthogonal expansions]
+    \label{lem:gm_parseval}
+    \lean{Matrix.trace_mul_sum_of_trace_orthogonal,
+        Matrix.trace_conjTranspose_mul_of_trace_orthogonal,
+        Matrix.sum_norm_sq_le_of_trace_orthogonal,
+        Matrix.exists_expansion_of_trace_orthogonal}
+    \leanok
+    Let $P_i$ be matrices in dimension $q>0$ with
+    $\tr(P_i^\dagger P_j)=q\delta_{ij}$. If $K=\sum_i c_iP_i$, then
+    \[
+       c_i=q^{-1}\tr(P_i^\dagger K),\qquad
+       \sum_i |c_i|^2=q^{-1}\tr(K^\dagger K)\le\|K\|^2 .
+    \]
+    For a family of $q^2$ matrices every $K$ has such an expansion,
+    and $\sum_i |c_i|\le q\|K\|$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Expand the two trace pairings and use orthogonality. The bound on
+    the normalized trace follows from $\|K^\dagger K\|=\|K\|^2$.
+    Coefficient recovery implies linear independence. At full dimension
+    the family is a basis, and Cauchy--Schwarz gives the last inequality.
+\end{proof}
+
+
+\begin{definition}[Shift-and-clock matrices]
+    \label{def:gm_weyl}
+    \lean{Matrix.weylPhase, Matrix.weylUnitary}
+    \leanok
+    For $d\ge1$ set $\omega=\exp(2\pi\mathrm i/d)$ and
+    $(W_{a,b})_{ij}=\delta_{i+a,j}\omega^{bi}$ with indices modulo $d$.
+\end{definition}
+
+\begin{theorem}[Weyl orthogonality]
+    \label{thm:gm_weyl}
+    \lean{Matrix.weylUnitary_mem_unitaryGroup, Matrix.trace_conjTranspose_weylUnitary_mul}
+    \leanok
+    \uses{def:gm_weyl}
+    Each $W_{a,b}$ is unitary and
+    $\tr(W_{a,b}^\dagger W_{a',b'})=d\delta_{a,a'}\delta_{b,b'}$.
+\end{theorem}
+\begin{proof}\leanok
+    Each row and column has one entry of modulus one. Distinct shifts
+    have disjoint support. For equal shifts sum the geometric progression
+    with ratio $\omega^{b'-b}$.
+\end{proof}
+
 \begin{theorem}[Shift-and-clock on-site unitary expansion]
     \label{thm:gm_onsite_unitary_expansion}
-    \lean{ManyBody.exists_onsite_unitary_expansion,
+    \lean{ManyBody.exists_onsite_unitary_expansion_le_prod,
+        ManyBody.orderedProductNorm_mul_left_le_of_supported_prod,
+        ManyBody.orderedProductNorm_mul_right_le_of_supported_prod,
+        ManyBody.orderedProductNorm_le_card_mul_norm,
+        ManyBody.exists_onsite_unitary_expansion,
         ManyBody.orderedProductNorm_mul_left_le_of_supported,
         ManyBody.orderedProductNorm_mul_right_le_of_supported}
     \leanok
@@ -584,24 +673,25 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
         \begin{equation}
             M = \sum_{k=0}^{n-1} c_k\;\tn{ u_{k,v_1} & u_{k,v_2} & \cdots & u_{k,v_m} }\,,
             \qquad
-            \sum_{k=0}^{n-1} |c_k| \le \Bigl(\prod_{v \in Z} |X_v|^2\Bigr) \|M\|\,.
+            \sum_{k=0}^{n-1} |c_k| \le \Bigl(\prod_{v \in Z} |X_v|\Bigr) \|M\|\,.
             \label{eq:gm_onsite_expansion}
         \end{equation}
     \end{tnmath}
     Consequently, whenever $R_1 \cup R_2 = V$, every operator $N$ satisfies
     \begin{align}
         \|MN\|_{R_1 : R_2},\; \|NM\|_{R_1 : R_2}
-        \le \left(\prod_{v \in Z} |X_v|^2\right) \|M\|\,\|N\|_{R_1 : R_2}.
+        \le \left(\prod_{v \in Z} |X_v|\right) \|M\|\,\|N\|_{R_1 : R_2}.
         \label{eq:gm_ordered_norm_local_mul}
     \end{align}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary}
+    \uses{thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary, lem:gm_parseval, thm:gm_weyl}
     On a site of dimension $d_v = |X_v|$ the Weyl shift-and-clock matrices $W_{a,b}$ are a unitary basis with
     $\tr(W_{a,b}^\dagger W_{a',b'}) = d_v \delta_{a,a'}\delta_{b,b'}$. Their Kronecker products $P_\alpha$ over $Z$
     are an orthogonal unitary basis of $\prod_{v \in Z} d_v^2$ operators. For $M = \operatorname{place}_Z(K)$,
-    $|c_\alpha| = |X_Z|^{-1} |\tr(P_\alpha^\dagger K)| \le \|P_\alpha^\dagger K\| = \|K\| = \|M\|$.
+    Lemma~\ref{lem:gm_parseval} gives
+    $\sum_\alpha |c_\alpha|\le |X_Z|\,\|K\|=|X_Z|\,\|M\|$.
     For (\ref{eq:gm_ordered_norm_local_mul}) use Theorems~\ref{thm:gm_ordered_norm_axioms}
     and~\ref{thm:gm_ordered_norm_unitary}.
 \end{proof}
@@ -833,6 +923,8 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 \begin{definition}[Locality constants]
     \label{def:gm_locality_constants}
     \lean{ManyBody.localBallCard, ManyBody.localExpansionFactor,
+        ManyBody.localExpansionCost, ManyBody.one_le_localExpansionCost,
+        ManyBody.localExpansionCost_le_factor, ManyBody.prod_card_le_localExpansionCost,
         ManyBody.localityStepFactor, ManyBody.localityVelocityFactor,
         ManyBody.localityPrefactor, ManyBody.one_le_localBallCard,
         ManyBody.one_le_localExpansionFactor,
@@ -843,12 +935,12 @@ difference operator and a short-time Gronwall bound on the ordered norm.
         ManyBody.prod_card_sq_le_localExpansionFactor,
         ManyBody.onsiteProd_mem_supportedOperators_of_subset}
     \leanok
-    \uses{def:gm_integer_box}
+    \uses{def:gm_integer_box, def:sites_diameter, thm:sites_diameter, lem:gm_parseval}
     For $D, d, r_H \in \N$, define the explicit $(D, d, r_H)$-dependent
     constants
     \begin{align*}
-        V_0 &= (2 r_H + 1)^D, &
-        M_0 &= (\max(d, 1))^{2 V_0}, &
+        V_0 &= V(D,r_H), &
+        M_0 &= (\max(d, 1))^{V_0}, &
         a_0 &= 2 V_0 M_0, \\
         v_0 &= a_0 e^2, &
         C_0 &= \max\!\left(1,
@@ -859,14 +951,16 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     $\mu = (2 + \log(1 + (\beta J)^{-1}))/r_H$, the velocity-matching identity
     $a_0 \beta J e^{\mu r_H} = v_0(1 + \beta J)$ holds. Whenever
     $|X_v| \le d$ for all $v$ and $\operatorname{diam}_1(Z) \le r_H$, we have
-    $\prod_{v \in Z} |X_v|^2 \le M_0$.
+    $\prod_{v \in Z} |X_v| \le M_0$. The number of coefficients is at
+    most $M_0^2$, while $M_0$ controls the sum of their absolute values
+    for an operator of norm one.
 \end{definition}
 
 \begin{definition}[Ordered-norm supremum over local schedules]
     \label{def:gm_ordered_locality_sup}
     \lean{ManyBody.orderedLocalitySup, ManyBody.orderedLocalitySup_bddAbove,
         ManyBody.orderedNorm_pieceEvolution_le_orderedLocalitySup,
-        ManyBody.orderedLocalitySup_le_card_sq,
+        ManyBody.orderedLocalitySup_le_card_sq, ManyBody.orderedLocalitySup_le_card,
         ManyBody.one_le_orderedLocalitySup,
         ManyBody.orderedLocalitySup_nonneg,
         ManyBody.monotoneOn_orderedLocalitySup}
@@ -880,9 +974,9 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     \end{align*}
     where the supremum runs over all finite piecewise-constant local
     Hamiltonian schedules $P$ of range $r_H$ and site budget $J$. By
-    Theorem~\ref{thm:gm_ordered_norm_axioms}, $G_{A:C|B}(t)$ is bounded above
-    by $|\mathrm{Config}(X)|^2$ and bounded below by $1$ (when all local spaces
-    are nonempty, using the empty schedule). By the truncation identity of
+    Theorem~\ref{thm:gm_onsite_unitary_expansion} with $Z=\Lambda$ and
+    $N=1$, we have $G_{A:C|B}(t)\le|\mathrm{Config}(X)|$ when every local
+    space is nonempty. The empty schedule gives $G_{A:C|B}(t)\ge 1$. By the truncation identity of
     Theorem~\ref{thm:gm_piecewise_evolution_props}, $t \mapsto G_{A:C|B}(t)$ is
     monotone nondecreasing on $[0, \infty)$.
 \end{definition}
@@ -988,7 +1082,8 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 
 \begin{theorem}[Locality of the difference operator]
     \label{thm:gm_difference_op_locality}
-    \lean{ManyBody.orderedNorm_differenceOp_le_locality}
+    \lean{ManyBody.orderedNorm_differenceOp_le_locality_cost,
+        ManyBody.orderedNorm_differenceOp_le_locality}
     \leanok
     \uses{def:gm_locality_constants, def:gm_ordered_locality_sup,
         def:gm_difference_op}
@@ -1023,6 +1118,8 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 \begin{theorem}[Short-time and linear-in-time ordered-norm bounds]
     \label{thm:gm_short_and_linear_bounds}
     \lean{ManyBody.log_orderedLocalitySup_le_shortTime,
+        ManyBody.log_orderedNorm_pieceEvolution_le_of_crossing,
+        ManyBody.log_orderedNorm_pieceEvolution_le_crossingFactor,
         ManyBody.log_orderedNorm_pieceEvolution_le_linear}
     \leanok
     \uses{def:gm_locality_constants, def:gm_ordered_locality_sup}
@@ -1039,14 +1136,17 @@ difference operator and a short-time Gronwall bound on the ordered norm.
         \end{align}
         \item For every schedule $P$ of range $r_H$ and site budget $J$,
         \begin{align}
-            \log \|U(t)\|_{A:C|B} \le C_0 |\partial A|\,v t.
+            \log \|U(t)\|_{A:C|B}
+            \le M_0 F(D,r_H)\,\beta J |\partial A|\, t
+            \le C_0 |\partial A|\,v t.
             \label{eq:gm_large_time_linear}
         \end{align}
     \end{enumerate}
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:gm_ball_card_and_crossing, thm:gm_exp_decay_sums,
+    \uses{thm:gm_ball_card_and_crossing, cor:sites_crossing_factor,
+        thm:gm_exp_decay_sums,
         thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary,
         thm:gm_ordered_norm_duality_submult, thm:gm_onsite_unitary_expansion,
         thm:gm_exact_integral_identities, def:gm_locality_constants,
@@ -1064,10 +1164,12 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 
     For (\ref{eq:gm_large_time_linear}) use (\ref{eq:gm_interaction_picture}) in the norm $\|\cdot\|_{A : A^c}$,
     submultiplicative and invariant under conjugation by $U_0(u)$
-    (Theorems~\ref{thm:gm_ordered_norm_duality_submult} and~\ref{thm:gm_ordered_norm_unitary}). As
-    $\|K_{\mathrm{cross}}(u)\|_{A : A^c} \le M_0 V_0 J |\partial A|$
-    (Theorems~\ref{thm:gm_onsite_unitary_expansion} and~\ref{thm:gm_ball_card_and_crossing}),
-    $\|U(t)\|_{A:C|B} \le \|U(t)\|_{A : A^c} = \|W(t)\|_{A : A^c} \le \exp(M_0 V_0 \beta J |\partial A| t)$.
+    (Theorems~\ref{thm:gm_ordered_norm_duality_submult} and~\ref{thm:gm_ordered_norm_unitary}). If
+    $\|K_{\mathrm{cross}}(u)\|_{A : A^c} \le c_*$ for every $u$, then
+    $\|U(t)\|_{A:C|B} \le \|W(t)\|_{A : A^c} \le \exp(\beta c_* t)$.
+    Theorem~\ref{thm:gm_onsite_unitary_expansion} and
+    Corollary~\ref{cor:sites_crossing_factor} give
+    $c_*=M_0 F(D,r_H) J|\partial A|$, with $F(D,r_H)\le 2V_0$.
 \end{proof}
 
 \begin{theorem}[Locality of unitary dynamics in the ordered norm]
@@ -1649,7 +1751,7 @@ Theorems~1--3 of~\cite{Kim2026GlobalMarkov}.
         ManyBody.GlobalMarkov.globalMarkovPrefactor_pos,
         ManyBody.GlobalMarkov.globalMarkovDecayRate_mul_range_le_one}
     \leanok
-    \uses{def:gm_locality_constants}
+    \uses{def:gm_locality_constants, cor:sites_crossing_factor}
     In terms of the locality constants $v_0, C_0$ of
     Definition~\ref{def:gm_locality_constants}, define the positive universal
     constants depending only on $(D, d, r_H)$:
@@ -1657,11 +1759,15 @@ Theorems~1--3 of~\cite{Kim2026GlobalMarkov}.
         c(D, d, r_H) &= \frac{1}{4 \max(r_H, 1)\,v_0},
  \\
         M(D, d, r_H) &= \max\!\left(22 C_0 v_0,\;
-        2(2 r_H + 1)^D e^{1/2}\right).
+        2F(D,r_H) e^{1/2}\right).
     \end{align*}
     When $r_H \ge 1$, we have $c(D, d, r_H) > 0$, $M(D, d, r_H) > 0$, and
     $c(D, d, r_H)\,r_H \le 1$.
 \end{definition}
+
+\input{chapter/ch_global_markov_paths}
+
+\subsection{Consequences for the original constants}
 
 \begin{theorem}[Accuracy of the Markov entropy decomposition]
     \label{thm:gm_med_accuracy}
@@ -1688,23 +1794,10 @@ Theorems~1--3 of~\cite{Kim2026GlobalMarkov}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:gm_sinh_integrals, thm:gm_region_dist_props,
-        thm:gm_ball_card_and_crossing, thm:gm_ordered_locality,
-        thm:gm_decoupling_bounds, thm:gm_med_gap_sinh_integral,
-        def:gm_global_markov_constants}
-    Let $\beta J > 0$, $v = v_0(1 + \beta J)$, $\eta = (1 + \log(1 + (\beta J)^{-1}))/r_H$ and
-    $T = \eta\operatorname{dist}(A, C)/(2v)$. As $x \log(1 + 1/x) \le 1$ for $x = \beta J$,
-    \begin{align}
-        e^{-T/2}
-        = \exp\!\left(-\frac{\eta\operatorname{dist}(A, C)}{4v}\right)
-        \le \left(\frac{\beta J}{1 + \beta J}\right)^{c\,\operatorname{dist}(A, C)}.
-        \label{eq:gm_decay_conversion}
-    \end{align}
-    If $T \ge 1$, split (\ref{eq:gm_prop_1}) at $|t| = T$. Up to $T$ the ordered norm is exponentially close to one,
-    beyond $T$ the kernel beats its linear growth: by (\ref{eq:gm_prop_locality}) the first part is at most
-    $2 C_0 |\partial A| v^2 e^{-vT} \le 2 C_0 |\partial A| v e^{-T/2}$ (\ref{eq:gm_sinh_sq_int}), the second
-    $20 C_0 |\partial A| v e^{-T/2}$ (\ref{eq:gm_sinh_tail_int}). If $T < 1$, where $1 \le e^{1/2} e^{-T/2}$, or
-    $\beta J = 0$, use (\ref{eq:gm_decoupling_med}) and Theorem~\ref{thm:gm_ball_card_and_crossing}.
+    \uses{thm:gm_box_normalized}
+    Apply Theorem~\ref{thm:gm_box_normalized} to the MED gap.
+    Replacing the prefactor by $M$ and the rate by $c$ increases the bound,
+    since $\beta J/(1+\beta J)\in[0,1)$. When $\beta J=0$, both powers agree, including at distance zero.
 \end{proof}
 
 \begin{theorem}[Conditional mutual information of arbitrary states]
@@ -1730,14 +1823,10 @@ Theorems~1--3 of~\cite{Kim2026GlobalMarkov}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:gm_region_dist_props, thm:gm_ball_card_and_crossing,
-        thm:gm_med_reduction, thm:gm_decoupling_bounds,
-        def:gm_global_markov_constants, thm:gm_med_accuracy}
-    If $\operatorname{dist}(A, C) > r_H$, then $H_L \in \mc{A}_{A \cup B}$ and $H_R \in \mc{A}_{B \cup C}$ by
-    Theorem~\ref{thm:gm_region_dist_props}; use (\ref{eq:gm_med_reduction}) and (\ref{eq:gm_thm_3}). Otherwise
-    $c\,\operatorname{dist}(A, C) \le c\,r_H \le 1$, so
-    $\beta J \le (1 + \beta J)(\beta J / (1 + \beta J))^{c\,\operatorname{dist}(A, C)}$ for $\beta J > 0$; use
-    (\ref{eq:gm_decoupling_cmi}) and Theorem~\ref{thm:gm_ball_card_and_crossing}.
+    \uses{thm:gm_box_normalized}
+    Use the excess-over-relative-entropy bound of Theorem~\ref{thm:gm_box_normalized}
+    and increase the smaller boundary size to $|\partial A|$.
+    Enlarge the prefactor and decrease the exponent as for the MED gap.
 \end{proof}
 
 \begin{theorem}[Decay of conditional mutual information in quantum Gibbs states]
@@ -1763,3 +1852,49 @@ Theorems~1--3 of~\cite{Kim2026GlobalMarkov}.
     Substitute $\rho = \sigma_\beta(H_\Phi)$ into (\ref{eq:gm_thm_2}) and use
     $D(\sigma \,\|\, \sigma) = 0$.
 \end{proof}
+
+\begin{corollary}[Rates on chains and for nearest neighbours]
+    \label{cor:gm_rates}
+    \lean{ManyBody.GlobalMarkov.globalMarkovDecayRate_one,
+        ManyBody.GlobalMarkov.globalMarkovDecayRate_chain,
+        ManyBody.GlobalMarkov.cube_le_globalMarkovDecayRate}
+    \leanok
+    \uses{def:gm_global_markov_constants}
+    With $d_*=\max(d,1)$ and $r\ge1$,
+    \[
+       c(D+1,d,1)=\frac{1}{16e^2d_*^2},\qquad
+       c(1,d,r)=\frac{1}{8e^2r(r+1)d_*^{r+1}}.
+    \]
+    More generally $c(D,d,r)\ge (8e^2r N d_*^N)^{-1}$
+    for $N=(2r+1)^D$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{cor:sites_diameter_growth, def:gm_locality_constants}
+    Substitute $V(D+1,1)=2$ and $V(1,r)=r+1$ in the formula for
+    $v_0$. The comparison follows from $V(D,r)\le N$ by enclosing the
+    lattice ball of radius $r$ in a cube.
+\end{proof}
+
+\begin{corollary}[Smaller end boundary]
+    \label{cor:gm_min_boundary}
+    \lean{ManyBody.GlobalMarkov.mixedCMI_le_relativeEntropy_add_min_boundary,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_le_min_boundary}
+    \leanok
+    \uses{thm:gm_cmi_arbitrary, thm:gm_cmi_gibbs}
+    In both bounds one may replace $|\partial A|$ by
+    $\min\{|\partial A|,|\partial C|\}$ using the explicit constants in
+    Definition~\ref{def:gm_global_markov_constants}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{thm:gm_cmi_arbitrary, thm:gm_region_dist_props, thm:thermal_lattice_area}
+    Exchange the two ends, which preserves both conditional mutual
+    information and region distance. Choose the smaller boundary and
+    specialize to the Gibbs state for the second assertion.
+\end{proof}
+
+\input{chapter/ch_global_markov_commuting}
+\input{chapter/ch_global_markov_asymptotics}
+\input{chapter/ch_global_markov_residual}
+\input{chapter/ch_global_markov_spins}

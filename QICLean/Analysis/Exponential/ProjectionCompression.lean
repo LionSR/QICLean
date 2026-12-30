@@ -15,6 +15,7 @@ import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Exponential.CommutingTransport
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.OrthogonalPart
 
 /-!
 # Compression of nearly commuting unitary matrices to a subspace
@@ -188,6 +189,47 @@ theorem norm_compression_conjTranspose_mul_self_sub_one (hV : Vᴴ * V = 1) {A :
     ‖(Vᴴ * A * V)ᴴ * (Vᴴ * A * V) - 1‖ = ‖leakage V A‖ ^ 2 := by
   rw [norm_sub_rev, ← conjTranspose_leakage_mul_self hV hA, l2_opNorm_conjTranspose_mul_self, sq]
 
+/-- The sharp planar constraint on one factor. Resolve the isometry
+`B A V` and its orthogonal component `B (1 - V Vᴴ) A V` along the range
+of `V` and its complement. -/
+theorem norm_leakage_of_mul_bounds (hV : Vᴴ * V = 1) {A B : Matrix n n ℂ}
+    (hA : A ∈ unitaryGroup n ℂ) (hB : B ∈ unitaryGroup n ℂ) {η ζ : ℝ}
+    (hη : ‖leakage V (B * A)‖ ≤ η)
+    (hζ : ‖Vᴴ * (B * A) * V - Vᴴ * B * V * (Vᴴ * A * V)‖ ≤ ζ) :
+    ‖leakage V A‖ ^ 2 ≤ ζ + η * ‖leakage V A‖ ∧
+      ‖leakage V A‖ ^ 2 * √(1 - η ^ 2) ≤
+        ζ + η * (‖leakage V A‖ * √(1 - ‖leakage V A‖ ^ 2)) := by
+  let X := B * leakage V A
+  let Y := B * A * V
+  have hB₁ : Bᴴ * B = 1 := hB.1
+  have hY : Yᴴ * Y = 1 := by
+    rw [show Y = B * A * V from rfl, conjTranspose_mul, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (B * A)ᴴ, show (B * A)ᴴ * (B * A) = 1 from (mul_mem hB hA).1,
+      Matrix.one_mul, hV]
+  have hv : Vᴴ * leakage V A = 0 := by
+    rw [leakage, Matrix.mul_sub, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hV, Matrix.one_mul,
+      sub_self]
+  have ho : Xᴴ * Y = Xᴴ * X := by
+    have hl : (leakage V A)ᴴ * V = 0 := by
+      simpa using congrArg Matrix.conjTranspose hv
+    have he : Y - X = B * (V * (Vᴴ * A * V)) := by
+      rw [show Y = B * A * V from rfl, show X = B * leakage V A from rfl, leakage,
+        Matrix.mul_assoc B A V, Matrix.mul_sub, sub_sub_cancel]
+    rw [← sub_eq_zero, ← Matrix.mul_sub, he]
+    unfold X
+    rw [conjTranspose_mul, ← Matrix.mul_assoc, Matrix.mul_assoc _ Bᴴ B, hB₁,
+      Matrix.mul_one, ← Matrix.mul_assoc, hl, Matrix.zero_mul]
+  have hz : ‖Vᴴ * X‖ ≤ ζ := by
+    simpa only [X, leakage, Matrix.mul_sub, Matrix.mul_assoc] using hζ
+  have ht : ‖Y - V * (Vᴴ * Y)‖ ≤ η := by
+    simpa only [Y, leakage, Matrix.mul_assoc] using hη
+  have hn : ‖X‖ = ‖leakage V A‖ := by
+    apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [sq, sq, ← l2_opNorm_conjTranspose_mul_self, ← l2_opNorm_conjTranspose_mul_self]
+    unfold X
+    rw [conjTranspose_mul, ← Matrix.mul_assoc, Matrix.mul_assoc _ Bᴴ B, hB₁, Matrix.mul_one]
+  simpa only [hn] using (norm_orthogonal_part_le hV hY ho ht hz).2
+
 /-- **Factors of a unitary matrix that preserves a subspace.** Let `A` and `B` be unitary matrices.
 If `B A` has leakage at most `η` and the compression is multiplicative on `B A` up to `ζ`, then the
 square of the leakage of `A` is at most `η² + 2 ζ`. Bachmann, Bols, De Roeck and Fraas,
@@ -197,54 +239,8 @@ theorem norm_leakage_sq_le_of_mul (hV : Vᴴ * V = 1) {A B : Matrix n n ℂ}
     (hη : ‖leakage V (B * A)‖ ≤ η)
     (hζ : ‖Vᴴ * (B * A) * V - Vᴴ * B * V * (Vᴴ * A * V)‖ ≤ ζ) :
     ‖leakage V A‖ ^ 2 ≤ η ^ 2 + 2 * ζ := by
-  set a := Vᴴ * A * V with ha
-  set b := Vᴴ * B * V with hb
-  set c := Vᴴ * (B * A) * V with hc
-  have hBn := CStarRing.norm_le_one_of_mem_unitary hB
-  have han : ‖a‖ ≤ 1 :=
-    (l2_opNorm_isometricCompression_le _ hV A).trans (CStarRing.norm_le_one_of_mem_unitary hA)
-  have hbn : ‖b‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV B).trans hBn
-  have hcn : ‖c‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV (B * A)).trans
-    (CStarRing.norm_le_one_of_mem_unitary (mul_mem hB hA))
-  have h1 : (leakage V A)ᴴ * leakage V A = 1 - aᴴ * a := conjTranspose_leakage_mul_self hV hA
-  have hbb : (leakage V B)ᴴ * leakage V B = 1 - bᴴ * b := conjTranspose_leakage_mul_self hV hB
-  have h2 : ‖1 - aᴴ * a‖ ≤ ‖1 - (b * a)ᴴ * (b * a)‖ := by
-    refine norm_le_norm_of_posSemidef ?_ ?_
-    · rw [← h1]
-      exact posSemidef_conjTranspose_mul_self _
-    · have h3 : 1 - (b * a)ᴴ * (b * a) - (1 - aᴴ * a) =
-          (leakage V B * a)ᴴ * (leakage V B * a) := by
-        calc _ = aᴴ * (1 - bᴴ * b) * a := by
-              rw [conjTranspose_mul]
-              noncomm_ring
-          _ = _ := by
-              rw [← hbb, conjTranspose_mul (leakage V B) a]
-              simp only [Matrix.mul_assoc]
-      rw [h3]
-      exact posSemidef_conjTranspose_mul_self _
-  have h4 : 1 - (b * a)ᴴ * (b * a) =
-      (1 - cᴴ * c) + ((c - b * a)ᴴ * c + (b * a)ᴴ * (c - b * a)) := by
-    rw [conjTranspose_sub]
-    noncomm_ring
-  have h5 : ‖1 - cᴴ * c‖ ≤ η ^ 2 := by
-    rw [← conjTranspose_leakage_mul_self hV (mul_mem hB hA), l2_opNorm_conjTranspose_mul_self, sq]
-    exact mul_self_le_mul_self (norm_nonneg _) hη
-  have hba : ‖b * a‖ ≤ 1 :=
-    (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _) hbn).trans han)
-  have h6 : ‖(c - b * a)ᴴ * c‖ ≤ ζ * 1 := by
-    refine (norm_mul_le _ _).trans ?_
-    rw [l2_opNorm_conjTranspose]
-    gcongr
-    exact (norm_nonneg _).trans hζ
-  have h7 : ‖(b * a)ᴴ * (c - b * a)‖ ≤ 1 * ζ := by
-    refine (norm_mul_le _ _).trans ?_
-    rw [l2_opNorm_conjTranspose]
-    gcongr
-  rw [sq, ← l2_opNorm_conjTranspose_mul_self, h1]
-  refine h2.trans ?_
-  rw [h4]
-  refine (norm_add_le _ _).trans ?_
-  linarith [norm_add_le ((c - b * a)ᴴ * c) ((b * a)ᴴ * (c - b * a))]
+  have hb := (norm_leakage_of_mul_bounds hV hA hB hη hζ).1
+  nlinarith [sq_nonneg (η - ‖leakage V A‖)]
 
 end Leakage
 

@@ -1,0 +1,323 @@
+\section{Optimal relative entropy at fixed trace norm}
+\label{sec:vajda}
+
+We use the full trace norm $d=\|\rho-\sigma\|_1$, twice the trace
+distance. All minima below concern states of finite relative entropy,
+so $\ker\sigma\subseteq\ker\rho$. The sharp one-sided and symmetric
+curves have different optimizers.
+
+\begin{definition}[Binary relative entropy and qubit states]
+    \label{def:vajda_binary}
+    \lean{binaryRelativeEntropy, Matrix.binaryState}
+    \leanok
+    Write $R(a)=\operatorname{diag}(a,1-a)$ and
+    \[
+        D_2(a\|b)=a\log(a/b)+(1-a)\log((1-a)/(1-b)).
+    \]
+    A term of zero weight contributes zero. At the endpoints we require
+    $b=0\Rightarrow a=0$ and $b=1\Rightarrow a=1$.
+\end{definition}
+
+\begin{lemma}[Diagonal reductions]
+    \label{lem:vajda_diagonal}
+    \lean{Matrix.traceNorm_diagonal, Matrix.quantumRelativeEntropy_diagonal_ofReal,
+        Matrix.binaryState_posDef, Matrix.trace_binaryState, Matrix.traceNorm_binaryState_sub,
+        Matrix.quantumRelativeEntropy_binaryState, Matrix.PosDef.ker_le_any}
+    \leanok
+    \uses{def:vajda_binary, def:quantum_relative_entropy}
+    The trace norm of a complex diagonal matrix is the sum of the moduli
+    of its entries. On real diagonals $p,q$ the trace-log expression is
+    $\sum_i(p_i\log p_i-p_i\log q_i)$.
+    In particular $R(a)$ has trace one and is faithful for $0<a<1$.
+    The distance between $R(a),R(b)$ is $2|a-b|$ and the relative
+    entropy of an interior pair is $D_2(a\|b)$.
+\end{lemma}
+\begin{proof}\leanok
+    The diagonal of the moduli is positive and squares to $M^*M$.
+    Apply functional calculus on the diagonal, then sum the two
+    entries. A positive definite matrix is injective, giving the
+    support condition for every first state.
+\end{proof}
+
+\begin{lemma}[Simultaneous binary test]
+    \label{lem:vajda_test}
+    \lean{binaryRelativeEntropy_le_quantumRelativeEntropy,
+        Matrix.exists_traceNorm_effect, Matrix.effect_probability_mem,
+        Matrix.effect_relativeEntropy, Matrix.exists_binary_relativeEntropy,
+        Matrix.traceNorm_sub_lt_two_of_support}
+    \leanok
+    \uses{def:vajda_binary, def:trace_distance, def:quantum_relative_entropy}
+    For every effect $P$ with $a=\tr(\rho P)$ and $b=\tr(\sigma P)$,
+    $D_2(a\|b)\le D(\rho\|\sigma)$. One test gives $a-b=d/2$
+    and preserves the support implications. When the reverse
+    divergence is finite the same test satisfies the reverse
+    support implications and $D_2(b\|a)\le D(\sigma\|\rho)$.
+    In particular $d<2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:relative_entropy_data_processing_support, lem:trace_distance_jordan,
+        lem:vajda_diagonal}
+    Dilate the two-outcome measurement by copying its outcome into
+    two registers and tracing out everything except the first register.
+    Apply data processing, then choose the support projection of
+    $(\rho-\sigma)_+$. If $\tr(\sigma P)=0$ then $\sigma P=0$,
+    whence $\rho P=0$ by kernel inclusion. Apply this also to $1-P$.
+    Thus the endpoint pair $(1,0)$ is excluded.
+\end{proof}
+
+\begin{lemma}[Affine minorants]
+    \label{lem:vajda_affine}
+    \lean{binaryRelativeEntropy_lower, mul_sub_sub_logSpecht_le_binaryRelativeEntropy,
+        Matrix.traceNorm_sub_mul_sub_logSpecht_le}
+    \leanok
+    \uses{def:vajda_binary, def:thermal_tilt, def:thermal_specht}
+    For $w\ge0$,
+    \[
+      D_2(a\|b)\ge wa-\log Z(b,w)\ge w(a-b)-F(w).
+    \]
+    The first estimate holds for signed $w$.
+    Hence $D(\rho\|\sigma)\ge dt-F(2t)$ for every $t\ge0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_chord, lem:vajda_test}
+    Use $x\log(x/y)\ge xu+x-ye^u$ on the two outcomes with
+    $u=w-\log Z$ and $u=-\log Z$. For the second step use
+    $Z=1+m(w)wb$ in the chord estimate. Measure the binary test
+    and take $w=2t$.
+\end{proof}
+
+\begin{definition}[Vajda's function and optimal weights]
+    \label{def:vajda}
+    \lean{Real.vajda, Real.spechtResponse, Real.spechtWeight, Real.spechtTilt}
+    \leanok
+    \uses{def:thermal_specht}
+    For $0\le d<2$, set
+    \[
+      V(d)=\sup_{t\ge0}\{dt-G(t)\},\qquad G(t)=F(2t).
+    \]
+    Put $L(t)=\coth(t)-1/t$, $q(t)=t(1-L(t)^2)$ and $q(0)=0$.
+    At $w>0$ put $b(w)=(m(w)-1)/(e^w-1)$ and
+    $a(w)=b(w)e^w/m(w)$.
+\end{definition}
+
+\begin{lemma}[Optimal binary weights]
+    \label{lem:vajda_optimal_tilt}
+    \lean{Real.spechtWeight_spec, Real.log_binaryPartition_spechtWeight,
+        Real.spechtTilt_sub_bounds, Real.exists_spechtTilt_sub_eq,
+        Real.spechtTilt_deriv, Real.logSpecht_tangent,
+        binaryRelativeEntropy_spechtTilt}
+    \leanok
+    \uses{def:vajda, def:vajda_binary, def:thermal_tilt}
+    We have $0<b(w)<a(w)<1$, $Z(b(w),w)=m(w)$ and
+    \[
+        D_2(a(w)\|b(w))=w(a(w)-b(w))-F(w).
+    \]
+    Also $q(t)=2(a(2t)-b(2t))$ for $t>0$ and
+    $G(s)\ge G(t)+(s-t)q(t)$ for $s\ge0$.
+    Every difference $\delta\in(0,1)$ occurs.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_chord, thm:thermal_specht_remainder}
+    The strict exponential inequalities give $1<m(w)<e^w$.
+    The other tilted weight is $(1-b)/m$. Substitute to get equality
+    in the chord estimate. Jensen's inequality for the tilted weights
+    gives $\log Z(b,v)\ge\log m(w)+(v-w)a(w)$. This yields a
+    supporting line for $F$ of slope $a-b$, which identifies
+    the derivative. Finally $b\le1/w$ and $m(w)\ge w/4$, by
+    squaring $e^{w/2}\ge1+w/2$. Hence
+    $1-5/w\le a-b\le e^w-1$. Apply the intermediate value theorem on
+    $[\log(1+\delta),5/(1-\delta)]$.
+\end{proof}
+
+\begin{theorem}[Sharp quantum Pinsker curve]
+    \label{thm:vajda_sharp}
+    \lean{Real.spechtResponse_zero, Real.spechtResponse_le, Real.exists_spechtResponse,
+        Real.isGreatest_vajda, Real.vajda_eq, Real.vajda_zero, Real.le_vajda,
+        Matrix.vajda_le_quantumRelativeEntropy, Matrix.exists_binary_pinsker_extremizer,
+        Matrix.exists_qubit_pinsker_extremizer, Matrix.quantumRelativeEntropy_lower_bound_iff}
+    \leanok
+    \uses{def:vajda, def:quantum_relative_entropy}
+    The minimum of $D(\rho\|\sigma)$ for given $d\in[0,2)$ is $V(d)$.
+    It is attained by a faithful commuting qubit pair. A uniform
+    lower bound $c$ holds exactly when $c\le V(d)$. There is a
+    maximizing $t\ge0$ with $q(t)=d$, and $q(t)\le t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:vajda_affine, lem:vajda_optimal_tilt, lem:vajda_diagonal}
+    At zero use identical fair coins. Otherwise take $\delta=d/2$
+    and $t=w/2$ from the preceding lemma. The supporting line shows
+    optimality of the slope. Use $R(a)$ and $R(b)$ to attain the
+    affine bound. The estimate on $q$ follows from $L^2\ge0$.
+\end{proof}
+
+\begin{theorem}[Quadratic support and averaging]
+    \label{thm:vajda_strong}
+    \lean{Real.logSpecht_smooth, Real.vajda_quadratic_support,
+        Real.strictMonoOn_vajda, Real.strongConvexOn_vajda,
+        Real.vajda_mean_add_variance_le,
+        Matrix.vajda_mean_add_variance_le_sum_quantumRelativeEntropy}
+    \leanok
+    \uses{def:vajda}
+    On $[0,2)$ the function $V$ is strictly increasing and strongly
+    convex with modulus one. At $x=q(t)$, $t\ge0$,
+    \[
+       V(y)\ge V(x)+t(y-x)+(y-x)^2/2.
+    \]
+    Thus for probability weights $w_i$, state pairs of distances
+    $d_i$ and $m=\sum_i w_i d_i$,
+    \[
+      \sum_i w_iD(\rho_i\|\sigma_i)\ge
+      \sum_i w_i V(d_i)\ge V(m)+\tfrac12\sum_i w_i(d_i-m)^2.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:vajda_sharp, thm:thermal_specht_remainder}
+    Since $L'(t)=1/t^2-1/\sinh^2 t\ge0$, $q(t)-t=-tL(t)^2$
+    is nonincreasing on positive arguments. Hence
+    $G(s)\le G(t)+(s-t)q(t)+(s-t)^2/2$. At $t=0$ this follows
+    from the quadratic majorant. Test the dual at $s=t+y-x\ge0$.
+    Sum the resulting quadratic supports at the mean.
+\end{proof}
+
+\begin{lemma}[Differential certificates]
+    \label{lem:vajda_certificates}
+    \lean{Real.le_mul_sub_logSpecht_of_deriv,
+        Real.mul_sub_logSpecht_le_of_deriv}
+    \leanok
+    \uses{def:vajda}
+    Let $p,t$ be continuous on $[0,d]$ and differentiable in the
+    interior with $p'=t$, $t'=b$, $p(0)=t(0)=0$, $b\ge0$ and
+    $t(x)>x$ for $0<x\le d$. In formulas below $t,b$ denote
+    their values at $x$. If
+    \[
+        ((4t-3x)b-t)^2\le4x^2b^2t(t-x)
+    \]
+    in the interior then $p(d)\le dt(d)-G(t(d))$.
+    If the displayed inequality is reversed and $b\ge1$ then
+    $ds-G(s)\le p(d)$ for every $s\ge0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:thermal_specht_remainder, lem:vajda_optimal_tilt}
+    Set $u=\sqrt{t(t-x)}$ and $H=t\cosh t-(1+u)\sinh t$.
+    Differentiation gives
+    \[
+        2u(tH'+buH)=t\sinh t\,[2xbu-((4t-3x)b-t)].
+    \]
+    In the first case the right side is nonnegative.
+    Hence $H'\ge0$ wherever $H<0$. Since $H(0)=0$, a negative value
+    would contradict monotonicity after the last zero. This gives
+    $tL(t)\ge u$, so $q(t)\le x$. In the second case
+    $(4t-3x)b-t\ge0$ and the argument applies to $-H$.
+    Nonnegativity of $L$ gives $q(t)\ge x$.
+    The derivative of $xt-G(t)-p(x)$ is $b(x-q(t))$.
+    In the second case slopes $s\le t(d)$ occur as $s=t(y)$, and
+    convexity gives $p(d)\ge p(y)+s(d-y)$. For $s>t(d)$ use the
+    supporting line of $G$ at $t(d)$.
+\end{proof}
+
+\begin{definition}[Explicit Pinsker estimates]
+    \label{def:vajda_poly}
+    \lean{Real.logSeriesTail, Real.pinskerPoly, Real.pinskerCurve}
+    \leanok
+    Write $T_n(r)=-\log(1-r)-\sum_{j=1}^n r^j/j$ and put
+    \begin{align*}
+       P(d)&=\frac{d^2}2+\frac{d^4}{36}+\frac{d^6}{270}
+         +\frac{221d^8}{340200}+\frac{299d^{10}}{2296350}
+         +\frac{5983d^{12}}{212182740},\\
+       C(d)&=P(d)+T_7(d^2/4).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Finite error for the sharp polynomial]
+    \label{thm:vajda_poly}
+    \lean{Real.logSeriesTail_zero, Real.hasDerivAt_logSeriesTail, Real.logSeriesTail_bounds,
+        Real.hasDerivAt_pinskerPoly, Real.pinskerCurve_le_dual,
+        Real.pinskerPoly_le_pinskerCurve, Real.pinsker_dual_le_poly_add,
+        Real.pinskerCurve_le_vajda, Real.vajda_remainder,
+        Matrix.pinskerCurve_le_quantumRelativeEntropy, Matrix.pinskerPoly_le_quantumRelativeEntropy}
+    \leanok
+    \uses{def:vajda_poly, def:vajda}
+    On $0\le d<2$,
+    \[
+        P(d)\le C(d)\le V(d)\le D(\rho\|\sigma).
+    \]
+    For $0\le d\le1$ one also has $0\le V(d)-P(d)\le d^{14}/100000$.
+    Thus all six coefficients are fixed by the optimal curve.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:vajda_certificates, thm:vajda_sharp}
+    The derivative of $T_n$ is $r^n/(1-r)$. Comparing with the
+    derivative of $r^{n+1}/(n+1)$ bounds $T_n$ between this term
+    and this term divided by $1-r$ for $0\le r<1$.
+    Use the lower certificate for $C$ and the upper certificate
+    for $P(x)+x^{14}/100000$. To check signs write $t=xA(r)$,
+    $b=B(r)$, where $r=x^2/4$ in the first case and $r=x^2$ in
+    the second. After canceling $x^2$ the residual is
+    \[
+      4x^2 B(r)^2 A(r)(A(r)-1)-((4A(r)-3)B(r)-A(r))^2 .
+    \]
+    Substitute $r=u/(1+u)$ for $u\ge0$ and clear the positive
+    denominators. The resulting polynomial has nonnegative coefficients
+    in the first case, as does its negative in the second case.
+    Lean checks the expansions and coefficient signs directly.
+\end{proof}
+
+\begin{theorem}[Nearly orthogonal states]
+    \label{thm:vajda_endpoint}
+    \lean{Real.vajda_endpoint_bounds, Real.vajda_endpoint_ratio, Real.tendsto_vajda_endpoint}
+    \leanok
+    \uses{def:vajda}
+    For $w=(1-d/2)^{-1}$,
+    \[
+       0\le\log w-V(d)\le\frac{w}{e^w-1}.
+    \]
+    If $w\ge3$, the ratio $(\log w-V(2-2/w))/(we^{-w})$ is between
+    $(1-1/w)\exp(-w^3/(e^w-1))$ and $(1-e^{-w})^{-1}$.
+    In particular the ratio tends to one.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_chord, lem:vajda_optimal_tilt, thm:vajda_sharp}
+    The chord bound with reference mass $1/w$ gives $V(d)\le\log w$.
+    Testing at $w/2$ gives the other inequality. For the finer
+    comparison choose $v$ such that $q(v/2)=d$. Then $v\ge2$
+    for $d\ge1$ and
+    \[
+      v-w=wv\,\frac{(1-b(v))v-1}{e^v-1}.
+    \]
+    Since $b(v)\le1/v$, we have $0\le v-w\le v^3/(e^v-1)$.
+    This last function decreases from $3$ onwards.
+    The tangent inequalities for the logarithms of $v/w$ and
+    $e^v/(e^v-1)$ give $\log w-V(d)\ge(w-1)e^{-v}$.
+    Substitute the bound on $v-w$ and squeeze.
+\end{proof}
+
+\begin{theorem}[Sharp symmetric Pinsker inequality]
+    \label{thm:vajda_symmetric}
+    \lean{artanh_le_binaryRelativeEntropy_sum,
+        Matrix.traceNorm_sub_mul_artanh_le_quantumRelativeEntropy_sum,
+        Matrix.traceNorm_sub_le_tanh_of_quantumRelativeEntropy_sum_le,
+        Matrix.exists_qubit_symmetric_pinsker_extremizer}
+    \leanok
+    \uses{def:quantum_relative_entropy, def:vajda_binary}
+    If the two states have the same support, then
+    \[
+      J=D(\rho\|\sigma)+D(\sigma\|\rho)\ge
+      2d\,\operatorname{artanh}(d/2).
+    \]
+    If $J\le td$ for $t\ge0$ then $d\le2\tanh(t/2)$.
+    Faithful diagonal qubit states attain the lower bound at
+    every $0\le d<2$, with both divergences equal.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:vajda_test, lem:vajda_diagonal}
+    Write $\delta=a-b=d/2$. At positive distance the two probabilities
+    are interior. The binary sum is
+    $\delta\log(a(1-b)/(b(1-a)))$. The identity
+    \[
+       (1-\delta)^2a(1-b)-(1+\delta)^2b(1-a)
+          =\delta(a+b-1)^2
+    \]
+    gives the lower bound and equality for
+    $a=(1+\delta)/2$, $b=(1-\delta)/2$.
+    Apply the increasing hyperbolic tangent, treating zero separately.
+\end{proof}

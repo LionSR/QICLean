@@ -7,7 +7,6 @@ module
 
 public import QICLean.Kraus.Wielandt.QuantumWielandt
 public import QICLean.Channel.POVM.PVM
-import QICLean.Kraus.Wielandt.Inequality.Shitov
 import QICLean.Kraus.Wielandt.ExactLength.Matrix
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 
@@ -24,6 +23,16 @@ The exact word span bound itself needs neither trace preservation nor a finite a
 open scoped ComplexOrder
 
 namespace Kraus
+
+/-- The exact word span at length `k` is the `k`-th power of the one-letter span. -/
+theorem wordSpan_eq_span_range_pow {ι n : Type*} [Fintype n] [DecidableEq n]
+    (K : ι → Matrix n n ℂ) (k : ℕ) :
+    wordSpan K k = Submodule.span ℂ (Set.range K) ^ k := by
+  induction k with
+  | zero =>
+    rw [wordSpan_zero, pow_zero, Submodule.one_eq_span_one_set]
+    rfl
+  | succ k ih => rw [wordSpan_succ, ih, wordSpan_one, pow_succ]
 
 variable {ι I : Type*} {D k : ℕ}
 

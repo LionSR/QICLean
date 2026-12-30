@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.VectorVariance
-public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.ContinuousSymmetry
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
@@ -123,7 +123,8 @@ theorem isHermitian_chargeCurrent {Φ : LocalInteraction 𝓡 T} {Q : Finset V �
     ← neg_sub, smul_neg, neg_smul]
 
 /-- Only the charge on the support of the term contributes to its current. -/
-theorem chargeCurrent_eq_inter (hq : IsOnSiteCharge q) (Γ : Finset V) (i : ι) :
+theorem IsOnSiteObservable.chargeCurrent_eq_inter (hq : IsOnSiteObservable q)
+    (Γ : Finset V) (i : ι) :
     chargeCurrent Φ (regionCharge q) Γ i = chargeCurrent Φ (regionCharge q) (Γ ∩ T i) i := by
   have h1 : regionCharge q Γ = regionCharge q (Γ ∩ T i) + regionCharge q (Γ \ T i) := by
     rw [← regionCharge_union _ (Finset.disjoint_sdiff_inter Γ (T i)).symm, Finset.union_comm,
@@ -132,12 +133,20 @@ theorem chargeCurrent_eq_inter (hq : IsOnSiteCharge q) (Γ : Finset V) (i : ι) 
     (hq.regionCharge_mem (Γ \ T i)) Finset.disjoint_sdiff).eq
   rw [chargeCurrent, chargeCurrent, h1, mul_add, add_mul, h2, add_sub_add_right_eq_sub]
 
+theorem chargeCurrent_eq_inter (hq : IsOnSiteCharge q) (Γ : Finset V) (i : ι) :
+    chargeCurrent Φ (regionCharge q) Γ i = chargeCurrent Φ (regionCharge q) (Γ ∩ T i) i :=
+  hq.observable.chargeCurrent_eq_inter Γ i
+
 /-- The current of a term is supported on the support of the term. -/
-theorem chargeCurrent_mem (hq : IsOnSiteCharge q) (Γ : Finset V) (i : ι) :
+theorem IsOnSiteObservable.chargeCurrent_mem (hq : IsOnSiteObservable q) (Γ : Finset V) (i : ι) :
     chargeCurrent Φ (regionCharge q) Γ i ∈ supportedOperators X (T i) := by
   have hQ := supportedOperators_mono Finset.inter_subset_right (hq.regionCharge_mem (Γ ∩ T i))
-  rw [chargeCurrent_eq_inter hq]
+  rw [hq.chargeCurrent_eq_inter]
   exact SMulMemClass.smul_mem _ (sub_mem (mul_mem (Φ.mem i) hQ) (mul_mem hQ (Φ.mem i)))
+
+theorem chargeCurrent_mem (hq : IsOnSiteCharge q) (Γ : Finset V) (i : ι) :
+    chargeCurrent Φ (regionCharge q) Γ i ∈ supportedOperators X (T i) :=
+  hq.observable.chargeCurrent_mem Γ i
 
 /-- The norm of a region's charge is at most the number of sites times the bound at one site. -/
 theorem norm_regionCharge_le {m : ℝ} (hm : ∀ v, ‖q v‖ ≤ m) (D : Finset V) :
@@ -159,16 +168,21 @@ theorem norm_chargeCurrent_le (hq : IsOnSiteCharge q) {m : ℝ} (hm : ∀ v, ‖
 
 /-- The current of a term inside the region or outside it vanishes when the term conserves the
 total charge. -/
-theorem chargeCurrent_eq_zero (hq : IsOnSiteCharge q) {i : ι}
+theorem IsOnSiteObservable.chargeCurrent_eq_zero (hq : IsOnSiteObservable q) {i : ι}
     (hcons : Commute (Φ.term i) (regionCharge q Finset.univ))
     (hT : T i ⊆ Γ ∨ Disjoint (T i) Γ) : chargeCurrent Φ (regionCharge q) Γ i = 0 := by
   have hzero {D : Finset V} (h : Commute (Φ.term i) (regionCharge q D)) :
       chargeCurrent Φ (regionCharge q) D i = 0 := by rw [chargeCurrent, h.eq, sub_self, smul_zero]
   rcases hT with hT | hT
-  · rw [chargeCurrent_eq_inter hq, Finset.inter_eq_right.mpr hT,
-      ← Finset.univ_inter (T i), ← chargeCurrent_eq_inter hq]
+  · rw [hq.chargeCurrent_eq_inter, Finset.inter_eq_right.mpr hT,
+      ← Finset.univ_inter (T i), ← hq.chargeCurrent_eq_inter]
     exact hzero hcons
   · exact hzero (commute_of_mem_supportedOperators_of_disjoint (Φ.mem i) (hq.regionCharge_mem Γ) hT)
+
+theorem chargeCurrent_eq_zero (hq : IsOnSiteCharge q) {i : ι}
+    (hcons : Commute (Φ.term i) (regionCharge q Finset.univ))
+    (hT : T i ⊆ Γ ∨ Disjoint (T i) Γ) : chargeCurrent Φ (regionCharge q) Γ i = 0 :=
+  hq.observable.chargeCurrent_eq_zero hcons hT
 
 end Current
 

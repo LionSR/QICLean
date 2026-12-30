@@ -1,0 +1,202 @@
+\section{Symmetric circuits and local simulation}
+\label{sec:circuits_strang}
+
+\subsection{Combining successive half-steps}
+
+\begin{definition}[Symmetric passes]
+    \label{def:circuits_symmetric_pass}
+    \lean{List.symmetricPass, List.symmetricSweeps}
+    \leanok
+    For an ordered list $(i_1,\dots,i_m)$ take the list followed by
+    its reverse, combining the two central entries into one entry of
+    multiplicity two. Concatenate $n$ such passes, combining adjacent
+    endpoints. For one entry the result has multiplicity $2n$ when
+    $n>0$. The empty order and zero passes give the empty list.
+\end{definition}
+
+\begin{theorem}[Cost and product of symmetric passes]
+    \label{thm:circuits_symmetric_pass}
+    \lean{List.sum_map_symmetricSweeps, List.length_symmetricSweeps,
+        List.reverse_prod_map_symmetricSweeps}
+    \leanok
+    \uses{def:circuits_symmetric_pass}
+    Let each entry $(i,p)$ cost $F(i)$ and represent $V_i^p$ in a
+    monoid. For $m,n>0$ the number of entries is $2n(m-1)+1$.
+    The cost and reverse product are
+    \begin{align}
+        2n\sum_{k=1}^m F(i_k)-n F(i_m)-(n-1) F(i_1),\qquad
+        (V_{i_1}\cdots V_{i_m} V_{i_m}\cdots V_{i_1})^n. \notag
+    \end{align}
+    For an empty order the endpoint costs vanish. For zero passes
+    take $(n-1)$ to be zero.
+\end{theorem}
+
+\begin{proof}\leanok
+    Combining the centre saves $F(i_m)$ on every pass. Each join
+    saves $F(i_1)$. The products are unchanged by $V_i^p V_i^q=V_i^{p+q}$.
+\end{proof}
+
+\begin{definition}[Parallel symmetric circuit]
+    \label{def:circuits_strang}
+    \lean{QuantumCircuit.strangLayer, QuantumCircuit.strangCircuit}
+    \leanok
+    \uses{def:circuits_symmetric_pass, def:circuits_product_formula, def:circuits_trotter}
+    Use the symmetric passes of the $m$ colours. In a layer $(i,p)$
+    apply $(e^{-it h_k/(2n)})^p$ on every $T_k$ of colour $i$.
+\end{definition}
+
+\begin{theorem}[Cost and accuracy of symmetric circuits]
+    \label{thm:circuits_strang}
+    \lean{QuantumCircuit.kraus_productLayer_single, QuantumCircuit.isUnbranched_strangCircuit,
+        QuantumCircuit.depth_strangCircuit_le, QuantumCircuit.gateCount_strangCircuit,
+        QuantumCircuit.kraus_strangLayer, QuantumCircuit.kraus_strangCircuit,
+        QuantumCircuit.dual_strangCircuit_eq, QuantumCircuit.forall_isUnitary_strangCircuit,
+        QuantumCircuit.dual_strangCircuit_mem_supportedOperators,
+        QuantumCircuit.norm_kraus_strangCircuit_sub_le,
+        QuantumCircuit.norm_dual_strangCircuit_sub_le}
+    \leanok
+    \uses{def:circuits_strang, def:dynamics_trotter, def:product_nested_comm}
+    The circuit is unbranched, of depth at most $2n(m-1)+1$.
+    Its gate count is the cost in Theorem~\ref{thm:circuits_symmetric_pass}
+    with $F(i)=|C_i|$. The single Kraus operator of each product layer
+    is the reverse product of its placed gates. For the symmetric circuit
+    one obtains exactly $U_2(t)$ in colour order $o$.
+    With Hermitian terms all gates are unitary, and the dual
+    $A\mapsto U_2(t)^* A U_2(t)$ expands supports by at most
+    $2n(m-1)+1$ neighbourhoods. For $n>0$,
+    \begin{align}
+        \lVert U_2(t)-e^{-itH}\rVert&\le |t|^3d(o)/(24n^2),\notag\\
+        \lVert U_2(t)^* A U_2(t)-\tau_t^H(A)\rVert
+          &\le\lVert A\rVert |t|^3 d(o)/(12n^2). \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:circuits_symmetric_pass, thm:circuits_product_formula_single,
+        thm:circuits_light_cone, thm:dynamics_nested_trotter}
+    Within a colour the supports are disjoint. Thus a power of the
+    product equals the product of the powers, and the order inside
+    each reversed class is immaterial. Use the symmetric product
+    identity and the unitary estimate.
+\end{proof}
+
+\subsection{Simulating an observable to prescribed accuracy}
+
+\begin{definition}[Circuit on a region]
+    \label{def:circuits_inside}
+    \lean{QuantumCircuit.colouringInside, QuantumCircuit.trotterCircuitInside,
+        QuantumCircuit.strangCircuitInside}
+    \leanok
+    \uses{def:circuits_strang, def:circuits_trotter}
+    Restrict the index set and its colouring to
+    $K_L=\{k:T_k\subseteq L\}$. Let $U_{j,L}$ be the propagator of the
+    resulting circuit of order $j=1,2$, with $n$ steps at time $t$.
+\end{definition}
+
+\begin{theorem}[Gate count on a region]
+    \label{thm:circuits_inside_cost}
+    \lean{QuantumCircuit.card_inside_le, QuantumCircuit.gateCount_trotterCircuitInside,
+        QuantumCircuit.gateCount_strangCircuitInside_le,
+        QuantumCircuit.gateCount_strangCircuitInside_le_card,
+        QuantumCircuit.depth_strangCircuitInside_le}
+    \leanok
+    \uses{def:circuits_inside}
+    The first-order circuit uses $n|K_L|$ gates. The symmetric circuit
+    has depth at most $2n(m-1)+1$ and uses at most $2n|K_L|$ gates.
+    If every support is nonempty, $|K_L|\le m|L|$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:circuits_product_formula_costs, thm:circuits_strang}
+    Apply the cost formulas to the restricted list. A colour and
+    a chosen site in the support identify each retained term.
+\end{proof}
+
+\begin{theorem}[Regional circuits for the full evolution]
+    \label{thm:circuits_inside_error}
+    \lean{QuantumCircuit.norm_heisenbergEvolution_inside_sub_le_factorial,
+        QuantumCircuit.norm_dual_trotterCircuitInside_sub_le,
+        QuantumCircuit.norm_dual_strangCircuitInside_sub_le}
+    \leanok
+    \uses{def:circuits_inside, def:dynamics_heisenberg}
+    Let $A$ be supported on $R$. Suppose the Hermitian terms have
+    supports of size at most $v$ and graph diameter at most $r$,
+    and the sum of their norms at any site is at most $b\ge0$.
+    Let $L$ contain the closed $(q+1)r$-neighbourhood of $R$, and set
+    \begin{align}
+        E_q=2\lVert A\rVert b|R|(bv)^q\frac{(2|t|)^{q+1}}{(q+1)!}. \notag
+    \end{align}
+    Truncation to the Hamiltonian on $K_L$ costs at most $E_q$ in
+    operator norm. With $n>0$ the total errors satisfy
+    \begin{align}
+        \lVert U_{1,L}^* A U_{1,L}-\tau_t^H(A)\rVert
+          &\le E_q+\frac{\lVert A\rVert |L| b^2 t^2}{n},\notag\\
+        \lVert U_{2,L}^* A U_{2,L}-\tau_t^H(A)\rVert
+          &\le E_q+\frac{\lVert A\rVert (2v-1)|L|b^3|t|^3}{3n^2}.
+            \label{eq:circuits_inside_strang}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:dynamics_factorial_truncation, thm:dynamics_local_product,
+        thm:circuits_trotter, thm:circuits_strang}
+    Insert $\tau_t^{H_L}(A)$. Apply the factorial estimate to the
+    truncation and the extensive product estimate inside $L$. Restriction
+    can only decrease the strength at each site.
+\end{proof}
+
+\begin{definition}[Factorial cutoff]
+    \label{def:circuits_factorial_cutoff}
+    \lean{Real.factorialCutoff}
+    \leanok
+    For $a,C\ge0$ and $\eta>0$, set $\ell=\log(1+C/\eta)$ and
+    \begin{align}
+        Q(a,C,\eta)=\left\lceil
+            \frac{2(a+\ell)}{\log(2+\ell/(1+a))}\right\rceil. \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Inverting the factorial bound]
+    \label{thm:circuits_factorial_cutoff}
+    \lean{Real.pow_div_factorial_le_exp_sub_log, Real.mul_pow_div_factorial_le_of_cutoff}
+    \leanok
+    \uses{def:circuits_factorial_cutoff}
+    For $u>0$, $a^q/q!\le\exp(ua-q\log u)$.
+    For all $q\ge Q(a,C,\eta)$ one has $C a^q/q!\le\eta$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Take the $q$-th term in $e^{ua}$, then set $u=2+\ell/(1+a)$.
+    Now $ua+\ell\le 2(a+\ell)\le q\log u$.
+\end{proof}
+
+\begin{definition}[Buffer and step count]
+    \label{def:circuits_inside_accuracy}
+    \lean{QuantumCircuit.simulationBuffer, QuantumCircuit.strangStepCount}
+    \leanok
+    \uses{def:circuits_factorial_cutoff, thm:circuits_inside_error}
+    For a target $\varepsilon>0$ take
+    $q=Q(2bv|t|,4\lVert A\rVert b|R||t|,\varepsilon/2)$ and let $L$
+    be the closed $(q+1)r$-neighbourhood of $R$. Choose
+    \begin{align}
+        n=\max\left\{1,\left\lceil
+            \sqrt{\frac{2\lVert A\rVert(2v-1)|L|b^3 |t|^3}{3\varepsilon}}
+            \right\rceil\right\}. \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Accuracy of the regional symmetric circuit]
+    \label{thm:circuits_inside_accuracy}
+    \lean{QuantumCircuit.norm_dual_strangCircuitInside_sub_le_eps}
+    \leanok
+    \uses{def:circuits_inside_accuracy}
+    With these choices
+    $\lVert U_{2,L}^* A U_{2,L}-\tau_t^H(A)\rVert\le\varepsilon$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:circuits_inside_error, thm:circuits_factorial_cutoff}
+    In (\ref{eq:circuits_inside_strang}) bound $(q+1)!$ below by $q!$
+    and use the cutoff for the first term. Rounding the step count
+    upwards bounds the second term by $\varepsilon/2$.
+\end{proof}

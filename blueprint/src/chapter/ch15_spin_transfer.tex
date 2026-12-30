@@ -1,0 +1,275 @@
+\section{A moving spin packet and necessary velocities}
+\label{sec:decaying_spin}
+
+A static open chain with unit incident strength suffices to test the
+linear growth of the radius. We obtain the entire operator trajectory
+and its distance to each local algebra. For exponential decay the
+size of the signal ahead of the front imposes a rate-dependent speed.
+
+\begin{definition}[Clifford generators]
+    \label{def:decaying_clifford}
+    \lean{Matrix.IsCliffordFamily, Matrix.cliffordPlane, ManyBody.SpinTransfer.generator}
+    \leanok
+    Take Hermitian involutions $C_j$ with $C_i C_j=-C_j C_i$ for $i\ne j$.
+    Write $H_{ij}=-i_{\mathbb C} C_j C_i/2$, where $i_{\mathbb C}$ is the
+    imaginary unit. For indices $0,\ldots,n$ set
+    $H(w)=\sum_{i<n}w_i H_{i,i+1}$ with real $w_i$.
+\end{definition}
+
+\begin{lemma}[Euclidean norm and rotations]
+    \label{lem:decaying_clifford}
+    \lean{Matrix.IsCliffordFamily.mem_unitary, Matrix.IsCliffordFamily.norm,
+        Matrix.IsCliffordFamily.sum_sq, Matrix.IsCliffordFamily.norm_sum_sq,
+        Matrix.IsCliffordFamily.isHermitian_plane, Matrix.IsCliffordFamily.norm_plane,
+        Matrix.IsCliffordFamily.plane_commutator, ManyBody.SpinTransfer.isHermitian_generator,
+        ManyBody.SpinTransfer.plane_sum, ManyBody.SpinTransfer.generator_sum}
+    \leanok
+    \uses{def:decaying_clifford}
+    For real coefficients,
+    \[
+       \Big\lVert\sum_j b_j C_j\Big\rVert^2=\sum_j b_j^2,\qquad
+       i_{\mathbb C}\Big[H(w),\sum_j b_j C_j\Big]
+         =\sum_{j<n}w_j(b_j C_{j+1}-b_{j+1}C_j).
+    \]
+    The generators are unitary, each plane Hamiltonian is Hermitian
+    of norm $1/2$, and $H(w)$ is Hermitian.
+\end{lemma}
+\begin{proof}\leanok
+    Square the sum. Mixed terms cancel in pairs. A product of two
+    distinct generators commutes with all the other generators.
+    The two remaining commutators use $C_j^2=1$.
+\end{proof}
+
+\begin{definition}[Spin packet]
+    \label{def:decaying_spin_packet}
+    \lean{SpinRotation.amplitude, SpinRotation.packet}
+    \leanok
+    \uses{def:rp_spin_matrices}
+    Put $u_j=\sqrt{(j+1)(n-j)}$ for $j<n$. Write
+    \[
+      b_j(t)=\sqrt{\binom nj}\sin^j(t)\cos^{n-j}(t),\qquad
+      P_V(t)=\sum_{j=0}^n b_j(t)V_j.
+    \]
+\end{definition}
+
+\begin{theorem}[Rotation on the ladder]
+    \label{thm:decaying_spin_packet}
+    \lean{SpinRotation.amplitude_zero, SpinRotation.amplitude_pi_div_two,
+        SpinRotation.spinWeight_nonneg, SpinRotation.spinWeight_le,
+        SpinRotation.spinWeight_mul_choose, SpinRotation.spinWeight_mul_choose_succ,
+        SpinRotation.packet_zero, SpinRotation.packet_pi_div_two, SpinRotation.hasDerivAt_packet,
+        ManyBody.heisenbergEvolution_eq_of_hasDerivAt, ManyBody.SpinTransfer.rotate,
+        ManyBody.SpinTransfer.transfer}
+    \leanok
+    \uses{def:decaying_spin_packet, def:decaying_clifford}
+    For arbitrary vectors $V_j$ in a real normed space,
+    $P_V(0)=V_0$, $P_V(\pi/2)=V_n$ and
+    \[
+       P'_V(t)=\sum_{j<n}u_j(b_j(t)V_{j+1}-b_{j+1}(t)V_j).
+    \]
+    Thus $\tau_t^{H(u)}(C_0)=P_C(t)$, including perfect transfer
+    to $C_n$ at $\pi/2$. Each $u_j$ lies in $[0,(n+1)/2]$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_clifford}
+    Differentiate the two powers and shift the index of the sine
+    derivative by one. Use $(j+1)\binom n{j+1}=(n-j)\binom nj$
+    to collect terms along each edge. In the Clifford case
+    $\tau_s^{H(u)}(P_C(-s))$ has derivative zero. The weight bound
+    follows by the arithmetic-geometric mean inequality.
+\end{proof}
+
+\begin{definition}[Spin chain]
+    \label{def:decaying_spin_chain}
+    \lean{ManyBody.Ising.parity, ManyBody.SpinTransfer.stringOp, ManyBody.SpinTransfer.chain,
+        ManyBody.SpinTransfer.pairFactor, ManyBody.SpinTransfer.weights,
+        ManyBody.SpinTransfer.time, ManyBody.SpinTransfer.hamiltonian}
+    \leanok
+    \uses{def:decaying_star, def:decaying_clifford, def:decaying_spin_packet}
+    On $n+1$ qubits let $Z_S=\prod_{j\in S}Z_j$ and
+    $C_j=Z_{[0,j)} X_j$. Use $H(w)$ on the open path.
+    For the normalized chain take $w_j=2u_j/(n+1)$ and write
+    $T_n(t)=(n+1)t/2$ for physical time. Set $B(c)=\max(1,e^c/2)$.
+\end{definition}
+
+\begin{lemma}[Locality and normalization]
+    \label{lem:decaying_spin_chain}
+    \lean{ManyBody.Ising.parity_mem, ManyBody.Ising.parity_isHermitian,
+        ManyBody.Ising.parity_commute, ManyBody.Ising.parity_empty,
+        ManyBody.Ising.parity_mul_self, ManyBody.Ising.parity_unitary, ManyBody.Ising.norm_parity,
+        ManyBody.Ising.parity_insert, ManyBody.Ising.spinFlip_mul_self,
+        ManyBody.Ising.spinFlip_commute, ManyBody.Ising.spinFlip_parity_of_notMem,
+        ManyBody.Ising.spinFlip_parity_of_mem, ManyBody.SpinTransfer.stringOp_zero,
+        ManyBody.SpinTransfer.stringOp_mem, ManyBody.SpinTransfer.clifford,
+        ManyBody.SpinTransfer.commute_parity, ManyBody.SpinTransfer.anti_parity,
+        ManyBody.SpinTransfer.adjacent, ManyBody.SpinTransfer.plane_mem,
+        ManyBody.SpinTransfer.hamiltonian_chain, ManyBody.SpinTransfer.isHermitian_chain,
+        ManyBody.SpinTransfer.norm_chain_term, ManyBody.SpinTransfer.uniformlyLocal,
+        ManyBody.SpinTransfer.one_le_pairFactor, ManyBody.SpinTransfer.pairFactor_pos,
+        ManyBody.SpinTransfer.hasDecayBound_chain, ManyBody.SpinTransfer.abs_weights_le,
+        ManyBody.SpinTransfer.uniformlyLocal_weights, ManyBody.SpinTransfer.hasDecayBound_weights,
+        ManyBody.SpinTransfer.time_nonneg, ManyBody.SpinTransfer.time_add,
+        ManyBody.SpinTransfer.hermitian}
+    \leanok
+    \uses{def:decaying_spin_chain, def:decay_bound}
+    The strings are Clifford generators. Every plane Hamiltonian acts
+    only on one bond. For $|w_j|\le J$ the incident strength is at most
+    $J$ and the pair constant for $e^{-cr^\alpha}$ is at most $JB(c)$.
+    The normalized chain has $J=1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_clifford, thm:decaying_spin_packet}
+    The parity $Z_S$ anticommutes with $X_j$ precisely for $j\in S$.
+    This gives anticommutation of the strings. In $C_{j+1}C_j$
+    the common prefix cancels, leaving $Z_j X_{j+1}X_j$.
+    Each site meets at most two bonds of norm at most $J/2$.
+    A pair of distinct sites meets at most one and must be adjacent
+    if the sum is positive.
+\end{proof}
+
+\begin{definition}[Detector and truncation]
+    \label{def:decaying_spin_detector}
+    \lean{ManyBody.SpinTransfer.detector, ManyBody.SpinTransfer.prefixOp,
+        ManyBody.SpinTransfer.tailOp, ManyBody.SpinTransfer.tailMass}
+    \leanok
+    \uses{def:decaying_spin_chain}
+    At site $k$ take $D_k=i_{\mathbb C} Z_k X_k$.
+    Split $A=\sum_j a_j C_j=A_{<k}+A_{\ge k}$ by the right endpoint.
+    Write $Q_k(t)=\sum_{j\ge k}b_j(t)^2$.
+\end{definition}
+
+\begin{theorem}[Exact distance to each local algebra]
+    \label{thm:decaying_spin_detector}
+    \lean{ManyBody.SpinTransfer.detector_mem, ManyBody.SpinTransfer.isHermitian_detector,
+        ManyBody.SpinTransfer.detector_unitary, ManyBody.SpinTransfer.norm_detector,
+        ManyBody.SpinTransfer.string_detector, ManyBody.SpinTransfer.prefixOp_mem,
+        ManyBody.SpinTransfer.prefixOp_add_tailOp, ManyBody.SpinTransfer.norm_prefixOp_sq,
+        ManyBody.SpinTransfer.norm_tailOp_sq, ManyBody.SpinTransfer.tailOp_detector,
+        ManyBody.SpinTransfer.norm_commutator_detector, ManyBody.SpinTransfer.norm_sum_detector,
+        ManyBody.SpinTransfer.tailOp_le_error, ManyBody.SpinTransfer.evolution,
+        ManyBody.SpinTransfer.evolution_packet, ManyBody.SpinTransfer.perfect,
+        ManyBody.SpinTransfer.norm_commutator, ManyBody.SpinTransfer.optimal_error,
+        ManyBody.SpinTransfer.end_commutator, ManyBody.SpinTransfer.perfect_error}
+    \leanok
+    \uses{def:decaying_spin_detector}
+    In the normalized chain $A(t)=\tau_{T_n(t)}(X_0)=P_C(t)$.
+    For every region $S$ containing $[0,k)$ but missing $k$,
+    \[
+       \min_{B\text{ supported on } S}\lVert A(t)-B\rVert
+       =\tfrac12\lVert[A(t),D_k]\rVert=\sqrt{Q_k(t)}.
+    \]
+    This equals $|\sin t|^n$ at $k=n$. At physical time $\pi(n+1)/4$
+    the error is one on every proper subset.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_spin_chain, thm:decaying_spin_packet, lem:decaying_clifford}
+    Rescale the rotation. The detector is a Hermitian unitary
+    commuting with $A_{<k}$ and anticommuting with $A_{\ge k}$.
+    Hence the commutator norm is twice the norm of the discarded
+    part. Every allowed approximant commutes with the detector.
+    The prefix realizes the resulting lower bound.
+\end{proof}
+
+\begin{definition}[Moment and position]
+    \label{def:decaying_spin_tilt}
+    \lean{SpinRotation.moment, SpinRotation.speed, SpinRotation.position, SpinRotation.tilt,
+        SpinRotation.limitTilt}
+    \leanok
+    \uses{def:decaying_spin_packet}
+    Write
+    \[
+       M(t,s)=\cos^2 t+e^{2s}\sin^2 t,\qquad
+       P(s,t)=\frac{\log M(t,s)}{2s},\qquad
+       V(s)=2\frac{\sinh s}{s}
+    \]
+    with $P(0,t)=\sin^2t$ and $V(0)=2$.
+    For $0<\alpha\le1$ and $a>0$ put $s_n=a(n+1)^{\alpha-1}$
+    and $s_* = a$ for $\alpha=1$, $0$ otherwise.
+\end{definition}
+
+\begin{theorem}[Position and width at finite size]
+    \label{thm:decaying_spin_width}
+    \lean{SpinRotation.moment_pos, SpinRotation.moment_zero, SpinRotation.sum_weighted_sq,
+        SpinRotation.sum_sq, SpinRotation.log_moment_le, SpinRotation.mass_le_of_tilt,
+        SpinRotation.mass_upper, SpinRotation.mass_lower, ManyBody.SpinTransfer.tailMass_add,
+        ManyBody.SpinTransfer.tailMass_le, ManyBody.SpinTransfer.one_sub_tailMass_le}
+    \leanok
+    \uses{def:decaying_spin_tilt, def:decaying_spin_detector}
+    The mass has total one and exponential moment
+    $\sum_j e^{2sj} b_j(t)^2=M(t,s)^n$. For $n>0$, $r\ge0$,
+    \begin{align*}
+      k\ge n\sin^2 t+r &\ \Longrightarrow\ Q_k(t)\le e^{-2r^2/n},\\
+      k\le n\sin^2 t-r+1 &\ \Longrightarrow\ 1-Q_k(t)\le e^{-2r^2/n}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:thermal_specht}
+    Apply the binomial theorem. The secant bound gives
+    $\log M(t,s)\le 2s\sin^2 t+s^2/2$ for both signs.
+    Bound the two tails using $s=2r/n$ and $s=-2r/n$.
+\end{proof}
+
+\begin{lemma}[Tilted growth detects the speed]
+    \label{lem:decaying_spin_velocity}
+    \lean{SpinRotation.speed_zero, SpinRotation.speed_of_pos, SpinRotation.position_zero,
+        SpinRotation.position_of_pos, SpinRotation.tendsto_position_zero,
+        SpinRotation.tendsto_position, SpinRotation.hasDerivAt_position,
+        SpinRotation.speed_le_of_position, SpinRotation.tilt_pos, SpinRotation.tilt_le,
+        SpinRotation.tendsto_tilt, SpinRotation.tendsto_tilt_cost,
+        SpinRotation.speed_le_of_moment, SpinRotation.speed_le_of_amplitude,
+        SpinRotation.amplitude_le_sqrt_moment}
+    \leanok
+    \uses{def:decaying_spin_tilt}
+    Suppose for all $n,t$ and $h>0$ that
+    \[
+       M(t+h,s_n)^n\le C(n+1)^p e^{s_n v(n+1)h} M(t,s_n)^n.
+    \]
+    Then $v\ge V(s_*)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:decaying_spin_width}
+    Take logarithms and divide by $2s_n(n+1)$.
+    The polynomial contributes $O(\log(n+1)/(n+1)^\alpha)$.
+    As $s_n\to s_*$, continuity, including at zero by differentiation,
+    gives $P(s_*,t+h)-P(s_*,t)\le vh/2$. Take the right derivative
+    at $t=\arctan(e^{-s_*})$, where the derivative equals $V(s_*)/2$.
+    An estimate on each tilted amplitude also suffices by squaring
+    and summing.
+\end{proof}
+
+\begin{definition}[String tests]
+    \label{def:decaying_string_bound}
+    \lean{ManyBody.SpinTransfer.StringBound}
+    \leanok
+    \uses{def:decaying_spin_detector, def:decaying_cone_profiles}
+    Test only $j<k$ and $T>0$, allowing a polynomial prefactor,
+    \[
+       \lVert[\tau_T(C_j),D_k]\rVert
+       \le 2C(n+1)^p \exp(-a(k-j-vT)_+^\alpha).
+    \]
+\end{definition}
+
+\begin{theorem}[Necessary velocity]
+    \label{thm:decaying_spin_velocity}
+    \lean{ManyBody.SpinTransfer.speed_le_of_stringBound,
+        ManyBody.SpinTransfer.stringBound_of_cone, ManyBody.SpinTransfer.speed_le_of_pair_cone}
+    \leanok
+    \uses{def:decaying_string_bound, def:decaying_linear_cone}
+    Uniform string tests with $C\ge1$, $v\ge0$ force
+    $v\ge2$ if $0<\alpha<1$ and $v\ge2\sinh(a)/a$ if $\alpha=1$.
+    In the pair normalization of Theorem~\ref{thm:decaying_linear_cone}
+    these lower bounds apply to $v B(c)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_spin_velocity, thm:decaying_spin_detector, lem:decaying_spin_chain}
+    Evolve $P_C(t)$ for $T=T_n(h)$. The detector at $k$ bounds
+    $2|b_k(t+h)|$ by the sum of the string tests weighted by
+    $|b_j(t)|$, using the trivial bound when $j\ge k$.
+    Multiply by $e^{s_n k}$. On $0\le x\le n+1$ we have
+    $s_n x\le ax^\alpha$, so each term costs at most
+    $2C(n+1)^p e^{s_n vT} e^{s_n j}|b_j(t)|$.
+    The last two factors involving $j$ are bounded together by
+    $M(t,s_n)^{n/2}$. Apply the moment lemma.
+    Finally a regional cone supplies the tests on $[0,j]$ and
+    $\{k\}$, with length $B(c)T$.
+\end{proof}

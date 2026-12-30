@@ -1,0 +1,84 @@
+\subsection{Unitary chords and the best scalar correction}
+\label{sec:decaying_chords}
+
+\begin{lemma}[Doubling a chord]
+    \label{lem:decaying_chord_double}
+    \lean{CStarRing.norm_smul_sub_smul_sq_le, CStarRing.norm_sub_cos_smul_le,
+        CStarRing.norm_sub_le_double_chord}
+    \leanok
+    For unitaries $U,V$ in a unital $C^*$-algebra and $u,v\ge0$,
+    \[
+        \lVert uU-vV\rVert^2\le(u-v)^2+uv\lVert U-V\rVert^2.
+    \]
+    If $\lVert U-V\rVert\le2\sin(a/2)$ and $0\le a\le\pi/2$ then
+    $\lVert U-(\cos a)V\rVert\le\sin a$. Thus if both $U,W$ are
+    within $2\sin(a/2)$ of $V$, then $\lVert U-W\rVert\le2\sin a$.
+\end{lemma}
+\begin{proof}\leanok
+    Expand $(uU-vV)^*(uU-vV)$ as
+    $(u-v)^2 I+uv(U-V)^*(U-V)$ and take norms. Substitute $u=1$,
+    $v=\cos a$, then use the triangle inequality through $(\cos a)V$.
+\end{proof}
+
+\begin{theorem}[Sharp Duhamel comparison]
+    \label{thm:decaying_chord}
+    \lean{CStarRing.norm_sub_le_chord_of_control, MatrixEvolution.norm_sub_le_chord,
+        Matrix.norm_hermitianUnitaryPath_sub_le_chord}
+    \leanok
+    \uses{thm:decaying_unitary_evolution}
+    If unitary paths $U,V$ on the real line start at the identity
+    with continuous Hermitian generators $G,H$, then
+    \[
+        \left|\int_0^t \lVert G(s)-H(s)\rVert\,ds\right|\le a\le\pi
+        \quad\Longrightarrow\quad \lVert U(t)-V(t)\rVert\le2\sin(a/2).
+    \]
+    For constant generators the integral on the left is replaced
+    by $|t|\lVert G-H\rVert$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_chord_double, thm:decaying_evolution_comparison}
+    For $R=U^*V$ and $w(t)=\int_0^t\lVert G-H\rVert$,
+    differentiation gives
+    $\lVert R(x)-R(y)\rVert\le|w(x)-w(y)|$.
+    Write $D=|w(x)-w(y)|$ and fix $D<b<\pi$.
+    Repeatedly bisect the increment of $w$ by continuity. After $n$
+    bisections the norm increment on every piece is at most $D/2^n$,
+    which is bounded by $2\sin(b/2^{n+1})$ for all sufficiently large
+    $n$ since $\sin z/z\to1$. Reassemble by the doubling lemma and
+    take $b$ down to the required bound. The case $a=\pi$ follows
+    from the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Comparison at arbitrary reference scale]
+    \label{thm:decaying_chord_scale}
+    \lean{CStarRing.norm_conjugate_sub_smul_le, CStarRing.norm_conjugate_sub_le_sin,
+        CStarRing.norm_conjugate_sub_cos_smul_le,
+        ManyBody.norm_heisenbergEvolution_sub_smul_le,
+        ManyBody.norm_heisenbergEvolution_sub_le_sin,
+        ManyBody.norm_heisenbergEvolution_sub_cos_smul_le}
+    \leanok
+    \uses{def:dynamics_heisenberg}
+    Suppose $\lVert U-V\rVert\le2\sin(a/2)$, $0\le a\le\pi/2$.
+    For any $c\ge0$ and any bounded observable $A$,
+    \[
+        \lVert U^*AU-cV^*AV\rVert\le
+        \sqrt{(1-c)^2+4c\sin^2 a}\,\lVert A\rVert .
+    \]
+    This compares the Heisenberg evolutions for $H,K$ whenever
+    $|t|\lVert H-K-rI\rVert\le a$ for some real $r$.
+    At $c=1$ the coefficient is $2\sin a$. For $2a\le\pi/2$ the
+    optimal scale is $c=\cos(2a)$ and the coefficient is $\sin(2a)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_chord_double, thm:decaying_chord}
+    Put $g=\cos a$ and denote the square root by $s$.
+    The first lemma bounds both
+    $\lVert(1+c)U-2cgV\rVert$ and $\lVert 2gU-(1+c)V\rVert$ by $s$.
+    Multiply the difference of conjugations by $1+c$ and split it as
+    \[
+        U^* A ((1+c)U-2cgV)+c(2gU-(1+c)V)^* A V .
+    \]
+    The triangle inequality suffices. Scalar shifts cancel in a
+    conjugation, so the preceding theorem applies with $K+rI$.
+    Completing the square in $c$ gives the optimizer.
+\end{proof}
