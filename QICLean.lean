@@ -1844,6 +1844,13 @@ public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
 public import QICLean.ManyBody.ChargeTransport.Additivity
+public import QICLean.ManyBody.ChargeTransport.Average.Current
+public import QICLean.ManyBody.ChargeTransport.Average.CurrentIncidence
+public import QICLean.ManyBody.ChargeTransport.Average.Perturbation
+public import QICLean.ManyBody.ChargeTransport.Average.ShortRange
+public import QICLean.ManyBody.ChargeTransport.Average.Tail
+public import QICLean.ManyBody.ChargeTransport.Average.Torus
+public import QICLean.ManyBody.ChargeTransport.Average.Transport
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.ChargeTransport.ChargeAverage
@@ -2012,8 +2019,10 @@ public import QICLean.ManyBody.Dynamics.Propagation.Commutator
 public import QICLean.ManyBody.Dynamics.Propagation.Cut
 public import QICLean.ManyBody.Dynamics.Propagation.DiameterCut
 public import QICLean.ManyBody.Dynamics.Propagation.DiameterLocality
+public import QICLean.ManyBody.Dynamics.Propagation.DiameterSummation
 public import QICLean.ManyBody.Dynamics.Propagation.Geometry
 public import QICLean.ManyBody.Dynamics.Propagation.Hamiltonian
+public import QICLean.ManyBody.Dynamics.Propagation.InfluenceTail
 public import QICLean.ManyBody.Dynamics.Propagation.Interval
 public import QICLean.ManyBody.Dynamics.Propagation.Kernel
 public import QICLean.ManyBody.Dynamics.Propagation.KernelDifference
@@ -2025,6 +2034,8 @@ public import QICLean.ManyBody.Dynamics.Propagation.RegionFlow
 public import QICLean.ManyBody.Dynamics.Propagation.SiteRecursion
 public import QICLean.ManyBody.Dynamics.Propagation.Sphere
 public import QICLean.ManyBody.Dynamics.Propagation.TorusKernel
+public import QICLean.ManyBody.Dynamics.Propagation.TorusMass
+public import QICLean.ManyBody.Dynamics.Propagation.TorusTail
 public import QICLean.ManyBody.Dynamics.Propagation.Weight
 public import QICLean.ManyBody.Dynamics.Propagation.Weighted
 public import QICLean.ManyBody.Dynamics.PropagatorDifference

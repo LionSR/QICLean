@@ -44,7 +44,7 @@ mass of a single row of a propagation kernel.
 
 \begin{definition}[Saturated pair bound]
     \label{def:pair_kernel}
-    \lean{ManyBody.pairKernel}
+    \lean{ManyBody.pairKernel, ManyBody.regionWeight, ManyBody.regionKernel, ManyBody.regionMass}
     \leanok
     \uses{def:rapid_moment}
     On a connected graph with radial weight $W$ and uniform
@@ -52,11 +52,21 @@ mass of a single row of a propagation kernel.
     \[
          k_t(x,y)=\min\{1,e^{2bt}/W(d(x,y))\}.
     \]
+    For a nonempty region $D$ use $1/W(d(x,D))$ as its initial
+    profile, and $k_t(x,D)=\max_{y\in D} k_t(x,y)$ as the
+    saturated bound. Set both to zero for $D=\varnothing$.
+    Its effective volume is $v_t(D)=\sum_x k_t(x,D)$.
 \end{definition}
 
 \begin{lemma}[Two finite supports]
     \label{lem:pair_kernel}
-    \lean{ManyBody.HasSiteMoment.test_dist_le, ManyBody.pairKernel_nonneg,
+    \lean{ManyBody.regionWeight_nonneg, ManyBody.regionWeight_of_mem,
+        ManyBody.regionKernel_nonneg, ManyBody.regionKernel_mono,
+        ManyBody.exists_regionKernel_eq_pairKernel, ManyBody.regionKernel_le_sum,
+        ManyBody.regionWeight_le, ManyBody.norm_commutator_propagator_mul_le_of_regionKernel,
+        ManyBody.regionMass_nonneg, ManyBody.regionMass_mono, ManyBody.card_le_regionMass,
+        ManyBody.regionMass_le_card, ManyBody.regionMass_le_of_pairKernel,
+        ManyBody.HasSiteMoment.test_dist_le, ManyBody.pairKernel_nonneg,
         ManyBody.pairKernel_comm, ManyBody.pairKernel_mono, ManyBody.pairKernel_exp_le,
         ManyBody.norm_commutator_propagator_mul_le_of_pairKernel}
     \leanok
@@ -69,26 +79,33 @@ mass of a single row of a propagation kernel.
     \[
         \lVert[\tau_{s,t}(A),B]\rVert
         \le 2\lVert B\rVert\lVert A\rVert
-           \sum_{x\in S}\sum_{y\in D} k_{t-s}(x,y).
+           \sum_{x\in S} k_{t-s}(x,D).
     \]
+    This is at most the bound with a sum over $y\in D$ in
+    place of the maximum. If $C$ bounds all the row sums of
+    $k_t(x,y)$ then $|D|\le v_t(D)\le\min(|V|,C|D|)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:rapid_test, thm:rapid_moment}
     If one summand reaches one, the unitary bound suffices.
     Otherwise test the site comparison with
-    $w(x)=2\lVert B\rVert\sum_{y\in D}1/W(d(x,y))$.
+    $w(x)=2\lVert B\rVert/W(d(x,D))$.
     This gives the required initial bound by disjointness or a
-    site in the intersection. Each summand at $z$ is at most
+    site in the intersection. The empty target has zero initial
+    profile. In the nonempty case the profile at $z$ is at most
     $W(d(x,z))$ times its value at $x$, by the triangle inequality
     and submultiplicativity. The moment therefore gives
     $L_a w\le bw$, taking the distance cap larger than all distances
     to the finitely many active sites. Interpolate the minimum using
-    $\min(1,e^v)\le e^{\lambda v}$.
+    $\min(1,e^v)\le e^{\lambda v}$. Sum over $x$, using the value one
+    on $D$ for the lower bound and the sum over $y$ for the upper bound.
 \end{proof}
 
 \begin{theorem}[Extensive observables at one row of cost]
     \label{thm:extensive_difference}
-    \lean{ManyBody.sum_mul_sum_le_of_incidence, ManyBody.sum_pairKernel_le,
+    \lean{ManyBody.norm_commutator_sum_propagator_mul_le_of_regionMass,
+        ManyBody.norm_sum_propagator_sub_le_integral_of_regionMass,
+        ManyBody.sum_mul_sum_le_of_incidence, ManyBody.sum_pairKernel_le,
         ManyBody.norm_commutator_sum_propagator_mul_le,
         ManyBody.norm_sum_propagator_sub_le_integral_of_pairKernel,
         ManyBody.norm_sum_propagator_sub_le_of_pairKernel}
@@ -104,15 +121,18 @@ mass of a single row of a propagation kernel.
       \lVert\widetilde\tau_t(A)-\tau_t(A)\rVert
           \le 2mC\int_0^t f(s)\,ds.
     \]
-    A constant density bound $f=\varepsilon |V|$ costs
+    More sharply, if $f$ bounds $\sum_i\lVert\Delta H_i(s)\rVert v_t(T_i)$,
+    the coefficient on the right is $2m$.
+    A constant density bound $f=\varepsilon |V|$ in the first estimate costs
     $2mCt\varepsilon |V|$ for any number of source terms.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:pair_kernel, thm:decaying_evolution_comparison}
     For one perturbation $B$ on $D$, sum the pair estimate over
     $j$ and group all occurrences of the same site $x$. They
-    cost at most $m$. Sum in $x$ first for each $y\in D$ to get
-    $2m C\lVert B\rVert |D|$ on every subinterval.
+    cost at most $m$. Summing in $x$ now gives the bound
+    $2m\lVert B\rVert v_t(D)\le 2m C\lVert B\rVert |D|$
+    on every subinterval.
     Apply this to each term of the generator discrepancy and
     integrate by Duhamel's formula.
 \end{proof}
@@ -273,4 +293,110 @@ mass of a single row of a propagation kernel.
     For the second estimate choose $D=N_l(S)$, use contractivity
     and $\sin\theta\le 2\eta t$. An observable on the empty set
     commutes with the entire evolution.
+\end{proof}
+
+\begin{theorem}[Effective volume of a region]
+    \label{thm:region_mass}
+    \lean{ManyBody.coe_supportDiameter_toNat, ManyBody.regionKernel_le_exp_of_radius,
+        ManyBody.rectangularTorusGraph.regionMass_le_pow,
+        ManyBody.rectangularTorusGraph.regionMass_le_of_radius,
+        ManyBody.rectangularTorusGraph.regionMass_le_of_diameter}
+    \leanok
+    \uses{def:pair_kernel}
+    On a rectangular torus let $D$ lie in a ball of radius $r$.
+    For $W(s)=e^{as}$ with $a>0$ and $0<\lambda\le1$,
+    \[
+       v_t(D)\le e^{\lambda(2bt+ar)}(1+2/(\lambda a))^d.
+    \]
+    At $a=1/K$ this gives
+    $v_t(D)\le e(1+2K(1+2bt)+2r)^d$. Its diameter always works
+    as a radius. Hence many nearby targets can cost much less
+    than their individual volumes added together.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pair_kernel, thm:cone_mass, lem:transport_diameter}
+    From each $x$ choose a closest point of $D$. The distance
+    to it is at least the distance to the ball centre minus $r$.
+    Interpolate and sum the exponential row from the centre.
+    For the second bound take $\lambda=(1+2bt+r/K)^{-1}$.
+    All mutual distances are finite by connectedness.
+\end{proof}
+
+\begin{definition}[Influence tail and diameter sum]
+    \label{def:influence_tail}
+    \lean{ManyBody.influenceTail, ManyBody.diameterSum, ManyBody.supportCap,
+        ManyBody.influenceCap}
+    \leanok
+    \uses{def:cutoff_flow, def:pair_kernel, def:sites_delannoy}
+    Fix $K,M,t$ and use $W(s)=e^{s/K}$ and $b=eM$.
+    The influence tail and the diameter sum are
+    \begin{align*}
+      I_K(t)&=\sum_{i:\delta(T_i)\ge K}a_i v_t(T_i),\\
+      \mathcal S_{K,N}(w,f)&=w(K)f(K)+
+          \sum_{r=K}^{N-1}(w(r+1)-w(r)) f(r+1).
+    \end{align*}
+    In dimension $d$ on $n$ sites take the weights
+    \begin{align*}
+      h(r)&=\min(n,\mathrm{Del}(d,r)),\\
+      j(r)&=\min\{n,C_d(K,b,t)h(r),e(1+2K(1+2bt)+2r)^d\}.
+    \end{align*}
+    Here $\mathrm{Del}(d,r)$ counts lattice points in the
+    radius-$r$ ball for the integer lattice.
+\end{definition}
+
+\begin{lemma}[Exact summation by parts]
+    \label{lem:diameter_sum}
+    \lean{ManyBody.diameterSum_mono, ManyBody.diameterSum_const_mul,
+        ManyBody.diameterTail_mul_capDistance, ManyBody.diameterTail_mul_le_diameterSum}
+    \leanok
+    \uses{def:influence_tail}
+    Write $B_r$ for the norm tail and assume $K\le N$.
+    Then $\mathcal S_{K,N}(w,B)$ is precisely the tail at $K$
+    for weights $a_i w(\min(N,\delta(T_i)))$.
+    For nonnegative increasing $w$ it is increasing in $B$,
+    and it commutes with multiplication of $B$ by a scalar.
+\end{lemma}
+\begin{proof}\leanok
+    At $N=K$ each retained weight has the factor $w(K)$.
+    Moving the cap up by one adds $(w(N+1)-w(N))B_{N+1}$.
+    The result follows by induction and termwise comparison.
+\end{proof}
+
+\begin{theorem}[Estimating an influence tail from an average]
+    \label{thm:influence_tail}
+    \lean{ManyBody.influenceTail_nonneg, ManyBody.influenceTail_mono,
+        ManyBody.influenceTail_mono_time, ManyBody.siteTail_le_influenceTail,
+        ManyBody.influenceTail_le_siteTail, ManyBody.influenceTail_le_diameterTail,
+        ManyBody.Interaction.sum_norm_sub_below_mul_regionMass,
+        ManyBody.Interaction.influenceTail_restrict_add_le, ManyBody.supportCap_nonneg,
+        ManyBody.supportCap_mono, ManyBody.influenceCap_nonneg, ManyBody.influenceCap_mono,
+        ManyBody.rectangularTorusGraph.supportDiameter_le,
+        ManyBody.rectangularTorusGraph.card_le_supportCap,
+        ManyBody.rectangularTorusGraph.regionMass_le_influenceCap,
+        ManyBody.rectangularTorusGraph.siteTail_le_diameterSum,
+        ManyBody.rectangularTorusGraph.influenceTail_le_diameterSum}
+    \leanok
+    \uses{def:influence_tail}
+    For nonnegative weights, $H_K\le I_K(t)\le\min(nB_K,C H_K)$
+    whenever $C$ bounds the row sums. The influence tail increases
+    with $t$ and the weights. Restriction to two disjoint regions
+    costs at most one full tail in total. On a rectangular torus
+    with $N\ge\max(K,\sum_i\lfloor L_i/2\rfloor)$, assume
+    $B_r\le n f(r)$ for $r\ge K$. Then
+    \[
+         H_K\le n\mathcal S_{K,N}(h,f),\qquad
+         I_K(t)\le n\mathcal S_{K,N}(j,f).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:pair_kernel, thm:region_mass, thm:cone_mass,
+        thm:sites_lattice_quotients, lem:diameter_sum}
+    Bound the volume of each support from both sides as in
+    Lemma~\ref{lem:pair_kernel}. A nonempty support can lie
+    in at most one of the disjoint regions. Sum the axis
+    diameters to bound all graph distances. For diameter $r$
+    the site count is at most $h(r)$ by the lattice ball bound,
+    and its effective volume is at most $j(r)$ by the row and
+    radius estimates. Both bounds increase in $r$, so apply
+    the summation identity.
 \end{proof}
