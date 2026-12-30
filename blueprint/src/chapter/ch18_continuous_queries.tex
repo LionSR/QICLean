@@ -212,9 +212,10 @@ and the size of the window determine the factor two.
     Each differential equation has continuous forcing known from the
     preceding step and integrating factor $e^{Ct}$.
 
-    Set $K_{i,l}(b,c)=\int_0^T X_{i,l}(b)^\dagger G_l X_{i,l}(c)\,dt$.
-    These kernels are positive. Expand $X_{i+1,l}(b)^\dagger G_l X_{i+1,l}(c)$
-    and sum over $l$. Since $\sum_lG_l=2CI$, the result is
+    Positivity of $G_l$ gives positive kernels
+    $K_{i,l}(b,c)=\int_0^T X_{i,l}(b)^\dagger G_l X_{i,l}(c)\,dt$.
+    Expand $X_{i+1,l}(b)^\dagger G_l X_{i+1,l}(c)$ and sum over $l$.
+    Since $\sum_l G_l=2CI$, the result is
     \begin{align*}
        \sum_l\sigma_l(b)\sigma_l(c)X_{i,l}(b)^\dagger G_l X_{i,l}(c)
          -\frac{d}{dt}\big(Y_i(b)^\dagger Y_i(c)\big).
