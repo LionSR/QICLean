@@ -846,6 +846,79 @@ corrected integral characterization are proved below and recorded in
 \end{proof}
 
 
+\subsection{The matrix energy--entropy inequality}
+
+\begin{definition}[Energy--entropy bound]
+    \label{def:matrix_energy_entropy_bound}
+    \lean{Matrix.EnergyEntropyBound}
+    \leanok
+    \uses{def:operator_relative_entropy}
+    A triple $(A,B,C)$ of Hermitian matrices satisfies the energy--entropy
+    bound at $\beta\in\R$ if $A,B\ge0$, $A\ll B$ and
+    \begin{align}
+        D_{\mathrm{op}}(A\|B)&\le\beta C.
+        \label{eq:ch06_energy_entropy}
+    \end{align}
+    These are the conditions of \cite[arXiv version, Theorem~3.4]{Fawzi2024Certified}.
+\end{definition}
+
+\begin{theorem}[Positive maps and sums]
+    \label{thm:energy_entropy_bound_map}
+    \lean{Matrix.EnergyEntropyBound.map, Matrix.EnergyEntropyBound.smul,
+        Matrix.EnergyEntropyBound.sum}
+    \leanok
+    \uses{def:matrix_energy_entropy_bound, def:positive_map}
+    At fixed $\beta$ the triples satisfying the energy--entropy bound
+    form a convex cone. For any positive linear map $T$, the triple
+    $(T(A),T(B),T(C))$ again satisfies the bound.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_operator_entropy, thm:operator_entropy_sum}
+    Apply (\ref{eq:ch06_entropy_map}) and positivity of $T$.
+    This includes multiplication by a nonnegative scalar.
+    For sums use joint subadditivity and the identity
+    $\ker\sum_i B_i=\bigcap_i\ker B_i$ for positive $B_i$.
+\end{proof}
+
+\begin{theorem}[Linear bounds on correlations]
+    \label{thm:energy_entropy_bound_affine}
+    \lean{Matrix.affine_le_operatorRelativeEntropy,
+        Matrix.EnergyEntropyBound.affine_le, Matrix.EnergyEntropyBound.le_exp_smul_add}
+    \leanok
+    \uses{def:matrix_energy_entropy_bound}
+    If $A,B\ge0$ and $A\ll B$, then for all $t\in\R$,
+    \begin{align}
+        (1+t)A-e^t B &\le D_{\mathrm{op}}(A\|B).
+        \label{eq:ch06_entropy_tangent}
+    \end{align}
+    In particular, if (\ref{eq:ch06_energy_entropy}) holds and
+    $\beta C\le tA+E$, then $A\le e^t B+E$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:operator_entropy_perspective}
+    The tangent line to $x\log x$ at $e^t$ lies below the graph on
+    $[0,\infty)$. Apply this to $X$ in (\ref{eq:ch06_entropy_perspective})
+    and conjugate by $B^{1/2}$.
+\end{proof}
+
+\begin{theorem}[Testing by a positive matrix]
+    \label{thm:energy_entropy_bound_test}
+    \lean{Matrix.EnergyEntropyBound.trace_mul_le_exp_mul,
+        Matrix.EnergyEntropyBound.trace_mul_log_le}
+    \leanok
+    \uses{def:matrix_energy_entropy_bound}
+    Suppose $(A,B,C)$ satisfies the energy--entropy bound at $\beta$.
+    For $P\ge0$ write $a=\tr(PA)$, $b=\tr(PB)$ and $c=\tr(PC)$.
+    If $\beta c\le ta$, then $a\le e^t b$. In particular,
+    $a>0$ implies $b>0$ and $a\log(a/b)\le\beta c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:energy_entropy_bound_affine}
+    Pair (\ref{eq:ch06_entropy_tangent}) with $P$ to obtain
+    $(1+t)a-e^t b\le\beta c$. For the last assertion take $t=\beta c/a$.
+\end{proof}
+
+
 \section{L\"owner's theorem and integral representations}
 
 This section treats L\"owner's characterization of operator-monotone

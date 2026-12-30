@@ -1064,6 +1064,7 @@ public import QICLean.Channel.ConditionalExpectation.RightFactorConditionalExpec
 public import QICLean.Channel.Convexity.ConvexFunctionalMonotonicity
 public import QICLean.Channel.Convexity.DividedDifference
 public import QICLean.Channel.Convexity.DividedDifferenceDerivative
+public import QICLean.Channel.Convexity.EnergyEntropyBalance
 public import QICLean.Channel.Convexity.HerglotzNevanlinna
 public import QICLean.Channel.Convexity.IntegralJensen
 public import QICLean.Channel.Convexity.KrausTheorem
