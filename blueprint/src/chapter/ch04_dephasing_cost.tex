@@ -1,0 +1,191 @@
+\section{Zero-error cost of dephased letters and pairs}
+\label{sec:dephased_cost}
+
+Write $J_m$ for the all-ones matrix and
+$A_d(p)=(1-p)I_d+pJ_d$. We assume $d\ge2$ and $0\le p\le1$.
+The matrix $A_d(p)/d$ is a uniform superposition subjected
+to dephasing with retained coherence $p$. For the corresponding
+maximally correlated pairs we compute the asymptotic Schmidt
+characteristic of \cite[Eq.~(17)]{Terhal2000Schmidt}.
+The problem is to
+pay for its tensor powers with no approximation. We will use
+the fact that simultaneous permutations can redistribute
+coherence among letters at exactly constant row sum.
+
+\begin{definition}[Permutation mixtures and the letter weight]
+    \label{def:dephased_mix}
+    \lean{Matrix.Dephasing.Mix}
+    \lean{Matrix.Dephasing.letter, Matrix.Dephasing.weight, Matrix.Dephasing.blocks}
+    \leanok
+    Write $A\preceq B$ if $A$ is a convex combination of
+    simultaneous row and column relabellings of $B$, by
+    bijections of the two index sets. The weight of $A_d(p)$
+    is its row sum $w_d(p)=1+(d-1)p$. Write
+    $B=I_d\otimes J_d$ for the co-membership matrix of the
+    partition of $d^2$ symbols into $d$ groups of $d$.
+\end{definition}
+
+\begin{lemma}[Two letters]
+    \label{lem:dephased_two}
+    \lean{Matrix.Dephasing.Mix.of_equiv, Matrix.Dephasing.Mix.trans,
+        Matrix.Dephasing.Mix.tensorRight}
+    \lean{Matrix.Dephasing.block_average, Matrix.Dephasing.combine}
+    \uses{def:dephased_mix}
+    \leanok
+    The relation $\preceq$ is transitive and is preserved under
+    tensoring with a fixed matrix. Given $p,q\in[0,1]$, there
+    is a $t\in[0,1]$ such that
+    \begin{align*}
+      A_d(p)\otimes A_d(q)&\preceq I_d\otimes A_d(t),
+          & w_d(p)w_d(q)&=w_d(t),
+    \end{align*}
+    or
+    \begin{align*}
+      A_d(p)\otimes A_d(q)&\preceq A_d(t)\otimes J_d,
+          & w_d(p)w_d(q)&=d\,w_d(t).
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Compose the random bijections or extend them by the identity
+    to obtain the first two assertions. Put $I=I_{d^2}$ and
+    $J=J_{d^2}$. The average $\overline B$ of all relabellings
+    has diagonal one, constant off-diagonal by permutation
+    symmetry, and row sum $d$. Thus $(d+1)\overline B=dI+J$.
+    Expand the product as
+    \begin{align*}
+      aI+(1-p)qB+p(1-q)(J_d\otimes I_d)+bJ,
+      \qquad a=(1-p)(1-q),\quad b=pq.
+    \end{align*}
+    If $a\ge db$, replace $b(dI+J)$ by $(d+1)b\overline B$.
+    What remains apart from a sum of relabelled $B$ is
+    $(a-db)I$. Use $t=1-a+db$. Otherwise replace
+    $(a/d)(dI+J)$ and keep $(b-a/d)J$, so $t=b-a/d$.
+    In both cases the coefficients sum to one and the constant
+    part is invariant under all relabellings. The zero-weight
+    cases follow by the identity relabelling.
+\end{proof}
+
+\begin{theorem}[One residual letter]
+    \label{thm:dephased_product}
+    \lean{Matrix.Dephasing.Address, Matrix.Dephasing.canonical,
+        Matrix.Dephasing.product, Matrix.Dephasing.budget,
+        Matrix.Dephasing.normal_form}
+    \lean{Matrix.Dephasing.weight_ge_one, Matrix.Dephasing.weight_gt_one,
+        Matrix.Dephasing.letter_sum, Matrix.Dephasing.row_sum}
+    \uses{def:dephased_mix}
+    \leanok
+    Let $C=\bigotimes_{i=1}^n A_d(p_i)$ and
+    $T=\prod_i w_d(p_i)$, the common row sum of $C$.
+    For $n\ge1$ there are $g,\ell\ge0$ with $g+\ell=n-1$
+    and $t\in[0,1]$ such that
+    \begin{align*}
+      C\preceq I_{d^g}\otimes A_d(t)\otimes J_{d^\ell},
+      \qquad T=d^\ell w_d(t).
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \uses{lem:dephased_two}
+    \leanok
+    The row sum factors over the letters. Begin with one letter
+    and $g=\ell=0$. On appending the next letter, combine it
+    with the residual one by Lemma~\ref{lem:dephased_two}.
+    Regroup the resulting identity with the first register,
+    increasing $g$ by one, or the all-ones matrix with the last
+    register, increasing $\ell$ by one. The weight equalities
+    keep track of $T$.
+\end{proof}
+
+\begin{theorem}[Nonnegative sparse decomposition]
+    \label{thm:dephased_cliques}
+    \lean{Matrix.Dephasing.Cliques, Matrix.Dephasing.Mix.cliques,
+        Matrix.Dephasing.Cliques.row_le, Matrix.Dephasing.cliques_iff}
+    \uses{thm:dephased_product}
+    \leanok
+    The product $C$ is a nonnegative combination of matrices
+    $\mathbf{1}_S\mathbf{1}_S^{\mathsf T}$ with $|S|\le d^r$
+    if and only if $T\le d^r$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:dephased_product}
+    \leanok
+    The row sum of each term is at most $d^r$ times its
+    diagonal entry. For sufficiency first take the nonempty
+    product in Theorem~\ref{thm:dephased_product}. Expand the
+    residual letter as $(1-t)I+tJ$. The corresponding block sizes
+    are $d^\ell$ and $d^{\ell+1}$. We have $\ell\le r$ and, if
+    $t>0$, then $d^\ell<T\le d^r$ gives $\ell+1\le r$.
+    Apply the same simultaneous permutations to the blocks.
+    The empty product is a singleton.
+\end{proof}
+
+\begin{lemma}[Coherence number and Schmidt number]
+    \label{lem:dephased_coherence}
+    \lean{Matrix.HasCoherenceNumberLE, Matrix.HasCoherenceNumberLE.posSemidef,
+        Matrix.HasCoherenceNumberLE.sum_le, Matrix.correlated}
+    \lean{Matrix.trace_correlated, Matrix.correlatedVector,
+        Matrix.correlatedVector_rank, Matrix.correlated_iff,
+        Matrix.Dephasing.Cliques.coherence}
+    \uses{def:has_schmidt_number_le}
+    \leanok
+    The coherence number of a positive matrix $R$ is the least
+    $k$ admitting an ensemble $R=\sum_j z_jz_j^\dagger$ with
+    each $z_j$ supported on at most $k$ coordinates.
+    It equals the Schmidt number of
+    $\widehat R=\sum_{x,y}R_{xy}|xx\rangle\langle yy|$.
+    The embedding preserves the trace. Also
+    $\operatorname{Re}\sum_{x,y}R_{xy}\le k\operatorname{tr} R$.
+    See \cite[arXiv version, Eqs.~(17) and (35)]{Yue2019ZeroError}.
+\end{lemma}
+\begin{proof}
+    \uses{lem:trace_sq_le_rank}
+    \leanok
+    Each embedded vector has diagonal Schmidt matrix, hence
+    rank equal to the size of its support. Conversely, every
+    ensemble of $\widehat R$ vanishes off the correlated
+    subspace by the zero diagonal entries there. Its restriction
+    is the required ensemble for $R$. The last inequality follows
+    by applying the squared trace bound to the diagonal matrix
+    of each $z_j$ and summing. A nonnegative clique weight is
+    absorbed into the corresponding indicator vector by its
+    square root.
+\end{proof}
+
+\begin{theorem}[Exact zero-error rate]
+    \label{thm:dephased_cost}
+    \lean{Matrix.Dephasing.words, Matrix.Dephasing.state, Matrix.Dephasing.pairs,
+        Matrix.Dephasing.pair, Matrix.Dephasing.copies}
+    \lean{Matrix.Dephasing.budget_ge_one, Matrix.Dephasing.state_trace,
+        Matrix.Dephasing.pairs_trace, Matrix.Dephasing.state_sum,
+        Matrix.Dephasing.coherence_lower}
+    \lean{Matrix.Dephasing.coherence_iff, Matrix.Dephasing.schmidt_iff,
+        Matrix.Dephasing.schmidt_lower, Matrix.Dephasing.pairs_posSemidef}
+    \lean{Matrix.Dephasing.cost_bounds, Matrix.Dephasing.schmidt_bounds,
+        Matrix.Dephasing.rate_of_bounds, Matrix.Dephasing.schmidt_rate,
+        Matrix.Dephasing.coherence_rate}
+    \uses{lem:dephased_coherence, thm:dephased_product}
+    \leanok
+    Put $R=C/d^n$. The coherence number of $R$ and the Schmidt
+    number of $\widehat R$ have a common value $K$. Then
+    \begin{align*}
+      K\le d^r &\quad\Longleftrightarrow\quad T\le d^r,
+      & T&\le K<dT.
+    \end{align*}
+    When $p_i=p$ the limit of $(\log_2 K)/n$ equals
+    $\log_2(1+(d-1)p)$. In particular the lower bounds
+    of \cite[arXiv version, Eqs.~(19) and (37)]{Yue2019ZeroError}
+    are attained for qubits, and the same formula holds on
+    the entire interval $0\le p\le1$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:dephased_cliques, lem:dephased_coherence}
+    \leanok
+    The trace is one and the sum of all entries is $T$.
+    Lemma~\ref{lem:dephased_coherence} gives the lower
+    bound, including for arbitrary complex ensembles.
+    Theorem~\ref{thm:dephased_cliques} supplies a decomposition
+    at the first power of $d$ at least $T$. This power is less
+    than $dT$. For equal parameters the embedding is the tensor
+    power in party order. Divide the logarithmic bounds by $n$
+    and use $(\log_2 d)/n\to0$.
+\end{proof}

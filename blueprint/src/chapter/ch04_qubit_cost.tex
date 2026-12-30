@@ -1,0 +1,190 @@
+\section{Zero-error cost of arbitrary two-qubit states}
+\label{sec:qubit_cost}
+
+Write $D_f$ for the dephased pair with Bell weights $(f,1-f)$
+on $\Phi^+,\Phi^-$ and $I_f$ for the qubit isotropic pair.
+A finite sum of product Kraus branches can transfer a bound
+on Schmidt number even if renormalization of an individual
+output would be very costly. This gives a link between
+single-copy filtering and deterministic preparation from
+maximally entangled states.
+
+\begin{lemma}[Normalized limits of separable operations]
+    \label{lem:qubit_closure}
+    \lean{Matrix.FullDimension.prepare_separable, Matrix.FullDimension.filtered,
+        Matrix.FullDimension.filtered_filtered, Matrix.FullDimension.filtered_id,
+        Matrix.FullDimension.Produces, Matrix.FullDimension.Produces.refl,
+        Matrix.FullDimension.Produces.trans, Matrix.FullDimension.Produces.filter,
+        Matrix.FullDimension.Produces.unfilter, Matrix.FullDimension.Produces.smul,
+        Matrix.FullDimension.Produces.add, Matrix.FullDimension.Produces.separable,
+        Matrix.FullDimension.Approaches, Matrix.FullDimension.preprocess_closure}
+    \leanok
+    Write $A\to B$ if a finite sum of product Kraus branches
+    sends $A$ to $B$, with no trace constraint on the map.
+    Write $A\leadsto B$ if $B$ is in the closure of the
+    trace-one outputs of such maps. Both relations on each
+    letter transfer every upper bound on the Schmidt number
+    of an independent product to the output product.
+    Any separable positive operator can be produced from any
+    state under the first relation.
+\end{lemma}
+\begin{proof}
+    \uses{lem:iso_mixer, thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    Prepare the identity by summing matrix units and then
+    apply the square roots of the local factors in a separable
+    decomposition. For the transfer, tensor product branches
+    independently, use continuity of the product and closedness
+    of the normalized Schmidt-number sublevel set.
+\end{proof}
+
+\begin{lemma}[Filtered singlet fraction]
+    \label{lem:qubit_fraction}
+    \lean{Matrix.FullDimension.Qubit.Bound, Matrix.FullDimension.Qubit.Bound.filter,
+        Matrix.FullDimension.Qubit.Bound.overlap,
+        Matrix.FullDimension.Qubit.fractions, Matrix.FullDimension.Qubit.best,
+        Matrix.FullDimension.Qubit.best_range,
+        Matrix.FullDimension.Qubit.best_le_iff,
+        Matrix.FullDimension.Qubit.bound_best,
+        Matrix.FullDimension.Qubit.approaches_best,
+        Matrix.FullDimension.Qubit.Bound.produces,
+        Matrix.FullDimension.Qubit.best_invertible,
+        Matrix.FullDimension.Qubit.best_of_separable}
+    \leanok
+    Let $P$ project onto the normalized $\Phi^+$.
+    For a two-qubit state $A$, put $A_{LR}=(L\otimes R)A(L\otimes R)^*$
+    and define
+    \[
+      f(A)=\max\left\{\frac12,\,
+      \sup_{\operatorname{Tr}A_{LR}>0}
+      \frac{\operatorname{Tr}(P A_{LR})}{\operatorname{Tr}A_{LR}}\right\}.
+    \]
+    Then $A\leadsto I_{f(A)}$. The quantity $f$ is invariant
+    under invertible local filters and equals $1/2$ on
+    separable states.
+\end{lemma}
+\begin{proof}
+    \uses{lem:qubit_closure, thm:finite_round_locc_isotropic_twirl12}
+    \leanok
+    A cap on the ratios is the same as a family of linear
+    inequalities valid also at zero output trace. They persist
+    under sums of product branches. Invertible filters can be
+    undone. Apply the finite isotropic twirl to each filtered
+    state, rescale, and take the limit. At the floor use free
+    preparation.
+\end{proof}
+
+\begin{lemma}[Two Bell weights suffice]
+    \label{lem:qubit_cap}
+    \lean{Matrix.FullDimension.Qubit.label, Matrix.FullDimension.Qubit.mixture,
+        Matrix.FullDimension.Qubit.bell_entry,
+        Matrix.FullDimension.Qubit.twinned_bell,
+        Matrix.FullDimension.Qubit.produces_mixture,
+        Matrix.FullDimension.Qubit.Bound.cap,
+        Matrix.FullDimension.Qubit.produces_twinned}
+    \leanok
+    For $1/2\le f\le1$, $D_f$ produces every Bell mixture with
+    individual weights at most $f$. Conversely each Bell weight
+    lower-bounds the filtered fraction.
+\end{lemma}
+\begin{proof}
+    \uses{lem:vector_majorization_convex_hull, lem:qubit_fraction}
+    \leanok
+    The weights are majorized by $(f,1-f,0,0)$. A bilateral
+    Clifford followed by a one-sided Pauli sends the two Bell
+    labels to any ordered pair of distinct labels. For necessity,
+    a one-sided Pauli brings any chosen label to $\Phi^+$.
+\end{proof}
+
+\begin{theorem}[Exact preparation at the filtered fraction]
+    \label{thm:qubit_preparation}
+    \lean{Matrix.FullDimension.Qubit.diagonal_choi,
+        Matrix.FullDimension.Qubit.exceptional_choi,
+        Matrix.FullDimension.Qubit.Bound.exceptional,
+        Matrix.FullDimension.Qubit.prepares_exceptional,
+        Matrix.FullDimension.Qubit.prepares_choi,
+        Matrix.FullDimension.Qubit.prepares_of_bound,
+        Matrix.FullDimension.Qubit.prepares_best}
+    \leanok
+    For every two-qubit state $A$ and $f(A)\le f\le1$,
+    $D_f\to A$. Together with Lemma~\ref{lem:qubit_fraction}
+    this gives $D_{f(A)}\to A\leadsto I_{f(A)}$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:lorentz_normal_form_qubit, lem:qubit_cap, lem:qubit_fraction}
+    \leanok
+    A singular marginal has support of dimension one, which
+    forces separability. Otherwise whiten that marginal, giving
+    a normalized qubit Choi matrix. Use invertible filters and
+    the three normal forms of
+    \cite[Theorem~8]{VerstraeteVerschelde2002QuantumChannels}.
+    The diagonal case is the Bell mixture lemma and the
+    singular representative is separable. For parameter
+    $0\le x\le1$ the exceptional representative becomes
+    $D_g+\frac13|01\rangle\langle01|$ by invertible rescaling,
+    where $g=(1+x)/2$. Apply
+    $\operatorname{diag}(t,1)\otimes\operatorname{diag}(1/t,1)$
+    with $t>0$. The product term acquires factor $t^2$, so
+    $g\le f(1+t^2/3)$ for every $t>0$ and $g\le f$.
+    Thus one can prepare $D_g$ and add the product term.
+    Undo the invertible filters in all cases.
+\end{proof}
+
+\begin{theorem}[Qubit budgets and full Schmidt number]
+    \label{thm:qubit_cost}
+    \lean{Matrix.FullDimension.Qubit.word, Matrix.FullDimension.Qubit.word_copies,
+        Matrix.FullDimension.Qubit.word_lower, Matrix.FullDimension.Qubit.word_iff,
+        Matrix.FullDimension.Qubit.word_deficient_iff,
+        Matrix.FullDimension.Qubit.word_bounds, Matrix.FullDimension.Qubit.rate,
+        Matrix.FullDimension.Qubit.two_three}
+    \leanok
+    For $n$ independent two-qubit states $A_i$ put $f_i=f(A_i)$,
+    $T=\prod_i 2 f_i$, and $K=\operatorname{SN}(\bigotimes_i A_i)$.
+    For every integer $r\ge0$,
+    \begin{align*}
+      K\le2^r &\iff T\le2^r, & T&\le K<2T,\\
+      K<2^n &\iff 2\le\prod_i\left(1+\sqrt{(1-f_i)/f_i}\right).
+    \end{align*}
+    For two copies of $A$, $K\le3$ exactly when
+    $2(2f(A)-1)^2\le1$. The regularized log Schmidt number
+    of any two-qubit state $A$ is $\log_2(2f(A))$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:qubit_preparation, lem:qubit_closure, thm:iso_cost,
+      thm:full_dephasing, thm:iso_full_exact}
+    \leanok
+    Apply the dephased upper bound and isotropic lower bound
+    independently at each letter. They agree on all displayed
+    tests. The first available power of two above $T$ is
+    strictly below $2T$, so the rounding loss per copy vanishes.
+\end{proof}
+
+\begin{corollary}[Closed threshold for a dephased source]
+    \label{cor:qubit_source}
+    \lean{Matrix.FullDimension.Qubit.approaches_source_iff,
+        Matrix.FullDimension.Qubit.produces_source_iff,
+        Matrix.FullDimension.Qubit.mixture_iff,
+        Matrix.FullDimension.Qubit.exceptional_best}
+    \leanok
+    For $1/2\le f\le1$ one has
+    \[
+      D_f\to A\iff D_f\leadsto A\iff f(A)\le f.
+    \]
+    On the diagonal representative $f(A)$ is the larger of
+    $1/2$ and the largest Bell weight. On the exceptional
+    representative $f(A)=(1+x)/2$.
+\end{corollary}
+\begin{proof}
+    \uses{thm:qubit_cost, thm:qubit_preparation, lem:qubit_closure}
+    \leanok
+    Apply the assumed limiting conversion to every power.
+    Then $(2f(A))^n<2(2f)^n$ for every $n$, forcing
+    $f(A)\le f$. The explicit preparations and the individual
+    lower bounds give both evaluations.
+\end{proof}
+
+The local filtering and Bell conversion ingredients are related to
+\cite{VerstraeteDehaeneDeMoor2001LocalFiltering} and
+\cite[Theorem~4 and Section~IV]{Liang2008Convertibility}.
+The limiting arrow is sufficient for the cost converse. Its
+definition allows the physical success probability to vanish.
