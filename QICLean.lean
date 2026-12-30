@@ -406,6 +406,7 @@ public import QICLean.Analysis.Exponential.Quadratic
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.RelativeExponential
+public import QICLean.Analysis.Exponential.Tangent
 public import QICLean.Analysis.Exponential.Telegraph.Compression
 public import QICLean.Analysis.Exponential.Telegraph.Generator
 public import QICLean.Analysis.Exponential.Telegraph.LaplaceSum
@@ -758,6 +759,7 @@ public import QICLean.Analysis.Real.EntropyTaylor
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.Analysis.Real.ExponentialTangent
 public import QICLean.Analysis.Real.FactorialCutoff
 public import QICLean.Analysis.Real.FalkBruchFunction
 public import QICLean.Analysis.Real.FiniteCycles
@@ -3062,6 +3064,7 @@ public import QICLean.ManyBody.Thermal.SpectralAreaLaw
 public import QICLean.ManyBody.Thermal.SwitchedCut
 public import QICLean.ManyBody.Thermal.ThermalResponse
 public import QICLean.ManyBody.Thermal.ThermalResponseBond
+public import QICLean.ManyBody.Thermal.TransitionError
 public import QICLean.ManyBody.Thermal.TransitionPartition
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
