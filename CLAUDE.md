@@ -45,6 +45,9 @@ scripts/check_policies.sh [--fix]
 # Do the declarations cited in the blueprint and the paper-gap notes exist?
 python3 scripts/blueprint_decls.py
 
+# After a build: what is proved or defined twice, already proved in a dependency, or never used?
+lake env lean --run scripts/redundant.lean QICLean
+
 # Blueprint; after pip install leanblueprint 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
 python3 scripts/fetch_tenkz.py
 (cd blueprint && leanblueprint web && leanblueprint pdf)
@@ -160,6 +163,8 @@ before working in that area:
   already met; use them.
 - When the same block turns up a third time, state it once as a lemma (a simp set or a
   tactic only if no lemma does it), rewrite the call sites, and add it to the ledger.
+- `scripts/redundant.lean` lists the statements that have several proofs. Keep the proof in the
+  lowest layer, make it public, and delete the others.
 
 ### Blueprint Updates
 
