@@ -18,13 +18,16 @@ dependencies. Each line of the output is one finding:
 * `definition`: definitions with the same type and the same value;
 * `known`: theorems whose statement is already proved in a dependency, with that proof at the
   end. If its name contains `_private`, make it public there instead of proving it again;
-* `unused`: a private theorem or definition that no other declaration uses. `dsimp` uses a lemma
-  that holds by `rfl` without a trace, so look for the name in the file before deleting it.
+* `unused`: a private theorem or definition that no other declaration uses, and the last part of
+  whose name occurs only once in its file. `simp` leaves no trace of a lemma that holds by `rfl`,
+  so build the file after deleting one that is marked `@[simp]`.
 
 Two expressions count as the same if they differ only in the names of bound variables and of
 universes, or in which arguments are implicit. A lemma stated with another order of its hypotheses
 is not found, and neither are definitions by recursion or `match`, which refer to auxiliary
-declarations of their own. Declarations that Lean generates are left out by their names.
+declarations of their own. Fields of structures and the declarations that Lean generates are left
+out, the latter by their names. The script reads the sources of the library, so run it from the
+root of the repository.
 -/
 
 open Lean
@@ -48,6 +51,11 @@ def isWritten (c : ConstantInfo) : Bool :=
     let isInstance := s.startsWith "inst" && s.toList[4]?.any Char.isUpper
     !isInstance && !generated.contains s && !prefixes.any fun start ↦ s.startsWith start
 
+/-- How often the last part of a name occurs in the source of a module. -/
+def occurrences (module name : Name) : IO Nat := do
+  let source ← IO.FS.readFile (modToFilePath "." module "lean")
+  return source.splitToList (!isIdRest ·) |>.count name.getString!
+
 /-- The place of a declaration, as `Module:name`. -/
 def place (module : Name) (c : ConstantInfo) : String :=
   s!"{module}:{privateToUserName c.name}"
@@ -68,7 +76,8 @@ def main (args : List String) : IO UInt32 := do
     for c in data.constants do
       if library.isPrefixOf module then own := own.push (module, c)
       else if c matches .thmInfo _ then others := others.push (module, c)
-  let written := own.filter (isWritten ·.2)
+  -- A theorem may restate a field such as `map_mul'`, so the fields of structures do not count.
+  let written := own.filter fun (_, c) ↦ isWritten c && !env.isProjectionFn c.name
   let theorems := written.filter (·.2 matches .thmInfo _)
   IO.eprintln s!"{theorems.size} theorems and {written.size - theorems.size} other declarations"
 
@@ -98,5 +107,6 @@ def main (args : List String) : IO UInt32 := do
         used := used.insert name
   for (module, c) in written do
     if isPrivateName c.name && !used.contains c.name && (c matches .thmInfo _ | .defnInfo _) then
-      IO.println s!"unused\t{place module c}"
+      if (← occurrences module (privateToUserName c.name)) == 1 then
+        IO.println s!"unused\t{place module c}"
   return 0
