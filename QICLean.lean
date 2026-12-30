@@ -1060,6 +1060,8 @@ public import QICLean.Channel.Entanglement.CoherenceCopies
 public import QICLean.Channel.Entanglement.CoherenceNumber
 public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 public import QICLean.Channel.Entanglement.Conjectures
+public import QICLean.Channel.Entanglement.CoordinateEmbedding
+public import QICLean.Channel.Entanglement.CopositiveClosure
 public import QICLean.Channel.Entanglement.DecomposableWitness
 public import QICLean.Channel.Entanglement.DephasingCost
 public import QICLean.Channel.Entanglement.DephasingThreshold
@@ -1079,7 +1081,15 @@ public import QICLean.Channel.Entanglement.MatchedBases
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 public import QICLean.Channel.Entanglement.OmittedWord
 public import QICLean.Channel.Entanglement.OperatorSchmidtRankTwo
+public import QICLean.Channel.Entanglement.PPTChannelSquare
+public import QICLean.Channel.Entanglement.PPTCompletion
+public import QICLean.Channel.Entanglement.PPTComposition
 public import QICLean.Channel.Entanglement.PPTIndecomposable
+public import QICLean.Channel.Entanglement.PPTNormalization
+public import QICLean.Channel.Entanglement.PPTPostselection
+public import QICLean.Channel.Entanglement.PPTSquare
+public import QICLean.Channel.Entanglement.PPTSwitch
+public import QICLean.Channel.Entanglement.PartialMeasurement
 public import QICLean.Channel.Entanglement.PositiveMapDetection
 public import QICLean.Channel.Entanglement.ProductFidelity
 public import QICLean.Channel.Entanglement.QubitBellPreparation

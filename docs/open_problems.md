@@ -55,8 +55,15 @@ partial transposes.
 | `NPTBoundEntanglementConjecture` | arXiv:quant-ph/9910026, Section II; arXiv:quant-ph/9910022 | Proved downstream, for the definition of undistillability of this library: `NPTEnt.exists_npt_undistillable_iff_three_le` in [NPTEnt](https://github.com/LionSR/NPTEnt), after I. Faisal, arXiv:2611.34921. NPTEnt is built against an earlier revision of this library. |
 | `WernerQutritUndistillabilityConjecture` | arXiv:quant-ph/9910022, Section VI | Open. The states covered by arXiv:2611.34921 lie near the boundary of the states with positive partial transpose. |
 
-The library proves `PPTSquaredConjecture` from
-`PPTSquaredCompositionConjecture`, and `NPTBoundEntanglementConjecture` from
+The library proves the two PPT squared statements equivalent, including
+the restriction to trace-preserving maps. For a composition
+$a\to b\to c$ that fails to break entanglement,
+`QuantumInfo.exists_pptChannel_not_entanglementBreaking_square` gives a
+trace-preserving counterexample in every dimension
+$d\ge \max(a,c,b+\min(a,c))$. The proof uses only two sectors and also
+handles singular maps. For $10\to6\to10$ the threshold is $16$.
+
+The library also proves `NPTBoundEntanglementConjecture` from
 `WernerQutritUndistillabilityConjecture`.
 
 ## Open problems not yet stated
@@ -121,18 +128,11 @@ Choi-certificate soundness bridge (`QICLean/Channel/Entanglement/ChoiCertificate
    for every number of copies on a larger interval of $\beta$ by exact
    certificates of the kind used in arXiv:2611.34921. NPTEnt covers
    $\beta\le 8/5551$.
-4. The optimal word-span length for $D=2$ and $D=3$.
-5. A state on $\mathbb{C}^5\otimes\mathbb{C}^5$ with positive partial
+4. A state on $\mathbb{C}^5\otimes\mathbb{C}^5$ with positive partial
    transpose and Schmidt number five, given by a rational matrix and a
    witness, which would refute `PPTSchmidtNumberConjecture`.
 
 ## Problems that need no certificate
 
-1. `PPTSquaredCompositionConjecture` from `PPTSquaredConjecture`, the
-   direction of arXiv:1807.01266, Section 4.1, that enlarges the dimension:
-   maps $T_1:\mathcal{M}_{d_1}\to\mathcal{M}_{d_2}$ and
-   $T_2:\mathcal{M}_{d_2}\to\mathcal{M}_{d_3}$ are combined into one map on
-   $\mathcal{M}_{d_1+d_2+d_3}$. With it, one counterexample refutes both
-   statements.
-2. A criterion for a positive semidefinite matrix not to be separable from
+1. A criterion for a positive semidefinite matrix not to be separable from
    product vectors in its kernel, as used in item 1 above.
