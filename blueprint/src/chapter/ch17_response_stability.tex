@@ -1,0 +1,150 @@
+\subsection{Stability under field perturbations}
+\label{sec:profile_perturbation}
+
+Fix a finite family of finite supports $T_i$. The number of
+incidences at a site can be arbitrarily large. Write $e(S)=
+2\lfloor |S|/2\rfloor$ for the even part of the cardinality,
+and take $k\ge1$.
+
+\begin{lemma}[Balanced contrasts]
+    \label{lem:profile_contrast}
+    \lean{Finset.medianSeminorm, Finset.medianSeminorm_apply, Finset.medianCost_smul,
+        Finset.abs_sub_medianCost, Finset.medianCost_congr_of_sub_const,
+        Finset.continuous_medianCost, Finset.balanced_le_sum, Finset.balanced_le_medianCost,
+        Finset.exists_balanced_medianCost, Finset.exists_even_medianCost,
+        Finset.medianCost_pow_le, Finset.exists_medianCost_power_extremizer,
+        Finset.medianCost_pow_bound_iff}
+    \leanok
+    \uses{lem:median_reversal}
+    The median cost $M_S$ is a continuous seminorm for pointwise
+    convergence. It is the maximum of
+    $\sum_{x\in D}f_x-\sum_{x\in E}f_x$ over disjoint equal-sized
+    subsets $D,E\subseteq S$. One choice works simultaneously for
+    all nondecreasing transforms of $f$. For every real $a$,
+    \[
+       M_S(f)^k\le e(S)^{k-1}\sum_{x\in S}|f_x-a|^k .
+    \]
+    The coefficient is optimal whenever $|S|\ge2$.
+\end{lemma}
+\begin{proof}\leanok
+    Homogeneity follows by scaling a minimizing center, and the
+    triangle inequality by adding two centers. The bound by the sum
+    of absolute values proves continuity at zero.
+    Centering cancels in every balanced contrast. For a median
+    reversal take the higher member of each unequal pair in $D$
+    and the lower in $E$. The median stays between the two values
+    after any nondecreasing transformation. Thus the whole cost is
+    already realized on $D\cup E$, of cardinality at most $e(S)$.
+    Apply the finite power mean inequality there. Opposite signs
+    on two halves of size $\lfloor |S|/2\rfloor$, with zero elsewhere,
+    give equality at $a=0$ for every $k$.
+\end{proof}
+
+\begin{definition}[Two power profiles]
+    \label{def:power_profiles}
+    \lean{Incidence.powerSum, Incidence.IsPowerProfile, Incidence.integralProfile,
+        Incidence.fractionalProfile}
+    \leanok
+    \uses{lem:matching_value,lem:median_reversal}
+    Write $P_w(f)=\sum_i w_i M_{T_i}(f)^k$ and let $A_b(f)$ be its
+    supremum over packings with capacities $b_x\ge0$. Write $I(f)$
+    for the maximum over incidence vectors of matchings.
+    A power profile $P$ for $b$ admits at each $f$ a packing $w$
+    such that $P_w\le P$ on all fields and $P_w(f)=P(f)$.
+\end{definition}
+
+\begin{theorem}[Continuous root seminorm]
+    \label{thm:profile_seminorm}
+    \lean{Incidence.integralProfile_optimal, Incidence.fractionalProfile_optima,
+        Incidence.Packing.powerSum_le, Incidence.fractionalProfile_optimal,
+        Incidence.IsPowerProfile.le_fractional, Real.weighted_minkowski,
+        Incidence.Packing.powerSum_nonneg, Incidence.IsPowerProfile.nonneg,
+        Incidence.IsPowerProfile.zero, Incidence.IsPowerProfile.root_add_le,
+        Incidence.IsPowerProfile.root_smul_le, Incidence.IsPowerProfile.root,
+        Incidence.IsPowerProfile.root_pow, Incidence.IsPowerProfile.smul, Incidence.Packing.le_on,
+        Incidence.cover_of_arity, Incidence.IsPowerProfile.le_on,
+        Incidence.IsPowerProfile.stability, Incidence.IsPowerProfile.stability_of_arity,
+        Incidence.IsPowerProfile.abs_sub_le_medianCost, Incidence.IsPowerProfile.continuous_root,
+        Incidence.IsPowerProfile.continuous, Incidence.IsPowerProfile.le_arity,
+        Incidence.IsPowerProfile.stability_uniform}
+    \leanok
+    \uses{def:power_profiles,thm:site_price_minimax,lem:profile_contrast}
+    On finite site sets $A_b$ is a power profile, and $I$ is one
+    for unit capacities. Every power profile has a continuous
+    seminorm $p=P^{1/k}$, including on infinite ambient sets.
+    On any finite region $S$ containing the supports, let
+    $r_x\ge e(T_i)$ whenever $x\in T_i$. For every $a\in\R$,
+    \[
+       |p(f)-p(g)|^k\le
+          \sum_{x\in S} b_x r_x^{k-1}|f_x-g_x-a|^k.
+    \]
+    At unit capacities one also has
+    $|p(f)-p(g)|\le M_S(f-g)$.
+\end{theorem}
+\begin{proof}\leanok
+    The packing and covering optima coincide, and a matching is
+    feasible at unit capacities. For subadditivity use a supporting
+    packing at $f+g$ and apply Minkowski to the entries
+    $w_i^{1/k}M_{T_i}$. Scaling the argument gives homogeneity.
+    Thus $|p(f)-p(g)|^k\le P(f-g)$. Every system of nonnegative
+    prices covering the latter demands bounds this value by the
+    sum of prices times capacities on $S$, by double counting.
+    Lemma~\ref{lem:profile_contrast} gives the displayed prices,
+    proving continuity as well. For unit capacities use
+    $|f_x-g_x-a|M_S(f-g)^{k-1}$ with $a$ a common median on $S$.
+\end{proof}
+
+\begin{lemma}[Zero modes and one-site fields]
+    \label{lem:profile_null}
+    \lean{Incidence.IsPowerProfile.root_zero_iff, Incidence.IsPowerProfile.root_pos_iff,
+        Incidence.IsPowerProfile.zero_of_constant, Incidence.medianCost_pow_le_integralProfile,
+        Incidence.integralProfile_zero_iff, Incidence.fractionalProfile_zero_iff,
+        Incidence.profiles_spike, ManyBody.Wire.isGreatest_fractionalProfile,
+        ManyBody.Wire.hamiltonianResponse_le_fractional, ManyBody.Wire.integralProfile_mem,
+        ManyBody.Wire.isGreatest_integralProfile, ManyBody.Wire.hasResponseExcess_pair_iff}
+    \leanok
+    \uses{thm:profile_seminorm,thm:matching_lower,thm:full_pair_response,thm:profile_opt}
+    On finite site sets $I\le A_{\mathbf 1}$ and both vanish
+    precisely on fields constant on each support. A field equal
+    to one at a single site in some nonsingleton support and zero
+    elsewhere has $I=A_{\mathbf 1}=1$.
+    The full Hermitian optimum with unit capacities is at least
+    $I$ and at most $A_{\mathbf 1}$. For pair supports the response
+    excess at $I>0$ equals $A_{\mathbf 1}/I-1$.
+\end{lemma}
+\begin{proof}\leanok
+    Each individual nonempty support is a matching. The one-site
+    value is bounded above by the global median estimate. For
+    physical responses use the disjoint exchanges and the dual
+    price bound, with equality for the matching on pair families.
+\end{proof}
+
+\begin{theorem}[Sharp site-power coefficient on each geometry]
+    \label{thm:profile_operator_norm}
+    \lean{Incidence.exists_profiles_extremizer, Incidence.IsPowerProfile.stability_iff,
+        ManyBody.Wire.fractionalProfile_uniform_le, ManyBody.Wire.exists_field_extremizer,
+        ManyBody.Wire.hamiltonianResponse_power_bound_iff}
+    \leanok
+    \uses{lem:profile_null,lem:response_positive,thm:profile_seminorm}
+    Assume $n=\max_i e(T_i)>0$ and uniform capacities $B\ge0$.
+    The best constant $C$ for all fields, all reference levels $a$
+    and all globally conserving Hermitian interactions is
+    \[
+      \lVert\operatorname{ad}_F^k H\rVert
+          \le C\sum_x |f_x-a|^k,\qquad C=B n^{k-1}.
+    \]
+    The same constant is optimal for the sum of local norms with
+    termwise conservation. Positivity halves both constants. One
+    field attains the four bounds at every order and budget.
+    At unit capacities $n^{k-1}$ is also the best uniform coefficient
+    for the powered root perturbation bound whenever $I\le P$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:profile_contrast,thm:matching_lower,thm:profile_opt}
+    Use the uniform site price from the root bound. On a maximizing
+    support take the signed field from Lemma~\ref{lem:profile_contrast},
+    with zero elsewhere. Its $k$th power sum is $n$. That one support
+    yields $B n^k$ by a single exchange, saturating the upper bound.
+    The positive case follows by centering, and taking $g=0$ proves
+    necessity for perturbations.
+\end{proof}

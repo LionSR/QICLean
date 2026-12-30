@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.MedianCurrent
-public import QICLean.Analysis.Optimization.IncidenceDuality
+public import QICLean.Analysis.Optimization.ProfileValue
 
 /-!
 # Sharp aggregate derivative bounds on a prescribed support family
@@ -107,13 +107,8 @@ theorem exists_optimal_fieldResponses (T : ι → Finset V) (hb : ∀ x, 0 ≤ b
       (∑ i, w i * (T i).medianCost f ^ k) = ∑ x, b x * c x ∧
       IsGreatest (fieldResponses T b f k IsHermitian) (∑ x, b x * c x) ∧
       IsGreatest (fieldResponses T b f k PosSemidef) ((∑ x, b x * c x) / 2) := by
-  have hn (i : ι) (hi : 0 < (T i).medianCost f ^ k) : (T i).Nonempty := by
-    by_contra! he
-    have hm := (medianCost_nonneg (T i) f).antisymm'
-      ((medianCost_le (T i) f 0).trans_eq (by simp [he]))
-    exact (show (T i).medianCost f ^ k = 0 by rw [hm, zero_pow hk.ne']).not_gt hi
-  obtain ⟨w, c, hw, hc, he⟩ := exists_optimal_pair hb
-    (fun i ↦ pow_nonneg (medianCost_nonneg (T i) f) k) hn
+  obtain ⟨w, c, hw, hc, hu, hv⟩ := fractionalProfile_optima T hb hk f
+  have he : (∑ i, w i * (T i).medianCost f ^ k) = ∑ x, b x * c x := hu.symm.trans hv
   refine ⟨w, c, hw, hc, he, ?_⟩
   rw [← he]
   exact isGreatest_fieldResponses_of_eq hw hc hk he

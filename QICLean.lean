@@ -562,6 +562,7 @@ public import QICLean.Analysis.Optimization.HermitianMatrixCone
 public import QICLean.Analysis.Optimization.Incidence
 public import QICLean.Analysis.Optimization.IncidenceDuality
 public import QICLean.Analysis.Optimization.JungRadius
+public import QICLean.Analysis.Optimization.LocalPrices
 public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 public import QICLean.Analysis.Optimization.MixedStrategyMinimax
 public import QICLean.Analysis.Optimization.PackingRefinement
@@ -569,6 +570,11 @@ public import QICLean.Analysis.Optimization.PairPacking
 public import QICLean.Analysis.Optimization.ProbabilitySimplex
 public import QICLean.Analysis.Optimization.ProbabilityTripleCenter
 public import QICLean.Analysis.Optimization.ProbabilityVectorTraceRepair
+public import QICLean.Analysis.Optimization.ProfileNorm
+public import QICLean.Analysis.Optimization.ProfileNull
+public import QICLean.Analysis.Optimization.ProfileSeminorm
+public import QICLean.Analysis.Optimization.ProfileStability
+public import QICLean.Analysis.Optimization.ProfileValue
 public import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 public import QICLean.Analysis.Optimization.PsdBaseNorm
 public import QICLean.Analysis.Optimization.QuantumNeymanPearson
@@ -740,9 +746,12 @@ public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
+public import QICLean.Analysis.Real.MedianBalance
 public import QICLean.Analysis.Real.MedianCost
+public import QICLean.Analysis.Real.MedianOperatorNorm
 public import QICLean.Analysis.Real.MedianPairs
 public import QICLean.Analysis.Real.MedianReversal
+public import QICLean.Analysis.Real.MedianSeminorm
 public import QICLean.Analysis.Real.ModulusLimits
 public import QICLean.Analysis.Real.NearCycle
 public import QICLean.Analysis.Real.OddSlopes
@@ -819,6 +828,7 @@ public import QICLean.Analysis.Real.Vajda
 public import QICLean.Analysis.Real.VajdaConvexity
 public import QICLean.Analysis.Real.VajdaEndpoint
 public import QICLean.Analysis.Real.WeightedCesaroMean
+public import QICLean.Analysis.Real.WeightedMinkowski
 public import QICLean.Analysis.Resolvent.Defect
 public import QICLean.Analysis.Resolvent.DefectIntegral
 public import QICLean.Analysis.Resolvent.FunctionalCalculus
@@ -2009,6 +2019,7 @@ public import QICLean.ManyBody.ChargeTransport.ExactExcess
 public import QICLean.ManyBody.ChargeTransport.ExactResponse
 public import QICLean.ManyBody.ChargeTransport.ExchangeEigenvalue
 public import QICLean.ManyBody.ChargeTransport.ExchangePowers
+public import QICLean.ManyBody.ChargeTransport.FieldOperatorNorm
 public import QICLean.ManyBody.ChargeTransport.FiniteExcess
 public import QICLean.ManyBody.ChargeTransport.FiniteSizeDecay
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
@@ -2048,6 +2059,7 @@ public import QICLean.ManyBody.ChargeTransport.ResponseExpansion
 public import QICLean.ManyBody.ChargeTransport.ResponseGap
 public import QICLean.ManyBody.ChargeTransport.ResponseGapLimit
 public import QICLean.ManyBody.ChargeTransport.ResponseSecondOrder
+public import QICLean.ManyBody.ChargeTransport.ResponseSeminorm
 public import QICLean.ManyBody.ChargeTransport.ResponseThreshold
 public import QICLean.ManyBody.ChargeTransport.ResponseWidth
 public import QICLean.ManyBody.ChargeTransport.RestrictedResponse
