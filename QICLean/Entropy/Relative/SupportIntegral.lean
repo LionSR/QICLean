@@ -119,7 +119,9 @@ theorem relativeEntropyScalar_mul_integrableOn_and_integral_of_nonneg
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 open scoped Matrix.Norms.L2Operator in
-private theorem log_smul_posSemidef {A : Matrix n n ℂ}
+/-- The logarithm of a positive multiple picks up the scalar logarithm
+on the support. At zero both sides use the value zero for the logarithm. -/
+theorem log_smul_posSemidef {A : Matrix n n ℂ}
     (hA : A.PosSemidef) {c : ℝ} (hc : 0 < c) :
     CFC.log (c • A) =
       (Real.log c) • hA.isHermitian.supportProj + CFC.log A := by

@@ -1929,6 +1929,7 @@ public import QICLean.Entropy.Relative.KleinInequality
 public import QICLean.Entropy.Relative.LiebTraceExponential
 public import QICLean.Entropy.Relative.LogOverlap
 public import QICLean.Entropy.Relative.MarginalPhaseSupport
+public import QICLean.Entropy.Relative.MaximalRelativeEntropy
 public import QICLean.Entropy.Relative.OptimalPinsker
 public import QICLean.Entropy.Relative.PauliDissipation
 public import QICLean.Entropy.Relative.PetzLogWidth

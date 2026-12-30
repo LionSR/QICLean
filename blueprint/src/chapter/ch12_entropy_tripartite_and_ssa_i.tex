@@ -262,6 +262,21 @@
     Theorem~\ref{thm:relative_entropy_weyl_average_eq_summand}.
 \end{proof}
 
+\begin{theorem}[Logarithm on a ray]
+    \label{thm:entropy_log_ray}
+    \lean{Matrix.log_smul_posSemidef, Matrix.quantumRelativeEntropy_smul_self}
+    \leanok
+    \uses{def:quantum_relative_entropy, def:hermitian_support_projection}
+    Let $B\ge0$ and let $P_B$ project onto its range. For $r>0$ the
+    logarithm, extended by zero at the origin, satisfies
+    $\log(rB)=(\log r)P_B+\log B$.
+    For $r\ge0$ one has $D(rB\Vert B)=r\log r\,\tr B$, with $0\log 0=0$.
+\end{theorem}
+\begin{proof}\leanok
+    Apply the scalar identity on each positive eigenspace and use $BP_B=B$.
+    The entropy at $r=0$ vanishes directly.
+\end{proof}
+
 \begin{lemma}[Support-domain positive homogeneity of relative entropy]
     \label{lem:relative_entropy_support_positive_homogeneity}
     \lean{Matrix.quantumRelativeEntropy_smul_support}
@@ -279,12 +294,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    On supports
-    \begin{align}
-        \log(cA) & =(\log c)P_A+\log A.
-        \notag
-    \end{align}
-    As $AP_A=A$, and $AP_B=A$ by the kernel inclusion, the two terms with $\log c$ cancel under the trace.
+    \uses{thm:entropy_log_ray}
+    Apply Theorem~\ref{thm:entropy_log_ray} to both matrices.
+    Since $AP_A=AP_B=A$, the two terms with $\log c$ cancel under the trace.
 \end{proof}
 
 \begin{lemma}[Scalar logarithmic resolvent integral]

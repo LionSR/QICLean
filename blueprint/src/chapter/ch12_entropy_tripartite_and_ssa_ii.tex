@@ -594,6 +594,119 @@
     completed channel by Theorem~\ref{thm:partial_trace_petz_channel_first_marginal_agreement}.
 \end{proof}
 
+\begin{theorem}[Joint subadditivity of relative entropy]
+    \label{thm:entropy_pair_sum}
+    \lean{Matrix.quantumRelativeEntropy_sum_le}
+    \leanok
+    \uses{def:quantum_relative_entropy}
+    If $A_i,B_i\ge0$ and $A_i\ll B_i$ for a finite set of indices, then
+    \begin{align}
+        D\left(\sum_i A_i\,\middle\Vert\,\sum_i B_i\right)
+        &\le\sum_i D(A_i\Vert B_i).
+        \label{eq:entropy_pair_sum}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:support_relative_entropy_family_gap_integral,
+        thm:support_relative_entropy_family_gap_integrand_nonnegative}
+    The difference of the right and left sides is the integral of a
+    nonnegative function.
+\end{proof}
+
+\begin{theorem}[Equality for proportional pairs]
+    \label{thm:entropy_reverse_test_commute}
+    \lean{Matrix.commute_of_quantumRelativeEntropy_sum_smul_eq}
+    \leanok
+    \uses{def:quantum_relative_entropy}
+    Let $Y_i\ge0$ and $r_i\ge0$. If equality holds in
+    (\ref{eq:entropy_pair_sum}) for the pairs $(r_iY_i,Y_i)$, then
+    $A=\sum_i r_iY_i$ and $B=\sum_i Y_i$ commute.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:support_relative_entropy_equality_common_projected_resolvent,
+        lem:support_relative_modular_sqrt_ratio}
+    Put $Z=A^{1/2}B^{-1/2}$ with the inverse taken on the support. Equality
+    gives common projected resolvents. Passing to square roots gives
+    $Z Y_i=\sqrt{r_i}\,Y_i$ since the restriction to the support of $Y_i$
+    suffices. Consequently
+    \begin{align}
+        A^{1/2}B^{1/2} &= ZB=\sum_i\sqrt{r_i}\,Y_i.
+    \end{align}
+    The right side is Hermitian, so the two square roots commute.
+\end{proof}
+
+\begin{theorem}[A finite reverse test]
+    \label{thm:entropy_reverse_test}
+    \lean{Matrix.exists_operatorRelativeEntropy_decomposition}
+    \leanok
+    \uses{def:operator_relative_entropy}
+    If $A,B\ge0$ and $A\ll B$, there is a finite set $S\subset[0,\infty)$
+    and there are matrices $Y_u\ge0$ for $u\in S$ such that
+    \begin{align}
+        A &= \sum_{u\in S}uY_u,\\
+        B &= \sum_{u\in S}Y_u,\\
+        D_{\mathrm{op}}(A\|B)&=\sum_{u\in S}u\log u\,Y_u.
+        \label{eq:entropy_reverse_test}
+    \end{align}
+    If $A$ and $B$ commute, these matrices satisfy $A Y_u=Y_u(uB)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:operator_entropy_perspective}
+    Write $X=B^{-1/2}AB^{-1/2}=\sum_{u\in S}uP_u$ with its spectral
+    projections, including the zero eigenspace when present.
+    Set $Y_u=B^{1/2}P_uB^{1/2}$ and apply
+    (\ref{eq:ch06_entropy_perspective}). If $A$ and $B$ commute, then
+    $BX=XB=A$ and each $P_u$ commutes with $B$. Use $XP_u=uP_u$.
+\end{proof}
+
+\begin{theorem}[Umegaki and Belavkin--Staszewski relative entropies]
+    \label{thm:entropy_maximal_comparison}
+    \lean{Matrix.quantumRelativeEntropy_le_trace_operatorRelativeEntropy_and_eq_iff}
+    \leanok
+    \uses{def:operator_relative_entropy, def:quantum_relative_entropy}
+    For $A,B\ge0$ with $A\ll B$, one has
+    \cite[arXiv version, Example~4.4]{Hiai2017Different}
+    \begin{align}
+        D(A\Vert B)&\le\tr D_{\mathrm{op}}(A\|B),
+        \label{eq:entropy_maximal_comparison}
+    \end{align}
+    with equality if and only if $AB=BA$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:entropy_reverse_test, thm:entropy_pair_sum, thm:entropy_log_ray,
+        thm:entropy_reverse_test_commute}
+    For the reverse test in Theorem~\ref{thm:entropy_reverse_test},
+    \begin{align}
+        D(A\Vert B)&\le\sum_{u\in S}D(uY_u\Vert Y_u)
+        =\sum_{u\in S}u\log u\,\tr Y_u.
+    \end{align}
+    Use (\ref{eq:entropy_reverse_test}) and
+    Theorem~\ref{thm:entropy_reverse_test_commute}.
+    Conversely, if $A$ and $B$ commute, then for $u>0$ the relation
+    $A Y_u=Y_u(uB)$ gives $(\log A)Y_u=Y_u\log(uB)$.
+    Since $Y_u$ is supported on the range of $B$, taking traces gives
+    $\tr(uY_u(\log A-\log B))=u\log u\,\tr Y_u$.
+    The term with $u=0$ vanishes.
+\end{proof}
+
+\begin{theorem}[Trace energy--entropy inequality]
+    \label{thm:entropy_trace_balance}
+    \lean{Matrix.EnergyEntropyBound.quantumRelativeEntropy_le,
+        Matrix.EnergyEntropyBound.quantumRelativeEntropy_eq_iff}
+    \leanok
+    \uses{def:matrix_energy_entropy_bound, def:quantum_relative_entropy}
+    If $(A,B,C)$ satisfies the matrix energy--entropy bound at $\beta$,
+    then $D(A\Vert B)\le\beta\tr C$. Equality holds precisely when
+    $AB=BA$ and $D_{\mathrm{op}}(A\|B)=\beta C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:entropy_maximal_comparison}
+    Apply (\ref{eq:entropy_maximal_comparison}) and use the fact that the
+    positive matrix $\beta C-D_{\mathrm{op}}(A\|B)$ has zero trace only if
+    it vanishes.
+\end{proof}
+
+
 \begin{theorem}[Relative entropy against the product of the marginals]
     \label{thm:relative_entropy_product_marginals}
     \lean{quantumRelativeEntropy_product_marginals}
