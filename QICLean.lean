@@ -761,6 +761,7 @@ public import QICLean.Analysis.Real.EntropyTaylor
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.Analysis.Real.ExponentialCost
 public import QICLean.Analysis.Real.ExponentialPhase
 public import QICLean.Analysis.Real.ExponentialTangent
 public import QICLean.Analysis.Real.FactorialCutoff
@@ -3071,6 +3072,7 @@ public import QICLean.ManyBody.Thermal.TransitionEquality
 public import QICLean.ManyBody.Thermal.TransitionError
 public import QICLean.ManyBody.Thermal.TransitionFilter
 public import QICLean.ManyBody.Thermal.TransitionPartition
+public import QICLean.ManyBody.Thermal.TransitionWindow
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
 public import QICLean.Probability.Concentration.MatrixBernsteinOneSided

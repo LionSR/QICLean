@@ -45,6 +45,30 @@ private theorem cfc_norm_sq_weight (hA : A.IsHermitian) (f : ℂ → ℂ) (w : �
     Complex.normSq_eq_conj_mul_self, Complex.star_def]
   ring
 
+/-- A scalar estimate involving both weights gives a matrix estimate.
+The two coefficients can have either sign. -/
+theorem IsHermitian.weighted_cfc_le_exp_tangent_error (hA : A.IsHermitian)
+    (t : ℝ) (f : ℂ → ℂ) (p q d : ℝ)
+    (hf : ∀ x ∈ spectrum ℝ A, ‖f x‖ ^ 2 * (p * Real.exp x + q * Real.exp t) ≤
+      d * (Real.exp x * x - (1 + t) * Real.exp x + Real.exp t)) :
+    let D := NormedSpace.exp A * A - (1 + t) • NormedSpace.exp A + Real.exp t • (1 : Matrix n n ℂ)
+    let Y := _root_.cfc f A
+    p • (Yᴴ * NormedSpace.exp A * Y) + q • (Real.exp t • (Yᴴ * Y)) ≤ d • D := by
+  have he : _root_.cfc (fun x : ℝ ↦ Real.exp x * x - (1 + t) * Real.exp x + Real.exp t) A =
+      NormedSpace.exp A * A - (1 + t) • NormedSpace.exp A + Real.exp t • 1 := by
+    rw [cfc_add .., cfc_sub .., _root_.cfc_mul .., cfc_id' ℝ A, cfc_const_mul .., cfc_const ..,
+      Algebra.algebraMap_eq_smul_one, CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint]
+  have hw := cfc_norm_sq_weight hA f (fun x ↦ p * Real.exp x + q * Real.exp t)
+  rw [cfc_add .., cfc_const_mul .., cfc_const .., Algebra.algebraMap_eq_smul_one,
+    CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint, Matrix.mul_add, Matrix.add_mul,
+    Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Matrix.smul_mul,
+    mul_smul] at hw
+  have hc (g : ℝ → ℝ) := A.finite_real_spectrum.continuousOn g
+  have hp := cfc_mono (a := A) (f := fun x : ℝ ↦ ‖f x‖ ^ 2 * (p * Real.exp x + q * Real.exp t))
+    (g := fun x ↦ d * (Real.exp x * x - (1 + t) * Real.exp x + Real.exp t)) hf (hc _) (hc _)
+  rw [hw, cfc_const_mul .., he] at hp
+  exact hp
+
 /-- Two bounds on a function of a Hermitian matrix, one for each
 exponential weight. Only the values of the function on the spectrum matter. -/
 theorem IsHermitian.cfc_le_exp_tangent_error (hA : A.IsHermitian)
@@ -54,22 +78,15 @@ theorem IsHermitian.cfc_le_exp_tangent_error (hA : A.IsHermitian)
     let Y := _root_.cfc f A
     Yᴴ * NormedSpace.exp A * Y ≤ (2 * L ^ 2 + L * M) • D ∧
     Real.exp t • (Yᴴ * Y) ≤ (2 * L ^ 2 + 2 * L * M + M ^ 2) • D := by
-  have he : _root_.cfc (fun x : ℝ ↦ Real.exp x * x - (1 + t) * Real.exp x + Real.exp t) A =
-      NormedSpace.exp A * A - (1 + t) • NormedSpace.exp A + Real.exp t • 1 := by
-    rw [cfc_add .., cfc_sub .., _root_.cfc_mul .., cfc_id' ℝ A, cfc_const_mul .., cfc_const ..,
-      Algebra.algebraMap_eq_smul_one, CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint]
-  have hw := cfc_norm_sq_weight hA f Real.exp
-  rw [CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint] at hw
-  have ht := cfc_norm_sq_weight hA f (fun _ ↦ Real.exp t)
-  rw [cfc_const .., Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.mul_one,
-    Matrix.smul_mul] at ht
-  have hc (g : ℝ → ℝ) := A.finite_real_spectrum.continuousOn g
   have hh (x : ℝ) (hx : x ∈ spectrum ℝ A) :=
     Real.sq_le_exp_tangent_error_of_le hL (norm_nonneg _) (hf x hx).1 (hf x hx).2
-  dsimp only
-  rw [← hw, ← ht, ← he, ← cfc_const_mul .., ← cfc_const_mul ..]
-  exact ⟨cfc_mono (fun x hx ↦ (hh x hx).1) (hc _) (hc _),
-    cfc_mono (fun x hx ↦ (hh x hx).2) (hc _) (hc _)⟩
+  constructor
+  · have h := hA.weighted_cfc_le_exp_tangent_error t f 1 0 (2 * L ^ 2 + L * M)
+      (fun x hx ↦ by simpa only [one_mul, zero_mul, add_zero] using (hh x hx).1)
+    simpa only [one_smul, zero_smul, add_zero] using h
+  · have h := hA.weighted_cfc_le_exp_tangent_error t f 0 1 (2 * L ^ 2 + 2 * L * M + M ^ 2)
+      (fun x hx ↦ by simpa only [one_mul, zero_mul, zero_add] using (hh x hx).2)
+    simpa only [one_smul, zero_smul, zero_add] using h
 
 /-- Bounds for the part of the spectrum at distance at least `r` from `t`.
 The projection includes equality at either endpoint. -/
