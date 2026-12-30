@@ -216,3 +216,185 @@ without any eigenvalues of the reset state.
     Take logarithms for the integer time and use
     Theorem~\ref{thm:reset_purity} for the optimum.
 \end{proof}
+
+\subsection{All-order lifetime estimates}
+
+\begin{lemma}[Kaluza's sign criterion and the endpoint mass]\label{lem:reset_kaluza}
+    \lean{Real.IsDecreasingLogConvex, Real.kaluzaCoeff, Real.kaluzaCoeff_eq,
+        Real.IsDecreasingLogConvex.kaluza_convolution, Real.IsDecreasingLogConvex.kaluza_nonneg,
+        Real.IsDecreasingLogConvex.kaluza_sum_le_one, Real.IsDecreasingLogConvex.summable_kaluza,
+        Real.IsDecreasingLogConvex.kaluza_tsum_le_one,
+        Real.IsDecreasingLogConvex.kaluza_partial_convolution,
+        Real.IsDecreasingLogConvex.summable_of_kaluza_tsum_lt_one,
+        Real.IsDecreasingLogConvex.kaluza_tsum_eq_one,
+        Real.IsDecreasingLogConvex.one_sub_kaluza_tsum, Real.momentSeries,
+        Real.IsDecreasingLogConvex.summable_moment,
+        Real.IsDecreasingLogConvex.summable_kaluza_moment,
+        Real.IsDecreasingLogConvex.one_le_momentSeries,
+        Real.IsDecreasingLogConvex.kaluza_moment_mul, Real.IsDecreasingLogConvex.inv_momentSeries}
+    \leanok
+    Let $a_0=1$ and let $a_i$ be positive and decreasing, with
+    nondecreasing ratios $a_{i+1}/a_i$. Define $c_n$ recursively by
+    \[
+       a_{n+1}=\sum_{i=0}^n c_i a_{n-i}.
+    \]
+    Then $c_i\ge0$ and $C=\sum_i c_i\le1$. On $0\le x<1$,
+    \[
+       \left(\sum_{i\ge0}a_i x^i\right)^{-1}
+          =1-x\sum_{i\ge0} c_i x^i.
+    \]
+    The endpoint satisfies $C=1$ for divergent $\sum_i a_i$ and
+    $1-C=1/\sum_i a_i$ otherwise.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Multiply the recurrence at $n-1$ by $a_{n+1}/a_n$ and
+    apply the ratio bound termwise. Induction gives the sign
+    of $c_n$. Replacing each $a_{n-i}$ in the recurrence by
+    the smaller $a_{n+1}$ proves the mass bound. The Cauchy product
+    gives the identity on the open radius of convergence and at one
+    if the original series converges. Otherwise $C<1$ would give
+    $\sum_{i=0}^n a_i\le1/(1-C)$ by summing the recurrence.
+\end{proof}
+
+\begin{lemma}[Exact range of a reciprocal remainder]\label{lem:reset_tail}
+    \lean{Real.kaluzaPolynomial, Real.IsDecreasingLogConvex.kaluzaPolynomial_sub_inv,
+        Real.IsDecreasingLogConvex.kaluzaPolynomial_bounds, Real.kaluzaTail,
+        Real.IsDecreasingLogConvex.summable_kaluzaTail,
+        Real.IsDecreasingLogConvex.continuousOn_kaluzaTail,
+        Real.IsDecreasingLogConvex.monotoneOn_kaluzaTail,
+        Real.IsDecreasingLogConvex.kaluzaTail_zero, Real.IsDecreasingLogConvex.kaluzaTail_one,
+        Real.IsDecreasingLogConvex.image_kaluzaTail}
+    \leanok
+    \uses{lem:reset_kaluza}
+    For $0\le x<1$ let $P_n(x)=1-x\sum_{i<n}c_i x^i$.
+    The difference from the reciprocal is $x^{n+1}H_n(x)$, where
+    $H_n(x)=\sum_{i\ge0} c_{n+i} x^i$ extends continuously to
+    $[0,1]$ with image $[c_n,C-\sum_{i<n}c_i]$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Split off the finite sum. Summability at one gives a uniform
+    majorant, and positivity gives monotonicity. The two endpoint
+    evaluations and the intermediate value theorem give the image.
+\end{proof}
+
+\begin{theorem}[Sharp reciprocal log expansion]\label{thm:reset_log}
+    \lean{Real.IsDecreasingLogConvex.kaluza_pos, Real.oddMoment, Real.oddMoment_logConvex,
+        Real.oddMoment_kaluza_pos, Real.not_summable_oddMoment, Real.oddMoment_kaluza_tsum,
+        Real.oddMoment_kaluza_first, Real.logCoordinate, Real.logCoordinate_mem_Icc,
+        Real.logCoordinate_mem_Ioo, Real.logCoordinate_involutive, Real.log_ratio_eq_oddMoment,
+        Real.inv_neg_log_eq_oddMoment, Real.reciprocalLogApprox, Real.reciprocalLogError,
+        Real.reciprocalLogApprox_sub_inv, Real.reciprocalLogApprox_sub_succ,
+        Real.reciprocalLogApprox_zero, Real.reciprocalLogApprox_two,
+        Real.continuousOn_reciprocalLogError, Real.strictAntiOn_reciprocalLogError,
+        Real.image_reciprocalLogError, Real.reciprocalLogApprox_bounds,
+        Real.image_reciprocalLogApprox_sub_inv, Real.inv_neg_log_leading, Real.inv_neg_log_fifth,
+        Real.strictAnti_reciprocalLogApprox, Real.reciprocalLogApprox_geometric,
+        Real.tendsto_reciprocalLogApprox}
+    \leanok
+    \uses{lem:reset_kaluza, lem:reset_tail}
+    Take $a_i=1/(2i+1)$. For $0<p<1$ put $z=(1-p)/(1+p)$ and
+    $A_n(p)=P_n(z^2)/(2z)$. The approximations decrease strictly
+    to $1/(-\log p)$. As $p$ runs through $(0,1)$,
+    \[
+      \frac{A_n(p)-1/(-\log p)}{z^{2n+1}}
+       \quad\text{runs through exactly}\quad
+      \left(\frac{c_n}{2},\,\frac{1-\sum_{i<n}c_i}{2}\right).
+    \]
+    In particular,
+    \[
+      A_0=\frac{1}{1-p}-\frac12,\qquad
+      A_2=A_0-\frac{z}{6}-\frac{2z^3}{45}.
+    \]
+    The respective error intervals are $(z/6,z/2)$ and
+    $(22z^5/945,13z^5/45)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    The ratios increase strictly, so the term with $i=0$ in the
+    sign argument gives strict positivity. Harmonic divergence gives
+    $C=1$. The logarithm series gives
+    $-\log p=2z\sum_i a_i z^{2i}$. Thus the normalized error
+    equals $H_n(z^2)/2$. It decreases strictly with $p$ by the
+    strictly positive linear coefficient of the tail. Evaluate the
+    recurrence to get $c_0=1/3$, $c_1=4/45$, $c_2=44/945$.
+\end{proof}
+
+\begin{theorem}[Joint dimension and noise scaling]\label{thm:reset_joint}
+    \lean{Matrix.attenuationTime_bounds, Matrix.attenuationTime_relative,
+        Matrix.tendsto_attenuationTime_relative}
+    \leanok
+    \uses{thm:reset_time, thm:reset_log}
+    For $K>1$ put $T=\lceil\log K/(-\log p)\rceil$. Subtract
+    the two endpoint errors of Theorem~\ref{thm:reset_log} from
+    $A_n(p)$ in reverse order and multiply by $\log K$.
+    The resulting open interval, with one added to its upper endpoint,
+    contains $T$. In particular,
+    \[
+       p<\frac{T(1-p)}{\log K}<1+\frac{1-p}{\log K}.
+    \]
+    The middle quantity tends to one as $p\to1$ for every varying
+    $K$ bounded below by a constant greater than one. This includes
+    $K=d+1$ with $d\ge2$ growing arbitrarily fast.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Rounding increases a positive time by less than one. Use $n=0$
+    and $0<z<1$ for the relative bound, then squeeze.
+\end{proof}
+
+\begin{lemma}[Uniform precision by powers of two]\label{lem:reset_dyadic}
+    \lean{Real.reciprocalLogApprox_relative, Real.negLogApprox, Real.negLogApprox_bounds,
+        Real.negLogApprox_half_bounds, Real.dyadicExponent, Real.dyadicExponent_spec,
+        Real.dyadicExponent_eq, Real.logPrecision, Real.logPrecision_mem,
+        Real.tendsto_logPrecision, Real.dyadicLogApprox, Real.dyadicLogApprox_bounds,
+        Real.dyadicLogApprox_pos}
+    \leanok
+    \uses{thm:reset_log}
+    For $x\ge1$ choose $2^m\le x<2^{m+1}$ and put
+    \[
+       L_n(x)=\frac{m}{A_n(1/2)}+\frac{1}{A_n(2^m/x)},\qquad
+       r_n=1-9^{-n-1},
+    \]
+    defining $1/A_n(1)$ by continuity as zero. Then
+    $r_n\log x\le L_n(x)\le\log x$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The remaining mass is at most $P_n(z^2)$. The absolute
+    error estimate thus gives
+    $(1-z^{2n+2})A_n(p)<1/(-\log p)<A_n(p)$.
+    Both reduced arguments lie in $[1/2,1]$, so $z\le1/3$.
+    Invert and use $\log x=m\log 2-\log(2^m/x)$.
+\end{proof}
+
+\begin{theorem}[Two-candidate recovery of the lifetime]\label{thm:reset_estimate}
+    \lean{Matrix.attenuationEstimate, Matrix.attenuationEstimate_bounds,
+        Matrix.ceil_attenuationEstimate_le, Matrix.tendsto_attenuationEstimate,
+        Matrix.eventually_ceil_attenuationEstimate, Matrix.attenuationTime_le_estimate_add_one,
+        Matrix.attenuationTime_eq_estimate_ite, Matrix.attenuationEstimate_stopping_test,
+        Matrix.eventually_attenuationEstimate_stopping_test}
+    \leanok
+    \uses{thm:reset_time, lem:reset_dyadic}
+    Let $K\ge1$, $0<p<1$, $t=\log K/(-\log p)$ and $T=\lceil t\rceil$.
+    The finite estimate $B_n=r_n L_n(K)/L_n(1/p)$ satisfies
+    $r_n^2t\le B_n\le t$. Its ceiling $k$ eventually equals $T$,
+    including at integer $t$. As soon as $2(k+1)\le9^{n+1}$,
+    \[
+       T=\begin{cases}
+           k & Kp^k\le1,\\
+           k+1 & Kp^k>1 .
+         \end{cases}
+    \]
+    This test succeeds whenever $9^{n+1}\ge2(T+1)$. For rational
+    $K,p$ the entire comparison uses only rational arithmetic.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Divide the two bounds of Lemma~\ref{lem:reset_dyadic}.
+    Convergence from below gives eventual equality of the ceilings.
+    The test ensures $r_n^2(k+1)\ge k$, whence
+    $r_n^2t\le B_n\le k\le r_n^2(k+1)$.
+    Use Theorem~\ref{thm:reset_time} to choose between the two integers.
+\end{proof}

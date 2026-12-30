@@ -705,6 +705,7 @@ public import QICLean.Analysis.Real.CycleTangent
 public import QICLean.Analysis.Real.DenomEstimate
 public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.DistinguishabilityNorm
+public import QICLean.Analysis.Real.DyadicLogBounds
 public import QICLean.Analysis.Real.EffectiveField
 public import QICLean.Analysis.Real.EntropyTaylor
 public import QICLean.Analysis.Real.EulerAngles
@@ -733,6 +734,11 @@ public import QICLean.Analysis.Real.IntervalSineThreshold
 public import QICLean.Analysis.Real.IntervalSineWeights
 public import QICLean.Analysis.Real.IsingInformation
 public import QICLean.Analysis.Real.IteratedPowerDepth
+public import QICLean.Analysis.Real.Kaluza
+public import QICLean.Analysis.Real.KaluzaConvolution
+public import QICLean.Analysis.Real.KaluzaMass
+public import QICLean.Analysis.Real.KaluzaRemainder
+public import QICLean.Analysis.Real.KaluzaTail
 public import QICLean.Analysis.Real.LatticeGrowth
 public import QICLean.Analysis.Real.LinearCone.Absorption
 public import QICLean.Analysis.Real.LinearCone.Geometry
@@ -747,6 +753,8 @@ public import QICLean.Analysis.Real.LogMoments
 public import QICLean.Analysis.Real.LogOneCorrection
 public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Analysis.Real.LogRatioBounds
+public import QICLean.Analysis.Real.LogRatioSeries
 public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.MedianBalance
@@ -758,6 +766,7 @@ public import QICLean.Analysis.Real.MedianSeminorm
 public import QICLean.Analysis.Real.MixedPower
 public import QICLean.Analysis.Real.ModulusLimits
 public import QICLean.Analysis.Real.NearCycle
+public import QICLean.Analysis.Real.OddMoments
 public import QICLean.Analysis.Real.OddSlopes
 public import QICLean.Analysis.Real.OddVariation
 public import QICLean.Analysis.Real.OffsetRate
@@ -790,7 +799,10 @@ public import QICLean.Analysis.Real.ProjectiveConeTransport
 public import QICLean.Analysis.Real.ProjectiveDiameterConventions
 public import QICLean.Analysis.Real.ProjectiveMixtures
 public import QICLean.Analysis.Real.ProjectiveSquareZero
+public import QICLean.Analysis.Real.ReciprocalLog
+public import QICLean.Analysis.Real.ReciprocalLogSharp
 public import QICLean.Analysis.Real.RecurrenceAmplification
+public import QICLean.Analysis.Real.RelativeLogBounds
 public import QICLean.Analysis.Real.RenyiSlack
 public import QICLean.Analysis.Real.SampleCount
 public import QICLean.Analysis.Real.ScaleRecurrence
@@ -1127,6 +1139,9 @@ public import QICLean.Channel.Entanglement.ReplacementSequence
 public import QICLean.Channel.Entanglement.ResetBounds
 public import QICLean.Channel.Entanglement.ResetPair
 public import QICLean.Channel.Entanglement.ResetSpectrum
+public import QICLean.Channel.Entanglement.ResetTimeEstimate
+public import QICLean.Channel.Entanglement.ResetTimeExpansion
+public import QICLean.Channel.Entanglement.ResetTimeRatio
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 public import QICLean.Channel.Entanglement.SchmidtNumber
 public import QICLean.Channel.Entanglement.SchmidtNumberClosed
