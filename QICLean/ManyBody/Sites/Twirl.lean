@@ -38,8 +38,10 @@ over signed translations, and the expectation is `ManyBody.regionExpectation`.
 
 ## Main results
 
-* `ManyBody.regionExpectation_eq_average` — the region expectation is an average of
-  conjugations by products of on-site unitaries.
+* `ManyBody.regionExpectation_mem_of_convex` — convex constraints preserved by
+  complementary unitary conjugation also hold after taking the region expectation.
+* `ManyBody.norm_sub_regionExpectation_le_of_compl` — the error through commutators with
+  unitaries on the whole complement.
 * `ManyBody.norm_sub_regionExpectation_le` — the localization error through on-site
   commutators.
 * `ManyBody.mem_supportedOperators_iff_forall_commute` — the operators supported on a region
@@ -433,6 +435,63 @@ private theorem regionExpectation_eq_average [Nonempty (Config X)] (K : Finset V
       ⟨(fun _ ↦ false, ⟨0, Fintype.card_pos⟩)⟩
     exact_mod_cast Fintype.card_ne_zero
   rw [hsum, hconst, smul_smul, inv_mul_cancel₀ hN, one_smul]
+private theorem regionExpectation_mem_of_shiftOp (K : Finset V)
+    (B : Matrix (Config X) (Config X) ℂ) {C : Set (Matrix (Config X) (Config X) ℂ)}
+    (hc : Convex ℝ C) (hB : B ∈ C)
+    (h : ∀ g, shiftOp Kᶜ g * B * star (shiftOp Kᶜ g) ∈ C) :
+    regionExpectation K B ∈ C := by
+  rcases isEmpty_or_nonempty (Config X) with hX | hX
+  · rwa [Subsingleton.elim (regionExpectation K B) B]
+  have hN : (Fintype.card ((v : V) → Label (X v)) : ℝ) ≠ 0 := by
+    obtain ⟨σ₀⟩ := hX
+    have : ∀ v, Nonempty (X v) := fun v ↦ ⟨σ₀ v⟩
+    have : ∀ v, Nonempty (Label (X v)) := fun v ↦
+      ⟨(fun _ ↦ false, ⟨0, Fintype.card_pos⟩)⟩
+    exact_mod_cast Fintype.card_ne_zero
+  let c := (Fintype.card ((v : V) → Label (X v)) : ℝ)⁻¹
+  have hsum : (∑ _g : (v : V) → Label (X v), c) = 1 := by
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact mul_inv_cancel₀ hN
+  have hm := hc.sum_mem (fun _ _ ↦ by unfold c; positivity) hsum (fun g _ ↦ h g)
+  rw [← Finset.smul_sum, ← Complex.coe_smul, show (c : ℂ) =
+    (Fintype.card ((v : V) → Label (X v)) : ℂ)⁻¹ by simp [c]] at hm
+  rwa [regionExpectation_eq_average]
+
+/-- Any convex set containing all conjugates by unitaries on the complement
+also contains the conditional expectation onto the region. -/
+theorem regionExpectation_mem_of_convex (K : Finset V) (B : Matrix (Config X) (Config X) ℂ)
+    {C : Set (Matrix (Config X) (Config X) ℂ)} (hc : Convex ℝ C)
+    (h : ∀ U ∈ supportedOperators X Kᶜ, U ∈ unitary (Matrix (Config X) (Config X) ℂ) →
+      U * B * star U ∈ C) :
+    regionExpectation K B ∈ C := by
+  refine regionExpectation_mem_of_shiftOp K B hc ?_ fun g ↦ ?_
+  · simpa using h 1 (one_mem _) (one_mem _)
+  exact h _ (piKronecker_mem_supportedOperators fun _ hv ↦ ite_eq_right hv)
+    (shiftOp_mem_unitary Kᶜ g)
+
+private theorem norm_sub_regionExpectation_le_of_shiftOp (K : Finset V)
+    (B : Matrix (Config X) (Config X) ℂ) {δ : ℝ} (h0 : 0 ≤ δ)
+    (hδ : ∀ g, ‖B * shiftOp Kᶜ g - shiftOp Kᶜ g * B‖ ≤ δ) :
+    ‖B - regionExpectation K B‖ ≤ δ := by
+  rw [← dist_eq_norm, dist_comm, ← Metric.mem_closedBall]
+  refine regionExpectation_mem_of_shiftOp K B (convex_closedBall _ _) (by simpa using h0)
+    fun g ↦ ?_
+  have hU := shiftOp_mem_unitary Kᶜ g
+  rw [Metric.mem_closedBall, dist_comm, dist_eq_norm,
+    ← CStarRing.norm_mul_mem_unitary _ hU, sub_mul, mul_assoc _ (star _),
+    Unitary.star_mul_self_of_mem hU, mul_one]
+  exact hδ g
+
+/-- The error of the expectation onto a region is bounded by the largest commutator with
+a unitary on its complement. This bound does not count the sites in the complement. -/
+theorem norm_sub_regionExpectation_le_of_compl (K : Finset V) (B : Matrix (Config X) (Config X) ℂ)
+    {δ : ℝ} (hδ : ∀ U ∈ supportedOperators X Kᶜ, U ∈ unitary (Matrix (Config X) (Config X) ℂ) →
+      ‖B * U - U * B‖ ≤ δ) :
+    ‖B - regionExpectation K B‖ ≤ δ := by
+  refine norm_sub_regionExpectation_le_of_shiftOp K B
+    ((norm_nonneg _).trans (hδ 1 (one_mem _) (one_mem _))) fun g ↦ ?_
+  exact hδ _ (piKronecker_mem_supportedOperators fun _ hv ↦ ite_eq_right hv)
+    (shiftOp_mem_unitary Kᶜ g)
 
 /-- **Localization error through on-site commutators.** If, for every site `y` outside `K`,
 the commutator of `B` with every unitary supported on `{y}` has norm at most `ε y`, then
@@ -444,41 +503,10 @@ theorem norm_sub_regionExpectation_le (K : Finset V) (B : Matrix (Config X) (Con
     (hε : ∀ y ∉ K, ∀ U ∈ supportedOperators X {y},
       U ∈ unitary (Matrix (Config X) (Config X) ℂ) → ‖B * U - U * B‖ ≤ ε y) :
     ‖B - regionExpectation K B‖ ≤ ∑ y ∈ Kᶜ, ε y := by
-  rcases isEmpty_or_nonempty (Config X) with hX | hX
-  · rw [Subsingleton.elim (B - regionExpectation K B) 0, norm_zero]
-    refine Finset.sum_nonneg fun y hy ↦ (norm_nonneg (B * 1 - 1 * B)).trans ?_
+  refine norm_sub_regionExpectation_le_of_shiftOp K B ?_ fun g ↦ ?_
+  · refine Finset.sum_nonneg fun y hy ↦ (norm_nonneg (B * 1 - 1 * B)).trans ?_
     exact hε y (Finset.mem_compl.mp hy) 1 (one_mem _) (one_mem _)
-  · have hN : (Fintype.card ((v : V) → Label (X v)) : ℂ) ≠ 0 := by
-      obtain ⟨σ₀⟩ := hX
-      have : ∀ v, Nonempty (X v) := fun v ↦ ⟨σ₀ v⟩
-      have : ∀ v, Nonempty (Label (X v)) := fun v ↦
-        ⟨(fun _ ↦ false, ⟨0, Fintype.card_pos⟩)⟩
-      exact_mod_cast Fintype.card_ne_zero
-    have hg (g : (v : V) → Label (X v)) :
-        (B * shiftOp Kᶜ g - shiftOp Kᶜ g * B) * star (shiftOp Kᶜ g) =
-          B - shiftOp Kᶜ g * B * star (shiftOp Kᶜ g) := by
-      rw [sub_mul, mul_assoc B, Unitary.mul_star_self_of_mem (shiftOp_mem_unitary Kᶜ g),
-        mul_one]
-    have hdiff : B - regionExpectation K B =
-        (Fintype.card ((v : V) → Label (X v)) : ℂ)⁻¹ • ∑ g : (v : V) → Label (X v),
-          (B * shiftOp Kᶜ g - shiftOp Kᶜ g * B) * star (shiftOp Kᶜ g) := by
-      rw [regionExpectation_eq_average, Finset.sum_congr rfl fun g _ ↦ hg g,
-        Finset.sum_sub_distrib, smul_sub, Finset.sum_const, Finset.card_univ,
-        ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, inv_mul_cancel₀ hN, one_smul]
-    have hterm (g : (v : V) → Label (X v)) :
-        ‖(B * shiftOp Kᶜ g - shiftOp Kᶜ g * B) * star (shiftOp Kᶜ g)‖ ≤ ∑ y ∈ Kᶜ, ε y := by
-      rw [CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (shiftOp_mem_unitary Kᶜ g))]
-      exact norm_commutator_shiftOp_le B ε g Kᶜ fun y hy ↦ hε y (Finset.mem_compl.mp hy)
-    rw [hdiff, norm_smul]
-    calc
-      _ ≤ ‖(Fintype.card ((v : V) → Label (X v)) : ℂ)⁻¹‖ *
-          ∑ _g : (v : V) → Label (X v), ∑ y ∈ Kᶜ, ε y :=
-        mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans (Finset.sum_le_sum fun g _ ↦
-          hterm g)) (norm_nonneg _)
-      _ = ∑ y ∈ Kᶜ, ε y := by
-        have hN' : (Fintype.card ((v : V) → Label (X v)) : ℝ) ≠ 0 := by exact_mod_cast hN
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc, norm_inv,
-          Complex.norm_natCast, inv_mul_cancel₀ hN', one_mul]
+  · exact norm_commutator_shiftOp_le B ε g Kᶜ fun y hy ↦ hε y (Finset.mem_compl.mp hy)
 
 /-- **The commutant of the complement.** An operator is supported on `D` exactly when it
 commutes with every operator supported on the complement of `D`. Source: OpenAI, *A

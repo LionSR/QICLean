@@ -964,13 +964,17 @@ $D$. This section places a matrix between two such systems.
     \end{align*}
 \end{proof}
 
-\begin{theorem}[Localization error through on-site commutators]
+\begin{theorem}[Localization error through commutators]
     \label{thm:sites_region_expectation_localization}
-    \lean{ManyBody.norm_sub_regionExpectation_le}
+    \lean{ManyBody.regionExpectation_mem_of_convex, ManyBody.norm_sub_regionExpectation_le,
+        ManyBody.norm_sub_regionExpectation_le_of_compl}
     \leanok
     \uses{def:sites_region_expectation, def:sites_supported}
-    Let $K$ be a region, $B$ an operator on $\mathcal H_X$ and $\varepsilon\colon
-        V\to\R$. Suppose that for every site $y\notin K$ and every unitary
+    Let $K$ be a region and $B$ an operator on $\mathcal H_X$. Every convex set
+    containing $UBU^\dagger$ for all unitaries $U\in\mathcal A_{K^c}$ contains
+    $E_K(B)$. If every such unitary satisfies $\lVert BU-UB\rVert\le\delta$, then
+    $\lVert B-E_K(B)\rVert\le\delta$.
+    For $\varepsilon\colon V\to\R$, suppose that for every site $y\notin K$ and every unitary
     $U\in\mathcal A_{\{y\}}$ we have $\lVert BU-UB\rVert\leq\varepsilon(y)$.
     Then
     \begin{align*}
@@ -986,8 +990,10 @@ $D$. This section places a matrix between two such systems.
         =2^{N_v}\,\delta_{ii'}\,\delta_{jj'}:
     \end{align*}
     so for products $W_g$ of these operators at the sites outside $K$, the average of $W_g\,B\,W_g^*$ is
-    $E_K(B)$. Hence $B-E_K(B)$ is the average of $(BW_g-W_gB)W_g^*$, of norm at most
-    $\sum_{y\notin K}\varepsilon(y)$ by $B(UW)-(UW)B=(BU-UB)W+U(BW-WB)$. This
+    $E_K(B)$. This proves the convex set assertion. In particular,
+    $B-E_K(B)$ is the average of $(BW_g-W_gB)W_g^*$, each of norm at most
+    $\delta$ in the first case. In the second, telescope by
+    $B(UW)-(UW)B=(BU-UB)W+U(BW-WB)$. This
     is~\cite[proof of Lemma~4.1]{OpenAI2026AreaLaw}, there for one local dimension.
 \end{proof}
 

@@ -1,0 +1,99 @@
+\chapter{Coherent averaging for time-dependent queries}
+\label{ch:continuous_query}
+
+\section{A single circuit for overlapping windows}
+\label{sec:query_windows}
+
+The factorial precision bound of Chen et al.~\cite[Secs.~5--7 and
+Appendix~A]{Chen2026TimeDependent} uses the filter $(1+z^2)/2$ on the
+private part of a transducer. We apply the same filter to successive
+public outputs. This lets us combine different windows by a single
+projection. Only the number of calls is charged. The construction
+uses arbitrary fixed unitaries and may require a large workspace.
+
+\begin{definition}[Passage through a private register]
+    \label{def:query_passage}
+    \lean{QuantumCircuit.Oracle.Port, QuantumCircuit.Oracle.portSign,
+        QuantumCircuit.Oracle.Passage}
+    \leanok
+    \uses{def:parity_degree, def:query_witness}
+    Fix an integer $d$. Label the private components by pairs
+    $l=(S,\pm)$ with $|S|\leq d$ and write $\sigma_l(b)=\pm\chi_S(b)$.
+    For matrix sequences $U_i(b),V_i(b)$ write $U\leadsto_d V$ if
+    there are positive kernels $K_{i,l}$ with $K_{0,l}=0$ such that,
+    for every $i\geq0$ and $b,c$,
+    \begin{align*}
+       V_i(b)^\dagger V_i(c)+\sum_l K_{i+1,l}(b,c)
+       &= U_i(b)^\dagger U_i(c)
+         +\sum_l\sigma_l(b)\sigma_l(c)K_{i,l}(b,c).
+    \end{align*}
+    Here positivity is on the joint space of input vectors and strings.
+\end{definition}
+
+\begin{lemma}[Composition]
+    \label{lem:query_passage}
+    \lean{QuantumCircuit.Oracle.Passage.refl, QuantumCircuit.Oracle.Passage.trans,
+        QuantumCircuit.Oracle.star_parityOn, QuantumCircuit.Oracle.star_portSign,
+        QuantumCircuit.Oracle.portSign_mul_self}
+    \leanok
+    \uses{def:query_passage}
+    The signs are real and square to one. The relation $\leadsto_d$
+    is reflexive and transitive.
+\end{lemma}
+\begin{proof}\leanok
+    The signs are products of real factors in $\{-1,1\}$.
+    Take the zero kernels for the identity and add the two families
+    of kernels for composition. The intermediate cross products cancel.
+\end{proof}
+
+\begin{definition}[Average of windows]
+    \label{def:query_filter}
+    \lean{QuantumCircuit.Oracle.filtered}
+    \leanok
+    For a sequence $V$ of matrices and width $m\geq1$ define
+    \begin{align*}
+       F_{0,i}(V)&=\frac1m\sum_{s=0}^{m-1} V_{i+s},&
+       F_{q+1,i}(V)&=\frac12\big(F_{q,i}(V)+F_{q,i+2}(V)\big).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[One pass through all windows]
+    \label{thm:query_filter}
+    \lean{QuantumCircuit.Oracle.Passage.filter_block, QuantumCircuit.Oracle.Passage.filter_norm,
+        QuantumCircuit.Oracle.Passage.filter_query}
+    \leanok
+    \uses{def:query_passage, def:query_filter, def:walsh_block}
+    Suppose $\mathbf 1\leadsto_d V$, $d,m\geq 1$ and
+    $k=i+m+2q\leq4m$. There is a word $W_b$ of $kd$ calls and
+    fixed isometries $J,L$ such that
+    \begin{align*}
+        L^\dagger W_b J=F_{q,i}(V(b))/2 .
+    \end{align*}
+    In particular $\|F_{q,i}(V(b))\|\leq2$. If these averages are
+    uniformly within $\eta$ of unitaries $T_b$, then $T$ admits
+    a $(3kd,2\eta)$ block.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:query_transducer, lem:query_common_unitary, lem:walsh_select,
+        thm:walsh_amplify, thm:walsh_query}
+    Factor $K_{s,l}(b,c)=A_{s,l}(b)^\dagger A_{s,l}(c)$ simultaneously
+    in $b,c$. Prepare $4m$ public rows with identical input, at
+    amplitude $1/(2\sqrt m)$ each. After $s$ steps the first $s$
+    rows hold the outputs and the other rows retain the input.
+    The private rows contain $A_{s,l}(b)$ acting on the same input,
+    with the same overall amplitude.
+
+    Apply the parities to the private rows with $d$ calls. The fixed
+    signs cancel in the cross products. The passage identity gives
+    precisely the Gram equality for advancing the state by one row.
+    A fixed unitary therefore suffices. Stop after $k$ steps.
+    For $q=0$, project onto the $m$ rows of the specified window with
+    amplitude $1/\sqrt m$ each. This reads half its mean. Subsequent
+    averages replace the output isometry by a convex combination of
+    isometries. Complete this contraction on an unused summand.
+    One amplification step proves the error estimate.
+\end{proof}
+
+For $q\geq1$, $i=0$ and $m=\lceil2q/3\rceil$, this uses at most
+$(8q+2)d$ calls after amplification. The normalization of the input
+and the size of the window determine the factor two.

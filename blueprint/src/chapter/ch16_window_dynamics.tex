@@ -1,0 +1,401 @@
+\chapter{Propagation with fast transverse dynamics}
+\label{ch:window_dynamics}
+
+Consider a spin lattice with strong couplings along columns and weak
+couplings between columns. Summing all the strengths across a cut charges
+even rows very far from a localized receiver. To bound the speed along
+the weak direction we follow a test observable moving inside a vertical
+window. An observable using a large fraction of the window receives a
+smaller weight. A maximum over these weighted tests then obeys a differential
+inequality.
+
+Two related techniques are the differential inequalities on a commutativity
+graph in~\cite{Wang2020Tightening} and the block estimates in the interaction
+picture in~\cite[Eq.~(2) and Lemma~S1]{Tran2021LightCone}. Here each test
+has its own moving frame. The commutator maximum allows a change of frame
+at any time.
+
+\section{A maximum over local tests}
+\label{sec:window_gauge}
+
+\begin{definition}[Windows and tests]
+    \label{def:window_test}
+    \lean{ManyBody.WeakLink.Window, ManyBody.WeakLink.Window.core,
+        ManyBody.WeakLink.Window.shell, ManyBody.WeakLink.Window.Test,
+        ManyBody.WeakLink.Window.choices, ManyBody.WeakLink.Window.values,
+        ManyBody.WeakLink.Window.gauge}
+    \leanok
+    \uses{def:sites_region_expectation}
+    Fix a finite nonempty family of windows with width $w\in\N$, $w>0$,
+    and penalty $\gamma\geq0$. Each window $i$ has a longitudinal position
+    $\ell_i\in\R$ and a transverse coordinate $p_i\colon V\to\N$.
+    Its core is $C_i=\{p_i=0\}$ and its enlarged support is
+    $D_i=\{p_i\leq w\}$. Write $E_y$ for the conditional expectation
+    onto the complement of site $y$.
+    A test $(s,B)$ at $i$ has $0\leq s\leq w/2$, $B\in\mathcal A_{D_i}$,
+    $\lVert B\rVert\leq1$ and
+    \begin{align*}
+        \lVert B-E_yB\rVert \leq 2\exp(s-p_i(y))
+        \quad\text{for every }y.
+    \end{align*}
+    Define the gauge $N(A)$ as the supremum of the scores
+    $e^{\ell_i-\gamma s}\lVert[A,B]\rVert$ over all such choices.
+\end{definition}
+
+\begin{lemma}[Basic properties of the gauge]
+    \label{lem:window_core}
+    \lean{ManyBody.WeakLink.Window.test_core, ManyBody.WeakLink.Window.Test.le_gauge,
+        ManyBody.WeakLink.Window.core_le_gauge, ManyBody.WeakLink.Window.comm_le_gauge,
+        ManyBody.WeakLink.Window.gauge_nonneg, ManyBody.WeakLink.Window.gauge_lipschitz,
+        ManyBody.WeakLink.Window.gauge_initial}
+    \leanok
+    \uses{def:window_test}
+    The maximum exists, is nonnegative and depends Lipschitz continuously
+    on $A$. Every contraction on $C_i$ is admissible at $s=0$. Thus
+    \begin{align*}
+        e^{\ell_i}\lVert[A,B]\rVert\leq N(A)\lVert B\rVert
+        \qquad(B\in\mathcal A_{C_i}).
+    \end{align*}
+    If $A$ is supported off $D_i$ whenever $\ell_i>0$, then
+    $N(A)\leq2\lVert A\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation, lem:sites_supported_commute}
+    Each test set is closed in the product of a compact interval and
+    the closed unit ball. Each score is Lipschitz in $A$ with constant
+    $2e^{\ell_i}$. A core contraction is fixed by $E_y$ outside the core
+    and has error at most two elsewhere. For the final claim the tests
+    of positive position give zero, and the remaining weights are at most one.
+\end{proof}
+
+\begin{definition}[Covering cost]
+    \label{def:window_cover}
+    \lean{ManyBody.WeakLink.Window.Covered, ManyBody.WeakLink.Window.Spare}
+    \leanok
+    \uses{def:window_test}
+    A cover of $D$ of cost at most $c$ relative to $i$ is a set $S$ with
+    $D\subseteq\bigcup_{j\in S}C_j$ and
+    $\sum_{j\in S}e^{\ell_i-\ell_j}\leq c$.
+    The family has room to expand if every $D_i$ has such a cover relative
+    to $i$ with $2c<e^{\gamma w/2}$.
+\end{definition}
+
+\begin{lemma}[A maximizing test with room to expand]
+    \label{lem:window_cover}
+    \lean{ManyBody.WeakLink.Window.Covered.comm_le,
+        ManyBody.WeakLink.Window.Spare.maximizer}
+    \leanok
+    \uses{def:window_cover}
+    For a cover of $D$ of cost at most $c$ relative to $i$,
+    \begin{align*}
+        e^{\ell_i}\lVert[A,B]\rVert\leq2c\lVert B\rVert N(A)
+        \qquad(B\in\mathcal A_D).
+    \end{align*}
+    If the family has room to expand, $N(A)$ is attained with $s<w/2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:window_core, thm:sites_region_expectation_localization,
+        thm:sites_region_expectation}
+    Averaging $A$ over $C_j$ changes it by at most $e^{-\ell_j}N(A)$,
+    by the unitary test bound. Average successively over the covering
+    cores. A conditional expectation preserves the absence of a site,
+    as seen by commuting with single-site operators there. The final
+    operator therefore commutes with $B$. Telescoping the contractive
+    maps gives the sum of their errors on $A$, proving the bound even
+    for overlapping cores. At $s=w/2$ this bounds the score by
+    $2c e^{-\gamma w/2}N(A)$. For $N(A)>0$ this is strictly too small,
+    and for $N(A)=0$ the zero test suffices.
+\end{proof}
+
+\section{Separating transverse and longitudinal motion}
+\label{sec:window_motion}
+
+\begin{definition}[Rates within and between windows]
+    \label{def:window_rates}
+    \lean{ManyBody.WeakLink.Window.errorAt, ManyBody.WeakLink.Window.LocalRate,
+        ManyBody.WeakLink.Window.commError, ManyBody.WeakLink.Window.Budget}
+    \leanok
+    \uses{def:window_test}
+    An internal generator $K$ at $i$ has local rate $R$ if for every
+    site $y$, observable $B$ and $\delta\geq0$
+    the following implication holds. If $\lVert B-E_zB\rVert\leq\delta$
+    for all $z$ with $p_i(z)\geq p_i(y)-1$, then
+    \begin{align*}
+        \lVert E_y[K,B]-[K,E_y B]\rVert\leq R\delta .
+    \end{align*}
+    A Hermitian generator $H$ has budgets $(R,L)$ if for each $i$ one
+    can choose Hermitian $K\in\mathcal A_{D_i}$ of local rate $R$ and a
+    Hermitian operator $F$ so that for every test $(s,B)$ at $i$ and every $A$,
+    \begin{align*}
+        E(P,F;A,B)&=[A,[P,B]]-[F,[A,B]],\\
+        e^{\ell_i}\lVert E(H-K,F;A,B)\rVert &\leq L N(A).
+    \end{align*}
+    The role of $F$ is to choose a frame for the commutator.
+\end{definition}
+
+\begin{lemma}[Checking the rates on local terms]
+    \label{lem:window_rates}
+    \lean{ManyBody.WeakLink.Window.LocalRate.of_sum, ManyBody.WeakLink.Window.Test.external_le}
+    \leanok
+    \uses{def:window_rates, def:window_cover}
+    For $K=\sum_e K_e$ with supports $S_e$ of $p_i$-diameter at most one,
+    it suffices for the local rate that
+    \begin{align*}
+        \sum_{e\colon y\in S_e}(4|S_e|-2)\lVert K_e\rVert\leq R
+        \quad\text{at every site }y .
+    \end{align*}
+    Write $H-K=M+Y+Z$ with $M$ supported off $D_i$, $Y$ supported on
+    $D\supseteq D_i$ and $Z$ supported on $S\subseteq D$ where $p_i\geq w$.
+    Given a cover of $D$ of cost at most $c\geq0$ relative to $i$, the
+    external bound with $F=0$ holds as soon as
+    \begin{align*}
+        L\geq4c\big(\lVert Y\rVert+2|S|e^{-w/2}\lVert Z\rVert\big).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:window_cover, thm:sites_region_expectation}
+    Terms missing $y$ cancel by the bimodule property of $E_y$.
+    For the other terms, $E_y[K_e,B-E_y B]$ costs at most
+    $2\delta\lVert K_e\rVert$. Average $B$ over $S_e\setminus\{y\}$
+    and then apply $E_y$. The result commutes with $K_e$ and has
+    distance at most $(|S_e|-1)\delta$ from $E_y B$. This bounds
+    $(E_y-I)[K_e,E_yB]$ by $4(|S_e|-1)\delta\lVert K_e\rVert$.
+    For the second, $[M,B]=0$ and averaging over $S$ costs at most
+    $2|S|e^{-w/2}$. Use the covering estimate on $[Y+Z,B]$.
+\end{proof}
+
+\begin{theorem}[Propagation with a moving test]
+    \label{thm:window_dynamics}
+    \lean{ManyBody.WeakLink.deriv_evolve, ManyBody.WeakLink.Window.gauge_le,
+        ManyBody.WeakLink.Window.comm_le, ManyBody.WeakLink.Window.control_comm_le}
+    \leanok
+    \uses{def:window_rates, def:window_cover, def:weak_link_schedule}
+    Assume the family has room to expand and $R>0$. Let $A$ be absolutely
+    continuous on $[0,t]$ with $A'=\mathrm i[H,A]$ almost everywhere for
+    instantaneous generators of budgets $(R,L)$. Then
+    \begin{align*}
+        N(A(t))\leq e^{(3\gamma R+L)t}N(A(0)).
+    \end{align*}
+    If $A(0)$ is supported off all $D_j$ of positive position and
+    $B\in\mathcal A_{C_i}$, then
+    \begin{align*}
+        \lVert[A(t),B]\rVert
+        \leq 2\lVert A(0)\rVert\lVert B\rVert e^{(3\gamma R+L)t-\ell_i}.
+    \end{align*}
+    In particular this holds for $A(t)=U(t)A(0)U(t)^\dagger$ with a
+    control obeying these budgets.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:window_cover, lem:window_core, thm:sites_region_expectation}
+    Write $m(x)=N(A(x))$. It is absolutely continuous. At a point $x$
+    of differentiability where the equation holds, take a maximizing
+    test $(s,B)$ at $i$ with $s<w/2$ and freeze $H,K,F$ at that point.
+    Rotate $B$ backwards by $K$ for time $u>0$, projecting onto
+    $\mathcal A_{D_i}$, to obtain $B_u$. The projection is contractive
+    and preserves the derivative $-\mathrm i[K,B]$ at zero.
+    Put $\delta_y=2e^{s-p_i(y)}$. In the frame rotating with $K$ the
+    derivative of $B_u-E_y B_u$ at zero has norm
+    \begin{align*}
+        \lVert E_y[K,B]-[K,E_y B]\rVert\leq eR\delta_y<3R\delta_y .
+    \end{align*}
+    Hence its norm at small $u$ is at most
+    $\delta_y(1+3Ru)\leq\delta_y e^{3Ru}$. There are finitely many sites,
+    so $(s+3Ru,B_u)$ is admissible for all sufficiently small $u$.
+
+    Compare $[A(x-u),B_u]$ to the backward rotation of $[A(x),B]$
+    under $H-F$. The difference vanishes at zero and its derivative is
+    $\mathrm i E(H-K,F;A(x),B)$. The triangle inequality therefore gives
+    \begin{align*}
+        m(x)-e^{3\gamma Ru}m(x-u)
+        &\leq u e^{\ell_i-\gamma s}\lVert E(H-K,F;A(x),B)\rVert+o(u)\\
+        &\leq u Lm(x)+o(u).
+    \end{align*}
+    Divide by $u$ and send $u$ to zero from above.
+    This proves $m'\leq(3\gamma R+L)m$ almost everywhere.
+    Integrate with the exponential factor and use Lemma~\ref{lem:window_core}.
+    For a control the observable equation follows by the product rule.
+\end{proof}
+
+\section{Counting individual boundary edges}
+\label{sec:window_graph}
+
+\begin{lemma}[A single crossing term]
+    \label{lem:window_edge}
+    \lean{ManyBody.WeakLink.Window.Covered.add_site, ManyBody.WeakLink.Window.Test.edge_le,
+        ManyBody.WeakLink.Window.Test.interaction_le}
+    \leanok
+    \uses{def:window_cover, def:window_test, def:window_rates}
+    Let $(s,B)$ be a test at $i$. Suppose $K$ is supported on a set
+    meeting $D_i$ only at $x$, and a common cover of both supports
+    costs at most $c$. Then
+    \begin{align*}
+        e^{\ell_i}\lVert[A,[K,B]]\rVert
+        \leq 4c\min(1,2e^{s-p_i(x)})\lVert K\rVert N(A).
+    \end{align*}
+    Extending a cover by one site of $C_j$ costs at most
+    $e^{\ell_i-\ell_j}$ extra. For arbitrary support of $K$, if that
+    support alone admits a cover of cost $c'$, then
+    \begin{align*}
+        e^{\ell_i}\lVert E(K,K;A,B)\rVert\leq4c'\lVert K\rVert N(A).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:window_cover, thm:sites_region_expectation}
+    The operator $E_xB$ commutes with $K$. Estimate $\lVert[K,B]\rVert$
+    using either $B$ or $B-E_x B$, then apply the cover bound. Add the
+    core $C_j$ if needed. For the second estimate the Jacobi identity gives
+    $E(K,K;A,B)=[[A,K],B]$. Cover the support of $K$ to estimate $[A,K]$.
+\end{proof}
+
+\begin{definition}[Column estimates]
+    \label{def:window_columns}
+    \lean{ManyBody.WeakLink.Window.EdgeBound, ManyBody.WeakLink.Window.ColumnBounds}
+    \leanok
+    \uses{def:cooperative_graph, def:window_cover}
+    Use a window at each site $i$ of a layered graph, with $i\in C_i$,
+    $D_i$ in column $p(i)$ and a level $\ell_i$ constant on each column
+    and varying by at most one along every edge. On each edge within
+    a column the radius $p_i$ changes by at most one. Let $C$ bound the
+    cost of covering each $D_i$, with $2C<e^{\gamma w/2}$. In each $D_i$
+    the internal edges incident to any one vertex have total strength
+    at most $D$. Among the edges leaving $D_i$, those changing column
+    have total strength at most $M$ and those staying in the column
+    have total strength at most $R_{\partial}$.
+\end{definition}
+
+\begin{theorem}[Light cone from four spatial estimates]
+    \label{thm:window_columns}
+    \lean{ManyBody.WeakLink.Window.EdgeBound.of_endpoints,
+        ManyBody.WeakLink.Window.EdgeBound.column, ManyBody.WeakLink.Window.ColumnBounds.budget,
+        ManyBody.WeakLink.Window.ColumnBounds.comm_le, ManyBody.WeakLink.Window.full_width,
+        ManyBody.WeakLink.Window.incident_level, ManyBody.WeakLink.Window.incident}
+    \leanok
+    \uses{def:window_columns, def:window_rates, def:weak_link_schedule}
+    The instantaneous budgets are $(6D,L)$, where
+    \begin{align*}
+        L=15M+8(C+1)e^{-w/2}R_{\partial}.
+    \end{align*}
+    For $D>0$, a sender supported where $\ell\leq0$ and a receiver
+    in $C_i$, the normalized commutator at time $t$ is bounded by
+    $\exp((18\gamma D+L)t-\ell_i)$. For a single-site receiver one can
+    use rate $16S$ if at most $S>0$ is incident on any site. In that case
+    $\ell$ need only vary by at most one between the endpoints of each edge.
+    With $\ell_i=p(i)-a$ and a single-site receiver one can instead
+    use rate $16eJ$ if the intervening cuts each have capacity at most $J>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:window_rates, lem:window_edge, thm:window_dynamics,
+        lem:cooperative_budget, thm:weak_link_weights}
+    Take the internal sum as $K$. Each support has at most two sites,
+    so the local rate is at most $6D$. Terms disjoint from $D_i$
+    commute with $B$. Choose $F$ to be the sum of longitudinal edges
+    leaving $D_i$. By Lemma~\ref{lem:window_edge} only their endpoints
+    need to be covered, giving coefficient $4(1+e)<15$. For transverse
+    edges leaving $D_i$, cover $D_i$ and the outside endpoint at cost
+    $C+1$. The inside endpoint has radius $w$ since the outside endpoint
+    has radius greater than $w$, giving the factor $2e^{-w/2}$.
+    Sum and use Theorem~\ref{thm:window_dynamics}. For the full-width
+    estimate take the same reciprocal cost $1/J$ on every intervening cut.
+
+    For the incident strength estimate use singleton cores and enlarged
+    supports with $w=1$ and $\gamma=2$. Choose $K=0$, $R=S/6$ and take
+    $F$ to be the sum of all incident terms at each test site.
+    The same endpoint bound gives $L=15S$, hence $3\gamma R+L=16S$.
+\end{proof}
+
+\section{The optimal speed scale for an anisotropic grid}
+\label{sec:window_grid}
+
+\begin{definition}[Directional budgets and speed scale]
+    \label{def:window_grid}
+    \lean{ManyBody.WeakLink.Grid.Bounded, ManyBody.WeakLink.Grid.receiver,
+        ManyBody.WeakLink.Grid.windowRate, ManyBody.WeakLink.Grid.speed,
+        ManyBody.WeakLink.Grid.lastRow}
+    \leanok
+    \uses{def:cooperative_grid}
+    In the rectangle of Definition~\ref{def:cooperative_grid}, suppose the
+    horizontal strengths are bounded by $h$ and the vertical strengths by
+    $r$. A receiver of half-width $w$ about $(x,y)$ occupies column $x$
+    between rows $y-w$ and $y+w$, clipped at the edges. Put
+    \begin{align*}
+        c_w=150(wh+r/w),\qquad
+        v=\min\{(d+1)h,\max\{h,\sqrt{hr}\}\}.
+    \end{align*}
+    For $h,r>0$ let $k=\lceil v/(\sqrt2 h)\rceil-1$.
+\end{definition}
+
+\begin{theorem}[A light cone independent of the total height]
+    \label{thm:window_grid}
+    \lean{ManyBody.WeakLink.Grid.Bounded.comm_le, ManyBody.WeakLink.Grid.Bounded.comm_le_speed}
+    \leanok
+    \uses{def:window_grid, def:weak_link_schedule, def:cooperative_graph}
+    Let $A$ be supported in columns up to $a$ and $B$ in a receiver of
+    half-width $w\geq1$ in column $x$. Under any control obeying the
+    individual edge budgets, with $h\geq0$, $r>0$,
+    \begin{align*}
+        \lVert[U(t) A U(t)^\dagger,B]\rVert
+        \leq 2\lVert A\rVert\lVert B\rVert\exp(c_w t-(x-a)).
+    \end{align*}
+    For a single-site receiver and $h>0$, the same holds with rate $325v$.
+    The local dimensions and the time dependence of the interactions are arbitrary.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:window_columns, thm:cooperative_grid}
+    At each site $i=(x,y)$ take $\ell_i=x-a$. In column $x$ take $p_i$
+    to be the distance from the receiver of half-width $w$, and put
+    $p_i=w+1$ in every other column. Then $D_i$ has half-width $2w$.
+    It is covered by the cores at rows $y\pm w$, clipped to
+    the rectangle. Choose $\gamma=3/w$. The cost is at most two,
+    so $2\cdot2<e^{3/2}$ gives room to expand.
+
+    The two vertical terms incident to a site give $D=2r$. At most
+    $2(4w+1)\leq10w$ horizontal edges touch $D_i$, so $M=10wh$.
+    At most two vertical edges leave $D_i$, giving $R_{\partial}=2r$.
+    Since $e^{w/2}\geq ew/2\geq4w/3$, Theorem~\ref{thm:window_columns}
+    gives
+    \begin{align*}
+        18\gamma D+L\leq 108r/w+150wh+36r/w\leq c_w .
+    \end{align*}
+    For a single site set $u=\max\{h,\sqrt{hr}\}$ and round $u/h$
+    to the nearest integer $w$. Put $z=wh$. Since $u,z\geq h$ and
+    $|z-u|\leq h/2$, one has $2u\leq3z$ and $2z\leq3u$. Thus
+    \begin{align*}
+        325uz-c_w z\geq25(3u-2z)(3z-2u)\geq0 .
+    \end{align*}
+    The full-width rate $16e(d+1)h$ gives the other bound.
+\end{proof}
+
+\begin{theorem}[Transmission time in a rectangle]
+    \label{thm:window_optimal}
+    \lean{ManyBody.WeakLink.Grid.connects_speed, ManyBody.WeakLink.Grid.Bounded.sends_le,
+        ManyBody.WeakLink.Grid.Bounded.broadcast_le,
+        ManyBody.WeakLink.Grid.optimal_transmission_time}
+    \leanok
+    \uses{def:window_grid, def:cooperative_slide, def:cooperative_sends}
+    Take $h,r>0$. For uniform strengths a single product input and a
+    bottom-left flip realize perfect readout throughout the bottom row
+    by time $\pi n/(\sqrt2 v)$. Transferring an unknown qubit to the other end
+    takes at most $3\pi n/(\sqrt2 v)$. Exchanging the endpoints with every other
+    register restored takes at most $6\pi n/(\sqrt2 v)$. For arbitrary strengths
+    bounded by $h,r$ any bias between sites in columns $a,x$ is at most
+    $\exp(325vt-(x-a))$ at time $t$. Even perfect transmission of one
+    classical bit from the first column to the last requires
+    $t\geq n/(325v)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_grid, thm:window_grid, lem:cooperative_sends, lem:cooperative_composition}
+    The working strip fits since $v\leq(d+1)h$. Its last row $k$ satisfies
+    $v\leq\sqrt2(k+1)h$ and $\sqrt2 kv\leq r$. For the second inequality either
+    $v\leq h$ and $k=0$, or $\sqrt2 k<v/h$ and $v^2\leq hr$. Thus
+    \begin{align*}
+        T_k v=\pi n\left(\frac{v}{4(k+1)h}+\frac{kv}{2r}\right)\leq\frac{\pi n}{\sqrt2}.
+    \end{align*}
+    For the converse the two possible readouts differ by twice their bias.
+    This difference is at most the commutator norm, so
+    Theorem~\ref{thm:window_grid} applies.
+\end{proof}
+
+For $r\gg h$ the speed grows proportionally to the number of rows up to
+order $\sqrt{r/h}$ rows, after which more rows change it by at most a
+constant factor. These estimates concern a fixed local receiver. They
+leave a wide gap in the numerical constants.

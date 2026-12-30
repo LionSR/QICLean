@@ -1,0 +1,1261 @@
+\chapter{Propagation through weak links}
+\label{ch:weak_links}
+
+We bound the speed of a signal along a chain with a different norm bound at
+each bond, as in Baldwin, Ehrenberg, Guo and Gorshkov~\cite{Baldwin2023Disordered}.
+For a signal of fixed positive size, the time is bounded below by a universal
+constant times the sum of reciprocal strengths along its path. The proof combines
+the propagation on two sides of a cut at different time scales. A sweep of
+qubit pulses also matches the time for arbitrarily weak signals up to a
+factor of $4\pi e$ independent of signal size. Under a linear
+lower bound on the probabilities of weak bonds this gives an almost sure
+logarithmic slowdown at every sufficiently large distance.
+
+\section{A single cut}
+\label{sec:weak_link_join}
+
+\begin{definition}[Evolution with prescribed bond strengths]
+    \label{def:weak_link_evolution}
+    \lean{ManyBody.WeakLink.left, ManyBody.WeakLink.evolve, ManyBody.WeakLink.HasBond,
+        ManyBody.WeakLink.IsEvolution}
+    \leanok
+    \uses{def:sites_supported}
+    A position $p\colon V\to\N$ assigns each site to a column. Write
+    $D_c=\{x\in V\mid p(x)<c\}$. Fix bond strengths $J_c\geq0$ for $c\geq1$.
+    At each such $c$ the Hermitian generator admits a decomposition
+    \begin{align*}
+        H=L+M+W,\qquad
+        L\in\mathcal A_{D_c},\quad M\in\mathcal A_{D_c^c},\quad
+        W=W^\dagger\in\mathcal A_{D_{c-1}^c}\cap\mathcal A_{D_{c+1}},\quad
+        \lVert W\rVert\leq J_c .
+    \end{align*}
+    We consider absolutely continuous unitary paths $U$ on $[0,T]$ satisfying
+    $U'=iHU$ almost everywhere with such a generator, which may vary with time.
+    For an operator $A$ write $A_t=U(t)A U(t)^\dagger$.
+\end{definition}
+
+\begin{lemma}[Interactions of range one]
+    \label{lem:weak_link_interaction}
+    \lean{ManyBody.WeakLink.HasBond.of_interaction, ManyBody.WeakLink.IsEvolution.of_interaction,
+        ManyBody.WeakLink.IsEvolution.of_constant}
+    \leanok
+    \uses{def:weak_link_evolution, def:dynamics_interaction}
+    Let $H$ be the sum of Hermitian terms, each supported on one column or
+    two consecutive columns. The decomposition holds if the sum of the terms
+    crossing each cut has norm at most $J_c$. This suffices also for a
+    time-dependent interaction generating an absolutely continuous unitary
+    path, with the hypotheses imposed almost everywhere. For a constant
+    Hermitian $H$ admitting the decomposition, $U(t)=e^{itH}$ is such a path.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:cut_interaction_picture}
+    Split the terms into the two sides and the crossing terms. A crossing
+    support contains positions below and at least $c$, so every position in it
+    lies between $c-1$ and $c$. For the last assertion differentiate the
+    exponential.
+\end{proof}
+
+\begin{definition}[Interval bound]
+    \label{def:weak_link_bound}
+    \lean{ManyBody.WeakLink.Bounds}
+    \leanok
+    \uses{def:weak_link_evolution}
+    Write $\mathcal B(a,b;L,d)$ for the estimate
+    \begin{align*}
+        \lVert[A,B]\rVert
+        \leq 2\lVert A\rVert\lVert B\rVert\exp\big((t-s)/L-d\big)
+    \end{align*}
+    for every $0\leq s\leq t\leq T$, $A_s\in\mathcal A_{D_{a+1}}$ and
+    $B_t\in\mathcal A_{D_{b-1}^c}$. Here $L>0$ is a time scale and $Ld$ is
+    the delay. The interval of columns is $[a,b)$.
+\end{definition}
+
+\begin{lemma}[Boundary values]
+    \label{lem:weak_link_boundary}
+    \lean{ManyBody.WeakLink.bounds_of_nonpos, ManyBody.WeakLink.Bounds.mono,
+        ManyBody.WeakLink.Bounds.comm_le}
+    \leanok
+    \uses{def:weak_link_bound}
+    The bound holds for $d\leq0$ and persists when $d$ decreases.
+    If $U(0)=1$, it implies
+    $\lVert[A_t,B]\rVert\leq 2\lVert A\rVert\lVert B\rVert e^{t/L-d}$
+    for $0\leq t\leq T$, $A\in\mathcal A_{D_{a+1}}$ and $B\in\mathcal A_{D_{b-1}^c}$.
+\end{lemma}
+\begin{proof}\leanok
+    Use $\lVert[A,B]\rVert\leq2\lVert A\rVert\lVert B\rVert$ and monotonicity
+    of the exponential. For the last assertion take $s=0$, replace $B$ by
+    $U(t)^\dagger B U(t)$ and conjugate the commutator by $U(t)$.
+\end{proof}
+
+\section{A speed limit for every chain}
+\label{sec:weak_link_weights}
+
+\begin{lemma}[Widening an exponential bound]
+    \label{lem:weak_link_widen}
+    \lean{ManyBody.WeakLink.Bounds.widen}
+    \leanok
+    \uses{def:weak_link_bound}
+    For $0<L\leq L'$, the bound $\mathcal B(a,b;L,P/L)$ implies
+    $\mathcal B(a,b;L',P/L')$.
+\end{lemma}
+\begin{proof}\leanok
+    For $t-s\leq P$ the exponent increases. Otherwise the new bound holds
+    by the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Combining two time scales]
+    \label{thm:weak_link_splice}
+    \lean{ManyBody.WeakLink.Bounds.splice}
+    \leanok
+    \uses{def:weak_link_bound}
+    Let $a<c<b$, $L>0$ and $d_1\geq0$. If $\mathcal B(a,c;L/2,d_1)$ and
+    $\mathcal B(c,b;L,d_2)$ hold and $8J_cL\leq e^{-g}$, then
+    $\mathcal B(a,b;L,d_1/2+d_2+g)$ holds.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation_localization}
+    Write $E$ for the normalized partial trace onto $D_c$ with the identity
+    restored on its complement. Put $f(r)=\lVert[E(A_r),B_r]\rVert$ for
+    $s\leq r\leq t$. Then $f(s)=\lVert[A,B]\rVert$, $f(t)=0$, and $f$ is
+    absolutely continuous. Comparing the commutator at $r+h$ with the one
+    conjugated by $e^{ihH(r)}$ gives almost everywhere
+    \begin{align*}
+        |f'(r)| &\leq \lVert[R_{H(r)}(A_r),B_r]\rVert,\\
+        R_H(X)&=E([H,X])-[H,E(X)]=E([W,X])-[W,E(X)] .
+    \end{align*}
+    The last equality uses the bimodule property on the left and cyclicity
+    of the partial trace on the right. Set $z=(r-s)/(L/2)-d_1$ and
+    $\eta=2\lVert A\rVert\min\{1,e^z\}$. The left interval estimate gives
+    $\lVert[Z,A_r]\rVert\leq\eta\lVert Z\rVert$ for $Z$ supported in
+    $D_{c-1}^c$. This holds for $Z=W$ and for its conjugates by every
+    unitary on $D_c^c$. Averaging the latter estimates gives
+    $\lVert[W,E(A_r)]\rVert\leq\eta J_c$. Contractivity of $E$ now gives
+    $\lVert R_H(A_r)\rVert\leq2\eta J_c$. This operator is supported in
+    $D_{c+1}$, so the right interval estimate gives
+    \begin{align*}
+        |f'(r)|\leq
+        8\lVert A\rVert\lVert B\rVert J_c\min\{1,e^z\}e^{(t-r)/L-d_2}.
+    \end{align*}
+    The product of exponentials with the minimum equals
+    $e^{(t-s)/L-d_1/2-d_2}e^{-|r-s-Ld_1/2|/L}$.
+    The last factor integrates to at most $2L$.
+\end{proof}
+
+\begin{theorem}[Additive bond delays]
+    \label{thm:weak_link_weights}
+    \lean{ManyBody.WeakLink.bounds_of_weights, ManyBody.WeakLink.bounds_of_costs}
+    \leanok
+    \uses{def:weak_link_bound}
+    Assign $g_i\geq0$ and $0\leq w_i\leq L$ with
+    $16J_iw_i\leq e^{-g_i}$ to the intervening bonds. Then
+    $\mathcal B(a,b;L,\sum_{a<i<b}g_iw_i/L)$ holds.
+    In particular, let $M>0$, $g\geq0$, $0\leq w_i\leq M$ and $J_iw_i\leq1$.
+    Writing $S=\sum_{a<i<b}w_i$, one has
+    \begin{align*}
+        \lVert[A,B]\rVert\leq
+        2\lVert A\rVert\lVert B\rVert
+          \exp\big((16e^g(t-s)-gS)/M\big).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_boundary, lem:weak_link_widen, thm:weak_link_splice}
+    Induct on the length of the interval. If all delays vanish the claim is immediate.
+    Otherwise take $L_0=\max_{a<i<b}w_i$ and choose the first $c$ with
+    $w_c>L_0/2$. Apply the induction hypothesis at time scale $L_0/2$
+    on the left and $L_0$ on the right. Since $8J_cL_0\leq16J_cw_c$,
+    Theorem~\ref{thm:weak_link_splice} adds the two delays and a further
+    $g_cL_0\geq g_cw_c$. Increase the time scale to $L$ without changing the
+    delay. For the second form set $g_i=g$ and divide the weights and the cap by $16e^g$.
+\end{proof}
+
+\begin{corollary}[The sum of reciprocal strengths]
+    \label{cor:weak_link_sum_inv}
+    \lean{ManyBody.WeakLink.IsEvolution.comm_mul_sum_le,
+        ManyBody.WeakLink.IsEvolution.comm_mul_sum_inv_le}
+    \leanok
+    \uses{def:weak_link_evolution}
+    Suppose $U(0)=1$, $0\leq t\leq T$, $A\in\mathcal A_{D_{a+1}}$ and
+    $B\in\mathcal A_{D_{b-1}^c}$. For arbitrary $w_i\geq0$ with
+    $J_iw_i\leq1$,
+    \begin{align*}
+        \lVert[A_t,B]\rVert\sum_{a<i<b}w_i
+        \leq 2\lVert A\rVert\lVert B\rVert\,16e\,t .
+    \end{align*}
+    In particular, for strictly positive bond strengths one may take
+    $w_i=1/J_i$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_weights, lem:weak_link_boundary}
+    Suppose the sum $S$ and the normalized commutator
+    $\sigma=\lVert[A_t,B]\rVert/(2\lVert A\rVert\lVert B\rVert)$ are positive.
+    Use $M=S$ and $g=1-\log\sigma\geq1$ in Theorem~\ref{thm:weak_link_weights}.
+    Taking logarithms yields $\sigma S\leq16e\,t$.
+\end{proof}
+
+\begin{corollary}[A product over the bonds]
+    \label{cor:weak_link_product}
+    \lean{ManyBody.WeakLink.IsEvolution.comm_mul_prod_le}
+    \leanok
+    \uses{def:weak_link_evolution}
+    Under the hypotheses of Corollary~\ref{cor:weak_link_sum_inv}, every
+    $\lambda>0$ gives the estimate
+    \begin{align*}
+        \lVert[A_t,B]\rVert\prod_{a<i<b}
+            \left(1+\frac{\lambda w_i}{16e}\right)
+        \leq 2\lVert A\rVert\lVert B\rVert e^{\lambda t}.
+    \end{align*}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_weights, lem:weak_link_boundary}
+    Set $L=1/\lambda$ and $z_i=\lambda w_i/(16e)$. If $z_i\leq1$, use
+    weight $Lz_i$ with gain one in Theorem~\ref{thm:weak_link_weights}.
+    If $z_i>1$, use weight $L$ with gain $\log(1+z_i)$. Both choices meet
+    the bond constraint, since $16J_iLz_i\leq e^{-1}$ and
+    $1+z_i\leq ez_i$ in the second case. Each term contributes at least
+    $L\log(1+z_i)$ to the delay. Exponentiate the sum of the logarithms.
+\end{proof}
+
+\section{A matching transfer protocol}
+\label{sec:weak_link_transfer}
+
+The sequential swap protocol of~\cite[Section~IV D and Appendix~C]{Baldwin2023Disordered}
+gives an upper bound. We implement each swap up to an overall phase by taking
+the swap itself as generator. The pulse times below fix the normalization of
+the comparison.
+
+\begin{definition}[Sequential swap time]
+    \label{def:weak_link_swap_time}
+    \lean{ManyBody.WeakLink.swapTime, ManyBody.WeakLink.swapTime_nonneg}
+    \leanok
+    For $a\leq b$ and positive strengths along the path, define the
+    nonnegative time
+    \begin{align*}
+        T_{\mathrm{swap}}(a,b)=\frac{\pi}{2}\sum_{a<i\leq b}\frac{1}{J_i}.
+    \end{align*}
+    The endpoint $b$ here is the last occupied column.
+\end{definition}
+
+\begin{definition}[Schedules and controls]
+    \label{def:weak_link_schedule}
+    \lean{ManyBody.WeakLink.PulseControl, ManyBody.WeakLink.Schedule}
+    \leanok
+    Let $\mathcal H$ be a constraint on Hamiltonians. A schedule is a
+    finite sequence $(H_i,t_i)$ with $H_i$ Hermitian in $\mathcal H$ and
+    $t_i\geq0$. Its duration is $\sum_i t_i$ and its endpoint is the
+    product of $e^{\mathrm i t_i H_i}$ in time order, earliest on the right.
+    A control on $[0,T]$ is a Lipschitz unitary path $U$ starting at the
+    identity such that at almost every time $U'=\mathrm i H U$ for some
+    $H$ satisfying $\mathcal H$.
+\end{definition}
+
+\begin{theorem}[Composition and realization of pulses]
+    \label{thm:weak_link_schedule}
+    \lean{ManyBody.WeakLink.PulseControl.zero, ManyBody.WeakLink.PulseControl.append,
+        ManyBody.WeakLink.PulseControl.isEvolution, ManyBody.WeakLink.Schedule.nonneg,
+        ManyBody.WeakLink.Schedule.single, ManyBody.WeakLink.Schedule.trans,
+        ManyBody.WeakLink.Schedule.adjoint, ManyBody.WeakLink.Schedule.exists_control,
+        ManyBody.WeakLink.Schedule.unitary}
+    \leanok
+    \uses{def:weak_link_schedule, def:weak_link_evolution}
+    Schedules have nonnegative duration and unitary endpoints. They contain
+    single allowed pulses and are closed under concatenation. If $\mathcal H$
+    is invariant under negation, the adjoint endpoint is available at the
+    same duration. Every schedule admits a control with the same duration
+    and endpoint. If $\mathcal H$ implies Hermiticity and the bond bounds,
+    every control of nonnegative duration gives an admissible evolution.
+\end{theorem}
+\begin{proof}\leanok
+    The identity realizes the empty schedule. Append a constant pulse
+    of length $\tau$ to a control ending at $T$ by setting
+    $U(T+s)=e^{\mathrm i s H}U(T)$ for $0\leq s\leq\tau$.
+    The new piece is smooth with bounded derivative. The joined path
+    remains Lipschitz and the differential equation holds off a null set.
+    Reversing the order and signs of the generators gives the adjoint.
+    The last assertion follows from absolute continuity.
+\end{proof}
+
+\begin{definition}[Allowed routes and controls]
+    \label{def:weak_link_route}
+    \lean{ManyBody.WeakLink.SwapRoute, ManyBody.WeakLink.EdgeControl,
+        ManyBody.WeakLink.SwapControl, ManyBody.WeakLink.involutionPulse}
+    \leanok
+    \uses{def:sites_place_at, def:weak_link_schedule}
+    Let $E(x,y,j)$ specify which pairs of sites and strengths are allowed.
+    A route of duration $T$ is a finite path along edges of positive strength,
+    with duration the sum of the times $\pi/(2j)$ of its steps. The empty
+    path takes time zero. On identical finite site spaces fix matrices $S_{xy}$.
+    An edge control is a Lipschitz unitary path on $[0,T]$ starting at the
+    identity and satisfying $U'=\mathrm i j S_{xy}U$ for some allowed edge
+    with $j>0$ at almost every time. A swap control uses the operator
+    exchanging the two sites. Write
+    $P(S,j,t)=\cos(jt)1+\mathrm i\sin(jt)S$.
+\end{definition}
+
+\begin{lemma}[Rotation on an invariant span]
+    \label{lem:weak_link_pair}
+    \lean{ManyBody.WeakLink.pulse_on_pair, ManyBody.WeakLink.path_involution,
+        ManyBody.WeakLink.involutionPulse_quarter}
+    \leanok
+    \uses{def:weak_link_route}
+    If $H\phi=j\psi$ and $H\psi=j\phi$ with $j\in\R$, then
+    \begin{align*}
+        e^{\mathrm i tH}\phi=\cos(jt)\phi+\mathrm i\sin(jt)\psi.
+    \end{align*}
+    In particular $e^{\mathrm i tjS}=P(S,j,t)$ if $S^2=1$, and
+    $P(S,j,\pi/(2j))=\mathrm i S$ for $j>0$.
+\end{lemma}
+\begin{proof}\leanok
+    The exponential acts by the phases $e^{\pm\mathrm i tj}$ on
+    $\phi\pm\psi$. Add the two identities and divide by two.
+\end{proof}
+
+\begin{lemma}[Pulses on single edges]
+    \label{lem:weak_link_pulse}
+    \lean{ManyBody.WeakLink.involutionPulse_mem_unitary, ManyBody.WeakLink.pulse_supported,
+        ManyBody.WeakLink.EdgeControl.zero, ManyBody.WeakLink.EdgeControl.append,
+        ManyBody.WeakLink.EdgeControl.isEvolution}
+    \leanok
+    \uses{def:weak_link_route, def:weak_link_evolution}
+    The identity gives a control of duration zero. For a Hermitian involution $S$,
+    $P(S,j,t)$ is unitary and supported wherever $S$ is. For $S=S_{xy}$ and $E(x,y,j)$ with $j>0$, a pulse
+    of any duration $\tau\geq 0$ can be appended to a control of duration
+    $T\geq 0$, giving endpoint $P(S,j,\tau)U(T)$. If all allowed $S_{xy}$
+    are Hermitian unitaries supported on $\{x,y\}$ and every allowed edge
+    stays within a column or crosses one cut $i$ with $j\leq J_i$, every
+    control of nonnegative duration satisfies the nonnegative bond bounds.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pair, thm:weak_link_schedule}
+    Apply the composition theorem to the exponential in
+    Lemma~\ref{lem:weak_link_pair}. At each cut the active generator lies on one side or has
+    norm $j$ and acts on the two adjacent columns.
+\end{proof}
+
+\begin{lemma}[Composition of routes]
+    \label{lem:weak_link_route}
+    \lean{ManyBody.WeakLink.SwapRoute.nonneg, ManyBody.WeakLink.SwapRoute.single,
+        ManyBody.WeakLink.SwapRoute.trans, ManyBody.WeakLink.SwapRoute.map,
+        ManyBody.WeakLink.SwapRoute.of_steps}
+    \leanok
+    \uses{def:weak_link_route, def:weak_link_swap_time}
+    A single allowed positive step is a route. Durations are nonnegative
+    and add under concatenation. A map of sites preserving the allowed
+    strengths takes routes to routes of the same duration. In particular,
+    a sequence of allowed steps from $v_{i-1}$ to $v_i$ with positive
+    strengths $J_i$, $a<i\leq b$, gives a route of duration
+    $T_{\mathrm{swap}}(a,b)$ when $a\leq b$.
+\end{lemma}
+\begin{proof}\leanok
+    Append one step at a time, starting with the empty path.
+\end{proof}
+
+\begin{theorem}[Realization by allowed pulses]
+    \label{thm:weak_link_route}
+    \lean{ManyBody.WeakLink.SwapRoute.exists_control,
+        ManyBody.WeakLink.SwapRoute.exists_maximal_signal,
+        ManyBody.WeakLink.anticommuting_paulis, ManyBody.WeakLink.SwapControl.isEvolution}
+    \leanok
+    \uses{def:weak_link_route, def:weak_link_evolution}
+    Each route from $x$ to $y$ of duration $T$ admits a swap control
+    transporting the full one-site algebra from $x$ to $y$ in time $T$.
+    There exist anticommuting Hermitian unitary qubit matrices. With qubits
+    the endpoint observables can give a commutator of norm two
+    for unit input norms. If every allowed edge stays in a column or crosses
+    one cut $i$ with $j\leq J_i$, all swap controls of nonnegative duration
+    satisfy the prescribed bond bounds.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse, thm:sites-local-permutation, lem:sites_place_along_permutation,
+        lem:sites_place_at_product}
+    Since $S_{xy}^\dagger=S_{xy}$ and $S_{xy}^2=1$, the pulse
+    $\cos(jt)1+\mathrm i\sin(jt)S_{xy}$ is unitary and ends at
+    $\mathrm i S_{xy}$ after $\pi/(2j)$. Concatenation gives a Lipschitz
+    path satisfying the equation away from the switches. The phases
+    cancel in conjugation, so each step transports the one-site operator.
+    Take the anticommuting Pauli matrices $X,Z$ for the second assertion.
+    Finally, the generator is supported on the two endpoints and has
+    norm at most $j$, giving the decomposition at each cut.
+\end{proof}
+
+\begin{theorem}[Exact transfer of one site]
+    \label{thm:weak_link_transfer}
+    \lean{ManyBody.WeakLink.exists_state_transfer, ManyBody.WeakLink.exists_maximal_signal}
+    \leanok
+    \uses{def:weak_link_evolution, def:weak_link_swap_time, def:sites_place_at}
+    Let $a\leq b$, choose sites $v_i$ in columns $i=a,\ldots,b$, and take
+    identical finite site spaces. Suppose $J_i>0$ for $a<i\leq b$.
+    There is an admissible evolution with $U(0)=1$ which, at time
+    $T_{\mathrm{swap}}(a,b)$, carries every one-site operator on $v_a$
+    to the same operator on $v_b$. With qubits there are norm-one operators
+    $A,B$ at the two endpoints with $\lVert[A_{T_{\mathrm{swap}}},B]\rVert=2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_route, thm:weak_link_route}
+    Allow steps from $v_{i-1}$ to $v_i$ of strength $J_i$. The resulting
+    route has the stated duration, and its realization respects each cut.
+\end{proof}
+
+\begin{corollary}[Comparison with arbitrary controls]
+    \label{cor:weak_link_comparison}
+    \lean{ManyBody.WeakLink.IsEvolution.compare_swapTime}
+    \leanok
+    \uses{def:weak_link_evolution, def:weak_link_swap_time}
+    Allow arbitrary site dimensions and any number of sites per column.
+    If the hypotheses of Corollary~\ref{cor:weak_link_sum_inv} hold with
+    last column $b$ and positive intervening strengths, and if
+    $\lVert[A_t,B]\rVert\geq2\lVert A\rVert\lVert B\rVert\sigma$ for
+    nonzero $A,B$, then
+    \begin{align*}
+        \sigma T_{\mathrm{swap}}(a,b)\leq8\pi e\,t .
+    \end{align*}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:weak_link_sum_inv}
+    Apply the reciprocal-strength estimate to $[a,b+1)$ and multiply by
+    $\pi/2$. Divide by $2\lVert A\rVert\lVert B\rVert$.
+\end{proof}
+
+\begin{definition}[Uniform and fixed-time estimates]
+    \label{def:weak_link_uniform}
+    \lean{ManyBody.WeakLink.UniformBound, ManyBody.WeakLink.SignalBound}
+    \leanok
+    \uses{def:weak_link_bound}
+    Call $\mathcal B(a,b;L,d)$ uniform if it holds for every finite system,
+    choice of columns, time horizon and evolution obeying the prescribed
+    bond strengths. Write $\mathcal S(a,b;t,\varepsilon)$ when for all these
+    choices with $U(0)=1$ and all $0\leq s\leq\min\{t,T\}$,
+    \begin{align*}
+        \lVert[A_s,B]\rVert\leq2\lVert A\rVert\lVert B\rVert\varepsilon
+        \qquad (A\in\mathcal A_{D_{a+1}},\ B\in\mathcal A_{D_{b-1}^c}).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Evaluation at the last time]
+    \label{lem:weak_link_uniform_signal}
+    \lean{ManyBody.WeakLink.UniformBound.signal, ManyBody.WeakLink.SignalBound.mono,
+        ManyBody.WeakLink.UniformBound.signal_of_capped_mean}
+    \leanok
+    \uses{def:weak_link_uniform}
+    A uniform $\mathcal B(a,b;L,d)$ implies $\mathcal S(a,b;t,\varepsilon)$
+    whenever $e^{t/L-d}\leq\varepsilon$. The latter estimate persists at
+    smaller times and larger errors. In particular the uniform bound with
+    $L=M/(16e)$, $d=mB/(8M)$ and $M>0$ gives
+    \begin{align*}
+        \mathcal S\big(a,a+m;mB/(256e),e^{-mB/(16M)}\big)
+    \end{align*}
+    when $b=a+m$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_boundary}
+    The exponential increases with time. Substitute the stated parameters.
+\end{proof}
+
+\section{Comparison at arbitrary signal strength}
+\label{sec:weak_link_profile}
+
+How long does it take to send a very small signal? The factor
+$1/\sigma$ from Corollary~\ref{cor:weak_link_comparison} becomes
+uninformative as $\sigma$ tends to zero. There is a simple schedule
+whose time is within a constant factor for \emph{every} target strength.
+It uses only a fraction of a full pulse on the weakest bonds.
+
+\begin{definition}[Capped pulse schedule]
+    \label{def:weak_link_profile}
+    \lean{ManyBody.WeakLink.cappedTime, ManyBody.WeakLink.signalProfile}
+    \leanok
+    In this section $a\leq b$ are the endpoint columns, so the interval
+    is $[a,b+1)$. Assume $J_i>0$ for $a<i\leq b$. Given $M\geq 0$, put
+    $w_i=\min\{M,1/J_i\}$, $f_i=\min\{1,MJ_i\}$ and
+    \begin{align*}
+        W(M)=\sum_{a<i\leq b}w_i,\qquad
+        F(M)=\prod_{a<i\leq b}f_i .
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Upper bound by the pulse profile]
+    \label{thm:weak_link_profile_upper}
+    \lean{ManyBody.WeakLink.IsEvolution.comm_le_signalProfile,
+        ManyBody.WeakLink.exists_signalProfile}
+    \leanok
+    \uses{def:weak_link_profile, def:weak_link_uniform}
+    For $M>0$, $\mathcal S(a,b+1;W(M)/(16e),F(M))$ holds.
+    For each $t\geq0$ there exists $M\geq0$ with $W(M)\leq16e\,t$
+    and $\mathcal S(a,b+1;t,F(M))$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_weights, lem:weak_link_boundary}
+    In Theorem~\ref{thm:weak_link_weights} use weights $w_i/(16e)$,
+    scale $M/(16e)$ and gains $g_i=1-\log f_i$. The constraint is an
+    equality since $J_iw_i=f_i$. Either $w_i=M$ or $\log f_i=0$, so
+    \begin{align*}
+        \sum_i g_iw_i=W(M)-M\log F(M).
+    \end{align*}
+    At time $W(M)/(16e)$ the exponent is therefore $\log F(M)$.
+    Now $W$ is continuous and is nondecreasing from zero to $\sum_i1/J_i$.
+    Choose $W(M)=16e\,t$ up to saturation. At saturation $F=1$
+    and the elementary commutator bound suffices. At $t=0$ and $a<b$
+    the observables commute by disjointness.
+\end{proof}
+
+\begin{definition}[Readout of a bit]
+    \label{def:weak_link_readout}
+    \lean{ManyBody.WeakLink.meanIn, ManyBody.WeakLink.ReadsBit}
+    \leanok
+    Write $m(B,\phi)=\langle\phi,B\phi\rangle$. For a unit vector $\phi$,
+    an encoding unitary $A$ and a Hermitian readout $B$ of norm one, we say
+    that $U$ transmits a bit with bias $r$ and attains the commutator bound
+    when
+    \begin{align*}
+        m(B,U\phi)&=r,\qquad m(B,UA\phi)=-r,\\
+        \lVert[UAU^\dagger,B]\rVert&=2r .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Effect of local encoding]
+    \label{lem:weak_link_bias}
+    \lean{ManyBody.WeakLink.norm_change_eq_comm, ManyBody.WeakLink.mean_change_le_comm,
+        ManyBody.WeakLink.SignalBound.mean_change_le, ManyBody.WeakLink.SignalBound.trace_change_le}
+    \leanok
+    \uses{def:weak_link_readout, def:weak_link_uniform}
+    For unitaries $U,A$ and $D=U^\dagger B U$ one has
+    $\lVert A^\dagger D A-D\rVert=\lVert[UAU^\dagger,B]\rVert$.
+    Thus $\mathcal S(a,b;t,\varepsilon)$ bounds the change in the receiver's
+    mean by $2\lVert B\rVert\varepsilon$ at any permitted time for a local
+    unitary encoding on $D_{a+1}$, a readout on $D_{b-1}^c$ and an arbitrary
+    input density matrix.
+\end{lemma}
+\begin{proof}\leanok
+    Factor out $A^\dagger$ and conjugate by $U$. Taking the expectation
+    in a unit vector or a positive matrix of trace one cannot increase
+    the norm. This argument for interpreting commutator estimates as
+    communication bounds appears in~\cite{BravyiHastingsVerstraete2006LiebRobinson}.
+\end{proof}
+
+\begin{lemma}[Product inputs]
+    \label{lem:weak_link_inputs}
+    \lean{ManyBody.WeakLink.exists_product_inputs}
+    \leanok
+    \uses{def:weak_link_readout, def:siteconfig_product_vector}
+    Let $X,Z$ be anticommuting Hermitian unitary qubit matrices. For any
+    source site $x$ there is a normalized product vector $\phi$ with
+    $m(Z_x,\phi)=1$, $m(Z_x,X_x\phi)=-1$, such that
+    $\mathrm i Z_y X_y$ fixes both vectors for every $y\neq x$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:siteconfig_product_vector_action}
+    Choose unit eigenvectors of $Z$ at the source and of $\mathrm i ZX$
+    elsewhere, all with eigenvalue $+1$. Both
+    matrices square to the identity and anticommute with $X$, so $X$
+    takes either eigenspace onto the other.
+\end{proof}
+
+\begin{lemma}[A single directed pulse]
+    \label{lem:weak_link_pulse_signal}
+    \lean{ManyBody.WeakLink.conjugate_pulse, ManyBody.WeakLink.comm_pulse_eq,
+        ManyBody.WeakLink.mean_pulse_eq}
+    \leanok
+    \uses{def:weak_link_route, def:weak_link_readout}
+    Let $S=ZX$ be a Hermitian involution, $B,X$ unitaries, and $SB=-BS$.
+    For $P=P(S,j,t)$, $P^\dagger BP=\cos(2jt)B+\mathrm i\sin(2jt)BS$.
+    If $Y$ commutes with $B$ and $X$, then
+    \begin{align*}
+        \lVert[PYP^\dagger,B]\rVert
+        =|\sin(2jt)|\,\lVert[Y,Z]\rVert .
+    \end{align*}
+    If $B,X$ are Hermitian and anticommute, $[Z,B]=0$ and
+    $\mathrm i BX\phi=\phi$, then
+    $m(B,P\phi)=\sin(2jt)m(Z,\phi)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse}
+    Conjugate back by $P$. Anticommutation gives
+    $P^\dagger B P=BP^2=B(\cos(2jt)1+\mathrm i\sin(2jt)S)$.
+    The first term in parentheses contributes zero, and
+    $[Y,BS]=B[Y,Z]X$ has norm $\lVert[Y,Z]\rVert$.
+    For the second identity, $\mathrm i BX$ anticommutes with $B$, so
+    $m(B,\phi)=0$. The remaining operator $\mathrm i BS=Z(\mathrm i BX)$
+    acts on $\phi$ as $Z$.
+\end{proof}
+
+\begin{theorem}[A directed sweep on qubits]
+    \label{thm:weak_link_product_signal}
+    \lean{ManyBody.WeakLink.directedCoupling, ManyBody.WeakLink.Sweep,
+        ManyBody.WeakLink.exists_product_signal,
+        ManyBody.WeakLink.exists_profile_signal, ManyBody.WeakLink.SignalBound.profile_le}
+    \leanok
+    \uses{def:weak_link_route, def:weak_link_uniform, def:weak_link_profile,
+        def:weak_link_readout, def:siteconfig_product_vector}
+    Choose one qubit $v_i$ in each column $a\leq i\leq b$ and an
+    anticommuting pair $X,Z$ of Hermitian qubit unitaries.
+    An ordered sweep on allowed edges of strengths $J_i$ applies the generators
+    $J_i Z_{v_{i-1}}X_{v_i}$ in increasing order for durations $\tau_i\geq0$.
+    With $A=X_{v_a}$, $B_k=Z_{v_k}$ and $s=\sum_i\tau_i$, the final
+    readouts satisfy, simultaneously for $a\leq k\leq b$,
+    \begin{align*}
+        r_k&=\prod_{a<i\leq k}\sin(2J_i\tau_i),&
+        \lVert[A_s,B_k]\rVert&=2|r_k|,\\
+        m(B_k,U(s)\phi)&=r_k m(Z_{v_a},\phi)
+    \end{align*}
+    whenever $\mathrm i Z_{v_i}X_{v_i}\phi=\phi$ for $a<i\leq k$.
+    Taking $\tau_i=\pi w_i/4$ broadcasts a bit from a single product
+    input and its local flip. Each $r_k$ is at least the profile for
+    $[a,k+1)$, and its two means are $\pm r_k$. In particular $r_b\geq F(M)$
+    by time $\pi W(M)/4$. Consequently any uniform bound
+    $\mathcal S(a,b+1;t,\varepsilon)$ on qubits with $t\geq\pi W(M)/4$
+    has $\varepsilon\geq F(M)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse, thm:weak_link_route, lem:weak_link_pulse_signal,
+        lem:sites_place_at_product, lem:weak_link_inputs}
+    The initial commutator has norm two. Just before step $i$, the
+    evolved observable is supported strictly to the left of $v_i$.
+    Apply Lemma~\ref{lem:weak_link_pulse_signal} with the two new-site
+    operators $B=Z_{v_i}$, $X=X_{v_i}$ and old-site test $Z=Z_{v_{i-1}}$.
+    Earlier steps preserve the preparation at $v_i$. Each new pulse
+    adds at most column $i$ to the support and commutes with every
+    $B_k$ for $k<i$. Thus it preserves all previous means and commutator
+    norms. Induction gives both products. Take the two inputs of
+    Lemma~\ref{lem:weak_link_inputs}. The specified schedule uses angles
+    $2J_i\tau_i=\pi f_i/2$, and $\sin(\pi f_i/2)\geq f_i$ by concavity.
+    One qubit per column suffices to test the uniform bound.
+\end{proof}
+
+\begin{corollary}[One experiment comparing all admissible controls]
+    \label{cor:weak_link_dominating}
+    \lean{ManyBody.WeakLink.exists_dominating_signal}
+    \leanok
+    \uses{def:weak_link_evolution, def:weak_link_profile, def:weak_link_uniform,
+        def:weak_link_readout}
+    For any $t\geq0$, a single qubit experiment with Hermitian unit-norm
+    endpoint observables $A,B$ and duration $s\leq4\pi e\,t$ satisfies
+    \begin{align*}
+        \mathcal S(a,b+1;t,\lVert[A_s,B]\rVert/2).
+    \end{align*}
+    Thus this experiment dominates every normalized commutator attainable
+    by time $t$, including experiments with arbitrary local dimensions.
+    It attains this bias using a product input, a single-site unitary
+    encoding and a single-site readout. This also bounds half the change
+    of any norm-one readout under local unitary encoding by time $t$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_profile_upper, thm:weak_link_product_signal,
+        lem:weak_link_uniform_signal, lem:weak_link_bias}
+    Use the cutoff from Theorem~\ref{thm:weak_link_profile_upper}.
+    The sweep takes time $\pi W(M)/4\leq4\pi e\,t$.
+\end{proof}
+
+Directed growth of spin order by successive two-spin interactions appears,
+for instance, in the conventional sequence of Yuan, Zeier and
+Khaneja~\cite[Example~1]{Yuan2008Elliptic}. They optimize pulse times in
+a control model with unequal Ising couplings.
+The Pauli string dynamics of Chen and Lucas~\cite[Section~3.5]{Chen2021Operator}
+give a related continuous-time quantum walk. The ordered sweep here gives
+an exact product for heterogeneous pulse lengths. The comparison concerns
+a commutator in operator norm. The swap protocol has the stronger conclusion
+of exact state transfer, with a different time guarantee.
+
+\section{Random bonds and capped reciprocal strengths}
+\label{sec:weak_link_capped_mean}
+
+Fix a spatial exponent $q\in\N$. We consider all intervals $[a,a+m)$ with
+$a+m\leq m^q$. For $q=1$ this gives every prefix of the chain. All almost
+sure estimates below hold simultaneously for every admissible evolution
+on the indicated intervals, including controls chosen after observing the bonds.
+
+\begin{definition}[Capped reciprocal strength]
+    \label{def:weak_link_cost}
+    \lean{ManyBody.WeakLink.bondCost}
+    \leanok
+    For $M>0$ put $w_M(j)=1/\max\{1/M,j\}$. Thus $w_M(0)=M$.
+\end{definition}
+
+\begin{lemma}[Lower tail of the sum]
+    \label{lem:weak_link_lower_sum}
+    \lean{ManyBody.WeakLink.prob_low_bondCost}
+    \leanok
+    \uses{def:weak_link_cost}
+    Let $(J_i)_{i\in\N}$ be independent real random variables.
+    Suppose $\mathbb E w_M(J_i)\geq B$ for all $i$. Every finite set $F$
+    satisfies
+    \begin{align*}
+        \Pr\left(\sum_{i\in F}w_M(J_i)<|F|B/4\right)
+        \leq e^{-|F|B/(4M)} .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    For $0\leq x\leq1$ we have $e^{-x}\leq1-x/2$. Therefore
+    $\mathbb E e^{-w_M(J_i)/M}\leq1-B/(2M)\leq e^{-B/(2M)}$.
+    Multiply over the independent variables and apply Markov's inequality.
+\end{proof}
+
+\begin{theorem}[Finite-distance suppression]
+    \label{thm:weak_link_finite}
+    \lean{ManyBody.WeakLink.prob_not_signalBound}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_cost}
+    For independent nonnegative strengths with $\mathbb E w_M(J_i)\geq B$,
+    all $\varepsilon\geq0$, and any time $t$,
+    \begin{align*}
+        \varepsilon\,\Pr^*\bigl(\neg\mathcal S(a,a+n+1;t,\varepsilon)\bigr)
+        &\leq \exp\left(\frac{16et-n B/2}{M}\right).
+    \end{align*}
+    Here and below outer probability $\Pr^*$ avoids any requirement that
+    the best control be measurable as a function of the sample.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_weights, lem:weak_link_uniform_signal, lem:weak_link_lower_sum}
+    With $g=1$ and $w_i=w_M(J_i)$, a violation requires
+    $\exp((16et-\sum_{a<i\leq a+n}w_i)/M)\geq\varepsilon$.
+    Bound its expectation by multiplying the one-bond exponential
+    estimates in the proof of Lemma~\ref{lem:weak_link_lower_sum}.
+    Markov's inequality gives the claim.
+\end{proof}
+
+\begin{theorem}[Propagation from capped means]
+    \label{thm:weak_link_mean}
+    \lean{ManyBody.WeakLink.ae_uniform_of_capped_mean}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_cost}
+    Let $J_i$ be independent and almost surely nonnegative. Suppose that for
+    every sufficiently large $m$ one has $M_m>0$, $B_m\geq0$ and
+    \begin{align*}
+        \mathbb E w_{M_m}(J_i)\geq B_m\quad\text{for all }i,\qquad
+        (q+2)\log m\leq mB_m/(8M_m).
+    \end{align*}
+    Almost surely, for all sufficiently large $m$ and all $a+m\leq m^q$,
+    the following estimate holds uniformly
+    \begin{align*}
+        \mathcal B\big(a,a+m;M_m/(16e),mB_m/(8M_m)\big).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_lower_sum, thm:weak_link_weights, lem:weak_link_boundary}
+    There are $m-1\geq m/2$ intervening bonds for $m\geq2$. The probability
+    that any of the at most $m^q$ intervals has total weight below $mB_m/8$
+    is at most $m^q e^{-mB_m/(8M_m)}\leq m^{-2}$. Apply the first
+    Borel--Cantelli lemma, then Theorem~\ref{thm:weak_link_weights} with
+    $g=1$ and weights $w_{M_m}(J_i)$.
+\end{proof}
+
+\begin{theorem}[Exponential suppression at every linear time]
+    \label{thm:weak_link_infinite}
+    \lean{ManyBody.WeakLink.ae_exponential_of_divergent_mean,
+        ManyBody.WeakLink.ae_no_ballistic_of_divergent_mean,
+        ManyBody.WeakLink.ae_no_ballistic_iid}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_cost}
+    Let $J_i$ be independent and almost surely nonnegative. Suppose
+    $\sup_{M>0}\inf_i\mathbb E w_M(J_i)=\infty$. For each $C>0$ there is
+    $\rho>0$ such that almost surely, for every sufficiently large $m$ and
+    all $a+m\leq m^q$,
+    \begin{align*}
+        \mathcal S(a,a+m;Cm,e^{-\rho m}).
+    \end{align*}
+    One may also choose a single probability-one event on which the estimate
+    holds for every $C>0$ with some $\rho>0$. These conclusions apply in
+    particular to identically distributed positive bonds with
+    $\mathbb E(1/J_0)=\infty$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_mean, lem:weak_link_uniform_signal}
+    Take $B=256eC$ and choose a constant cap $M$ giving this lower bound
+    on the means. The growth condition holds eventually, giving
+    $\rho=B/(16M)$. Intersect the events for positive integer $C$.
+    In the identically distributed case, $w_{n+1}(J_0)\to1/J_0$ almost
+    surely. A uniform bound on the means would contradict Fatou's lemma.
+\end{proof}
+
+\begin{lemma}[Upper limit on the length of a signal bound]
+    \label{lem:weak_link_last_signal}
+    \lean{ManyBody.WeakLink.SignalBound.lt_half_swapTime}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_swap_time}
+    For $a<b$, $\varepsilon<1$ and positive intervening strengths,
+    $\mathcal S(a,b;t,\varepsilon)$ implies $t<T_{\mathrm{swap}}(a,b-1)/2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:weak_link_product_signal}
+    Take $M=\sum_{a<i<b}1/J_i$. The profile equals one at a duration
+    of half the sequential swap time.
+\end{proof}
+
+\begin{theorem}[Criterion for ballistic propagation]
+    \label{thm:weak_link_iff}
+    \lean{ManyBody.WeakLink.ae_tendsto_swapTime_div,
+        ManyBody.WeakLink.ae_ballistic_iff_integrable}
+    \leanok
+    \uses{def:weak_link_swap_time, def:weak_link_uniform}
+    Suppose the bonds are independent, identically distributed and
+    almost surely positive. Almost surely there exist $C,\varepsilon>0$
+    such that $\mathcal S(0,m;Cm,\varepsilon)$ fails for infinitely many
+    $m$ if and only if $\mathbb E(1/J_0)<\infty$. In the finite-mean case
+    one has almost surely
+    \begin{align*}
+        \lim_{m\to\infty}\frac{T_{\mathrm{swap}}(0,m-1)}m
+        =\frac{\pi}{2}\mathbb E(1/J_0).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_last_signal, thm:weak_link_infinite}
+    In the finite-mean case the limit follows from the strong law of large
+    numbers, since omission of the zeroth term changes the average by
+    $1/(mJ_0)$. Choose $C$ strictly larger than the limit and
+    $\varepsilon=1/2$. The signal bound then fails at every sufficiently
+    large length. In the infinite-mean case take $q=1$ in
+    Theorem~\ref{thm:weak_link_infinite}. For each $C$ the exponential
+    error is eventually smaller than every fixed $\varepsilon>0$.
+\end{proof}
+
+\section{Independent bonds with a linear lower tail}
+\label{sec:weak_link_disorder}
+
+\begin{definition}[Distribution of the bonds]
+    \label{def:weak_link_disorder}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds}
+    \leanok
+    Let $J_i$, $i\in\N$, be independent nonnegative real random variables.
+    Assume that for some $c,\delta>0$,
+    \begin{align*}
+        \Pr(J_i\leq u)\geq cu \qquad (0<u\leq\delta,\ i\in\N).
+    \end{align*}
+    The laws may differ and may have atoms.
+\end{definition}
+
+\begin{lemma}[Doubling the cap]
+    \label{lem:weak_link_doubling}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds.mean_bondCost}
+    \leanok
+    \uses{def:weak_link_disorder, def:weak_link_cost}
+    For every $k\in\N$ and $i\in\N$ one has
+    $\mathbb E w_{2^k/\delta}(J_i)\geq ck/2$.
+\end{lemma}
+\begin{proof}\leanok
+    For $M\geq1/\delta$, doubling $M$ increases $w_M(J_i)$ by $M$ whenever
+    $J_i\leq1/(2M)$, an event of probability at least $c/(2M)$. It never
+    decreases the weight. Sum over the $k$ doublings.
+\end{proof}
+
+\begin{theorem}[Logarithmic slowdown]
+    \label{thm:weak_link_ae_bounds}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds.ae_logarithmic,
+        ManyBody.WeakLink.IndependentWeakBonds.ae_stretched_signal}
+    \leanok
+    \uses{def:weak_link_disorder, def:weak_link_uniform}
+    Fix $0<\eta<1$. Almost surely, for all sufficiently large $m$ and all
+    $a+m\leq m^q$, one has the uniform estimates
+    \begin{align*}
+        \mathcal B\left(a,a+m;\frac{m^\eta}{16\delta e},
+            \frac{c\delta\eta}{32\log 2}m^{1-\eta}\log m\right),\\
+        \mathcal S\left(a,a+m;\frac{c\eta}{1024e\log 2}m\log m,
+            \exp\left(-\frac{c\delta\eta}{64\log 2}m^{1-\eta}\log m\right)\right).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_doubling, thm:weak_link_mean, lem:weak_link_uniform_signal}
+    Set $M_m=m^\eta/\delta$ and $k=\lfloor\eta\log m/\log2\rfloor$.
+    For large $m$, $k\geq\eta\log m/(2\log2)$. The capped means are at
+    least $B_m=c\eta\log m/(4\log 2)$ by monotonicity and
+    Lemma~\ref{lem:weak_link_doubling}. Now $mB_m/(8M_m)$ dominates
+    $(q+2)\log m$. Evaluate the resulting bound at half its delay.
+\end{proof}
+
+\begin{corollary}[Absence of a ballistic subsequence]
+    \label{cor:weak_link_no_ballistic}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds.ae_signal,
+        ManyBody.WeakLink.IndependentWeakBonds.ae_no_ballistic}
+    \leanok
+    \uses{def:weak_link_disorder, def:weak_link_uniform}
+    There is $\tau>0$ such that almost surely, for every $r\in\N$ and
+    every sufficiently large $m$, all $a+m\leq m^q$ satisfy
+    $\mathcal S(a,a+m;\tau m\log m,m^{-r})$.
+    Almost surely for every $C>0$ there is $\rho>0$ giving
+    $\mathcal S(a,a+m;Cm,e^{-\rho m})$ eventually on the same range of intervals.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_ae_bounds, lem:weak_link_doubling, thm:weak_link_infinite}
+    Take $\eta=1/2$. The stretched exponential is eventually smaller than
+    $m^{-r}$ for every fixed $r$. The doubling estimate also gives uniform
+    divergence of the capped means.
+\end{proof}
+
+For $q=1$ the last corollary excludes an order-one signal along any sequence
+of increasing distances in linear time. This addresses the question following
+Equation~(78) of~\cite{Baldwin2023Disordered} for independent bonds with
+$\Pr(J_i\leq u)\sim cu$ and evolutions as in Definition~\ref{def:weak_link_evolution}.
+The statement concerns the operator-norm commutator, with no restriction on the
+initial state. It does not impose time-independent couplings or a bound on the
+norms of terms acting within a column.
+
+\section{Subadditive costs and time scales}
+\label{sec:weak_link_cost_scale}
+
+Allowing a time $t$ at distance $n$ when $g(t)\leq Kn$ covers several
+scales. For example $g(t)=t^\beta$ with $0<\beta\leq1$ permits times of
+order $n^{1/\beta}$. A capped function instead probes a finite time window.
+
+\begin{definition}[Subadditive cost of time]
+    \label{def:weak_link_subadditive}
+    \lean{ManyBody.WeakLink.IsSubadditiveCost}
+    \leanok
+    We use measurable functions $g\colon\R\to\R$ with $g(0)=0$
+    that are nondecreasing on $[0,\infty)$ and satisfy
+    $g(t+s)\leq g(t)+g(s)$ for $s,t\geq0$.
+\end{definition}
+
+\begin{lemma}[Time costs and examples]
+    \label{lem:weak_link_subadditive}
+    \lean{ManyBody.WeakLink.IsSubadditiveCost.id, ManyBody.WeakLink.IsSubadditiveCost.cap,
+        ManyBody.WeakLink.IsSubadditiveCost.rpow, ManyBody.WeakLink.IsSubadditiveCost.nonneg,
+        ManyBody.WeakLink.IsSubadditiveCost.nat_mul_le,
+        ManyBody.WeakLink.IsSubadditiveCost.mul_le_two, ManyBody.WeakLink.IsSubadditiveCost.sum_le}
+    \leanok
+    \uses{def:weak_link_subadditive}
+    Examples are the identity, the cap $t\mapsto\min(t,M)$ for $M\geq0$
+    and $t\mapsto t^\beta$ for $0<\beta\leq1$. The cost of nonnegative
+    durations is nonnegative, and the cost of their sum is bounded by
+    the sum of their costs. In particular $g(kt)\leq k g(t)$ for integer
+    $k\geq0$, and $g(at)\leq2g(t)$ for $0\leq a\leq2$.
+\end{lemma}
+\begin{proof}\leanok
+    For a cap, consider whether either summand has already reached it.
+    For powers use $(t+s)^\beta\leq t^\beta+s^\beta$. Monotonicity and
+    induction on the number of summands give the bounds.
+\end{proof}
+
+\begin{lemma}[Obstruction at the final bond]
+    \label{lem:weak_link_last_cost}
+    \lean{ManyBody.WeakLink.signal_of_last_cost}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_subadditive}
+    Let the bonds be positive, $n\geq1$, and $\varepsilon>0$. For an
+    integer $N\geq16e/\varepsilon$, the condition
+    $N g(t)<g(1/J_n)$ implies $\mathcal S(0,n+1;t,\varepsilon)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{cor:weak_link_sum_inv, lem:weak_link_subadditive}
+    For $0\leq s\leq t$, if $1/J_n\leq Ns$ then
+    $g(1/J_n)\leq N g(s)\leq N g(t)$, a contradiction.
+    Hence $16es\leq\varepsilon\sum_{i=1}^n 1/J_i$, which suffices.
+\end{proof}
+
+\begin{theorem}[Cost criterion for all sufficiently large distances]
+    \label{thm:weak_link_cost_criterion}
+    \lean{ManyBody.WeakLink.ae_slow_subsequence,
+        ManyBody.WeakLink.ae_signal_iff_integrable_cost}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_subadditive}
+    Let the bonds be positive, independent and identically distributed.
+    Fix a cost $g$ as above. Almost surely there are constants $K$ and
+    $\varepsilon>0$ such that for every sufficiently large $n$ some time
+    with $g(t)\leq nK$ violates $\mathcal S(0,n+1;t,\varepsilon)$ if and
+    only if $\mathbb E g(1/J_0)<\infty$. In the infinite-mean case,
+    almost surely for every $K$ and $\varepsilon>0$, infinitely many $n$
+    obey the bound for all $t$ with $g(t)\leq nK$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_last_cost, lem:weak_link_subadditive, lem:weak_link_last_signal}
+    Write $X_i=g(1/J_i)$. For finite mean,
+    $g(T_{\mathrm{swap}}(0,n)/2)\leq \sum_{i=1}^n X_i$ because $\pi/4<1$.
+    Use the strong law and the directed sweep. For infinite mean and any
+    $L>0$, the identity
+    \begin{align*}
+        \sum_{n\geq0}\Pr(X_n>nL)
+        =\mathbb E\left\lceil X_0/L\right\rceil
+        =\infty
+    \end{align*}
+    follows by counting integers below $X_0/L$. Independence and the second
+    Borel--Cantelli lemma give $X_n>nL$ infinitely often, simultaneously
+    for all positive integer $L$. Choose $N\geq16e/\varepsilon$ and then
+    $L>NK$ to apply the final-bond estimate.
+\end{proof}
+
+At $g(t)=t$ the stronger conclusion of
+Theorem~\ref{thm:weak_link_infinite} applies. Infinite mean then suppresses
+signals at every sufficiently large distance, even allowing an arbitrary
+subsequence.
+
+\section{Routing on a finite ladder}
+\label{sec:weak_link_ladder}
+
+The discussion following Eq.~(83) of~\cite{Baldwin2023Disordered} asks how
+weak vertical bonds affect propagation on a ladder. Along a path the swap
+time is a first-passage time with edge lengths $\pi/(2j)$. The use of
+several parallel paths to improve integrability is familiar from
+first-passage percolation on strips, see for example
+\cite[Proposition~2.2]{Ahlberg2015FirstPassage}. We give an explicit
+sufficient cost for a route, retaining the individual edge constraints.
+The speed limit, in contrast, will apply to arbitrary quantum controls
+respecting the column bounds.
+
+\begin{definition}[Ladder and block cost]
+    \label{def:weak_link_ladder}
+    \lean{ManyBody.WeakLink.Ladder.Edge, ManyBody.WeakLink.Ladder.CanSwitch,
+        ManyBody.WeakLink.Ladder.blockCost}
+    \leanok
+    \uses{def:weak_link_route}
+    Let $I$ be a nonempty finite set of $d$ rows. On columns $0,\ldots,n$
+    allow a horizontal step from $(i-1,l)$ to $(i,l)$ at strength
+    $H_{i,l}>0$, and let $R_i(l,m,j)$ specify the allowed steps within
+    column $i$. A rung permits switching at cost $C$ if any ordered pair
+    of its rows can be joined there by a route of duration at most $C$.
+    For $k\geq1$ set
+    \begin{align*}
+        D_{i,k}=\frac{\pi}{2}kd
+        \sum_{f\colon I\to\{1,\ldots,k\}}
+        \frac{1}{\sum_{l\in I} H_{i+f(l),l}} .
+    \end{align*}
+    Each summand samples one bond from each row. These bonds need not
+    cross the same cut.
+\end{definition}
+
+\begin{lemma}[Adjacent vertical edges]
+    \label{lem:weak_link_ladder_adjacent}
+    \lean{ManyBody.WeakLink.Ladder.CanSwitch.of_adjacent}
+    \leanok
+    \uses{def:weak_link_ladder}
+    For $d$ consecutive rows, bidirectional adjacent edges at common
+    forward and reverse strengths at least $\delta>0$ suffice for
+    switching at cost $(d-1)\pi/(2\delta)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_route}
+    Walk between the rows using at most $d-1$ steps.
+\end{proof}
+
+\begin{theorem}[Crossing between reliable rungs]
+    \label{thm:weak_link_ladder_crossing}
+    \lean{ManyBody.WeakLink.Ladder.exists_route,
+        ManyBody.WeakLink.Ladder.exists_crossing_for_costs,
+        ManyBody.WeakLink.Ladder.exists_crossing}
+    \leanok
+    \uses{def:weak_link_ladder, def:weak_link_subadditive}
+    Mark some rungs reliable. Each marked rung must permit switching at a
+    fixed cost $C\geq0$. Suppose $B_i\geq0$ dominates $D_{i,k}$ whenever
+    $k\geq1$ and none of $i+1,\ldots,i+k-1$ is marked. There is a route
+    from some site in column $0$ to some site in column $n$ of duration
+    at most
+    \begin{align*}
+        \sum_{i=0}^{n-1} B_i+nC .
+    \end{align*}
+    More generally, the same route of duration $T$ satisfies
+    \begin{align*}
+        g(T)\leq\sum_{i=0}^{n-1} B_i+n g(C)
+    \end{align*}
+    for every subadditive cost as above and every nonnegative $B_i$ bounding
+    $g(D_{i,k})$ on such blocks with $i+k\leq n$. This holds for any
+    placement of the ladder in an allowed graph providing these steps
+    and switching routes.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_route, lem:weak_link_subadditive}
+    For a block of length $k$, choose $f(l)$ attaining the minimum
+    strength in row $l$. In the row with the largest minimum every
+    strength is at least $d^{-1}\sum_l H_{i+f(l),l}$. Traversing this
+    row takes at most the corresponding term of $D_{i,k}$. Split at
+    consecutive marked rungs and the two endpoints. The block starting
+    at $i$ costs at most $B_i$, and each change of row costs at most $C$.
+    Sum over the distinct starting columns. The construction is independent
+    of $g$, and subadditivity bounds the cost of concatenation.
+\end{proof}
+
+\begin{corollary}[Physical crossing]
+    \label{cor:weak_link_ladder_signal}
+    \lean{ManyBody.WeakLink.Ladder.isEvolution, ManyBody.WeakLink.Ladder.crossing_signal}
+    \leanok
+    \uses{def:weak_link_evolution, def:weak_link_ladder}
+    On the ladder each swap control satisfies the column bounds with
+    $J_i=\sum_l H_{i,l}$. Every route between the endpoint columns gives
+    such a control on qubits producing a commutator of norm two between
+    unit-norm endpoint observables at the route duration.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_route}
+    Every horizontal edge individually has strength at most the sum
+    at its cut. The vertical steps are confined to one column.
+\end{proof}
+
+\section{Independent disorder on a ladder}
+\label{sec:weak_link_random_ladder}
+
+\begin{definition}[Independent horizontal bonds and rung markers]
+    \label{def:weak_link_ladder_random}
+    \lean{ManyBody.WeakLink.Ladder.fields, ManyBody.WeakLink.Ladder.IndependentBonds}
+    \leanok
+    \uses{def:weak_link_ladder}
+    The positive horizontal strengths $H_{i,l}$ and real markers $Y_i$ are
+    jointly independent. Their laws are constant in $i$, but may vary
+    with $l$. Mark rung $i$ reliable when $Y_i\geq\delta$. For example,
+    $Y_i$ may be the minimum strength of adjacent bidirectional edges on
+    rung $i$. Put $p=\Pr(Y_0<\delta)$ and $J_i=\sum_l H_{i,l}$.
+    Column zero supplies a reference law for the horizontal strengths.
+\end{definition}
+
+\begin{theorem}[Obstruction from the total strength]
+    \label{thm:weak_link_ladder_slow}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.ae_no_ballistic}
+    \leanok
+    \uses{def:weak_link_ladder_random, def:weak_link_uniform}
+    Suppose $\mathbb E(1/J_0)=\infty$. For every integer $q\geq1$, almost
+    surely, for every $C>0$ there is a $\rho>0$ such that for all sufficiently
+    large $m$ and all $a+m\leq m^q$,
+    \begin{align*}
+        \mathcal S(a,a+m;Cm,e^{-\rho m}).
+    \end{align*}
+    This bound allows unrestricted dynamics inside columns.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_infinite}
+    The vectors of horizontal strengths at distinct cuts depend on disjoint
+    subfamilies of independent coordinates. They have the same product law.
+    Thus their sums are independent and identically distributed, and the
+    result follows by exponential suppression at linear times.
+\end{proof}
+
+\begin{definition}[Simultaneous crossing budget]
+    \label{def:weak_link_ladder_budget}
+    \lean{ManyBody.WeakLink.Ladder.routingFactor, ManyBody.WeakLink.Ladder.HasCrossings}
+    \leanok
+    \uses{def:weak_link_ladder_random, def:weak_link_subadditive}
+    For $p<1$ put
+    \begin{align*}
+        D_d(p)=d\sum_{k\geq1}k^{d+1}p^{k-1}.
+    \end{align*}
+    This converges for each finite width $d$. Write $\mathcal R_g(K)$
+    if for every $C\geq0$ and every network permitting switching within
+    time $C$ at each marked rung, every prefix of length $n$ admits a
+    route with $g(T)\leq n(K+g(C))$. The endpoint rows can depend on
+    the sample and $n$.
+\end{definition}
+
+\begin{theorem}[Maximal inequality for crossing times]
+    \label{thm:weak_link_ladder_maximal}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.prob_not_crossings}
+    \leanok
+    \uses{def:weak_link_ladder_budget}
+    Let $p<1$. For any subadditive cost $g$ as above with finite expectation
+    on the right, and $K\geq0$,
+    \begin{align*}
+        K\Pr^*\bigl(\neg\mathcal R_g(K)\bigr)
+        &\leq D_d(p)\,\mathbb E g\left(\frac{\pi}{2J_0}\right).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_ladder_crossing, lem:weak_link_subadditive}
+    Set $J_{i,f}=\sum_l H_{i+f(l),l}$ with the same choices of $f$ as in
+    Definition~\ref{def:weak_link_ladder}. Put
+    \begin{align*}
+        B_i&=\sum_{k\geq1}\mathbf 1_{\{Y_{i+1},\ldots,Y_{i+k-1}<\delta\}}
+        kd\sum_{f\colon I\to\{1,\ldots,k\}}
+          g\left(\frac{\pi}{2J_{i,f}}\right).
+    \end{align*}
+    Subadditivity gives $B_i\geq g(D_{i,k})$ for every block without
+    intermediate marked rungs. For fixed $f$ the selected bonds are
+    independent across rows, even when they cross different cuts.
+    Their sum has the law of $J_0$ and is independent of the marker event.
+    Counting the $k^d$ choices gives
+    \begin{align*}
+        \mathbb E B_i=D_d(p)\,\mathbb E g\left(\frac{\pi}{2J_0}\right).
+    \end{align*}
+    The product law on realizations is invariant under the shift, and
+    the $B_i$ are successive translates of one integrable function.
+    The maximal ergodic inequality yields
+    \begin{align*}
+        K\Pr\left(\sup_{n\geq1}\frac1n\sum_{i<n}B_i>K\right)
+        \leq\mathbb E B_0.
+    \end{align*}
+    The deterministic crossing estimate applies outside this exceptional
+    event.
+\end{proof}
+
+\begin{theorem}[Crossings and signals at finite time]
+    \label{thm:weak_link_ladder_window}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.prob_no_crossing,
+        ManyBody.WeakLink.Ladder.IndependentBonds.prob_not_signal}
+    \leanok
+    \uses{def:weak_link_ladder_budget, def:weak_link_uniform, def:weak_link_cost}
+    For $n\geq1$ and $t>0$ set $B(t)=\mathbb E\min(t,1/J_0)$.
+    For each $\varepsilon\geq0$,
+    \begin{align*}
+        \varepsilon\Pr^*\bigl(\neg\mathcal S(0,n+1;t,\varepsilon)\bigr)
+        &\leq \exp\left(16e-\frac{n B(t)}{2t}\right).
+    \end{align*}
+    Assume also $p<1$ and fix $C\geq0$. Let $F$ be the event that for
+    some network permitting switching at cost $C$ on marked rungs and some
+    $m\leq n$ there is no route across $0,\ldots,m$ by time $t$. Then
+    \begin{align*}
+        t\Pr^*(F)\leq n\left(C+\frac{\pi}{2}D_d(p)B(t)\right).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_finite, thm:weak_link_ladder_maximal, lem:weak_link_subadditive}
+    Apply finite-distance suppression with $M=t$ to the independent
+    totals $J_i$. For the other direction the bound is trivial for
+    $t\leq nC$. Otherwise take $K=t/n-C$ and $g(s)=\min(s,\pi t/2)$.
+    The budget gives $g(T)\leq t$, hence $T\leq t$ because $\pi/2>1$.
+    Apply the maximal inequality and use
+    $\mathbb E g(\pi/(2J_0))=(\pi/2)B(t)$.
+\end{proof}
+
+\begin{theorem}[Cost criterion for disordered ladders]
+    \label{thm:weak_link_ladder_cost}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.ae_slow_subsequence,
+        ManyBody.WeakLink.Ladder.IndependentBonds.ae_crossings,
+        ManyBody.WeakLink.Ladder.IndependentBonds.ae_crossing_iff_integrable_cost}
+    \leanok
+    \uses{def:weak_link_ladder_budget, def:weak_link_uniform}
+    Fix $g$ as above. If $\mathbb E g(1/J_0)=\infty$, almost surely for
+    each $K$ and $\varepsilon>0$, infinitely many $n$ obey
+    $\mathcal S(0,n+1;t,\varepsilon)$ for all $t$ with $g(t)\leq nK$.
+
+    If instead $\mathbb E g(1/J_0)<\infty$ and $p<1$, then almost surely
+    $\mathcal R_g(K)$ holds for some finite $K\geq0$. Thus for $p<1$,
+    almost surely for each network permitting bounded-cost switches at
+    marked rungs, routes with $g(T)=O(n)$ at every sufficiently large
+    distance exist exactly when $\mathbb E g(1/J_0)<\infty$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_cost_criterion, thm:weak_link_ladder_maximal,
+        lem:weak_link_subadditive, cor:weak_link_ladder_signal}
+    Apply the chain obstruction to the independent column sums.
+    A route produces a unit normalized commutator, so an eventual
+    linear cost bound would contradict the obstruction at
+    $\varepsilon=1/2$. In the finite-mean case
+    $g(\pi/(2J_0))\leq2g(1/J_0)$. Let $K$ grow in the maximal inequality.
+\end{proof}
+
+\begin{corollary}[Linear time despite weak rungs]
+    \label{cor:weak_link_ladder_fast}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.ae_linear_crossing}
+    \leanok
+    \uses{def:weak_link_ladder_budget}
+    Suppose $p<1$ and $\mathbb E(1/J_0)<\infty$. Almost surely there is
+    a finite $K\geq0$ such that, for every $C\geq0$ and every vertical
+    network permitting switching at cost $C$ on marked rungs, there is
+    a route across each prefix $0,\ldots,n$ in time at most $n(K+C)$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_ladder_cost, lem:weak_link_subadditive}
+    Take $g(t)=t$.
+\end{proof}
+
+\begin{corollary}[Criterion on subsequences]
+    \label{cor:weak_link_ladder_iff}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.ae_crossing_iff_integrable}
+    \leanok
+    \uses{def:weak_link_ladder_random, def:weak_link_route}
+    Let $p<1$. Almost surely, for every network as in
+    Corollary~\ref{cor:weak_link_ladder_fast}, there are routes of bounded
+    time per column for infinitely many lengths if and only if
+    $\mathbb E(1/J_0)<\infty$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:weak_link_ladder_fast, thm:weak_link_ladder_slow, cor:weak_link_ladder_signal}
+    Finiteness gives a route for every prefix. In the opposite case a
+    route in time $Cn$ gives a unit normalized commutator between columns
+    $0$ and $n$, contradicting the estimate with $m=n+1$ for all large $n$.
+\end{proof}
+
+The coefficient $K$ is sample dependent and may depend strongly on the
+width. This statement gives no uniform bound as the width grows. It allows
+the vertical constraints to depend on the realization and imposes no
+condition on the remaining rungs.

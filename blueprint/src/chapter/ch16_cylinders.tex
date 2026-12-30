@@ -1,0 +1,765 @@
+\chapter{Optimal transmission on cylinders}
+\label{ch:cylinders}
+
+Consider a longitudinal array of copies of the same finite graph. Each
+row may have a different coupling to the next column, including zero.
+A fixed total strength across a cut can then mean quite different things.
+Concentrating all that strength on one row makes it immediately available.
+Spreading it over widely separated rows requires time to reach them.
+We quantify the tradeoff by optimizing over the row and the transverse
+distance used for the protocol.
+
+\section{Accessible strength}
+\label{sec:cylinder_speed}
+
+\begin{definition}[A cylinder and its effective speed]
+    \label{def:cylinder}
+    \lean{ManyBody.WeakLink.Fibre, ManyBody.WeakLink.Fibre.Vertex,
+        ManyBody.WeakLink.Fibre.Edge, ManyBody.WeakLink.Fibre.graph,
+        ManyBody.WeakLink.Fibre.line, ManyBody.WeakLink.Fibre.mass,
+        ManyBody.WeakLink.Fibre.score, ManyBody.WeakLink.Fibre.speed}
+    \leanok
+    \uses{def:cooperative_graph}
+    On a finite nonempty transverse graph $Y$ take two nonnegative
+    integer functions $\rho(y,z),d(y,z)$ vanishing at $z=y$.
+    The radius $\rho$ changes by at most one across an edge. Every
+    $z\ne y$ has a neighbor of strictly smaller depth $d(y,\cdot)$.
+    Place a copy in every column $0,\ldots,n$, with budget $r>0$ on
+    each transverse edge. Connect successive copies of $z$ with
+    budget $h_z\geq0$. Assume at least one $h_z>0$.
+    For $y\in Y$ and $k\in\N$ define
+    \begin{align*}
+        m_y(k)&=\sum_{z:\ d(y,z)\leq k} h_z ,
+        & v_y(k)&=\frac{m_y(k)r}{r+2k m_y(k)},
+        & v&=\max_{y,z\in Y}v_y(d(y,z)).
+    \end{align*}
+    The line at $y$ consists of the sites $(j,y)$ in successive columns.
+\end{definition}
+
+\begin{theorem}[Communication using a transverse ball]
+    \label{thm:cylinder_ball}
+    \lean{ManyBody.WeakLink.Fibre.depth_eq_zero_iff,
+        ManyBody.WeakLink.Fibre.speed_eq_score,
+        ManyBody.WeakLink.Fibre.score_le_speed,
+        ManyBody.WeakLink.Fibre.weight_le_speed, ManyBody.WeakLink.Fibre.capacity,
+        ManyBody.WeakLink.Fibre.grow, ManyBody.WeakLink.Fibre.connects_ball,
+        ManyBody.WeakLink.Fibre.connects_segment, ManyBody.WeakLink.Fibre.connects_speed}
+    \leanok
+    \uses{def:cylinder, def:cooperative_slide}
+    Only the center has depth zero. Every interior cut has capacity $\sum_z h_z$. One has $v\geq h_y$ and
+    $v\geq v_y(k)$ for all $y,k$. From the distinguished line at $y$
+    one can prepare the depth-$k$ balls in all columns simultaneously
+    in time $k\pi/(4r)$. Every choice with $m_y(k)>0$
+    gives a connection along the line at $y$ in time $\pi n/(4v_y(k))$.
+    The same construction applies on any interval $[a,b]\subseteq[0,n]$
+    with $n$ replaced by $b-a$ in the time. In particular some line admits
+    a connection across the cylinder in time $\pi n/(4v)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_remote, lem:cooperative_ready}
+    Any other point has a neighbor at smaller depth.
+    There is one longitudinal edge per row at each interior cut.
+    Reducing $k$ to the largest depth represented in the ball preserves
+    its mass and can only improve its score. Depth zero gives at least $h_y$,
+    so the finite maximum is attained with positive mass.
+    Turn off all longitudinal edges outside the chosen ball. The parent
+    condition prepares each endpoint from the line in at most $k$ rounds.
+    Preparation and restoration each cost $k\pi/(4r)$ per cut, and
+    the collective pulse costs $\pi/(4m_y(k))$. Their sum is
+    $\pi/(4v_y(k))$. Theorem~\ref{thm:cooperative_remote} applies in the
+    reduced graph and the same controls are allowed in the original graph.
+\end{proof}
+
+\section{A converse for arbitrary controls}
+\label{sec:cylinder_converse}
+
+\begin{definition}[Transverse geometry]
+    \label{def:cylinder_regular}
+    \lean{ManyBody.WeakLink.Fibre.ball, ManyBody.WeakLink.Fibre.incident,
+        ManyBody.WeakLink.Fibre.Scale, ManyBody.WeakLink.Fibre.Regular,
+        ManyBody.WeakLink.Fibre.receiver,
+        ManyBody.WeakLink.Fibre.windowRate, ManyBody.WeakLink.Fibre.overhead,
+        ManyBody.WeakLink.Fibre.factor}
+    \leanok
+    \uses{def:cylinder}
+    Write $B_y(w)=\{z:\rho(y,z)\leq w\}$. A receiver of radius $w$
+    occupies $B_y(w)$ in one column. Say $(A,C)$ works at scale $w$
+    if every $B_y(2w)$ has at most $A$ sites and can be covered by
+    $C$ balls of radius $w$. For positive integers $p,D$ and $b\geq1$,
+    assume $d\leq p\rho$, valence at most $D$ and, for each integer
+    $w\geq4b$, some $(A,C)$ working at this scale with
+    \begin{align*}
+        \log(2C+1)&\leq b,&
+        (C+1)Aw e^{-w/2}&\leq1.
+    \end{align*}
+    Call this regularity with parameters $(p,D,b)$. Put $K=640pDb+60$.
+\end{definition}
+
+\begin{lemma}[Polynomial growth suffices]
+    \label{lem:cylinder_polynomial}
+    \lean{ManyBody.WeakLink.Fibre.mem_ball, ManyBody.WeakLink.Fibre.Regular.of_growth}
+    \leanok
+    \uses{def:cylinder_regular}
+    Assume the depth and valence bounds, and that for fixed positive
+    integer $A_0$, $q\in\N$ and $C$, the pair $(A_0 w^q,C)$ works at
+    each integer scale $w\geq1$. Then the graph is regular with
+    \begin{align*}
+        b=\log\bigl((2C+1)A_0(4(q+1))^{q+1}\bigr).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:cylinder_regular}
+    Membership in a ball means $\rho(y,z)\leq w$. One term of the
+    exponential series gives $w^{q+1}\leq (4(q+1))^{q+1}e^{w/4}$
+    since $(q+1)!\leq(q+1)^{q+1}$. Hence
+    $(C+1)A_0 w^{q+1}e^{-w/2}\leq e^{b-w/4}\leq1$ for $w\geq4b$.
+\end{proof}
+
+\begin{theorem}[Light cone from accessible strength]
+    \label{thm:cylinder_comm}
+    \lean{ManyBody.WeakLink.Fibre.Scale.comm_le_level, ManyBody.WeakLink.Fibre.Scale.comm_le,
+        ManyBody.WeakLink.Fibre.Regular.incident, ManyBody.WeakLink.Fibre.Regular.boundary,
+        ManyBody.WeakLink.Fibre.Regular.comm_le_level,
+        ManyBody.WeakLink.Fibre.Regular.comm_le_speed}
+    \leanok
+    \uses{def:cylinder_regular, def:weak_link_schedule}
+    Allow arbitrary finite site dimensions and time-dependent controls
+    respecting the edge budgets. Let $P$ be supported in columns at most
+    $a$, and $B$ in a receiver of radius $w\geq1$ in column $x$.
+    If $(A,C)$ works at this scale, the valence is at most $D>0$ and
+    $\sum_{z\in B_y(2w)} h_z\leq L$ for all $y$, then
+    \begin{align*}
+        \lVert[U(t)P U(t)^\dagger,B]\rVert
+        &\leq 2\lVert P\rVert\lVert B\rVert\exp(c_w t-(x-a)),\\
+        c_w&=36\log(2C+1)Dr/w+30L+8(C+1)Ae^{-w/2}Dr .
+    \end{align*}
+    Under regularity the rate $Kv$ suffices for a one-site receiver.
+    The strength incident at any site on row $z$ is at most $Dr+2h_z$.
+    Summing this bound inside any region bounds its boundary strength.
+    Both propagation estimates also hold with $x-a$ replaced by
+    $\ell(x)$ for any column potential varying by at most one per step,
+    provided $P$ is supported where $\ell\leq0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:window_columns, thm:cylinder_ball}
+    Choose cores of radius $w$, enlarged supports of radius $2w$ and
+    $\gamma=2\log(2C+1)/w$. Use the given column potential,
+    in particular $\ell(x)=x-a$ for the one-sided bound. The gauge coordinate is
+    $(\rho-w)_+$ in the chosen column and $w+1$ elsewhere.
+    The cover costs $C$, internal strength per site is at most $Dr$,
+    and at most $2L$ leaves longitudinally. Bound transverse boundary
+    strength by $ADr$ in Theorem~\ref{thm:window_columns}.
+
+    Put $w=\lfloor r/(8pv)\rfloor$. If $w\leq4b$ then
+    $r\leq8pv(4b+1)\leq40pbv$ since $b\geq1$. Use the incident
+    strength bound with $S=Dr+2v$ and $16S\leq Kv$.
+
+    Otherwise $8pwv\leq r\leq10pwv$ and $w\geq4b$. Regularity
+    gives $c_w\leq44bDr/w+30L$. For every $y$ the mass
+    $m=m_y(2pw)$ includes $B_y(2w)$.
+    Theorem~\ref{thm:cylinder_ball} gives
+    \begin{align*}
+        mr\leq v(r+4pwm)\leq vr+mr/2 .
+    \end{align*}
+    This gives $L=2v$ and $c_w\leq(440pDb+60)v$.
+\end{proof}
+
+\begin{theorem}[Transmission time up to geometric constants]
+    \label{thm:cylinder_speed}
+    \lean{ManyBody.WeakLink.Fibre.Regular.sends_le,
+        ManyBody.WeakLink.Fibre.Regular.optimal_transmission_time}
+    \leanok
+    \uses{def:cylinder_regular, def:cooperative_sends, def:cooperative_slide}
+    Assume regularity. A bit encoded and tested at sites in columns $a$ and $x$ has bias
+    at most $\exp(Kvt-(x-a))$, allowing arbitrary initial entanglement.
+    Perfect transmission between the first and last columns therefore
+    requires time at least $n/(Kv)$. A suitable choice of line achieves
+    perfect broadcast in time $\pi n/(4v)$, coherent transfer in three
+    times that duration and exchange with restoration in at most six
+    times that duration.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_ball, thm:cylinder_comm, lem:cooperative_sends}
+    Apply the commutator bound to the encoding unitary and readout.
+    For unit bias the exponent must be nonnegative.
+    Use the maximizing ball for the three protocols.
+\end{proof}
+
+The converse applies to all pairs of sites. The protocols optimize their
+endpoints and assume auxiliary qubits in the prescribed ready state.
+The budgets repeat longitudinally, while the actual interactions can
+differ from column to column and vary in time.
+
+\section{Products of paths in arbitrary dimension}
+\label{sec:cylinder_products}
+
+The path distance, which adds under products, lets the converse see
+the same balls as the preparation protocol. Covering each coordinate
+separately at the full radius would overestimate the time to reach
+the resulting box. Instead we count centers with an exponential weight.
+
+\begin{definition}[Weighted nets]
+    \label{def:cylinder_nets}
+    \lean{ManyBody.WeakLink.Fibre.prod, ManyBody.WeakLink.Fibre.pathDist,
+        ManyBody.WeakLink.Fibre.path, ManyBody.WeakLink.Fibre.NetBound}
+    \leanok
+    \uses{def:cylinder, def:cylinder_regular}
+    The path with $d+1$ vertices has consecutive edges and ordinary
+    path distance. In a Cartesian product each edge changes one
+    coordinate and both distances add. We use the following condition
+    with positive integer $q$. Require $d(y,z)=\rho(y,z)$, degree
+    at most $2q$ and, for each $y$ and integer $s\geq0$, a set of
+    centers $S$ with nonnegative integer costs $c(x)$ satisfying
+    \begin{align*}
+        \sum_{x\in S} e^{-c(x)/16}&\leq e^{4q}.
+    \end{align*}
+    For every $z$ some $x\in S$ must obey
+    $(s+1)c(x)\leq \rho(y,z)$ and $\rho(x,z)\leq qs$.
+\end{definition}
+
+\begin{lemma}[Products and paths]
+    \label{lem:cylinder_product}
+    \lean{ManyBody.WeakLink.Fibre.NetBound.prod, ManyBody.WeakLink.Fibre.path_netBound}
+    \leanok
+    \uses{def:cylinder_nets}
+    The condition holds with $q=1$ on each path. Parameters add
+    under Cartesian products.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:cylinder_nets}
+    From $y$ take steps of size $s+1$ in either direction. Charge
+    each center the number of steps. Round each displacement toward
+    zero to the nearest multiple of $s+1$. This loses at most $s$,
+    and the total weight is at most
+    $2/(1-e^{-1/16})\leq34<e^4$. In a product take the product
+    of the two sets of centers and add their costs. The weight sum
+    multiplies. Each incident edge comes from one of the two factors.
+\end{proof}
+
+\begin{theorem}[A quadratic comparison in dimension]
+    \label{thm:cylinder_net}
+    \lean{ManyBody.WeakLink.Fibre.NetBound.regular,
+        ManyBody.WeakLink.Fibre.NetBound.optimal_transmission_time}
+    \leanok
+    \uses{def:cylinder_nets, def:cooperative_slide, def:cooperative_sends}
+    The weighted condition implies regularity with parameters $(1,2q,12q)$.
+    For arbitrary row budgets the comparison of Theorem~\ref{thm:cylinder_speed}
+    therefore holds with $K=15360q^2+60$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_speed, thm:cylinder_ball}
+    There are at most $e^{4q+L/16}$ centers of cost at most $L$.
+    At $s=0$ all sites of $B_y(2w)$ occur with cost at most $2w$,
+    since every point of radius zero equals its center.
+    At $s=\lfloor w/q\rfloor$, the centers of cost at most $2q$
+    cover $B_y(2w)$ by balls of radius $w$. Thus we can use
+    \begin{align*}
+        A&=\lfloor e^{4q+w/8}\rfloor,& C&=\lfloor e^{5q}\rfloor .
+    \end{align*}
+    Now $\log(2C+1)\leq5q+2\leq12q$. For $w\geq48q$, the inequality
+    $w\leq e^{2+w/8}$ gives $(C+1)Aw e^{-w/2}\leq e^{9q+3-w/4}\leq1$.
+    Use Theorem~\ref{thm:cylinder_speed}.
+\end{proof}
+
+\section{Side lengths and the speed of transmission}
+\label{sec:cylinder_box}
+
+\begin{definition}[Box volumes and the balance equation]
+    \label{def:cylinder_box}
+    \lean{ManyBody.WeakLink.Fibre.volume, ManyBody.WeakLink.Fibre.BoxGrowth,
+        ManyBody.WeakLink.Fibre.Balanced, ManyBody.WeakLink.Fibre.cubeRate,
+        ManyBody.WeakLink.Fibre.BoxSite, ManyBody.WeakLink.Fibre.BoxEdge,
+        ManyBody.WeakLink.Fibre.box}
+    \leanok
+    \uses{def:cylinder_nets}
+    For $q\geq1$ take transverse sides of lengths $d_i+1$ and
+    longitudinal strength $j>0$ at every site. The box is the product
+    of these $q$ paths. Write
+    \begin{align*}
+        P(x)&=\prod_{i=1}^q\min(d_i+1,x).
+    \end{align*}
+    The box growth condition consists of the weighted net condition
+    together with $P(w+1)\leq|B_y(qw)|$ and $|B_y(w)|\leq P(2w+1)$
+    for all $y$ and integers $w\geq0$.
+    The balance equation for $u\geq j$ is
+    \begin{align*}
+        u&=j P(\max(1,r/u)).
+    \end{align*}
+    Each dimension contributes up to the number of sites accessible
+    in a time $1/u$.
+\end{definition}
+
+\begin{lemma}[Geometry and the scalar equation]
+    \label{lem:cylinder_balance}
+    \lean{ManyBody.WeakLink.Fibre.path_boxGrowth, ManyBody.WeakLink.Fibre.BoxGrowth.prod,
+        ManyBody.WeakLink.Fibre.box_growth, ManyBody.WeakLink.Fibre.existsUnique_balanced,
+        ManyBody.WeakLink.Fibre.balanced_cubeRate, ManyBody.WeakLink.Fibre.volume_nonneg,
+        ManyBody.WeakLink.Fibre.volume_one, ManyBody.WeakLink.Fibre.volume_mono,
+        ManyBody.WeakLink.Fibre.volume_scale}
+    \leanok
+    \uses{def:cylinder_box}
+    The growth bounds hold on every such box. On $[0,\infty)$,
+    $P$ is nonnegative and nondecreasing, $P(1)=1$ and
+    $P(y)\leq c^qP(x)$ for $c\geq1$, $y\leq cx$. The balance equation
+    has a unique solution. For $d_i=d$ for every $i$, it is
+    \begin{align*}
+        u=\min\left\{j(d+1)^q,\ \max\{j,(jr^q)^{1/(q+1)}\}\right\}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:cylinder_product}
+    On a path the ball is a clipped interval with size between
+    $\min(d+1,w+1)$ and $\min(d+1,2w+1)$. Products of the smaller
+    intervals fit in the ball of radius $qw$, and the ball of radius
+    $w$ fits in the product of the larger intervals. Scale each clipped
+    length by at most $c$ to obtain the estimate on $P$. The right hand
+    side of the balance equation is continuous and nonincreasing,
+    at least $j$ at $u=j$ and bounded by its value there.
+    For equal sides the three possibilities $r/u\leq1$,
+    $1\leq r/u\leq d+1$ and $d+1\leq r/u$ give respectively
+    $u=j$, $u^{q+1}=jr^q$ and $u=j(d+1)^q$.
+\end{proof}
+
+\begin{theorem}[Transmission in anisotropic boxes]
+    \label{thm:cylinder_box}
+    \lean{ManyBody.WeakLink.Fibre.BoxGrowth.balance_le, ManyBody.WeakLink.Fibre.BoxGrowth.speed_le,
+        ManyBody.WeakLink.Fibre.BoxGrowth.connects_segment, ManyBody.WeakLink.Fibre.BoxGrowth.connects,
+        ManyBody.WeakLink.Fibre.BoxGrowth.sends_le,
+        ManyBody.WeakLink.Fibre.cube_transmission_time}
+    \leanok
+    \uses{def:cylinder_box, def:cooperative_slide, def:cooperative_sends}
+    Under box growth, $u/(2q+1)\leq v\leq 3u/2$. Every designated
+    line admits a connection in time at most $(2q+1)\pi n/(4u)$,
+    or $(2q+1)\pi(b-a)/(4u)$ over any subinterval $[a,b]$.
+    Every signal from a site in column $a$ to a site in column $x$
+    has bias at most
+    \begin{align*}
+        \exp\bigl((23040q^2+90)ut-(x-a)\bigr).
+    \end{align*}
+    In particular even one perfect bit between the end columns
+    requires time at least $n/((23040q^2+90)u)$. For equal sides
+    use the explicit formula of Lemma~\ref{lem:cylinder_balance}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_net, thm:cylinder_ball, lem:cylinder_balance}
+    Put $a_*=\max(1,r/u)$ and $w=\lceil a_*\rceil-1$.
+    Then $wu\leq r$ and $w+1\geq a_*$. At any center the ball of
+    depth $k=qw$ has mass $m\geq jP(w+1)\geq u$, giving
+    $1/v_y(k)=1/m+2k/r\leq(2q+1)/u$.
+    For the converse take a maximizing depth $k$. If $2k+1\leq a_*$
+    then $v\leq m_y(k)\leq jP(2k+1)\leq u$. Otherwise $k\geq1$
+    and $r\leq(2k+1)u\leq3ku$, so $v\leq r/(2k)\leq3u/2$.
+    Use Theorems~\ref{thm:cylinder_net} and~\ref{thm:cylinder_ball}.
+\end{proof}
+
+The bounds agree in the strengths, lengths and elapsed distance at fixed
+dimension. For example, with two wide transverse directions and $r\gg j$,
+the rate is of order $(jr^2)^{1/3}$. The results leave open the best
+dimension dependence and the optimal numerical constants. They do not
+require or imply transport at these speeds by a fixed uncontrolled Hamiltonian.
+
+\section{Operator growth from a volume lower bound}
+\label{sec:operator_growth}
+
+The square construction of Section~\ref{sec:operator_weight} relied on
+a regular lattice of seeds. To work with any number of sites and any
+choice of output, we replace these seeds by separated sets.
+
+\begin{definition}[Available graph and growth]
+    \label{def:operator_growth}
+    \lean{ManyBody.WeakLink.Fibre.Realized, ManyBody.WeakLink.Fibre.LowerGrowth}
+    \leanok
+    \uses{def:cylinder, def:cooperative_graph}
+    A connected graph $F$ on the sites is available at strength $j$
+    if each edge is present with budget at least $j$. Use the same
+    function for radius and depth in Definition~\ref{def:cylinder},
+    so both are the graph distance. Write $B(x,s)$ for its closed
+    balls. We assume that for integers $C\geq1$ and $D\geq2$,
+    \begin{align*}
+       (s+1)^D \leq C|B(x,s)|\quad\text{whenever }B(x,s)\ne V .
+    \end{align*}
+    No upper bound on growth or degree is imposed.
+\end{definition}
+
+\begin{theorem}[Spreading to a prescribed number of sites]
+    \label{thm:operator_growth}
+    \lean{ManyBody.WeakLink.Fibre.Realized.spreads}
+    \leanok
+    \uses{def:operator_growth, def:operator_word}
+    Suppose $F$ is available at strength $j>0$ and has the stated growth.
+    For every $x$, $1\leq n\leq |V|$, integer $r\geq1$ and $0\leq p\leq1$,
+    $x$ spreads to a set of $n$ sites with budgets
+    \begin{align*}
+       t&=\frac{\pi}{j}\left(rp+\frac{r-1}{4}\right),&
+       a&=(p/4)^{4M_r},&
+       M_r&=\left\lfloor\frac{6^D C n}{r^{D-1}}\right\rfloor .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:operator_walks}
+    Let $R$ be the least radius with $|B(x,R)|\geq n$.
+    Choose $n$ nearest sites $S$, breaking ties on the outer shell.
+    For $r\leq R$, a maximal $r$-separated set $A\subseteq S$
+    covers $S$ at distance $<r$. We claim $r|A|\leq M_r$.
+
+    Indeed, each $y\in A$ has a patch inside $S$ at distance
+    strictly less than $r/2$ of size at least $(r/6)^D/C$.
+    For $r\leq6$ take $y$ alone. Otherwise put $b=\lfloor(r-3)/4\rfloor$,
+    go $b+1$ steps from $y$ toward $x$, stopping at $x$ if necessary,
+    and take the ball of radius $b$ there. It lies strictly inside the
+    shell of radius $R$, hence is proper. Its points are at distance
+    at most $2b+1<r/2$ from $y$. Use $r\leq6(b+1)$ and sum over
+    the disjoint patches.
+
+    Reach a cover at distance $<r$ by time $\pi rp/j$ with
+    coefficient at least $(p/4)^{4M_r}$. For $r>R$ take just $x$.
+    Otherwise recursively reach a cover at scale $2r$ with parameter
+    $p/4$, using half the time. In the other half, reach every
+    member of $A$ by parallel walks of length at most $2r$ at
+    parameter $p$. Since $2M_{2r}\leq M_r$, the amplitude satisfies
+    \begin{align*}
+      (p/16)^{4M_{2r}} p^{2r|A|}
+         \geq (p/16)^{2M_r}p^{2M_r}=(p/4)^{4M_r}.
+    \end{align*}
+    Finally reach all of $S$ in $r-1$ full rounds, with no further loss.
+\end{proof}
+
+\begin{corollary}[Hypercubes]
+    \label{cor:operator_cube}
+    \lean{ManyBody.WeakLink.Fibre.BoxGrowth.lowerGrowth,
+        ManyBody.WeakLink.Fibre.realized_graph, ManyBody.WeakLink.Fibre.BoxGrowth.spreads}
+    \leanok
+    \uses{def:operator_growth, def:cylinder_box}
+    On a $D$-dimensional cube of any side length with uniform strength
+    $j>0$, Theorem~\ref{thm:operator_growth} applies with $C=D^D$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{lem:cylinder_balance, thm:operator_growth}
+    The product distance counts exactly the available steps.
+    Put $w=\lfloor s/D\rfloor$. The ball contains at least
+    $\min\{d+1,w+1\}^D$ sites for side length $d+1$.
+    For a proper ball this gives $(w+1)^D\geq ((s+1)/D)^D$ sites.
+\end{proof}
+
+For $p=1$ and $jt$ large enough to take $r$ proportional to $jt$,
+the distance from sums of terms of weight below $n$ is at least
+$\exp[-O_D(n/(jt)^{D-1})]$ by Theorem~\ref{thm:operator_square}.
+This realizes the precision-dependent weight scale of the cluster
+truncation in \cite[Theorem~6.1 and (6.9)--(6.11)]{McDonough2025Tails}.
+The construction uses controlled, piecewise constant interactions.
+It leaves open the analogous obstruction for a fixed Hamiltonian
+and the cost of algorithms that need no low-weight approximation.
+
+\section{Spatial truncation with binary controls}
+\label{sec:cylinder_program}
+
+\begin{definition}[Local input bits and a pulse program]
+    \label{def:cylinder_program}
+    \lean{ManyBody.WeakLink.LayeredGraph.Slice, ManyBody.WeakLink.LayeredGraph.Slice.ham,
+        ManyBody.WeakLink.LayeredGraph.Slice.restrict, ManyBody.WeakLink.LayeredGraph.Program,
+        ManyBody.WeakLink.LayeredGraph.addresses}
+    \leanok
+    \uses{def:cooperative_graph, def:weak_link_schedule}
+    On a layered graph locate the bits $b_i$ of an input string at sites
+    $u(i)$, allowing repeated sites. A time slice on $D$ has Hamiltonian
+    $H(b)=\sum_e H_e(b)$ satisfying the individual support, Hermiticity
+    and norm constraints. Terms on edges not contained in $D$ vanish.
+    Each $H_e$ depends on a fixed set of at most two bits located at
+    the endpoints of $e$. A program on $D$ is a finite sequence of
+    these slices for fixed nonnegative durations. Terms, bit choices
+    and durations can change from slice to slice. Restriction to $S$
+    discards each edge not contained in $S$. The addresses in $S$ are
+    $u^{-1}(S)$.
+\end{definition}
+
+\begin{theorem}[Support and dependence]
+    \label{thm:cylinder_program}
+    \lean{ManyBody.WeakLink.LayeredGraph.Slice.admissible,
+        ManyBody.WeakLink.LayeredGraph.Slice.supported, ManyBody.WeakLink.LayeredGraph.Slice.congr,
+        ManyBody.WeakLink.LayeredGraph.Program.schedule, ManyBody.WeakLink.LayeredGraph.Program.supported,
+        ManyBody.WeakLink.LayeredGraph.Program.congr, ManyBody.WeakLink.LayeredGraph.Program.single,
+        ManyBody.WeakLink.LayeredGraph.Program.trans, ManyBody.WeakLink.LayeredGraph.Program.pad,
+        ManyBody.WeakLink.LayeredGraph.Program.constant,
+        ManyBody.WeakLink.LayeredGraph.Program.fill, ManyBody.WeakLink.LayeredGraph.Program.reindex,
+        ManyBody.WeakLink.LayeredGraph.card_addresses_le}
+    \leanok
+    \uses{def:cylinder_program}
+    For each input the Hamiltonians are admissible and the propagator
+    is an allowed schedule. Both are supported on $D$ and unchanged by
+    filling the exterior bits arbitrarily, for instance with zero.
+    With at most $m$ bits per site this leaves at most $m|D|$ bits.
+    A single slice is a program, programs concatenate and any known
+    schedule is a program on the full graph. Bits can be relabelled
+    or identified at the same site. Any larger duration is attainable.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_schedule}
+    Only internal edges contribute. Sum over those edges and use closure
+    of the regional algebra under exponentials and products. Sum the
+    cardinalities of the address fibres. Known terms use the empty set
+    of bits. A zero Hamiltonian allows any idle time. A relabelling takes a term's bits to their image, of no
+    greater cardinality.
+\end{proof}
+
+\begin{definition}[Boundary estimates]
+    \label{def:cylinder_boundary}
+    \lean{ManyBody.WeakLink.LayeredGraph.BoundaryBound}
+    \leanok
+    \uses{def:cooperative_graph, def:weak_link_schedule}
+    Let $\partial S$ denote the edges meeting both $S$ and its complement.
+    For $B$ on $S$ and time $T$ a boundary estimate is a family $C_e$
+    satisfying $\|[W A W^\dagger,B]\|\leq C_e$ for every $e\in\partial S$,
+    every $A$ on $e$ of norm at most its budget and every allowed
+    schedule $W$ of duration at most $T$.
+\end{definition}
+
+\begin{theorem}[Uniform spatial truncation]
+    \label{thm:cylinder_truncate}
+    \lean{ManyBody.WeakLink.LayeredGraph.Program.truncate}
+    \leanok
+    \uses{def:cylinder_program, def:cylinder_boundary}
+    For a program $U$ of duration $T$ and any $S$, there is a program
+    $V$ on $S$ of duration $T$ such that for every $B$ supported on
+    $S$, every boundary estimate and every input $b$,
+    \begin{align*}
+        \|V(b)^\dagger B V(b)-U(b)^\dagger B U(b)\|
+        \leq T\sum_{e\in\partial S}C_e .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_hamiltonian_comparison, thm:cylinder_program}
+    Restrict each slice and telescope from the last slice backwards.
+    During a slice of duration $\tau$ write $K$ for the restricted
+    Hamiltonian, $H$ for the original one and $W$ for the remaining
+    restricted evolution, including the unused part of the slice.
+    Then $F=W^\dagger BW$ is supported on $S$. Consequently
+    \begin{align*}
+        [K-H,F]=\sum_{e\in\partial S}[F,H_e],
+        \qquad \|[F,H_e]\|=\|[W H_e W^\dagger,B]\|.
+    \end{align*}
+    The finite Hamiltonian comparison costs at most
+    $\tau\sum_{e\in\partial S}C_e$ for this slice. The earlier unchanged
+    pulses preserve the norm of the difference.
+\end{proof}
+
+\begin{definition}[Truncation radii and volume]
+    \label{def:cylinder_lightbox}
+    \lean{ManyBody.WeakLink.Fibre.region, ManyBody.WeakLink.Fibre.longRate,
+        ManyBody.WeakLink.Fibre.transRate, ManyBody.WeakLink.Fibre.allowance,
+        ManyBody.WeakLink.Fibre.cutoff, ManyBody.WeakLink.Fibre.lightBox,
+        ManyBody.WeakLink.Fibre.coneVolume, ManyBody.WeakLink.Fibre.enlargement}
+    \leanok
+    \uses{def:cylinder_box, def:cylinder_regular}
+    Around a site $x$, write $R(l,k)$ for the longitudinal interval
+    of radius $l$ times the transverse ball of radius $k$, clipped by
+    the boundary. For a box with $q$ transverse directions, balanced
+    speed $u$ and target error $e^{-s}$, $s\geq0$, put
+    \begin{align*}
+        K_q&=23040q^2+90,\qquad G_q=32(q+1),\\
+        d&=1+s+\log(2K_q(q+1))+(q+2)\log(12(q+2)),\\
+        L(a)&=\lceil 2(a+d)\rceil,\qquad
+        R_*=R(L(K_quT),L(G_qrT)),\\
+        V(T)&=\min(n+1,1+uT)P(1+rT),\\
+        C(q,s)&=(4(K_q+d)+3)(4(G_q+d)+3)^q .
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Two directional errors]
+    \label{thm:cylinder_directional}
+    \lean{ManyBody.WeakLink.Fibre.mem_region, ManyBody.WeakLink.Fibre.Regular.truncate,
+        ManyBody.WeakLink.Fibre.BoxGrowth.region_card, ManyBody.WeakLink.Fibre.BoxGrowth.truncate}
+    \leanok
+    \uses{def:cylinder_program, def:cylinder_lightbox}
+    On a regular cylinder with $0\leq h_y\leq j$ and some $h_y>0$,
+    put $a\geq KvT$ and $c\geq16(Dr+2j)T$. For any program $U$,
+    truncation to $R=R(l,k)$ costs at most
+    \begin{align*}
+        2T\|B\|\sum_{(i,y)\in R}\bigl(Dr e^{c-k}+2h_y e^{a-l}\bigr)
+    \end{align*}
+    in operator norm for every observable $B$ at $x$ and every string.
+    In a box with $h_y=j\leq r$ take $a=K_quT$, $c=G_qrT$.
+    Then $|R|\leq\min(n+1,2l+1)P(2k+1)$ and the cost is at most
+    $4|R|\|B\|(qrT e^{c-k}+jT e^{a-l})$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_truncate, thm:cylinder_comm, thm:window_columns, thm:cylinder_box}
+    For a crossing longitudinal edge, the column potential $l$ minus
+    distance from the central column is nonpositive at both endpoints.
+    Apply Theorem~\ref{thm:cylinder_comm}. For a crossing transverse
+    edge use the potential $k$ minus transverse radius in the incident
+    strength bound of Theorem~\ref{thm:window_columns}. Sum by the inner
+    endpoint. The ball bounds give the size estimate, and the box speed
+    comparison and $D=2q$ give the stated exponents.
+\end{proof}
+
+\begin{theorem}[Uniform simulation volume]
+    \label{thm:cylinder_simulate}
+    \lean{ManyBody.WeakLink.Fibre.BoxGrowth.simulate, ManyBody.WeakLink.Fibre.BoxGrowth.lightBox_card,
+        ManyBody.WeakLink.Fibre.BoxGrowth.card_addresses}
+    \leanok
+    \uses{def:cylinder_lightbox, def:cylinder_program}
+    Suppose $0<j\leq r$. For every program $U$ and every site $x$ there is
+    a program $W$ of the same duration supported on $R_*$ such that
+    for all strings $b$ and all $B$ at $x$,
+    \begin{align*}
+        \|W(b)^\dagger BW(b)-U(b)^\dagger BU(b)\|&\leq e^{-s}\|B\|,\\
+        |R_*|&\leq C(q,s)V(T).
+    \end{align*}
+    If at most $m$ inputs are located at each site, at most
+    $m C(q,s)V(T)$ inputs are needed. At fixed accuracy and dimension
+    the prefactor is uniform even as $r/j$ grows without bound.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_directional, lem:cylinder_balance, thm:cylinder_program}
+    Put $a=K_quT$, $c=G_qrT$, $l=L(a)$, $k=L(c)$.
+    Since $u\geq j$ the balance equation forces $u\leq r$.
+    Set $A=r/u$. Then $jP(A)=u$, $k\leq2Al$ and $l\leq2K_q k$.
+    For the weak edges use $P(2k+1)\leq(6l)^qP(A)$, so that the factor
+    $P(A)$ for the wider transverse region is paid for by $j$.
+    For the other edges use $P(2k+1)\leq(6k)^q$. Thus
+    \begin{align*}
+        4|R_*| jT&\leq K_q(q+1)(6l)^{q+2},\\
+        4|R_*| qrT&\leq K_q(q+1)(6k)^{q+2}.
+    \end{align*}
+    For $x\geq0$, $(6x)^{q+2}\leq(12(q+2))^{q+2}e^{x/2}$
+    by the exponential series. Each contribution in
+    Theorem~\ref{thm:cylinder_directional} is therefore at most
+    $\tfrac12e^{-s}\|B\|$. Finally $2l+1\leq(4(K_q+d)+3)(1+uT)$
+    and the analogous estimate for $2k+1$ has $G_q$ and $r$.
+    Apply the scaling inequality to each clipped length.
+\end{proof}
+
+\section{Parity from a single local measurement}
+\label{sec:cylinder_echo}
+
+One can use these propagation times to probe many unknown fields.
+The phase accumulation is familiar from distributed quantum sensing,
+where a GHZ state records a linear combination of local fields
+in its relative phase~\cite[Eq.~(35)]{Eldredge2018Sensors}.
+Here we include spatial preparation and decoding in the time and
+measure just one site.
+
+\begin{definition}[Fanout and echo]
+    \label{def:cylinder_echo}
+    \lean{ManyBody.WeakLink.LayeredGraph.Fanout, ManyBody.WeakLink.LayeredGraph.field,
+        ManyBody.WeakLink.LayeredGraph.phases, ManyBody.WeakLink.LayeredGraph.echo}
+    \leanok
+    \uses{def:cooperative_graph, def:cooperative_broadcast, def:weak_link_schedule}
+    Fanout from $x$ to $S$ in time $t$ means that for every frame
+    $X,Z$ there is an allowed schedule $W$ of duration $t$ satisfying
+    $Z_y W\phi=WZ_x\phi$ for every $y\in S$ and every $\phi$ initialized
+    at $x$. Choose a finite set of addresses $I$ with placement $u:I\to V$,
+    a strength $r>0$ and bits $b_{ji}$ for $0\leq j<m$, $i\in I$.
+    For the $j$-th time window put
+    \begin{align*}
+        H_j(b)&=\frac{r}{2}\sum_{i:b_{ji}=1}Z_{u(i)},&
+        P_j(b)&=\exp\bigl(\mathrm i\pi H_j(b)/r\bigr).
+    \end{align*}
+    The echo is $W^\dagger P_{m-1}(b)\cdots P_0(b)W$.
+\end{definition}
+
+\begin{theorem}[Preparing the probes]
+    \label{thm:cylinder_probes}
+    \lean{ManyBody.WeakLink.LayeredGraph.Copies.extend,
+        ManyBody.WeakLink.Fibre.fanout_segment, ManyBody.WeakLink.Fibre.transverse_edge}
+    \leanok
+    \uses{def:cylinder_echo, def:cylinder, def:cooperative_slide, def:cooperative_cover}
+    After coherent copying along a line, a sequence of internal rounds
+    gives fanout to any reached sites in those columns, in the sum of
+    the two times. In particular a connection on $[a,b]$ along row $y$
+    of a cylinder gives fanout from $(a,y)$ to all sites in the interval
+    of transverse depth at most $k$ from $y$, at extra cost $k\pi/(4r)$.
+    If there are at least two rows, every site has an incident edge
+    of strength $r$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_simulate, thm:cylinder_ball}
+    Coherent copying returns the auxiliaries to readiness, so the
+    internal copying identity applies to its outputs. Prepare all balls
+    in parallel. For the last assertion use a parent edge toward any
+    other row.
+\end{proof}
+
+\begin{lemma}[The action of successive phase windows]
+    \label{lem:cylinder_phases}
+    \lean{ManyBody.WeakLink.LayeredGraph.phases_induction}
+    \leanok
+    \uses{def:cylinder_echo}
+    Suppose a relation $R$ on operators and scalars contains $(1,1)$
+    and $(\mathrm i Z_{u(i)},-1)$ for every $i$, and is closed under
+    componentwise multiplication. For $r>0$ it contains the product of
+    all $m$ phase windows paired with $\prod_{j,i}(-1)^{b_{ji}}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse_signal}
+    All fields commute. Exponentiation at time $\pi/r$ gives
+    $\mathrm i Z_{u(i)}$ for each active bit. Multiply within each
+    window and then over windows in time order.
+\end{proof}
+
+\begin{theorem}[A fixed product input reads the parity]
+    \label{thm:cylinder_parity}
+    \lean{ManyBody.WeakLink.LayeredGraph.exists_field_slice,
+        ManyBody.WeakLink.LayeredGraph.program_phases,
+        ManyBody.WeakLink.LayeredGraph.program_echo,
+        ManyBody.WeakLink.LayeredGraph.Fanout.parity_echo}
+    \leanok
+    \uses{def:cylinder_echo, def:weak_link_readout, def:siteconfig_product_vector,
+        def:cylinder_program}
+    Assume $u$ is injective, $u(I)\subseteq S$, and every $u(i)$ has
+    an incident edge of strength at least $r$. If fanout from $x$ to $S$
+    takes time $t$, then for each frame there is one choice of $W$ and
+    normalized product input $\phi$, independent of $m,b$, such that
+    the echo is a local program of duration $2t+m\pi/r$, locating
+    $b_{ji}$ at $u(i)$, and the final mean of $X_x$ is
+    $\prod_{j,i}(-1)^{b_{ji}}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_inputs, thm:weak_link_schedule, lem:cylinder_phases,
+        thm:cylinder_program}
+    Charge each active field to its chosen edge. Each edge pays for at
+    most two terms of norm $r/2$. The fields commute and each active term
+    gives $\mathrm i Z_{u(i)}$. Acting after $W$ this is equivalent to
+    acting before $W$ by $\mathrm i Z_x$, which preserves initialization
+    at $x$ and reverses the mean of $X_x$. Iterate and undo $W$.
+    Choose an input with mean $+1$ by applying Lemma~\ref{lem:weak_link_inputs}
+    with the frame $-Z,X$, whose third axis is unchanged.
+\end{proof}
+
+\begin{definition}[Probe scale]
+    \label{def:cylinder_probe_scale}
+    \lean{ManyBody.WeakLink.Fibre.probeScale}
+    \leanok
+    \uses{def:cylinder_box}
+    Put $c_q=\pi(3q+1)$ for a box with $q$ transverse directions.
+\end{definition}
+
+\begin{theorem}[Probing the simulation volume]
+    \label{thm:cylinder_volume_lower}
+    \lean{ManyBody.WeakLink.Fibre.BoxGrowth.region_lower, ManyBody.WeakLink.Fibre.BoxGrowth.reach,
+        ManyBody.WeakLink.Fibre.probe_load, ManyBody.WeakLink.Fibre.BoxGrowth.parity_program}
+    \leanok
+    \uses{def:cylinder_probe_scale, def:cylinder_echo, def:cylinder_lightbox, def:cylinder_program}
+    Let $j,r>0$, $T\geq0$. From any site of column zero there is fanout
+    to a set $R$ of size at least $V(T)/(1+c_q)^{q+1}$ in time at most $T/4$.
+    Suppose there are at least two transverse sites. For each choice of
+    frame there is a fixed preparation and product input such that for
+    every integer $m\geq0$ with $2\pi m\leq rT$, one local mean after
+    the echo equals the parity sign of $m|R|$ bits in time at most $T$.
+    Each site holds at most $m$ of these bits.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cylinder_balance, thm:cylinder_box, thm:cylinder_probes, thm:cylinder_parity}
+    Put $l=\lfloor uT/c_q\rfloor$, $w=\lfloor rT/c_q\rfloor$ and take
+    $R=R(l,qw)$. By box growth,
+    $|R|\geq\min(n+1,l+1)P(w+1)$. The two estimates
+    $1+uT\leq(1+c_q)(l+1)$, $1+rT\leq(1+c_q)(w+1)$ give the claim.
+    Connect along the line to column $\min(n,l)$ and then prepare
+    transverse probes. The total time is at most
+    \begin{align*}
+        \frac{(2q+1)\pi l}{4u}+\frac{q\pi w}{4r}
+        \leq \frac{(3q+1)\pi T}{4c_q}=\frac{T}{4}.
+    \end{align*}
+    The reverse takes the same time. Apply Theorem~\ref{thm:cylinder_parity}
+    with one address per site in $R$ and $m$ windows of length $\pi/r$.
+\end{proof}

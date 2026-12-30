@@ -1,0 +1,600 @@
+\chapter{Cooperative signalling across weighted layers}
+\label{ch:cooperative_signal}
+
+Several weak edges joining two layers can act as a single strong bond.
+This observation underlies the use of coherent copies in~\cite{Eldredge2017Fast}
+and collective phases in~\cite[Eq.~(6) and the discussion of unequal
+couplings]{Tran2021Optimal}. Here an arbitrary sparse set of edges can be
+used, and the time needed to prepare and restore the participating sites
+is included. The resulting comparison holds even for very small signals.
+
+\section{Simulating a pulse at the total cut strength}
+\label{sec:cooperative_pulse}
+
+\begin{definition}[Network and edge budgets]
+    \label{def:cooperative_graph}
+    \lean{ManyBody.WeakLink.LayeredGraph, ManyBody.WeakLink.LayeredGraph.pair,
+        ManyBody.WeakLink.LayeredGraph.cut, ManyBody.WeakLink.LayeredGraph.capacity,
+        ManyBody.WeakLink.LayeredGraph.Allowed}
+    \leanok
+    \uses{def:weak_link_evolution}
+    A finite network has columns $p(x)\in\N$ and edges $e=(x,y)$ of
+    nonnegative strength $j_e$ with $p(x)\leq p(y)\leq p(x)+1$.
+    Parallel edges are allowed. Write $E_i$ for the edges crossing from
+    $D_i$ to $D_i^c$ and $J_i=\sum_{e\in E_i}j_e$.
+    An allowed Hamiltonian is a sum of Hermitian terms $H_e$ supported
+    on the endpoint pairs with $\lVert H_e\rVert\leq j_e$.
+\end{definition}
+
+\begin{lemma}[Reduction to the cut budgets]
+    \label{lem:cooperative_budget}
+    \lean{ManyBody.WeakLink.LayeredGraph.mem_cut, ManyBody.WeakLink.LayeredGraph.capacity_nonneg,
+        ManyBody.WeakLink.LayeredGraph.allowed_sum, ManyBody.WeakLink.LayeredGraph.Allowed.hermitian,
+        ManyBody.WeakLink.LayeredGraph.Allowed.neg, ManyBody.WeakLink.LayeredGraph.isEvolution,
+        ManyBody.WeakLink.LayeredGraph.control_mono}
+    \leanok
+    \uses{def:cooperative_graph, def:weak_link_schedule}
+    Allowed generators are Hermitian and closed under sign reversal and
+    turning off terms. Increasing edge budgets preserves admissibility.
+    Every control satisfies the cut budgets $J_i\geq0$
+    in Definition~\ref{def:weak_link_evolution}, in arbitrary site dimensions.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_interaction, thm:weak_link_schedule}
+    Extend a partial sum by zero. Each edge across $D_i$ has endpoints
+    in columns $i-1$ and $i$. Apply the triangle inequality on these edges.
+\end{proof}
+
+\begin{definition}[Covering a cut]
+    \label{def:cooperative_cover}
+    \lean{ManyBody.WeakLink.LayeredGraph.roots, ManyBody.WeakLink.LayeredGraph.Grow,
+        ManyBody.WeakLink.LayeredGraph.Covers, ManyBody.WeakLink.LayeredGraph.Frame,
+        ManyBody.WeakLink.LayeredGraph.Ready}
+    \leanok
+    \uses{def:cooperative_graph}
+    Distinguish one site $v_i$ per occupied column.
+    Starting with the distinguished sites, add a set of new sites per
+    round. Each new site chooses one parent in its column from the sites
+    included before the round. A parent may have several children.
+    If all chosen edges have strength at least $j>0$, the round costs
+    $\pi/(4j)$. A cover of cut $i$ of cost $C_i$ is a sequence of rounds
+    reaching the endpoints of all positive edges in $E_i$ at total cost
+    $C_i$.
+    On qubits fix anticommuting Hermitian unitaries $X,Z$.
+    A vector is ready if $\mathrm i Z_y X_y$ fixes it at all auxiliary
+    sites $y$ (those other than the distinguished sites).
+\end{definition}
+
+\begin{lemma}[Preservation of readiness]
+    \label{lem:cooperative_ready}
+    \lean{ManyBody.WeakLink.LayeredGraph.Grow.subset, ManyBody.WeakLink.LayeredGraph.Grow.nonneg,
+        ManyBody.WeakLink.LayeredGraph.Grow.step, ManyBody.WeakLink.LayeredGraph.Ready.apply,
+        ManyBody.WeakLink.LayeredGraph.grow_of_depth,
+        ManyBody.WeakLink.LayeredGraph.covers_of_depth}
+    \leanok
+    \uses{def:cooperative_cover}
+    A cover includes the distinguished sites and has nonnegative cost.
+    Any operator on those sites sends ready vectors to ready vectors.
+    A single edge gives a one-child round. More generally, give vertices
+    nonnegative integer depths. Suppose each auxiliary at depth at most
+    $k$ has a parent of smaller depth, with edge strength at least
+    $j_m>0$ at depth $m+1$. If the active endpoints have depth at most
+    $k$, a cover of cost $\sum_{m<k}\pi/(4j_m)$ exists.
+\end{lemma}
+\begin{proof}\leanok
+    Each step only adds sites and positive cost. The operator commutes
+    with $\mathrm i Z_yX_y$ on every auxiliary site. Add all auxiliary
+    sites of depth $m+1$ in round $m$. The parent condition excludes
+    any auxiliary at depth zero.
+\end{proof}
+
+\begin{theorem}[Simulation at the sum of strengths]
+    \label{thm:cooperative_simulate}
+    \lean{ManyBody.WeakLink.LayeredGraph.Grow.copy,
+        ManyBody.WeakLink.LayeredGraph.Covers.simulate_product,
+        ManyBody.WeakLink.LayeredGraph.Covers.simulate, ManyBody.WeakLink.LayeredGraph.simulate_sweep}
+    \leanok
+    \uses{def:cooperative_cover, def:weak_link_schedule, thm:weak_link_product_signal}
+    Suppose $p(v_k)=k$ for $a\leq k\leq b$ and cut $i$ has a cover
+    of cost $C_i$ for $a<i\leq b$. For arbitrary one-qubit Hermitian
+    unitaries $L,R$, the pulse
+    \begin{align*}
+        \exp(\mathrm i\tau_i J_i K_i),\qquad K_i=L_{v_{i-1}}R_{v_i},
+        \qquad \tau_i\geq0
+    \end{align*}
+    is realized on all ready vectors by an allowed schedule of duration
+    $\tau_i+2C_i$. The output is ready. In particular the directed pulses
+    $L=Z,R=X$ of a whole sweep in increasing
+    order of $i$ can be realized in time $\sum_i(\tau_i+2C_i)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cooperative_ready, lem:cooperative_budget, lem:weak_link_pulse_signal,
+        lem:weak_link_pair, thm:weak_link_schedule}
+    For this cut put $A_{v_{i-1}}=L_{v_{i-1}}$, $A_{v_i}=R_{v_i}$ and
+    $A_x=Z_x$ everywhere else.
+    Within a round use the generator $\sum_{x\to y}j A_x X_y$. The
+    summands commute because the children are distinct, every parent
+    was present before the round and shared parents use the same axis.
+    Distinct children also use distinct edges. Thus one may analyze
+    the resulting pulses $P=\exp(\mathrm i\pi A_xX_y/4)$ in any order.
+    Each satisfies $P^\dagger Z_yP=A_x(\mathrm i Z_yX_y)$. Earlier pulses
+    leave $y$ untouched, and $P$ commutes with all previously copied axes.
+    Hence the product $F$ of the internal pulses satisfies
+    $A_zF\phi=F A_{v_{p(z)}}\phi$ at every covered site for every ready
+    $\phi$. Apply this identity twice at each crossing edge to find
+    \begin{align*}
+        H=\sum_{(x,y)\in E_i} j_{(x,y)} A_xA_y,\qquad
+        HF\phi=J_i F K_i\phi,\qquad HF K_i\phi=J_i F\phi .
+    \end{align*}
+    Exponentiating on this pair and applying $F^\dagger$ gives the required
+    pulse. The reverse schedule costs $C_i$. Compose on the ready subspace.
+\end{proof}
+
+\section{Comparing signals at all strengths}
+\label{sec:cooperative_compare}
+
+\begin{definition}[Broadcast]
+    \label{def:cooperative_broadcast}
+    \lean{ManyBody.WeakLink.LayeredGraph.Broadcast,
+        ManyBody.WeakLink.LayeredGraph.Initialized, ManyBody.WeakLink.LayeredGraph.Copies}
+    \leanok
+    \uses{def:cooperative_cover, def:weak_link_readout, def:weak_link_schedule}
+    A broadcast with biases at least $r_k$ is an allowed control of
+    nonnegative duration on qubits and a product unit vector. Leaving
+    this vector alone or applying $X_{v_a}$ before the evolution gives
+    final means $s_k,-s_k$ of $Z_{v_k}$ with $s_k\geq r_k$ for every
+    $a\leq k\leq b$, using the same input and control for all $k$.
+
+    Call $\phi$ initialized at $x$ if $\mathrm i Z_yX_y\phi=\phi$ for
+    every $y\ne x$. Coherent copying along the distinguished sites means
+    that for every frame there is one allowed schedule $W$ such that
+    every $\phi$ initialized at $v_a$ has ready output $W\phi$ and
+    \begin{align*}
+        Z_{v_k} W\phi=W Z_{v_a}\phi\qquad(a\leq k\leq b).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Coherent copying]
+    \label{thm:cooperative_copy}
+    \lean{ManyBody.WeakLink.LayeredGraph.copies_of_covers,
+        ManyBody.WeakLink.LayeredGraph.Copies.broadcast, ManyBody.WeakLink.LayeredGraph.broadcast_one,
+        ManyBody.WeakLink.LayeredGraph.schedule_mono, ManyBody.WeakLink.LayeredGraph.Copies.mono}
+    \leanok
+    \uses{def:cooperative_broadcast, def:cooperative_cover}
+    Suppose $a\leq b$, $p(v_k)=k$ on $[a,b]$ and every intervening
+    cut has $J_i>0$ and a cover of cost $C_i$. Coherent copying and hence
+    simultaneous unit bias are attainable in time
+    $\sum_{a<i\leq b}(\pi/(4J_i)+2C_i)$. Increasing the individual
+    edge budgets preserves the schedule.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_simulate, thm:weak_link_product_signal}
+    First use ideal directed pulses, one per cut, of angle $\pi/4$.
+    Each fresh receiver is still fixed by its third axis. Thus the
+    two-site identity in the proof of Theorem~\ref{thm:cooperative_simulate}
+    copies the preceding $Z$ and leaves the previous copies intact.
+    Simulate this sweep on ready inputs. Taking the two product inputs
+    with opposite source means gives opposite means at every receiver.
+    The same generators remain admissible under increased budgets.
+\end{proof}
+
+\begin{definition}[Single-use bias]
+    \label{def:cooperative_sends}
+    \lean{ManyBody.WeakLink.LayeredGraph.Sends}
+    \leanok
+    \uses{def:cooperative_graph, def:weak_link_schedule, def:weak_link_readout}
+    On qubits, select any initial unit vector, a unitary encoder at $x$,
+    a norm-one Hermitian observable at $y$ and a common allowed control
+    of duration $t\geq0$. The bias is half the absolute difference of
+    the final means with and without the encoder. Say the network sends
+    with bias at least $r$ if some such experiment attains that value
+    or a larger one.
+\end{definition}
+
+\begin{lemma}[Reduction to a commutator]
+    \label{lem:cooperative_sends}
+    \lean{ManyBody.WeakLink.LayeredGraph.Sends.exists_comm,
+        ManyBody.WeakLink.LayeredGraph.Sends.le, ManyBody.WeakLink.LayeredGraph.Broadcast.sends}
+    \leanok
+    \uses{def:cooperative_sends, def:cooperative_broadcast, def:weak_link_uniform}
+    Each broadcast sends with the stated bias to each receiver separately.
+    Sending with bias at least $r$ requires a commutator of norm at least
+    $2r$ between normalized single-site operators at $x,y$. In particular
+    $r\leq\varepsilon$ under $\mathcal S(p(x),p(y)+1;t,\varepsilon)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_bias, lem:cooperative_budget}
+    Take the receiver observable and the local flip. The initial product
+    has norm one. The commutator bound on the change of the receiver mean
+    also applies to general encoders and initial vectors.
+\end{proof}
+
+\begin{theorem}[Broadcast under individual edge budgets]
+    \label{thm:cooperative_broadcast}
+    \lean{ManyBody.WeakLink.LayeredGraph.Broadcast.mono,
+        ManyBody.WeakLink.LayeredGraph.broadcast_profile,
+        ManyBody.WeakLink.LayeredGraph.exists_dominating_broadcast,
+        ManyBody.WeakLink.LayeredGraph.Broadcast.le}
+    \leanok
+    \uses{def:cooperative_broadcast, def:weak_link_profile, def:weak_link_uniform}
+    Increasing any edge budget preserves a broadcast.
+    Assume the hypotheses of Theorem~\ref{thm:cooperative_simulate} with
+    $a\leq b$ and $J_i>0$ for $a<i\leq b$. Write $W_k,F_k$ for the capped
+    sum and product up to $k$. For every $M\geq0$ there is a broadcast
+    with biases at least $F_k(M)$ in time
+    \begin{align*}
+        \frac{\pi}{4} W_b(M)+2\sum_{a<i\leq b} C_i .
+    \end{align*}
+    In particular one can achieve perfect readout by replacing $W_b$
+    by $\sum_i 1/J_i$. For every $t\geq0$ some broadcast in time at most
+    $4\pi e\,t+2\sum_i C_i$ achieves a bias $r_b$ bounding all signals
+    under the relaxed cut budgets up to time $t$. Conversely, any bound
+    $\mathcal S(a,k+1;t,\varepsilon)$ forces $r_k\leq\varepsilon$
+    for every broadcast completed by time $t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_product_signal, thm:cooperative_simulate, thm:weak_link_profile_upper,
+        lem:weak_link_bias, lem:cooperative_budget}
+    The two product inputs of Theorem~\ref{thm:weak_link_product_signal}
+    are ready. Simulate their sweep and choose $M$ from
+    Theorem~\ref{thm:weak_link_profile_upper}, or take $M\geq\sum_i1/J_i$
+    for perfect readout. The converse follows from the change in the
+    receiver's mean under the local flip.
+\end{proof}
+
+The encoding and decoding times can dominate on poorly connected layers.
+The comparison gives no uniform multiplicative estimate in that case.
+The input carries a classical bit. Transferring an unknown state is a
+separate task.
+
+\section{Transporting unknown registers}
+\label{sec:cooperative_transfer}
+
+The three commuting Pauli coordinates of the exchange gate are
+standard~\cite{Vidal2002Interaction}. Routing with additional local
+ancillas and negligible-time local swaps is studied
+in~\cite[Sec.~4.1]{Bapat2023Routing}. Here each auxiliary is a physical
+vertex, and we charge the edges used to reach it. Every distinguished
+qubit may start entangled with the others.
+
+\begin{definition}[Implementation on initialized auxiliaries]
+    \label{def:cooperative_implements}
+    \lean{ManyBody.WeakLink.LayeredGraph.Implements}
+    \leanok
+    \uses{def:cooperative_cover, def:weak_link_schedule}
+    A schedule with final unitary $W$ implements $M$ if
+    $W\phi=c M\phi$ is ready for every ready $\phi$, with a common
+    $|c|=1$. Write $P_\rho$ for the unitary permuting sites by $\rho$.
+\end{definition}
+
+\begin{lemma}[Composition and readout]
+    \label{lem:cooperative_composition}
+    \lean{ManyBody.WeakLink.LayeredGraph.Implements.one,
+        ManyBody.WeakLink.LayeredGraph.Implements.trans,
+        ManyBody.WeakLink.LayeredGraph.Implements.exists_control,
+        ManyBody.WeakLink.LayeredGraph.Implements.mono,
+        ManyBody.WeakLink.LayeredGraph.Implements.adjoint,
+        ManyBody.WeakLink.LayeredGraph.Implements.permutation_mean,
+        ManyBody.WeakLink.LayeredGraph.Implements.sends}
+    \leanok
+    \uses{def:cooperative_implements, def:cooperative_sends, def:hastings_site_permutation}
+    Implementations compose by adding times and yield allowed controls.
+    The identity takes zero time. Increasing edge strengths preserves an
+    implementation. For a unitary on the distinguished sites, the inverse
+    takes the same time. An implementation of $P_\rho$ transports every
+    local mean from $x$ to $\rho(x)$ on every ready input. In particular
+    it sends with unit bias if $x$ is a distinguished site.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:weak_link_schedule, lem:cooperative_ready, lem:cooperative_budget,
+        thm:weak_link_product_signal}
+    Multiply the phases when concatenating. For the inverse, $M^\dagger\phi$
+    is ready, so $WM^\dagger\phi=c\phi$ gives
+    $W^\dagger\phi=c^{-1}M^\dagger\phi$. Permuting sites conjugates a
+    local observable at $x$ to the same observable at $\rho(x)$, and the
+    phase cancels in the mean. Use the two ready inputs with opposite
+    $Z_x$ means.
+\end{proof}
+
+\begin{theorem}[Collective partial exchange]
+    \label{thm:cooperative_exchange}
+    \lean{ManyBody.WeakLink.LayeredGraph.exchange_pauli,
+        ManyBody.WeakLink.LayeredGraph.Covers.product,
+        ManyBody.WeakLink.LayeredGraph.Covers.partial_exchange,
+        ManyBody.WeakLink.LayeredGraph.Covers.swap}
+    \leanok
+    \uses{def:cooperative_implements, def:cooperative_cover}
+    Across a covered cut $i$, write $S$ for the exchange of the two
+    distinguished qubits. Every $\tau\geq0$ gives an implementation of
+    $\exp(2\mathrm i J_i\tau S)$ in time $3(\tau+2C_i)$.
+    In particular for $J_i>0$ the full exchange costs
+    $D_i=3(\pi/(4J_i)+2C_i)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_simulate, lem:cooperative_composition, lem:weak_link_pulse_signal}
+    Write $\sigma_m$ for the three Pauli matrices and $B_m=\sigma_m\otimes\sigma_m$
+    on the two sites. The products commute by anticommutation on both
+    sites. The four two-qubit basis vectors give
+    $I+\sum_m B_m=2S$, with the identity on all other sites. Implement the
+    three pulses $\exp(\mathrm iJ_i\tau B_m)$ on the same ready subspace.
+    Their product differs from the desired unitary by the phase
+    $\exp(-\mathrm iJ_i\tau)$. At $\tau=\pi/(4J_i)$ the desired unitary
+    is $\mathrm i S$.
+\end{proof}
+
+\begin{definition}[Register shift and its time]
+    \label{def:cooperative_slide}
+    \lean{ManyBody.WeakLink.LayeredGraph.slide, ManyBody.WeakLink.LayeredGraph.slideTime,
+        ManyBody.WeakLink.LayeredGraph.Connects}
+    \leanok
+    \uses{def:cooperative_implements, thm:cooperative_exchange, def:cooperative_broadcast}
+    Let $\rho_{ab}$ exchange $v_{k-1},v_k$ successively for
+    $a<k\leq b$ in increasing order. Put $D(a,b)=\sum_{a<k\leq b}D_k$.
+    A connection in time $T$ denotes three separate guarantees. One can
+    copy coherently in time $T$, implement $P_{\rho_{ab}}$ in
+    time $3T$, and exchange just $v_a,v_b$ in time at most $6T$.
+    Both qubit guarantees hold for any choice of auxiliary frame.
+\end{definition}
+
+\begin{theorem}[Transfer, remote gates and restoration]
+    \label{thm:cooperative_remote}
+    \lean{ManyBody.WeakLink.LayeredGraph.slide_apply, ManyBody.WeakLink.LayeredGraph.slide_fixed,
+        ManyBody.WeakLink.LayeredGraph.implements_slide,
+        ManyBody.WeakLink.LayeredGraph.implements_remote_pulse,
+        ManyBody.WeakLink.LayeredGraph.implements_remote_swap,
+        ManyBody.WeakLink.LayeredGraph.Connects.broadcast, ManyBody.WeakLink.LayeredGraph.Connects.mono,
+        ManyBody.WeakLink.LayeredGraph.connects_of_covers}
+    \leanok
+    \uses{def:cooperative_slide, def:cooperative_cover}
+    Assume $a\leq b$, $p(v_k)=k$ on this interval and positive covered
+    cuts. The shift takes $v_a$ to $v_b$ and fixes sites outside the
+    route. It can be implemented in time $D(a,b)$. For any pivot cut
+    $a<j\leq b$, exchanging just the endpoints takes time
+    $2D(a,b)-D_j$. A pulse $\exp(\mathrm i\tau J_j L_{v_a}R_{v_b})$
+    on arbitrary Hermitian unitary axes takes
+    $2(D(a,b)-D_j)+\tau+2C_j$. Hence there is a connection in time
+    $D(a,b)/3$, preserved by increasing edge budgets.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_exchange, lem:cooperative_composition,
+        thm:cooperative_simulate, thm:cooperative_copy}
+    Compose the adjacent exchanges. To restore interior registers, first
+    shift the left endpoint to $v_{j-1}$ and use the inverse right shift
+    to bring the right endpoint to $v_j$. These permutations have disjoint
+    routes and take $D(a,b)-D_j$ together. Perform the desired operation
+    at cut $j$ and reverse both shifts. Take a cut of maximal $D_j$ to
+    minimize this schedule's exchange cost. For coincident endpoints the
+    exchange is the identity. Combine with coherent copying, which gives a perfect broadcast.
+\end{proof}
+
+\section{Selecting a strip in a rectangular lattice}
+\label{sec:cooperative_grid}
+
+\begin{definition}[Rectangular grid]
+    \label{def:cooperative_grid}
+    \lean{ManyBody.WeakLink.Grid, ManyBody.WeakLink.Grid.Vertex, ManyBody.WeakLink.Grid.Edge,
+        ManyBody.WeakLink.Grid.graph, ManyBody.WeakLink.Grid.bottom, ManyBody.WeakLink.Grid.total,
+        ManyBody.WeakLink.Grid.climb, ManyBody.WeakLink.Grid.uniform, ManyBody.WeakLink.Grid.stripTime}
+    \leanok
+    \uses{def:cooperative_graph}
+    Take the rectangle $\{0,\ldots,n\}\times\{0,\ldots,d\}$ of the square
+    lattice. Write $h_{iy}$ for the strength from $(i-1,y)$ to $(i,y)$
+    and $r_{xj}$ for the strength from $(x,j)$ to $(x,j+1)$. Distinguish
+    $v_i=(i,0)$. For $0\leq k\leq d$ put
+    \begin{align*}
+        J_i(k)=\sum_{y=0}^k h_{iy},\qquad
+        L_i(k)=\frac{\pi}{4}\sum_{j=0}^{k-1}
+        \frac{1}{\min(r_{i-1,j},r_{i,j})}.
+    \end{align*}
+    For uniform strengths $h,r>0$ put
+    $T_k=\pi n\big(1/(4(k+1)h)+k/(2r)\big)$.
+\end{definition}
+
+\begin{theorem}[Transmission along a strip]
+    \label{thm:cooperative_grid}
+    \lean{ManyBody.WeakLink.Grid.capacity, ManyBody.WeakLink.Grid.connects_strip,
+        ManyBody.WeakLink.Grid.connects_uniform}
+    \leanok
+    \uses{def:cooperative_grid, def:cooperative_slide}
+    The total strength at cut $1\leq i\leq n$ is $J_i(d)$.
+    Fix $k\leq d$ with $J_i(k)>0$ for every such $i$ and $r_{xj}>0$
+    for every $x$ and $j<k$. The bottom-row registers admit a
+    connection in time
+    \begin{align*}
+        \frac{\pi}{4}\sum_{i=1}^n J_i(k)^{-1}
+        +2\sum_{i=1}^nL_i(k).
+    \end{align*}
+    For uniform strengths the time is $T_k$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_remote, lem:cooperative_ready}
+    Each cut has one edge per row. Reduce horizontal budgets above row $k$
+    to zero. In the two columns at each cut, add the two sites at a given
+    height in parallel. Stop at row $k$ to cover all active horizontal
+    edges. Apply
+    Theorem~\ref{thm:cooperative_remote} and sum the charges.
+\end{proof}
+
+\begin{corollary}[Speedup over a restricted aggregate strength]
+    \label{cor:cooperative_speedup}
+    \lean{ManyBody.WeakLink.Grid.stripTime_le, ManyBody.WeakLink.Grid.signal_speedup}
+    \leanok
+    \uses{def:cooperative_grid, def:weak_link_uniform}
+    Let $n>0$ and $h,r>0$. If $2k(k+1)h\leq r$, then
+    $(k+1)h T_k\leq\pi n/2$. For every $c>0$ and $t\geq0$ the normalized
+    signal under the aggregate budget $ch$ at each cut is at most
+    \begin{align*}
+        \frac{8\pi e\,c\,t}{(k+1)T_k}.
+    \end{align*}
+    In particular, every strategy using at most one horizontal edge at a
+    time per cut needs at least $(k+1)T_k/(8\pi e)$ for unit signal.
+    This restriction still permits arbitrary controls within columns.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:weak_link_sum_inv, thm:cooperative_grid}
+    The condition bounds the second term of $T_k$ by the first.
+    Under the competing budget the reciprocal sum is $n/(ch)$, so
+    Corollary~\ref{cor:weak_link_sum_inv} gives the claim.
+\end{proof}
+
+\section{The weight of a spreading operator}
+\label{sec:operator_weight}
+
+McDonough et al.~\cite[Sec.~6]{McDonough2025Tails} truncate a local
+observable to a sum of connected clusters. Their estimates (6.9)--(6.11)
+charge an exponential in the number of occupied boxes times the side
+length of a box. In two dimensions the side length is of order $1+jt$
+for interaction scale $j$. We give a converse for approximation by
+low-weight operators, allowing even disconnected terms.
+
+The protocol grows a branching set on a square. The related trees in
+\cite{Bouch2015Complex,Tasaki2024Trees} have many possible growth
+histories. We use one prescribed order of rounds. Earlier rounds take
+less time per bond and act on fewer bonds. This gives a real-time
+lower bound, with no counting of histories.
+
+\begin{definition}[Weight and a trace coefficient]
+    \label{def:operator_word}
+    \lean{ManyBody.weightAtMostOperators, ManyBody.WeakLink.LayeredGraph.Word,
+        ManyBody.WeakLink.LayeredGraph.HasCoefficient, ManyBody.WeakLink.LayeredGraph.Spreads}
+    \leanok
+    \uses{def:cooperative_graph, def:cooperative_cover, thm:sites_supported_subalgebra}
+    The space $\mathcal W_l$ consists of sums of operators on at most
+    $l$ sites each. Fix a qubit frame $X,Z$ and write $\tau$ for
+    normalized trace. A word $P$ on $S$ is a Hermitian involution
+    supported in $S$ that anticommutes with $X_y$ for every $y\in S$.
+    A coefficient $a$ of $B$ on $S$ means that $B$ acts within $S$
+    and $\tau(PB)=a$ for such a word. We say $x$ spreads to $S$ by
+    $t$ with amplitude at least $a$ if, for every frame, an allowed
+    pulse schedule $W$ of duration at most $t$ gives $W^\dagger Z_x W$
+    a coefficient of at least $a$ on some $D\supseteq S\cup\{x\}$.
+\end{definition}
+
+\begin{lemma}[A branching round]
+    \label{lem:operator_round}
+    \lean{ManyBody.WeakLink.LayeredGraph.pauli_product,
+        ManyBody.WeakLink.LayeredGraph.fan_allowed, ManyBody.WeakLink.LayeredGraph.copy_comm,
+        ManyBody.WeakLink.LayeredGraph.Frame.swap, ManyBody.WeakLink.LayeredGraph.Frame.sq,
+        ManyBody.WeakLink.LayeredGraph.Frame.coefficient,
+        ManyBody.WeakLink.LayeredGraph.Word.orthogonal,
+        ManyBody.WeakLink.LayeredGraph.Word.trace_zero,
+        ManyBody.WeakLink.LayeredGraph.HasCoefficient.round}
+    \leanok
+    \uses{def:operator_word}
+    The two axes are interchangeable and square to the identity.
+    Initially $Z_x$ has coefficient one on $\{x\}$. A word has zero
+    pairing with every operator commuting with some $X_y$, $y\in S$.
+    In particular it is traceless when $S$ is nonempty.
+
+    Let $B$ have coefficient $a$ on $S$. Attach new children $y\in T$
+    to parents $u(y)\in S$ along bonds of strength at least $j>0$.
+    Products of Hermitian unitary axes on distinct sites are supported
+    Hermitian involutions. With one fixed axis at each parent and a
+    common axis at all children, the generators commute, and the sum
+    with coefficients $j$ is allowed. For the choice
+    $R_y=X_{u(y)}Z_y$, the pulse $U=\exp(\mathrm i jt\sum_y R_y)$ gives
+    $U^\dagger B U$ a coefficient $a\sin(2jt)^{|T|}$ on $S\cup T$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse_signal, lem:cooperative_budget}
+    Conjugating by $X_y$ negates the word and preserves the trace.
+    Distinct children use distinct bonds even when a parent is shared.
+    For a single new site put $R=R_y$ and $P'=\mathrm i P R$.
+    Since $R$ anticommutes with $P$, the operator $P'$ is a word
+    on $S\cup\{y\}$. Rotating it back gives
+    \begin{align*}
+        e^{\mathrm i jt R} P' e^{-\mathrm i jt R}
+        = \cos(2jt)P'+\sin(2jt) P .
+    \end{align*}
+    The first term pairs to zero with $B$ since $B$ misses $y$.
+    Thus each child multiplies the coefficient by the stated sine.
+    Apply this successively to the commuting pulses.
+\end{proof}
+
+\begin{lemma}[Overlapping walks]
+    \label{lem:operator_walks}
+    \lean{ManyBody.WeakLink.LayeredGraph.spreads_root,
+        ManyBody.WeakLink.LayeredGraph.Spreads.mono, ManyBody.WeakLink.LayeredGraph.Spreads.round,
+        ManyBody.WeakLink.LayeredGraph.Spreads.layers, ManyBody.WeakLink.LayeredGraph.Spreads.walks}
+    \leanok
+    \uses{def:operator_word}
+    The root is reached at zero time with amplitude one. Time may be
+    increased and both the requested site set and amplitude decreased.
+    Suppose $x$ spreads to $S$ by $t$ with amplitude $a\geq0$. A round
+    with at most $M$ proposed children along bonds of capacity at least
+    $j$ costs time $s$ and a factor $p^M$ in amplitude whenever
+    $0\leq p\leq\sin(2js)$. In particular, use $s=\pi p/(4j)$,
+    $0\leq p\leq 1$. In $k$ rounds this reaches every site of any
+    $M$ walks of length $k$ starting in $S$, with amplitude at least
+    $a p^{kM}$. Walks may stay put for any number of steps.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:operator_round}
+    Keep only children outside the current support and choose one
+    parent for each. Omitting a factor in $[0,1]$ can only help.
+    Use the chord bound $\sin(\pi p/2)\geq p$. At round $i$ request
+    the union of $S$ with all sites of the walks up to step $i$.
+\end{proof}
+
+\begin{definition}[An embedded square]
+    \label{def:operator_square}
+    \lean{ManyBody.WeakLink.LayeredGraph.Square, ManyBody.WeakLink.LayeredGraph.lattice}
+    \leanok
+    \uses{def:cooperative_graph}
+    Label the sites of a square of side $L$ injectively, with every
+    nearest-neighbor bond available at strength $j$. A rectangular
+    sublattice has sites $(i d,l e)$ with $0\leq i<m$, $0\leq l<n$
+    and prescribed positive integer strides $d,e$.
+\end{definition}
+
+\begin{theorem}[Full weight on a square]
+    \label{thm:operator_square}
+    \lean{ManyBody.WeakLink.LayeredGraph.Square.card,
+        ManyBody.WeakLink.LayeredGraph.Square.spreads,
+        ManyBody.WeakLink.LayeredGraph.Word.trace_low,
+        ManyBody.WeakLink.LayeredGraph.HasCoefficient.distance,
+        ManyBody.WeakLink.LayeredGraph.Spreads.distance,
+        ManyBody.WeakLink.LayeredGraph.Square.distance}
+    \leanok
+    \uses{def:operator_word, def:operator_square}
+    For $L=2^k d$, $d\geq1$, on an embedded square of $L^2$ sites
+    with $j>0$, let $0\leq p\leq1$. The corner $x$ spreads to the
+    entire square with the budgets
+    \begin{align*}
+        t=\frac{\pi}{j}\left(dp+\frac{d-1}{2}\right),\qquad
+        a=(p/4)^{2d4^k}.
+    \end{align*}
+    A word on more than $l$ sites pairs to zero with $\mathcal W_l$.
+    Thus spreading to at least $n$ sites gives a distance of at least
+    $a$ from all sums of terms of weight below $n$. In particular,
+    for a single schedule $W$ of duration at most $t$,
+    \begin{align*}
+        \|W^\dagger Z_x W-A\| \geq a
+        \qquad(A\in\mathcal W_l,\ l<L^2).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:operator_walks, lem:operator_round, thm:uniform_husimi}
+    First fill the sublattice of stride $d$ in time $\pi dp/j$ with
+    the stated amplitude. Induct on $k$, starting at the corner.
+    To pass from $m=2^k$ to $2m$, first fill the $m$ by $m$ lattice
+    at stride $2d$ with parameter $p/4$. Then from each of these sites
+    walk $d$ steps horizontally, and from each of the $2m^2$ resulting
+    lattice sites walk $d$ steps vertically. The first and second
+    stages each cost at most $\pi dp/(2j)$. The amplitudes obey
+    \begin{align*}
+        (p/16)^{4dm^2}p^{3dm^2}\geq(p/4)^{8dm^2}.
+    \end{align*}
+    Finally fill the remaining gaps by $d-1$ steps in each direction
+    with parameter one. Injectivity gives $L^2$ sites.
+
+    For each summand of $A$ choose a missing site and use
+    Lemma~\ref{lem:operator_round}. For the resulting word $P$ and
+    $B=W^\dagger Z_x W$, we get
+    $a\leq|\tau(P(B-A))|\leq\|B-A\|$.
+\end{proof}
+
+For $p=1$, the lower bound is $\exp[-2(\log 4)L^2/d]$.
+For $d=1$ and $p=jt/\pi\leq1$ it is $(jt/(4\pi))^{2L^2}$.
+These are obstructions to approximation by low-weight operators.
+They do not imply a lower bound on classical running time.

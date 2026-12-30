@@ -1,0 +1,1172 @@
+\chapter{Query bounds for local simulation}
+\label{ch:parity}
+
+\section{Parity with adaptive measurements}
+\label{sec:parity}
+
+Consider a circuit as in Definition~\ref{def:circuits_oracle}. A bit string
+$b\in\{0,1\}^I$ enters only through the oracle matrix. For any
+$D\subseteq I$ write $N=|D|$.
+The parity lower bound of Farhi et al.~\cite{Farhi1998Parity} and
+Beals et al.~\cite{Beals2001Polynomials} follows by keeping track of the
+degree along each outcome path. We retain the path cost to treat variable
+stopping times as well.
+
+\begin{definition}[Boolean degree]
+    \label{def:parity_degree}
+    \lean{QuantumCircuit.Oracle.Degree, QuantumCircuit.Oracle.parityOn, QuantumCircuit.Oracle.parity,
+        QuantumCircuit.Oracle.LinearEntries, QuantumCircuit.Oracle.xorPerm,
+        QuantumCircuit.Oracle.bitQuery}
+    \leanok
+    \uses{def:circuits_oracle}
+    A complex function of the bits has degree at most $d$ if it is a finite
+    sum of functions each depending on at most $d$ coordinates.
+    Put $\chi(b)=\prod_{i\in D}(-1)^{b_i}$, including the case $D=I$. We consider oracle matrices $U(b)$
+    with entries of degree at most one. In particular the bit oracle
+    is the permutation matrix of $(i,a)\mapsto(i,a\oplus b_i)$.
+\end{definition}
+
+\begin{theorem}[Degree and parity cancellation]
+    \label{thm:parity_cancel}
+    \lean{QuantumCircuit.Oracle.Degree.const, QuantumCircuit.Oracle.Degree.mono,
+        QuantumCircuit.Oracle.Degree.conj,
+        QuantumCircuit.Oracle.Degree.mul, QuantumCircuit.Oracle.Degree.sum,
+        QuantumCircuit.Oracle.Degree.prod, QuantumCircuit.Oracle.Degree.matrix_mul,
+        QuantumCircuit.Oracle.norm_parity, QuantumCircuit.Oracle.parity_mul_self,
+        QuantumCircuit.Oracle.Degree.sum_parity_eq_zero, QuantumCircuit.Oracle.parity_correlation,
+        QuantumCircuit.Oracle.Degree.parity_le,
+        QuantumCircuit.Oracle.linearEntries_of_single_bit,
+        QuantumCircuit.Oracle.bitQuery_unitary, QuantumCircuit.Oracle.bitQuery_linear}
+    \leanok
+    \uses{def:parity_degree}
+    Constants have degree zero. The degree budget may be increased.
+    Conjugation and sums preserve a common
+    upper bound on degree. Under products the bounds add, including
+    entrywise bounds under matrix multiplication. The bit oracle is unitary.
+    Each entry depends on at most one bit, which suffices for degree at most one.
+    One has $|\chi|=\chi^2=1$. If $f$ has degree less than $N$, then
+    $\sum_b\chi(b)f(b)=0$. If $|f-\chi|<1$ everywhere then this
+    correlation is nonzero, so the degree must be at least $N$.
+\end{theorem}
+\begin{proof}\leanok
+    Multiply out, taking unions of the sets of coordinates.
+    The bit update is an involution and uses just the addressed bit.
+    For each summand of $f$, flipping a missing coordinate in $D$ preserves
+    that summand and negates $\chi$~\cite[Eqs.~(16)--(18)]{Farhi1998Parity}.
+    Conversely $\operatorname{Re}(\chi f)\geq1-|f-\chi|$.
+\end{proof}
+
+\begin{definition}[Branch readout and cost]
+    \label{def:parity_path}
+    \lean{QuantumCircuit.Circuit.branchQueries, QuantumCircuit.Circuit.branchMean,
+        QuantumCircuit.Circuit.readoutMean, QuantumCircuit.Circuit.expectedQueries}
+    \leanok
+    \uses{def:circuits_oracle, def:circuits_circuit, def:circuits_outcome}
+    On branch $p$ write $K_p$ for its Kraus operator, $q_p$ for the total
+    number of calls along the path, and $\pi_p$ for its probability on
+    input $\rho$. For readouts $A_p$ put
+    \begin{align*}
+        f_p &= \operatorname{tr}(K_p\rho K_p^\dagger A_p),&
+        F &= \sum_p f_p,&
+        \mathbb E[q] &= \sum_p \pi_p q_p.
+    \end{align*}
+    The expectation has its usual meaning for normalized states and
+    trace-preserving circuits. Every call in a parallel layer counts.
+\end{definition}
+
+\begin{theorem}[Degree on each branch]
+    \label{thm:parity_path}
+    \lean{QuantumCircuit.Circuit.branchQueries_le, QuantumCircuit.Circuit.degree_kraus,
+        QuantumCircuit.Circuit.sum_branchMean, QuantumCircuit.Circuit.norm_branchMean_le_prob,
+        QuantumCircuit.Circuit.degree_branchMean, QuantumCircuit.Circuit.branch_parity_eq_zero}
+    \leanok
+    \uses{def:parity_path, def:parity_degree}
+    With the circuit, input, readouts and ordinary gates fixed, each
+    entry of $K_p$ has degree at most $q_p$ and $f_p$ has degree at most
+    $2q_p$. Thus $\sum_b\chi(b)f_p(b)=0$ if $2q_p<N$.
+    One has $q_p\leq Q$, the circuit query count. For $\rho\geq0$ and
+    $\|A_p\|\leq1$ one has $|f_p|\leq\pi_p$. A common readout $A$
+    gives $F=\operatorname{tr}(\mathcal C(\rho)A)$ for the circuit map
+    $\mathcal C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:parity_cancel, thm:uniform_husimi}
+    A layer entry is a product over the queried cells, ordinary cells
+    and unused sites. Its degree is at most the number of calls. Multiply
+    along the branch and apply Theorem~\ref{thm:parity_cancel} twice.
+    Taking the maximum over continuations gives the query count bound.
+    Apply $|\operatorname{tr}(DA)|\leq\operatorname{tr}(D)\|A\|$ with
+    $D=K_p\rho K_p^\dagger\geq0$. For a common readout sum under the trace.
+\end{proof}
+
+\begin{theorem}[Query count and expected cost]
+    \label{thm:parity_count}
+    \lean{QuantumCircuit.Circuit.parity_le_queryCount,
+        QuantumCircuit.Circuit.parity_le_queryCount_of_error,
+        QuantumCircuit.Circuit.parity_le_queryCount_of_map,
+        QuantumCircuit.Circuit.parity_cost, QuantumCircuit.Circuit.parity_le_expectedQueries}
+    \leanok
+    \uses{def:parity_path, def:parity_degree}
+    Average over uniform $b$. Under the same degree-one hypothesis,
+    $\mathbb E_b[\chi F]\ne0$ implies $2Q\geq N$. This applies in
+    particular if $|F(b)-\chi(b)|<1$ for every $b$, including for a
+    common readout. Now also suppose $\rho\geq0$ and $\|A_p\|\leq1$.
+    For any $w:\mathbb N\to[0,\infty)$ and $R\geq0$ with $w(q)\geq R$
+    whenever $2q\geq N$, one has
+    \begin{align*}
+        R\,\mathbb E_b\operatorname{Re}(\chi F)
+        &\leq \mathbb E_b\sum_p\pi_p w(q_p),\\
+        \lceil N/2\rceil\bigl(1-\mathbb E_b|F-\chi|\bigr)
+        &\leq \mathbb E_b\sum_p\pi_p q_p.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:parity_path}
+    The branches with $2q_p<N$ contribute zero to the correlation
+    separately. For the others $R\operatorname{Re}(\chi f_p)\leq
+    w(q_p)\pi_p$. Sum these inequalities. Take $w(q)=q$ and
+    $R=\lceil N/2\rceil$ and use
+    $\operatorname{Re}(\chi F)\geq1-|F-\chi|$.
+\end{proof}
+
+The indicator of $2q\geq N$ bounds the probability of using that many
+queries from below by the correlation. For an output sign correct with
+probability at least $2/3$, the expected cost under uniform inputs is
+at least $\lceil N/2\rceil/3$. Compare the linear uniform average bound
+and the randomized mixture in~\cite[Sec.~8]{Ambainis2001Average}.
+The argument permits arbitrary processing between calls. A query that
+returns many input bits together need not have degree-one entries.
+
+\section{How many records determine a local measurement?}
+\label{sec:parity_local}
+
+The parity reduction for sparse Hamiltonians in
+Berry et al.~\cite[Theorem~3]{Berry2007Sparse} encodes the answer
+in a walk. Here the unknown bits switch local fields in a fixed
+box. We allow a coherent query to a bit in a superposition of
+addresses and count each call, even in parallel. Known computation,
+workspace and readout are free. This cost differs from the number
+of two-qubit gates needed for local measurements in
+Haah et al.~\cite[Theorem~3]{Haah2023Lattice}. The classical
+queries of Zlokapa et al.~\cite[Definition~B.5]{Zlokapa2026Lower}
+access terms without superposition and target channel simulation.
+
+\begin{definition}[Input and output model]
+    \label{def:parity_local}
+    \lean{QuantumCircuit.LocalMean, QuantumCircuit.LoadAtMost,
+        QuantumCircuit.Readout, QuantumCircuit.QueryLowerBound}
+    \leanok
+    \uses{def:cylinder_program, def:parity_degree, def:parity_path}
+    A local mean at $x$ in time $T$ is a function
+    \begin{align*}
+        f(b)=\operatorname{tr}\bigl(\rho U(b)^\dagger B U(b)\bigr)
+    \end{align*}
+    with a program $U$ of duration $T$, a fixed density matrix $\rho$
+    and a fixed Hermitian contraction $B$ at $x$. Load at most $m$
+    means at most $m$ bits at each site. A readout on $D\subseteq I$
+    is a function $h$ valued in $[-1,1]$ determined by $b|_D$.
+
+    A query lower bound $L$ for $f$ requires both of the following for
+    every adaptive circuit with degree-one oracle entries. Worst-case
+    error strictly below one in the output mean implies $Q\geq L$.
+    For positive inputs and branch readouts of norm at most one, the
+    expected query cost on uniform inputs is at least
+    $L(1-\mathbb E_b |F(b)-f(b)|)$.
+\end{definition}
+
+\begin{definition}[Parallel bit queries]
+    \label{def:parity_parallel}
+    \lean{QuantumCircuit.Oracle.registers, QuantumCircuit.Oracle.parallelLayer,
+        QuantumCircuit.Oracle.parallel, QuantumCircuit.Oracle.parallelPerm,
+        QuantumCircuit.Oracle.answer, QuantumCircuit.Oracle.extract}
+    \leanok
+    \uses{def:circuits_geometry, def:circuits_layer, def:circuits_circuit, def:parity_degree}
+    Take one register of basis $I\times\{0,1\}$ per element of $D$.
+    The parallel circuit consists of one layer with one XOR call per register.
+    The associated permutation acts on each register independently.
+    Write $|b;D\rangle$ for the basis state with entry $(i,b_i)$ at $i\in D$.
+    Extraction reads the second component and fills the bits outside $D$ by zero.
+\end{definition}
+
+\begin{theorem}[From programs to circuits]
+    \label{thm:parity_readout}
+    \lean{QuantumCircuit.readout_of_program, QuantumCircuit.LocalMean.reindex,
+        QuantumCircuit.load_snd, QuantumCircuit.Oracle.queryCount_parallel,
+        QuantumCircuit.Oracle.parallel_map, QuantumCircuit.Readout.parallel,
+        QuantumCircuit.Oracle.parity_lower}
+    \leanok
+    \uses{def:parity_local, def:parity_parallel}
+    A program restricted to a region gives a readout on its addresses.
+    Local means are preserved under relabelling or identifying records
+    at each site. The full register of $m$ bits per site has load at most $m$.
+    The parallel circuit acts by the specified unitary permutation
+    and realizes every readout on $D$ with exactly $|D|$ calls.
+    The parity sign on $D$ has query lower bound $\lceil |D|/2\rceil$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_program, thm:uniform_husimi, lem:circuits_layer_entry, thm:parity_count}
+    Theorem~\ref{thm:cylinder_program} gives dependence and relabelling.
+    Hermiticity and the trace inequality bound the mean in $[-1,1]$.
+    At a fixed site the time index distinguishes the full register's bits.
+    The layer has one outcome. Multiplying its entries gives the matrix
+    of the parallel permutation. It sends $|0;D\rangle$ to $|b;D\rangle$.
+    Measure the diagonal observable which evaluates the readout after
+    extraction. Its entries are real of magnitude at most one.
+    Apply Theorem~\ref{thm:parity_count} for the last assertion.
+\end{proof}
+
+\begin{theorem}[Query complexity in an anisotropic box]
+    \label{thm:parity_box}
+    \lean{QuantumCircuit.LocalMean.readout, QuantumCircuit.LocalMean.exists_parity,
+        QuantumCircuit.LocalMean.hard_response, QuantumCircuit.LocalMean.query_lower,
+        QuantumCircuit.LocalMean.query_upper}
+    \leanok
+    \uses{def:parity_local, def:cylinder_lightbox, def:cylinder_probe_scale}
+    Suppose $0<j\leq r$, $T\geq0$, and let $u$ be the balanced speed.
+    Recall the clipped volume
+    \begin{align*}
+        V(T)=\min(n+1,1+uT)\prod_{i=1}^q\min(d_i+1,1+rT).
+    \end{align*}
+    For any local mean of load at most $m$, any $s\geq0$, there is a
+    readout on at most $m C(q,s)V(T)$ bits with uniform error at most
+    $e^{-s}$. A single parallel layer attains this accuracy with at most
+    this many calls.
+
+    Suppose there are at least two transverse sites. Take $k\leq m$
+    with $2\pi k\leq rT$. On the full register of $m$ bits per site there
+    is a qubit program whose mean at any designated site of column
+    zero has a query lower bound $L$ with
+    \begin{align*}
+        L\geq\frac{k V(T)}{2(1+c_q)^{q+1}}.
+    \end{align*}
+    This lower bound holds for all $j,r>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_simulate, thm:cylinder_volume_lower, thm:parity_readout, thm:uniform_husimi}
+    Apply Theorem~\ref{thm:cylinder_simulate} and pair the operator
+    error with $\rho$. Theorem~\ref{thm:parity_readout} implements
+    the resulting readout. For the lower bound, take the echo on $R$
+    of Theorem~\ref{thm:cylinder_volume_lower} with $k$ time windows.
+    Its product vector $\psi$ gives the density matrix
+    $|\psi\rangle\langle\psi|$ and the one-site Pauli has norm one.
+    Pad to duration $T$ and embed the $k|R|$ addresses into the full
+    register without changing their sites. Take $L=\lceil k|R|/2\rceil$
+    by Theorem~\ref{thm:parity_readout}.
+\end{proof}
+
+For fixed dimension and fixed accuracy strictly between zero and one
+the bounds have the same dependence on $m,T,j,r$ and all side lengths
+when $2\pi m\leq rT$. The input may have many more records in short
+time slices. In that case the lower bound uses
+$k=\min(m,\lfloor rT/(2\pi)\rfloor)$ and the parallel upper bound
+still counts all $m$ records in the retained region.
+
+\section{Charging only the variation in the input bits}
+\label{sec:query_witness}
+
+Time-dependent simulation from a coherent oracle for a block encoding
+can avoid a factor for the number of time steps. See
+Chen et al.~\cite{Chen2026TimeDependent}, including their continuous
+construction in Appendix~A. We work with individual bits. For a fixed
+finite input register, the integral that appears below is itself
+a finite matrix. Its size can be exponential in the number of bits.
+
+\begin{definition}[Positive witnesses]
+    \label{def:query_witness}
+    \lean{QuantumCircuit.Oracle.Kernel, QuantumCircuit.Oracle.block,
+        QuantumCircuit.Oracle.difference, QuantumCircuit.Oracle.Witness,
+        QuantumCircuit.Oracle.changeOf, QuantumCircuit.Oracle.pull}
+    \leanok
+    \uses{def:parity_degree}
+    Let $\mathcal H$ be a finite-dimensional public space.
+    A witness of cost at most $C$ for a kernel $D(b,c)$ on strings
+    consists of positive block matrices $K_i$ with blocks on $\mathcal H$,
+    one matrix for each bit, satisfying
+    \begin{align*}
+        D(b,c)&=2\sum_{i:b_i\ne c_i} K_i(b,c),&
+        \left\|\sum_i K_i(b,b)\right\|&\leq C .
+    \end{align*}
+    The kernel for a unitary family $U$ is
+    $D_U(b,c)=1-U_b^\dagger U_c$.
+    Pullback by $U$ conjugates each matrix by the direct sum of the
+    $U_b$. These are the constraints of the unidirectional adversary
+    bound for subspace conversion with a phase oracle
+    \cite[Definitions~6.1 and~8.8]{Belovs2023Adversary}.
+\end{definition}
+
+\begin{lemma}[Calculus of witnesses]
+    \label{lem:query_witness}
+    \lean{QuantumCircuit.Oracle.block_pull, QuantumCircuit.Oracle.difference_pull,
+        QuantumCircuit.Oracle.Witness.zero, QuantumCircuit.Oracle.Witness.mono,
+        QuantumCircuit.Oracle.Witness.add, QuantumCircuit.Oracle.Witness.sum,
+        QuantumCircuit.Oracle.Witness.scale, QuantumCircuit.Oracle.Witness.conjugate,
+        QuantumCircuit.Oracle.Witness.comp, QuantumCircuit.Oracle.Witness.integral_psd,
+        QuantumCircuit.Oracle.Witness.block_integral, QuantumCircuit.Oracle.Witness.integrate,
+        QuantumCircuit.Oracle.Witness.exponentiate}
+    \leanok
+    \uses{def:query_witness, def:hermitian_exponential_path}
+    The zero kernel has cost zero. Cost bounds can be enlarged,
+    added over finite sums and scaled by nonnegative factors.
+    Pullback takes every block and the kernel to
+    $M(b,c)\mapsto U_b^\dagger M(b,c)U_c$ without increasing the bound.
+    Hence the bounds for synthesizing $U$ and $W$ add for $WU$.
+    For continuous unitary families $U_b(t)$, integration of the
+    pulled back kernel over $[0,T]$ costs at most $TC$.
+    In particular a witness of cost $C$ for $\mathrm i(H_b-H_c)$,
+    with $H_b$ Hermitian, gives one of cost $TC$ for the kernel
+    of $e^{\mathrm iTH_b}$.
+\end{lemma}
+\begin{proof}\leanok
+    Addition, nonnegative scaling, pullback and integration preserve
+    positivity. Extracting a block commutes with integration.
+    Each diagonal norm obeys the claimed bound by the
+    triangle inequality and unitary invariance. For composition use
+    $D_{WU}(b,c)=D_U(b,c)+U_b^\dagger D_W(b,c)U_c$.
+    For $U_b(t)=e^{\mathrm itH_b}$, differentiate
+    \begin{align*}
+        \frac{d}{dt}(1-U_b(t)^\dagger U_c(t))
+          = U_b(t)^\dagger\,\mathrm i(H_b-H_c)\,U_c(t).
+    \end{align*}
+    The initial kernel vanishes.
+\end{proof}
+
+\begin{definition}[Differences on the Boolean cube]
+    \label{def:query_chords}
+    \lean{QuantumCircuit.Oracle.flipBit, QuantumCircuit.Oracle.gradient,
+        QuantumCircuit.Oracle.variation, QuantumCircuit.Oracle.ChordRule}
+    \leanok
+    \uses{def:parity_degree}
+    Write $b^{(i)}$ for $b$ with bit $i$ flipped,
+    $G_i(b)=(H_b-H_{b^{(i)}})/2$ and
+    $\mathcal V(H)=\sum_i\max_b\|G_i(b)\|$. The identity of interest is
+    \begin{align*}
+        H_b-H_c=\sum_{i:b_i\ne c_i}\bigl(G_i(b)-G_i(c)\bigr).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[A witness from endpoint differences]
+    \label{thm:query_chords}
+    \lean{QuantumCircuit.Oracle.ChordRule.of_two, QuantumCircuit.Oracle.ChordRule.sum,
+        QuantumCircuit.Oracle.variation_sum_le, QuantumCircuit.Oracle.variation_le,
+        QuantumCircuit.Oracle.Witness.gram, QuantumCircuit.Oracle.Witness.switch,
+        QuantumCircuit.Oracle.ChordRule.witness}
+    \leanok
+    \uses{def:query_chords, def:query_witness}
+    The identity holds for sums of terms depending on at most two
+    bits each. Variation is subadditive, and a term of norm at most
+    $\lambda$ depending on $S$ contributes at most $|S|\lambda$.
+    For any Hermitian family satisfying the identity,
+    $\mathrm i(H_b-H_c)$ has a witness of cost at most $\mathcal V(H)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_witness}
+    For one term it suffices to consider the bits that affect it.
+    If exactly one differs, the two half-differences give the whole
+    difference. If two differ, flipping one bit of $b$ or the other
+    bit of $c$ gives the same intermediate value, so these cancel.
+    Sum over terms. The norm bounds follow by the triangle inequality.
+
+    A single label can carry a Gram matrix $A_b^\dagger A_c$ of cost
+    at most $\max_b\|A_b\|^2$. Fix $i$, put $G=G_i$ and
+    $\lambda=\max_b\|G(b)\|$. Skip the label if $\lambda=0$.
+    For $s=0,1$ take $A_{s,b}=\lambda 1$ when $b_i=s$ and
+    $A_{s,b}=-\mathrm i G(b)$ otherwise. The matrix
+    \begin{align*}
+        K_i(b,c)=\frac{1}{2\lambda}\sum_{s=0,1}A_{s,b}^\dagger A_{s,c}
+    \end{align*}
+    has diagonal norm at most $\lambda$. For $b_i\ne c_i$ it satisfies
+    $2K_i(b,c)=\mathrm i(G(b)-G(c))$. Sum over $i$.
+\end{proof}
+
+\begin{definition}[A unitary with a catalyst]
+    \label{def:query_transducer}
+    \lean{QuantumCircuit.Oracle.signed, QuantumCircuit.Oracle.Transduces}
+    \leanok
+    \uses{def:query_witness}
+    On a private space with basis $(i,z)$ write
+    $O_b|i,z\rangle=(-1)^{b_i}|i,z\rangle$. A transducer for $U$
+    of cost at most $C$ consists of a fixed unitary $S$ and matrices
+    $R_b$ from the public to the private space with
+    \begin{align*}
+        S\binom{1}{O_bR_b}=\binom{U_b}{R_b},\qquad \|R_b\|^2\leq C .
+    \end{align*}
+    The private vector $R_b\psi$ is the catalyst for input $\psi$.
+\end{definition}
+
+\begin{lemma}[Simultaneous unitary extension]
+    \label{lem:query_common_unitary}
+    \lean{QuantumCircuit.Oracle.common_unitary}
+    \leanok
+    For finite families of rectangular matrices $A_b,B_b$ of the same
+    dimensions, $A_b^\dagger A_c=B_b^\dagger B_c$ for every $b,c$
+    implies $S B_b=A_b$ for a single unitary $S$ and every $b$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:exists_unitary_mul_eq_of_gram_eq}
+    Concatenate the columns over all labels, then extend the resulting
+    isometry.
+\end{proof}
+
+\begin{theorem}[Simultaneous factorization]
+    \label{thm:query_transducer}
+    \lean{QuantumCircuit.Oracle.factor_psd, QuantumCircuit.Oracle.Witness.transducer}
+    \leanok
+    \uses{def:query_transducer}
+    A witness of cost $C$ for $D_U$ gives a transducer of cost at most $C$.
+    For each label $i$ it suffices to use a private dimension equal to the
+    product of the public dimension and the number of strings.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_common_unitary}
+    Use the columns of $\sqrt{K_i}$ with label $b$ as the $i$-th
+    part of $R_b$. Then $R_b^\dagger R_c=\sum_i K_i(b,c)$.
+    The witness equation says exactly that the two column families
+    in Definition~\ref{def:query_transducer} have the same Gram matrix
+    across all strings and all public input vectors. Apply the
+    unitary extension lemma, as in the adversary construction
+    of~\cite[Sec.~7]{Belovs2023Adversary}.
+\end{proof}
+
+\subsection{Removing the catalyst with two public copies}
+
+\begin{definition}[Phase queries with a bypass]
+    \label{def:phase_word}
+    \lean{QuantumCircuit.Oracle.phase, QuantumCircuit.Oracle.PhaseWord}
+    \leanok
+    Fix a labelling $a$ of a finite basis by addresses and by an
+    extra symbol $\bot$. Put $b_\bot=0$. A phase call $O_b$ multiplies
+    each basis vector $p$ by $(-1)^{b_{a(p)}}$. An $N$-query word
+    is a product $W_b=A_N O_b\cdots A_1O_b$ with unitaries $A_j$
+    independent of $b$. The empty word acts by the identity.
+\end{definition}
+
+\begin{lemma}[Unitarity]
+    \label{lem:phase_word_unitary}
+    \lean{QuantumCircuit.Oracle.phase_hermitian, QuantumCircuit.Oracle.phase_unitary,
+        QuantumCircuit.Oracle.PhaseWord.unitary,
+        QuantumCircuit.Oracle.Transduces.unitary}
+    \leanok
+    \uses{def:phase_word, def:query_transducer}
+    Phase calls are Hermitian. Phase calls, words and the public transformations $U_b$ of
+    transducers are unitary.
+\end{lemma}
+\begin{proof}\leanok
+    Each phase squares to one. For a transducer, compare Gram matrices
+    on the two sides of its defining equation for the same $b$ and
+    cancel $R_b^\dagger R_b$.
+\end{proof}
+
+\begin{lemma}[Error after omitting the private state]
+    \label{lem:compression_error}
+    \lean{QuantumCircuit.Oracle.compression_defect,
+        QuantumCircuit.Oracle.compression_error}
+    \leanok
+    Let $J,K$ be isometries, $V,W$ unitaries, $F=K V$, and
+    $J^\dagger G=K^\dagger G=0$. Suppose $W(J+G)=F+G$
+    and $\|G\|^2\leq c$. Set $L_t(X)=X-t(X+G)$. For real $t$,
+    \begin{align*}
+        I-F^\dagger WJ
+          &=L_t(F)^\dagger\big(L_t(F)-W L_t(J)\big), \\
+        \|K^\dagger WJ-V\|&\leq \frac{2c}{1+c}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    The second factor in the first line equals $F-WJ$, orthogonal
+    to $F+G$ since $(F+G)^\dagger WJ=(J+G)^\dagger J=I$.
+    Thus one may subtract any multiple of $F+G$ in the first factor.
+    For $X=J,F$ and $t=1/(1+c)$,
+    \begin{align*}
+        \|L_t(X)\|^2
+        &\leq (1-t)^2+t^2c = \frac{c}{1+c}.
+    \end{align*}
+    Apply submultiplicativity and the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Two public copies]
+    \label{thm:query_reuse}
+    \lean{QuantumCircuit.Oracle.Transduces.reuse}
+    \leanok
+    \uses{def:phase_word, def:query_transducer}
+    Let a transducer have public space $\mathcal H$, private space
+    $\mathcal R$ and cost at most $C$. For each integer $N\geq 1$
+    there is an $N$-query word on
+    $\mathcal H\oplus\mathcal H\oplus\mathcal R$ with
+    \begin{align*}
+        \|K^\dagger W_b J-U_b\| \leq \frac{2 C}{N+C},
+    \end{align*}
+    where $J,K$ include the first and second copies.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_common_unitary, lem:phase_word_unitary,
+        lem:compression_error}
+    Bypass both public copies. Put
+    \begin{align*}
+        P_k(b) = \left(\sqrt{N-k}\, I, \sqrt k\, U_b, R_b\right)^{\mathsf T}.
+    \end{align*}
+    The transducer identity gives
+    $(O_b P_k(b))^\dagger O_c P_k(c)=P_{k+1}(b)^\dagger P_{k+1}(c)$
+    for all $b,c$. Indeed, the change of the two public contributions is
+    $U_b^\dagger U_c-I$. A fixed unitary after call $k+1$ therefore
+    carries the entire family to $P_{k+1}$. Induction gives
+    $W_b P_0(b)=P_N(b)$. Divide by $\sqrt N$ and use
+    Lemma~\ref{lem:compression_error} with $c=C/N$.
+\end{proof}
+
+This uses the catalyst reuse principle
+of~\cite[Theorem~3.2]{Belovs2024Taming}. For the error identity
+of a reuse circuit with a register of $N$ labels see
+\cite[Lemma~4]{Chen2026TimeDependent}. Interpolating Gram matrices
+keeps the public dimension fixed here. The intermediate unitaries
+can depend on $N$ and the step number, and the private dimension in
+Theorem~\ref{thm:query_transducer} can already be exponential in the
+number of bits. Only calls to the oracle are counted.
+
+\subsection{The cost of an ordinary bit oracle}
+
+\begin{definition}[A circuit upper bound]
+    \label{def:query_upper}
+    \lean{QuantumCircuit.QueryUpperBound, QuantumCircuit.Oracle.workspace,
+        QuantumCircuit.Oracle.wires}
+    \leanok
+    \uses{def:parity_degree, def:circuits_oracle}
+    Write $Q_\delta(f)\leq Q$ if a circuit making at most $Q$ XOR calls
+    has a fixed initial density matrix $\rho$, a fixed Hermitian
+    contraction $A$, and, on each string $b$, acts unitarily by $V_b$
+    with $|\operatorname{tr}(V_b\rho V_b^\dagger A)-f(b)|\leq\delta$.
+    The two-site realization below uses a work site and an address
+    with a one-qubit answer. Free operations may cover both sites.
+\end{definition}
+
+\begin{lemma}[Comparison of costs]
+    \label{lem:query_comparison}
+    \lean{QuantumCircuit.QueryUpperBound.approx, QuantumCircuit.QueryLowerBound.le,
+        QuantumCircuit.Readout.query}
+    \leanok
+    \uses{def:query_upper, def:parity_local}
+    The upper bound persists on increasing $Q$ and replacing $f$ by
+    $g$ at an extra cost $\|g-f\|_\infty$ in error.
+    A bounded real readout on $D$ has $Q_0(f)\leq |D|$.
+    If $f$ has query lower bound $L$ in Definition~\ref{def:parity_local}
+    then $L\leq Q$ whenever $Q_\delta(f)\leq Q$ and $\delta<1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:parity_cancel, thm:parity_readout}
+    Use the triangle inequality, the parallel readout circuit, and the
+    lower bound with the same observable on every path. The XOR entries
+    have degree at most one.
+\end{proof}
+
+\begin{theorem}[Implementing a phase word]
+    \label{thm:query_xor}
+    \lean{QuantumCircuit.Oracle.PhaseWord.compile,
+        QuantumCircuit.Oracle.Witness.block_encoding}
+    \leanok
+    \uses{def:phase_word, def:query_upper, def:query_witness}
+    Assume a nonempty address set. Any $N$-query phase word $W_b$
+    admits an XOR circuit using at most $N$ calls, with unitary action
+    $V_b$ and a fixed isometry $B$ such that $V_bB=BW_b$.
+    In particular a witness of cost $C$ for $D_U$ gives, for every
+    $N\geq 1$, an XOR circuit and fixed isometries $J,K$ with
+    $\|K^\dagger V_b J-U_b\|\leq 2C/(N+C)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:circuits_layer_single, thm:circuits_composition,
+        lem:exists_unitary_mul_eq_of_gram_eq, thm:query_transducer, thm:query_reuse}
+    Retain the work label $p$. Append address $a(p)$ with answer
+    $(|0\rangle-|1\rangle)/\sqrt{2}$, using a fixed address and
+    $(|0\rangle+|1\rangle)/\sqrt{2}$ instead when $a(p)=\bot$.
+    The XOR then supplies the desired phase. Extend each fixed
+    intermediate unitary from the image of this isometry by the
+    Gram criterion and compose. Apply the construction to the word
+    of Theorem~\ref{thm:query_reuse}.
+\end{proof}
+
+\begin{theorem}[A measured circuit from a witness]
+    \label{thm:query_measured}
+    \lean{QuantumCircuit.Oracle.Witness.query}
+    \leanok
+    \uses{def:query_upper, def:query_witness}
+    Let $I\ne\varnothing$, $\rho$ be any density matrix and $A$ any
+    Hermitian contraction. Given a witness of cost $C$ for $D_U$,
+    the response $f(b)=\operatorname{tr}(\rho U_b^\dagger A U_b)$
+    has $Q_{4C/(N+C)}(f)\leq N$ for each integer $N\geq 1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:query_xor, lem:phase_word_unitary, thm:uniform_husimi}
+    Use input $J\rho J^\dagger$ and observable $K A K^\dagger$,
+    assigning zero on the orthogonal complement of the output code.
+    This measures the unconditioned mean
+    $\operatorname{tr}(\rho M_b^\dagger A M_b)$ for $M_b=K^\dagger V_b J$.
+    Since $M_b$ and $U_b$ are contractions, the error is at most
+    $\|M_b^\dagger A M_b-U_b^\dagger A U_b\|\leq 2\|M_b-U_b\|$.
+\end{proof}
+
+\section{Saturation of local query complexity}
+\label{sec:query_saturation}
+
+\begin{definition}[Internal interaction weight]
+    \label{def:query_internal}
+    \lean{QuantumCircuit.internalWeight}
+    \leanok
+    \uses{def:cylinder_program}
+    Write $\Lambda(D)=\sum_{e\subseteq D}w_e$ for the sum of the
+    weight budgets of the edges with both endpoints in $D$.
+\end{definition}
+
+\begin{lemma}[Variation of a local Hamiltonian]
+    \label{lem:query_slice}
+    \lean{QuantumCircuit.internalWeight_nonneg, QuantumCircuit.internalWeight_le,
+        QuantumCircuit.internalWeight_box, QuantumCircuit.slice_chords,
+        QuantumCircuit.slice_variation}
+    \leanok
+    \uses{def:query_internal, def:query_chords, def:cylinder_box}
+    Each slice on $D$ obeys the chord rule, with variation at most
+    $2\Lambda(D)$. The weight $\Lambda(D)$ lies between zero and
+    the sum of the incident strengths at sites of $D$. In the box
+    with $0<j\leq r$, this gives $\Lambda(D)\leq 2(q+1)r|D|$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:query_chords, thm:cylinder_comm, thm:cylinder_net}
+    Apply the chord identity to each term, using at most two
+    controlling bits. Inactive terms vanish. Each internal edge
+    contributes at least once to the incident sum. Each vertex of
+    the box has incident budget at most $2qr+2j$.
+\end{proof}
+
+\begin{theorem}[Arbitrary switching schedules]
+    \label{thm:query_program}
+    \lean{QuantumCircuit.program_witness, QuantumCircuit.program_query}
+    \leanok
+    \uses{def:query_internal, def:query_witness, def:query_upper, def:parity_local}
+    A finite program on $D$ of duration $T$ has a witness of cost
+    $C=2\Lambda(D)T$. Let $I_D$ be the records on $D$. For any
+    initial state and Hermitian contraction, at any $\eta>0$ the
+    final mean satisfies
+    \begin{align*}
+        Q_\eta(f)\leq \min\{ |I_D|,10\Lambda(D)T/\eta\}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_slice, lem:query_witness, thm:query_measured,
+        thm:hermitian_exponential_path_difference, lem:query_comparison, thm:parity_readout}
+    Integrate the variation bound over each slice and compose.
+    One may always read $I_D$. For $C\leq\eta$, comparison with the zero
+    Hamiltonian on each slice gives $\|U_b-I\|\leq\Lambda(D)T$ by
+    telescoping. Return the initial mean at zero query cost. The
+    error is at most $2\|U_b-I\|$. Otherwise
+    $N=\lceil 4C/\eta\rceil\leq 5C/\eta$ suffices by
+    Theorem~\ref{thm:query_measured} whenever the register is nonempty.
+\end{proof}
+
+\begin{definition}[Worst-case cost of a local output]
+    \label{def:query_scale}
+    \lean{QuantumCircuit.SimulationBound, QuantumCircuit.simulationCost,
+        QuantumCircuit.queryScale}
+    \leanok
+    \uses{def:query_upper, def:parity_local, def:cylinder_lightbox}
+    Fix the graph, the site $x$, the duration $T$, an error $\delta\geq0$ and
+    a full register with $m$ bits at each site. Let $Q^*$ be the least
+    integer $Q$ with $Q_\delta(f)\leq Q$ for every local mean at $x$
+    on arbitrary finite site spaces. The circuit may depend on the
+    program, input state and observable. For boxes, write
+    \begin{align*}
+        W=\min(m,rT)V(T).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Attainment]
+    \label{lem:query_attained}
+    \lean{QuantumCircuit.simulationBound_register, QuantumCircuit.simulationCost_bound}
+    \leanok
+    \uses{def:query_scale}
+    Every response in the definition can be simulated with at most
+    $Q^*$ calls, and reading all $m|V|$ bits suffices even at zero error.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:parity_readout, lem:query_comparison}
+    Reading every bit is sufficient, so the set of integer bounds
+    is nonempty. Take its least element.
+\end{proof}
+
+\begin{theorem}[Matching query bounds at arbitrary load]
+    \label{thm:query_saturation}
+    \lean{QuantumCircuit.LocalMean.query_saturation,
+        QuantumCircuit.LocalMean.query_scale, QuantumCircuit.queryScale_hard,
+        QuantumCircuit.simulationCost_box}
+    \leanok
+    \uses{def:query_scale, def:cylinder_box, def:cylinder_probe_scale}
+    Assume $0<j\leq r$ and the balanced speed $u$. For any output
+    site, $T\geq0$, load at most $m$, $s\geq0$ and $\eta>0$,
+    \begin{align*}
+        Q_{\eta+e^{-s}}(f)
+          &\leq \min\big\{m,20(q+1)rT/\eta\big\} C(q,s)V(T).
+    \end{align*}
+    Suppose now there are at least two transverse sites, $x$ is in
+    column zero, $rT\geq2\pi$ and $0<\delta<1$. Then
+    \begin{align*}
+        \frac{W}{8\pi(1+c_q)^{q+1}}
+        \leq Q^* \leq
+        \frac{40(q+1)}{\delta} C(q,\log(2/\delta))W .
+    \end{align*}
+    A single qubit program witnesses the lower bound, also against
+    the adaptive circuits of Definition~\ref{def:parity_local}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_simulate, lem:query_slice, thm:query_program,
+        thm:parity_box, lem:query_comparison, lem:query_attained}
+    Restrict to the light box from Theorem~\ref{thm:cylinder_simulate}
+    with error at most $e^{-s}$. It has at most $C(q,s)V(T)$ sites.
+    Apply Theorem~\ref{thm:query_program} on this box. For the upper
+    bound on $Q^*$ take $\eta=e^{-s}=\delta/2$ and round the real
+    cost down to an integer. In Theorem~\ref{thm:parity_box}, take
+    $k=\min(m,\lfloor rT/(2\pi)\rfloor)$. Since $rT/(2\pi)\geq1$,
+    $4\pi k\geq\min(m,rT)$. Compare with the attained upper bound.
+\end{proof}
+
+The comparison fixes the dimension and accuracy. It gives no matching
+dependence on either parameter. The full register may be much larger
+than the space-time region used by the hard program. In particular
+the cost stops increasing with $m$ up to constant factors even when
+each edge switches among many records in short intervals.
+
+\section{Precision and the weight of a local operator}
+\label{sec:query_precision}
+
+A large operator weight can matter even on a very short time interval.
+The following reduction keeps the same graph, budgets and duration.
+The input may depend on the prescribed program but is independent of
+all bits.
+
+\begin{lemma}[Reading a word as a parity]
+    \label{lem:query_word}
+    \lean{QuantumCircuit.local_parity_of_spreads, QuantumCircuit.local_windows_of_spreads}
+    \leanok
+    \uses{def:operator_word, def:parity_local}
+    Suppose a word spreads from $x$ to $S$ with coefficient at least
+    $a$ by time $t$.
+    \begin{enumerate}
+        \item With one bit per site, a qubit mean at time $t$ equals
+        $b\chi_I$ for some $b\geq a$ and $I\supseteq S\setminus\{x\}$.
+        \item If each site of $S$ has an incident edge of strength at
+        least $r>0$, then for $T\geq t+k\pi/r$ a qubit mean at time $T$
+        equals $b$ times parity on all $k$ records at every site of $S$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:operator_round, thm:cylinder_program, lem:cylinder_phases,
+        thm:cylinder_parity}
+    Let $P$ be the word on $D\supseteq S\cup\{x\}$ and $W$ the propagator.
+    Use $\rho=(1+P)/\dim\mathcal H$. This is a density since $P=P^*$,
+    $P^2=1$ and $P$ is traceless. The output $Z_x$ is traceless too,
+    hence only $P$ contributes to the mean.
+    For the first assertion take $I=D\setminus\{x\}$. For each
+    $y\in I$ with bit one, conjugate the whole schedule by $X_y$.
+    Edge terms continue to depend only on their endpoint bits.
+    This leaves $Z_x$ fixed and sends $P$ to $-P$, so the claim follows
+    by cyclicity of trace. For the second assertion, precede $W$ by
+    the $k$ phase windows in the interchanged frame. Each active factor
+    $\mathrm i X_y$ conjugates $P$ to $-P$. Pad with an idle interval.
+\end{proof}
+
+\begin{theorem}[Queries required to resolve a word]
+    \label{thm:query_precision}
+    \lean{QuantumCircuit.QueryUpperBound.scaled_parity,
+        QuantumCircuit.simulationCost_spreads, QuantumCircuit.simulationCost_windows,
+        QuantumCircuit.simulationCost_square}
+    \leanok
+    \uses{def:query_scale, def:operator_word, def:operator_square}
+    At absolute error $0\leq\delta<a$, the first case gives
+    $2Q^*+1\geq |S|$ for $m\geq1$. The second gives $2Q^*\geq k|S|$
+    for $k\leq m$. In particular, suppose the graph contains a
+    square of side $L=2^\ell d$, $d\geq1$, with edge strength at least
+    $j>0$ and output at one corner. For $0<p\leq1$ and $m\geq1$,
+    \begin{align*}
+        jT &\geq \pi\big(dp+(d-1)/2\big), &
+        \delta &< (p/4)^{2L^2/d}
+        \quad\Longrightarrow\quad 2Q^*+1\geq L^2 .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_word, thm:parity_count, lem:query_attained, thm:operator_square}
+    Embed the used records in the full register. Dividing the readout
+    by $b$ gives error below one for parity. The worst-case degree
+    bound applies with unrestricted readout norm. For the last assertion
+    insert the word of Theorem~\ref{thm:operator_square}.
+\end{proof}
+
+At $d=1$ and $0<jT\leq\pi$, the threshold becomes
+$(jT/(4\pi))^{2L^2}$. At $p=1$ and $d$ of order $jT$, the negative
+logarithm of the threshold is of order $L^2/(jT)$. The input
+$\rho$ may contain global correlations. These results concern bit
+queries for additive error in the mean, with no cost for known
+operations or specifying the input.
+
+\section{Short-time expansion in the unknown bits}
+\label{sec:query_walsh}
+
+Wild and Alhambra bound the error of a connected-cluster expansion
+at short times for arbitrary initial states~\cite[Proposition~3]{Wild2023Short}.
+They use product states for efficient classical evaluation.
+Here the expansion is in the unknown bits. We will need a bound on
+the sum of absolute coefficient norms, including for time-dependent
+controls with an arbitrary number of switches.
+
+\begin{definition}[Weighted Walsh mass]
+    \label{def:walsh_mass}
+    \lean{QuantumCircuit.Oracle.walsh, QuantumCircuit.Oracle.mass}
+    \leanok
+    \uses{def:parity_degree}
+    For an operator family on the Boolean cube over $I$, set
+    \begin{align*}
+        \widehat A_S&=2^{-|I|}\sum_b \chi_S(b) A_b, &
+        M_z(A)&=\sum_{S\subseteq I} z^{|S|}\|\widehat A_S\|,
+        \qquad z\geq1 .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[The product bound]
+    \label{lem:walsh_mass}
+    \lean{QuantumCircuit.Oracle.sum_parity_of_depends,
+        QuantumCircuit.Oracle.parity_symmDiff,
+        QuantumCircuit.Oracle.walsh_inversion, QuantumCircuit.Oracle.walsh_eq_zero,
+        QuantumCircuit.Oracle.walsh_sum, QuantumCircuit.Oracle.walsh_sub,
+        QuantumCircuit.Oracle.walsh_smul, QuantumCircuit.Oracle.walsh_mul,
+        QuantumCircuit.Oracle.norm_walsh_le, QuantumCircuit.Oracle.mass_le_of_depends,
+        QuantumCircuit.Oracle.mass_const_le, QuantumCircuit.Oracle.norm_le_mass,
+        QuantumCircuit.Oracle.mass_nonneg, QuantumCircuit.Oracle.mass_sub_le,
+        QuantumCircuit.Oracle.mass_smul, QuantumCircuit.Oracle.mass_sum_le,
+        QuantumCircuit.Oracle.mass_mul_le}
+    \leanok
+    \uses{def:walsh_mass}
+    We have $A_b=\sum_S\chi_S(b)\widehat A_S$.
+    The mass is a norm dominating $\sup_b\|A_b\|$, and
+    $M_z(AB)\leq M_z(A)M_z(B)$. If $A$ depends on $D\subseteq I$ only,
+    then $M_z(A)\leq (2z)^{|D|}\sup_b\|A_b\|$.
+\end{lemma}
+\begin{proof}\leanok
+    Summing $\chi_S(b)\chi_S(c)$ over $S$ gives
+    $\prod_i(1+(-1)^{b_i+c_i})$, proving inversion.
+    Linearity and the triangle inequality give the norm bounds.
+    Multiplication of characters takes symmetric differences, so
+    \begin{align*}
+        \widehat{(AB)}_S
+           &=\sum_T\widehat A_T\,\widehat B_{T\triangle S}.
+    \end{align*}
+    Use $|S|\leq |T|+|T\triangle S|$ and sum. A bit of $S$ outside
+    $D$ cancels the coefficient in pairs. At most $2^{|D|}$ terms
+    survive, each bounded by the uniform norm before weighting.
+\end{proof}
+
+\begin{lemma}[Absolute cost and truncation]
+    \label{lem:walsh_tail}
+    \lean{QuantumCircuit.Oracle.walsh_cost, QuantumCircuit.Oracle.walsh_tail}
+    \leanok
+    \uses{def:walsh_mass}
+    If $A$ is pointwise contractive and $M_z(A)\leq z$, then
+    $\sum_S\|\widehat A_S\|\leq 2$. For any family, dropping all terms
+    of degree above $n$ costs at most $M_z(A)/z^{n+1}$ in uniform norm.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:walsh_mass}
+    The empty coefficient has norm at most one and all other
+    coefficients have weight at least $z$. For the second claim
+    every omitted term has weight at least $z^{n+1}$.
+\end{proof}
+
+\begin{theorem}[Short-time bound for arbitrary switching]
+    \label{thm:query_mass}
+    \lean{QuantumCircuit.mass_program, QuantumCircuit.mass_local}
+    \leanok
+    \uses{def:walsh_mass, def:cylinder_program, def:sites_supported}
+    Suppose each site's incident edges have total strength at most
+    $J\geq0$. Let $U_b$ be a local program of duration $T$. Put
+    $q=8Jz^2$. For $qT<1$ and any family supported on a common
+    set of $k$ sites,
+    \begin{align*}
+        M_z(U^\dagger A U) \leq (1-qT)^{-k} M_z(A).
+    \end{align*}
+    In particular $16Jz^2T\leq1$ gives mass at most two for an
+    initially fixed single-site contraction.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:walsh_mass, lem:sites_supported_mono,
+        lem:sites_supported_commute, thm:cylinder_program}
+    Write $p_k(s)=(1-qs)^{-k}$. Append a constant slice to a
+    prefix for which the estimate holds at time $t$. During the
+    slice set $\Phi_s(A)=U(s)^\dagger A U(s)$ in absolute time.
+    First allow a common factor $C\geq1$ multiplying the proposed
+    bound throughout the slice, for all sets and families. Such
+    a factor exists by unitarity and $C=(2z)^{|I|}$.
+    For an edge term $H_e$ we have $M_z(H_e)\leq4z^2J_e$.
+    Its commutator with $A$ vanishes away from the support and
+    adds at most one site otherwise. Thus
+    \begin{align*}
+        M_z(\partial_s\Phi_s(A))
+            &\leq \sum_e M_z\big(\Phi_s(\mathrm i[A,H_e])\big) \\
+            &\leq C q k p_{k+1}(s) M_z(A)
+             = C p_k'(s) M_z(A).
+    \end{align*}
+    Integrate each coefficient and sum. This bounds the mass at
+    $s$ by $\big(Cp_k(s)-(C-1)p_k(t)\big)M_z(A)$.
+    Since $p_k(t)/p_k(s)\geq 1/p_{|V|}(T)>0$, the excess $C-1$
+    contracts by a fixed factor below one. Iterate to zero, then
+    proceed to the next slice.
+\end{proof}
+
+\subsection{Implementing the truncated expansion}
+
+The Walsh terms need to be applied coherently to control the cost
+of a query circuit. We first explain the direct sum construction,
+then give an error identity for one step of the amplification
+of Berry et al.~\cite[Equations~(13)--(15)]{Berry2015Taylor}.
+See also Low and Wiebe~\cite[Lemma~14]{Low2018Interaction}.
+
+\begin{definition}[Approximation in a block]
+    \label{def:walsh_block}
+    \lean{QuantumCircuit.Oracle.BlockQuery, QuantumCircuit.Oracle.parityGate}
+    \leanok
+    \uses{def:phase_word, def:parity_degree}
+    A family $T_b$ admits an $(n,\eta)$ block if there are fixed
+    isometries $J,K$ and an $n$-query phase word $W_b$ with
+    $\|K^\dagger W_b J-T_b\|\leq\eta$ on every input.
+    For a list $S_i$ of subsets of the addresses, write
+    $D_b=\operatorname{diag}_i\chi_{S_i}(b)$.
+\end{definition}
+
+\begin{lemma}[Coherent selection]
+    \label{lem:walsh_select}
+    \lean{QuantumCircuit.Oracle.PhaseWord.then_word, QuantumCircuit.Oracle.PhaseWord.post,
+        QuantumCircuit.Oracle.PhaseWord.bypass, QuantumCircuit.Oracle.parity_select,
+        QuantumCircuit.Oracle.intertwine_block, QuantumCircuit.Oracle.block_norm}
+    \leanok
+    \uses{def:walsh_block}
+    If $|S_i|\leq n$, then $W_bL=LD_b$ for an $n$-query word and
+    a fixed isometry $L$. Under this intertwining relation, a
+    block of $D_b$ is a block of $W_b$ with both isometries multiplied
+    by $L$, and has norm at most one.
+    Words with the same labelling can be concatenated. A nonempty word
+    can absorb a final known unitary. Adding a reference summand with
+    identity action costs no calls.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:exists_unitary_mul_eq_of_gram_eq, thm:frame_isometry_norm}
+    Use basis pairs $(i,j)$ with $j$ an address or the bypass label.
+    At the first call embed $i$ at the first requested address for
+    $S_i$. Route each row through its requested addresses, bypassing
+    any missing ones, and return to the initial embedding. Each routing
+    step maps an orthonormal family to another, so extends to a known
+    unitary. The phases multiply. Use $L^\dagger L=1$ for the
+    compression identity and the contraction bound for isometries.
+    Concatenation and absorption are products of the known gates.
+    For the reference summand extend each gate by the identity.
+\end{proof}
+
+\begin{lemma}[Interference]
+    \label{lem:walsh_read}
+    \lean{QuantumCircuit.Oracle.PhaseWord.measured,
+        QuantumCircuit.Oracle.PhaseWord.interference, QuantumCircuit.Oracle.BlockQuery.read}
+    \leanok
+    \uses{def:walsh_block, def:query_upper}
+    Suppose the address set is nonempty. For $X_b=K^\dagger W_bJ$ one
+    can read $\operatorname{tr}(\rho X_b^\dagger B X_b)$ exactly for
+    any density matrix $\rho$ and Hermitian contraction $B$.
+    One can also read $\operatorname{tr}(\rho(X_b+X_b^\dagger)/2)$
+    exactly. Thus an $(n,\eta)$ block for $T_b$ yields an XOR circuit
+    for the mean of its Hermitian part at accuracy $\eta$ in $n$ calls.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:query_xor, lem:walsh_select, thm:uniform_husimi}
+    Prepare $J\rho J^\dagger$ and use $KBK^\dagger$ as observable.
+    For the second measurement prepare the two arms
+    $(J,1)^{\mathsf T}/\sqrt{2}$, run $W_b\oplus 1$, compress by
+    $K^\dagger\oplus1$, and exchange the arms as observable.
+    This compression is implemented in the observable and involves
+    no conditioning. Taking the Hermitian part and pairing against a
+    density matrix are both contractive.
+\end{proof}
+
+\begin{definition}[One amplification step]
+    \label{def:walsh_amplify}
+    \lean{QuantumCircuit.Oracle.mirror, QuantumCircuit.Oracle.amplify}
+    \leanok
+    For isometries $J,K$ put $R_J=2JJ^\dagger-1$ and
+    $\mathcal A(V)=-V R_J V^\dagger R_K V$.
+\end{definition}
+
+\begin{theorem}[A sharp global factor for a single step]
+    \label{thm:walsh_amplify}
+    \lean{QuantumCircuit.Oracle.mirror_unitary, QuantumCircuit.Oracle.PhaseWord.amplify,
+        QuantumCircuit.Oracle.amplify_defect, QuantumCircuit.Oracle.amplify_error,
+        QuantumCircuit.Oracle.amplify_error_identity}
+    \leanok
+    \uses{def:walsh_amplify, def:phase_word}
+    For unitaries $V,T$, let $X=K^\dagger VJ$ and $E=2X-T$.
+    Then $R_J$ is unitary and
+    \begin{align*}
+        K^\dagger\mathcal A(V)J-T
+          &= -K^\dagger V R_J V^\dagger K E - X E^\dagger T,\\
+        \|K^\dagger\mathcal A(V)J-T\| &\leq 2\|E\| .
+    \end{align*}
+    The factor two is optimal over all such blocks. If $V$ is an
+    $n$-query word with $n\geq1$, then $\mathcal A(V)$ takes $3n$ calls.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:walsh_select, lem:phase_word_unitary}
+    The projection identity gives $R_J^2=1$. Expand both sides of
+    the first equality to $3X-4XX^\dagger X-T$. Each coefficient
+    of $E$ or $E^\dagger$ is a contraction. On a nonzero space
+    $J=K=V=T=1$ gives $\mathcal A(V)=-1$ and $\|E\|=1$.
+    Reverse the word for $V^\dagger$ using self-adjoint phase
+    calls and absorb adjacent known gates.
+\end{proof}
+
+\begin{theorem}[Fourier approximation by a query circuit]
+    \label{thm:walsh_query}
+    \lean{QuantumCircuit.Oracle.defect_sqrt, QuantumCircuit.Oracle.parity_amplify,
+        QuantumCircuit.Oracle.walsh_query}
+    \leanok
+    \uses{def:walsh_block, def:walsh_mass}
+    Let $n\geq1$ and let $T_b$ be unitary. Suppose
+    \begin{align*}
+        \Big\|\sum_i\chi_{S_i}(b)A_i-T_b\Big\|&\leq\eta, &
+        |S_i|&\leq n, & \sum_i\|A_i\|&\leq2 .
+    \end{align*}
+    Then $T_b$ admits a $(3n,2\eta)$ block. In particular, for
+    $M_z(T)\leq z$ one may use $\eta=M_z(T)/z^{n+1}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:walsh_select, thm:walsh_amplify, lem:walsh_tail}
+    Factor $A_i=w_i B_i$ with $w_i=\|A_i\|$ and $\|B_i\|\leq1$.
+    Stack the blocks $\sqrt{w_i/2}\,1$ for $J$ and
+    $\sqrt{w_i/2}\,B_i^\dagger$ for $K$. Both maps are contractions.
+    Complete each to an isometry in its own additional summand with
+    the square root of its Gram defect. Extend the parity selection
+    by the identity on those summands. The compressed block equals
+    half the sum. Apply Theorem~\ref{thm:walsh_amplify}. For the last
+    statement take the Walsh terms of degree at most $n$.
+\end{proof}
+
+\begin{theorem}[A uniform short-time simulator]
+    \label{thm:query_short}
+    \lean{QuantumCircuit.supported_real_part, QuantumCircuit.local_unitary_query,
+        QuantumCircuit.program_query_short}
+    \leanok
+    \uses{def:walsh_block, def:parity_local, def:query_upper}
+    Assume $z\geq2$, $16Jz^2T\leq1$ and maximum incident strength
+    at most $J\geq0$. For $n\geq1$ the evolution of any single-site
+    unitary admits a $(3n,4/z^{n+1})$ block. On a nonempty register,
+    every single-site mean has $Q_{4/z^{n+1}}(f)\leq3n$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:query_mass, thm:walsh_query, cor:sites_cfc_support, lem:walsh_read}
+    The mass bound gives $M_z\leq2\leq z$.
+    For a Hermitian contraction $B$ at the output, the unitary
+    $B+\mathrm i\sqrt{1-B^2}$ has the same support constraint.
+    Its Hermitian part evolves to the desired observable. Apply
+    the block bound and interfere with a reference arm.
+\end{proof}
+
+The construction uses unrestricted fixed gates. In particular the
+number of known coefficients and the size of the register selecting
+parities may be large. The cost counts oracle calls only.
+
+\begin{definition}[Precision scale]
+    \label{def:query_resolution}
+    \lean{QuantumCircuit.resolution}
+    \leanok
+    For $z\geq 2$ and $0<\delta\leq 1$ put
+    $H_z(\delta)=\log(1/\delta)/\log z$.
+\end{definition}
+
+\begin{lemma}[Short-time upper bound and square obstruction]
+    \label{lem:query_threshold}
+    \lean{QuantumCircuit.simulationCost_short, QuantumCircuit.simulationCost_resolution,
+        QuantumCircuit.simulationCost_threshold}
+    \leanok
+    \uses{def:query_resolution, def:query_scale, def:operator_square}
+    With $z,J,T$ as in Theorem~\ref{thm:query_short}, $Q^*\leq 3n$
+    whenever $n\geq1$ and $4/z^{n+1}\leq\delta$. For $m\geq1$ and
+    $0<\delta\leq1$ this yields
+    \begin{align*}
+        Q^*+1\leq 7\min\{m|V|,1+H_z(\delta)\}.
+    \end{align*}
+    Independently, suppose the output is a corner of a square of side $L$
+    with edge strength at least $j>0$. For $0\leq jT\leq\pi$, $m\geq1$,
+    $\delta\geq0$ and $N=2Q^*+1$,
+    \begin{align*}
+        L^2\leq 4N\qquad\text{or}\qquad (jT/(4\pi))^{8N}\leq\delta .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:query_short, lem:query_attained, thm:query_precision}
+    Use the uniform simulator with $n=\lceil H_z(\delta)\rceil+1$,
+    or read the entire register. For the obstruction, if $L^2>4N$,
+    the smallest power $4^\ell>N$ obeys $4^\ell\leq4N$.
+    Apply Theorem~\ref{thm:query_precision} to the subsquare of side
+    $2^\ell$ with $d=1$ and $p=jT/\pi$. The case $T=0$ is immediate.
+\end{proof}
+
+\begin{theorem}[Joint precision, time and size dependence on the square]
+    \label{thm:query_plane}
+    \lean{QuantumCircuit.simulationCost_precision, QuantumCircuit.simulationCost_plane}
+    \leanok
+    \uses{def:query_resolution, def:query_scale, def:operator_square}
+    Suppose the graph contains a square of side $L$ and strength $j>0$
+    with output at a corner, and incident strength at most $4j$
+    everywhere. For $m\geq1$, $0<jT\leq1/256$, $0<\delta\leq1$
+    and $z=(64jT)^{-1/2}$, let $R=\min\{L^2,1+H_z(\delta)\}$. Then
+    \begin{align*}
+        R/192\leq 1+Q^*\leq 7\min\{m|V|,1+H_z(\delta)\}.
+    \end{align*}
+    In particular, for one bit per site on the nearest-neighbour
+    $L$ by $L$ square with uniform edge strength $j$, the upper bound
+    becomes $7R$ for every $L\geq1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_threshold}
+    Put $J=4j$ so that $16Jz^2T=1$. As $z\geq2$, we have
+    $z^{10}\geq256\pi$ and hence $jT/(4\pi)\geq z^{-12}$.
+    Thus either $L^2\leq4N$ or $H_z(\delta)\leq96N$, where
+    $N=2Q^*+1$. The square itself has at most four edges per site.
+\end{proof}
+
+The additive one accommodates zero calls at coarse precision. All
+bounds permit arbitrary initial states. In particular the lower
+bound uses a correlated input chosen for the word being tested.
+
+\begin{theorem}[Precision with a volume lower bound]
+    \label{thm:query_growth}
+    \lean{QuantumCircuit.simulationCost_threshold_of_growth,
+        QuantumCircuit.simulationCost_growth, QuantumCircuit.simulationCost_cube}
+    \leanok
+    \uses{def:operator_growth, def:query_resolution, def:query_scale}
+    Under Definition~\ref{def:operator_growth} with $j>0$, take
+    $m\geq1$ and any output $x$. For $0\leq jT\leq\pi$,
+    $\delta\geq0$ and $N=2Q^*+2$, we have
+    \begin{align*}
+        |V|<N\qquad\text{or}\qquad (jT/(4\pi))^{4\cdot6^D C N}\leq\delta .
+    \end{align*}
+    Suppose further that the incident strength is at most $\Delta j$
+    everywhere, with integer $\Delta\geq1$, $0<64\Delta jT\leq1$
+    and $0<\delta\leq1$. Write $z=(16\Delta jT)^{-1/2}$,
+    $H=H_z(\delta)$ and $K=8\cdot6^D C(10+\Delta)+2$. Then
+    \begin{align*}
+        K^{-1}\min\{|V|,1+H\}\leq Q^*+1
+           \leq 7\min\{m|V|,1+H\}.
+    \end{align*}
+    In particular, on every uniform cube of side $L$ and dimension
+    $D\geq2$ with one bit per site, the bounds agree up to factors
+    depending only on $D$. Here $|V|=L^D$, $C=D^D$ and $\Delta=2D$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:operator_growth, cor:operator_cube, thm:query_precision, lem:query_threshold}
+    If $N\leq |V|$, reach $N$ sites at scale $r=1$ and parameter
+    $p=jT/\pi$. Resolving the resulting coefficient would require
+    $N\leq2Q^*+1$. This proves the first claim.
+    For the second, $z\geq2$ and $64\pi\Delta\leq z^{8+\Delta}$,
+    so $jT/(4\pi)\geq z^{-(10+\Delta)}$. Thus either $|V|<N$
+    or $H\leq 4\cdot6^D C N(10+\Delta)$. For the upper bound
+    apply Lemma~\ref{lem:query_threshold} with $J=\Delta j$.
+    For the cube use Corollary~\ref{cor:operator_cube} and count
+    up to two neighbors per coordinate.
+\end{proof}
