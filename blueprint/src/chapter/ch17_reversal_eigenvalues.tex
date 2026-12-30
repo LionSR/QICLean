@@ -1,0 +1,62 @@
+\subsection{When local responses add in operator norm}
+\label{sec:exchange_eigen}
+
+\begin{lemma}[Local witnesses to a common eigenvalue]
+    \label{lem:local_eigenvalue}
+    \lean{ManyBody.exists_supported_eigen_cutoff, ManyBody.HasLocalEigenvalue,
+        ManyBody.HasLocalEigenvalue.smul, ManyBody.HasLocalEigenvalue.neg,
+        ManyBody.HasLocalEigenvalue.le_norm, ManyBody.HasLocalEigenvalue.zero,
+        ManyBody.HasLocalEigenvalue.joint, ManyBody.HasLocalEigenvalue.sum,
+        ManyBody.HasLocalEigenvalue.norm_sum_eq}
+    \leanok
+    \uses{lem:charge_disjoint_projectors}
+    A witness on $S$ for an eigenvalue $z$ of $A$ is a matrix
+    $P$ supported on $S$ with nonzero trace and $AP=zP$.
+    This implies $|z|\le\lVert A\rVert$, respects scalar multiplication
+    and includes the zero eigenvalue of the zero operator on a nontrivial
+    space. Every eigenvalue of a supported Hermitian operator has a
+    Hermitian witness on the same support.
+    Given such witnesses for arbitrary $A_i$ on pairwise disjoint
+    witness supports, there is a joint witness on their union.
+    In particular, if the eigenvalues are $\omega\lVert A_i\rVert$
+    for a single phase $\omega$, then
+    \[
+      \left\lVert\sum_i A_i\right\rVert=\sum_i\lVert A_i\rVert .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    For the Hermitian case apply the spectral projection onto the
+    specified eigenvalue. It is local by functional calculus and has
+    positive trace. In general multiply the witnesses. Their normalized
+    traces multiply on disjoint supports, and the factors commute, so
+    any specified witness can be placed first. The product thus witnesses
+    the sum of the eigenvalues. Take norms and use the triangle inequality.
+\end{proof}
+
+\begin{lemma}[Alignment under a reversing involution]
+    \label{lem:reversal_eigenvalue}
+    \lean{ManyBody.exists_supported_reversal_cutoff, ManyBody.hasLocalEigenvalue_reversal,
+        ManyBody.Wire.field_increment_mem, ManyBody.Wire.hasLocalEigenvalue_exchange,
+        ManyBody.Wire.hasLocalEigenvalue_weighted_exchange}
+    \leanok
+    \uses{lem:local_eigenvalue,lem:commutator_orbit,thm:optimal_exchange}
+    Suppose $D=D^*$, $U^2=I$, $DU=-UD$, both supported in $S$.
+    For $k>0$, $UD^k$ has a local witness to the eigenvalue
+    $i^k\lVert D\rVert^k$. In particular an exchange of the
+    reversal of $f$ has a witness on $S$ to the eigenvalue
+    $i^k M_S(f)^k$ of its order-$k$ field derivative. The phase is
+    unchanged by nonnegative rescaling.
+\end{lemma}
+\begin{proof}\leanok
+    Take $D\ne0$ and a Hermitian witness for an eigenvalue of modulus
+    $r=\lVert D\rVert$. Conjugating by the involution if necessary
+    gives $DP=rP$ with $\Tr P\ne0$. The relation $DU=-UD$ and cyclicity
+    give $\Tr(UP)=0$. Then
+    \[
+       UD^k\big(P+(-i)^k UP\big)
+          =i^k r^k\big(P+(-i)^k UP\big).
+    \]
+    The zero case uses the identity witness. For a reversal
+    $D=UFU-F$ changes sign under $U$, and it is local because the
+    fields cancel outside $S$. Apply the iterated commutator identity.
+\end{proof}

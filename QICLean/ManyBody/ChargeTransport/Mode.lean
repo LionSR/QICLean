@@ -100,6 +100,14 @@ theorem commute_mode_sub_local (hq : IsOnSiteObservable q) {B : Op}
       (hq.exterior_commute hB x (Finset.mem_compl.mp hx)).smul_right _
   exact Commute.sum_right _ _ _ fun _ _ ↦ ((Commute.one_right _).smul_right _).smul_right _
 
+/-- Centering preserves commutation with all other profiles. -/
+theorem commute_chargeMode_localMode (hq : IsOnSiteObservable q) (S : Finset V)
+    (f g c : V → ℂ) (a : ℂ) :
+    Commute (chargeMode q f) (localMode q S g c a) := by
+  refine Commute.sum_left _ _ _ fun x _ ↦ Commute.sum_right _ _ _ fun y _ ↦ ?_
+  exact ((hq.commute x y).sub_right ((Commute.one_right _).smul_right _)).smul_left _
+    |>.smul_right _
+
 /-- Only a weighted local charge difference enters a conserving commutator. -/
 theorem mode_commutator_eq (hq : IsOnSiteObservable q) {B : Op}
     (hB : B ∈ supportedOperators X S) (hc : Commute B (regionCharge q Finset.univ))
@@ -125,9 +133,7 @@ theorem mode_doubleCommutator_eq (hq : IsOnSiteObservable q) {B : Op}
   rw [← hq.conjTranspose_chargeMode, ← he] at hb
   have ht : Commute (chargeMode q f) (localMode q S f c a)ᴴ := by
     rw [he]
-    refine Commute.sum_left _ _ _ fun x _ ↦ Commute.sum_right _ _ _ fun y _ ↦ ?_
-    exact ((hq.commute x y).sub_right ((Commute.one_right _).smul_right _)).smul_left _
-      |>.smul_right _
+    exact hq.commute_chargeMode_localMode _ _ _ _ _
   have ha := (hq.normal_chargeMode f).sub_right ht
   have hx := ((hb.mul_left ha).sub_left (ha.mul_left hb)).eq
   rw [Matrix.mul_sub _ ((chargeMode q f)ᴴ), Matrix.sub_mul ((chargeMode q f)ᴴ)] at hx

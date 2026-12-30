@@ -55,6 +55,39 @@ namespace ManyBody
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)]
 
+/-- Every eigenvalue of a supported Hermitian matrix has a supported
+Hermitian cutoff of nonzero trace. -/
+theorem exists_supported_eigen_cutoff {S : Finset V}
+    {A : Matrix (Config X) (Config X) ℂ} (hA : A.IsHermitian)
+    (hs : A ∈ supportedOperators X S) (u : ℝ) (he : ∃ i, hA.eigenvalues i = u) :
+    ∃ P : Matrix (Config X) (Config X) ℂ,
+      P ∈ supportedOperators X S ∧ P.IsHermitian ∧ Matrix.trace P ≠ 0 ∧
+      (A - (u : ℂ) • 1) * P = 0 := by
+  classical
+  let f : ℝ → ℝ := fun x => if x = u then 1 else 0
+  let P := cfc f A
+  have hc (g : ℝ → ℝ) : ContinuousOn g (spectrum ℝ A) :=
+    A.finite_real_spectrum.continuousOn g
+  have hshift : cfc (fun x : ℝ => x - u) A = A - (u : ℂ) • 1 := by
+    rw [cfc_sub (fun x : ℝ => x) (fun _ : ℝ => u) A (hc _) (hc _),
+      cfc_id' ℝ A hA.isSelfAdjoint, cfc_const u A hA.isSelfAdjoint,
+      Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul]
+  have hkill : (A - (u : ℂ) • 1) * P = 0 := by
+    rw [← hshift, show P = cfc f A from rfl, ← cfc_mul _ _ A (hc _) (hc _)]
+    have hfun : (fun x : ℝ => (x - u) * f x) = fun _ => 0 := by
+      funext x
+      by_cases hx : x = u <;> simp [f, hx]
+    rw [hfun, cfc_const_zero]
+  let T := Finset.univ.filter fun i => hA.eigenvalues i = u
+  have hT : T.Nonempty := by
+    obtain ⟨i, hi⟩ := he
+    exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩
+  have htrace : Matrix.trace P = (T.card : ℂ) := by
+    simp [P, hA.cfc_eq, hA.trace_cfc_eq_sum, f, T]
+  refine ⟨P, cfc_mem_supportedOperators f hs, cfc_predicate _ _, ?_, hkill⟩
+  rw [htrace]
+  exact_mod_cast Finset.card_ne_zero.mpr hT
+
 /-- A supported Hermitian operator has a supported ground spectral cutoff of nonzero trace,
 annihilated by the subtraction of its least eigenvalue. AKLV, arXiv:1301.1162v1, Section 6.1,
 the normalization. -/
@@ -64,31 +97,9 @@ theorem exists_supported_ground_cutoff [∀ v, Nonempty (X v)] {S : Finset V}
     ∃ P : Matrix (Config X) (Config X) ℂ,
       P ∈ supportedOperators X S ∧ Matrix.trace P ≠ 0 ∧
       (A - (minEigenvalue hA : ℂ) • 1) * P = 0 := by
-  classical
-  let groundEnergy := minEigenvalue hA
-  let f : ℝ → ℝ := fun x => if x = groundEnergy then 1 else 0
-  let P := cfc f A
-  have hc (g : ℝ → ℝ) : ContinuousOn g (spectrum ℝ A) :=
-    A.finite_real_spectrum.continuousOn g
-  have hshift : cfc (fun x : ℝ => x - groundEnergy) A = A - (groundEnergy : ℂ) • 1 := by
-    rw [cfc_sub (fun x : ℝ => x) (fun _ : ℝ => groundEnergy) A (hc _) (hc _),
-      cfc_id' ℝ A hA.isSelfAdjoint, cfc_const groundEnergy A hA.isSelfAdjoint,
-      Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul]
-  have hkill : (A - (groundEnergy : ℂ) • 1) * P = 0 := by
-    rw [← hshift, show P = cfc f A from rfl, ← cfc_mul _ _ A (hc _) (hc _)]
-    have hfun : (fun x : ℝ => (x - groundEnergy) * f x) = fun _ => 0 := by
-      funext x
-      by_cases hx : x = groundEnergy <;> simp [f, hx]
-    rw [hfun, cfc_const_zero]
-  let T := Finset.univ.filter fun i => hA.eigenvalues i = groundEnergy
-  have hT : T.Nonempty := by
-    obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
-    exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩
-  have htrace : Matrix.trace P = (T.card : ℂ) := by
-    simp [P, hA.cfc_eq, hA.trace_cfc_eq_sum, f, T]
-  refine ⟨P, cfc_mem_supportedOperators f hs, ?_, hkill⟩
-  rw [htrace]
-  exact_mod_cast Finset.card_ne_zero.mpr hT
+  obtain ⟨P, hp, -, ht, he⟩ := exists_supported_eigen_cutoff hA hs _
+    (minEigenvalue_achieved hA)
+  exact ⟨P, hp, ht, he⟩
 
 /-- On disjoint regions, nonzero traces force a nonzero trace of the product. AKLV,
 arXiv:1301.1162v1, Section 6.1, the tensor product of regional ground states. -/
@@ -131,24 +142,14 @@ theorem exists_common_ground_of_disjoint
   have hnonzero : P * Q * W ≠ 0 := by
     intro hzero
     exact hPQW (by rw [hzero, Matrix.trace_zero])
-  have hBP : Commute (B - (minEigenvalue hB : ℂ) • 1) P :=
-    (commute_of_mem_supportedOperators_of_disjoint hsB hsP hST.symm).sub_left
-      ((Commute.one_left P).smul_left _)
-  have hCP : Commute (C - (minEigenvalue hC : ℂ) • 1) P :=
-    (commute_of_mem_supportedOperators_of_disjoint hsC hsP hSR.symm).sub_left
-      ((Commute.one_left P).smul_left _)
-  have hCQ : Commute (C - (minEigenvalue hC : ℂ) • 1) Q :=
-    (commute_of_mem_supportedOperators_of_disjoint hsC hsQ hTR.symm).sub_left
-      ((Commute.one_left Q).smul_left _)
   have hkillA : (A - (minEigenvalue hA : ℂ) • 1) * (P * Q * W) = 0 := by
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hAP, Matrix.zero_mul, Matrix.zero_mul]
   have hkillB : (B - (minEigenvalue hB : ℂ) • 1) * (P * Q * W) = 0 := by
-    rw [Matrix.mul_assoc P Q W, hBP.left_comm (Q * W),
-      ← Matrix.mul_assoc (B - (minEigenvalue hB : ℂ) • 1) Q W,
-      hBQ, Matrix.zero_mul, Matrix.mul_zero]
+    rw [(commute_of_mem_supportedOperators_of_disjoint hsP hsQ hST).eq,
+      ← Matrix.mul_assoc, ← Matrix.mul_assoc, hBQ, Matrix.zero_mul, Matrix.zero_mul]
   have hkillC : (C - (minEigenvalue hC : ℂ) • 1) * (P * Q * W) = 0 := by
-    rw [Matrix.mul_assoc P Q W, hCP.left_comm (Q * W), hCQ.left_comm W,
-      hCW, Matrix.mul_zero, Matrix.mul_zero]
+    rw [(commute_of_mem_supportedOperators_of_disjoint hsPQ hsW
+      (Finset.disjoint_union_left.mpr ⟨hSR, hTR⟩)).eq, ← Matrix.mul_assoc, hCW, Matrix.zero_mul]
   obtain ⟨x, hx⟩ := Function.ne_iff.mp hnonzero
   obtain ⟨y, hxy⟩ := Function.ne_iff.mp hx
   refine ⟨(P * Q * W).col y, ?_, ?_, ?_, ?_⟩
