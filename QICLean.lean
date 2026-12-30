@@ -1042,6 +1042,7 @@ public import QICLean.Channel.Choi.OperatorNormFrobenius
 public import QICLean.Channel.Choi.Rectangular
 public import QICLean.Channel.Choi.RectangularChoi
 public import QICLean.Channel.Choi.TraceNormNet
+public import QICLean.Channel.Choi.Weight
 public import QICLean.Channel.ChoiTypeMap.Atomic
 public import QICLean.Channel.ChoiTypeMap.Basic
 public import QICLean.Channel.ChoiTypeMap.HaBlockTranspose
@@ -1133,11 +1134,13 @@ public import QICLean.Channel.Entanglement.EntanglementBreakingLimit
 public import QICLean.Channel.Entanglement.EntanglementWitness
 public import QICLean.Channel.Entanglement.ExteriorMaps
 public import QICLean.Channel.Entanglement.FilteredPhase
+public import QICLean.Channel.Entanglement.FilteredPower
 public import QICLean.Channel.Entanglement.FilteredPowers
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
 public import QICLean.Channel.Entanglement.FullDimension
 public import QICLean.Channel.Entanglement.GeneralCoherence
 public import QICLean.Channel.Entanglement.IndependentOperations
+public import QICLean.Channel.Entanglement.InvariantTranspose
 public import QICLean.Channel.Entanglement.IsotropicCost
 public import QICLean.Channel.Entanglement.IsotropicProduct
 public import QICLean.Channel.Entanglement.LineIntersection
@@ -1215,6 +1218,9 @@ public import QICLean.Channel.Entanglement.TraceNormCoherence
 public import QICLean.Channel.Entanglement.TransposeDepolarizingSeparable
 public import QICLean.Channel.Entanglement.TwoQubitDistillability
 public import QICLean.Channel.Entanglement.UniformReset
+public import QICLean.Channel.Entanglement.WeightedCompletion
+public import QICLean.Channel.Entanglement.WeightedKraus
+public import QICLean.Channel.Entanglement.WeightedPower
 public import QICLean.Channel.Entanglement.WeightedSwap
 public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 public import QICLean.Channel.FixedPoint.Algebra.Algebra
@@ -1268,6 +1274,7 @@ public import QICLean.Channel.KoashiImoto.PreservingBlockAction
 public import QICLean.Channel.KrausMap.ChoiResidual
 public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 public import QICLean.Channel.KrausMap.ConditionNumberInterpolation
+public import QICLean.Channel.KrausMap.DiagonalFilters
 public import QICLean.Channel.KrausMap.FlaggedCompletion
 public import QICLean.Channel.KrausMap.GramBlockMap
 public import QICLean.Channel.KrausMap.KrausAction
