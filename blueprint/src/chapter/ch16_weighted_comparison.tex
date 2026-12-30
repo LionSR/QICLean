@@ -1,0 +1,88 @@
+The set of sites may be infinite. All the supports are finite, and the number
+of terms in the interaction is finite. In the comparison argument below, only
+the indices on the right of the integral inequality must form a finite set.
+
+\begin{lemma}[Integral comparison]
+    \label{lem:dynamics_signed_gronwall}
+    \lean{le_mul_exp_integral_of_le_add_integral, le_mul_exp_of_le_const_add_integral}
+    \leanok
+    Let $g$ be integrable, $\phi$ continuous and nonnegative on $[0,T]$,
+    and $c\in\R$. If
+    $g(t)\leq c+\int_0^t\phi(s)g(s)\,ds$ on this interval, then
+    $g(T)\leq c\exp(\int_0^T\phi(s)\,ds)$.
+\end{lemma}
+\begin{proof}\leanok
+    Write $k$ for the right hand side of the integral inequality and put
+    $w(t)=c+\int_0^t\phi(s)k(s)\,ds$. Then $g\leq k\leq w$, and $k$ is
+    continuous. Thus $w'=\phi k\leq\phi w$, so
+    $w(t)\exp(-\int_0^t\phi(s)\,ds)$ is nonincreasing.
+\end{proof}
+
+\begin{lemma}[Weighted Volterra comparison]
+    \label{lem:dynamics_volterra}
+    \lean{finite_volterra_le_of_supersolution,
+        rectangular_volterra_le_add_weight_mul_exp_sub_one,
+        finite_volterra_le_weight_mul_exp, finite_volterra_zero_le_weight_mul_exp_sub_one,
+        finite_rectangular_volterra_zero_le_weight_mul_exp_sub_one}
+    \leanok
+    Let $e:J\to I$ be a map from a finite set $J$ to any set $I$.
+    Suppose $f_i$ are continuous and satisfy
+    \[
+        f_i(t)\leq b_i+\sum_{j\in J}a_{ij}\int_0^t f_{e(j)}(s)\,ds
+        \qquad (0\leq t\leq T)
+    \]
+    with $a_{ij}\geq0$. If $c\geq0$, $b_i\leq c w_i$ and
+    $\sum_j a_{ij}w_{e(j)}\leq v w_i$, then
+    \[
+        f_i(t)\leq b_i+c w_i(e^{vt}-1)\leq c w_i e^{vt}.
+    \]
+    This allows zero weights, $v=0$, signed functions and repeated indices $e(j)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:dynamics_signed_gronwall}
+    Put $p_i(t)=c w_i e^{vt}$. The row bound gives
+    \[
+        \sum_j a_{ij}\int_0^t p_{e(j)}(s)\,ds
+            \leq c w_i\int_0^t v e^{vs}\,ds=c w_i(e^{vt}-1).
+    \]
+    Thus $p$ is a supersolution. Restrict to the $|J|$ components with indices
+    $e(j)$. The sum of the positive parts of $f_{e(j)}-p_{e(j)}$ is at most
+    a constant times its integral, hence is zero by
+    Lemma~\ref{lem:dynamics_signed_gronwall}. The same proof permits a
+    continuous nonnegative multiplier in each integrand, taking its maximum
+    on the interval. Substitution into the inequality at any $i$ proves the claim.
+\end{proof}
+
+\begin{lemma}[Weighted commutator growth]
+    \label{lem:dynamics_weighted_growth}
+    \lean{ManyBody.heisenbergCommutatorNorm_le_of_weight,
+        ManyBody.heisenbergCommutatorNorm_le_graphDistance_weight,
+        ManyBody.norm_commutator_heisenbergEvolution_neg}
+    \leanok
+    \uses{def:dynamics_heisenberg, def:dynamics_interaction, def:dynamics_commutator_norm}
+    Write $F_Z(t)$ for the norm of the commutator map
+    $A\mapsto[\tau_t(A),B]$ on $\mathcal A_Z$. If $c\geq0$,
+    $F_Z(0)\leq c w_Z$ and
+    $\sum_{j:\,T_j\cap Z\ne\emptyset}\lVert h_j\rVert w_{T_j}\leq s w_Z$
+    for all $Z$, then
+    \[
+        F_Z(t)\leq F_Z(0)+c w_Z(e^{2s|t|}-1).
+    \]
+    For $B\in\mathcal F_Y$, a useful choice is
+    $w_Z=u_Z e^{-\mu\min(n,d_G(Z,Y))}$ with $u_Z\geq0$ and $u_Z\geq1$ when
+    $Z$ meets $Y$. Here $c=2\lVert B\rVert$ suffices, and the row condition
+    follows from
+    \[
+        \sum_{j:\,T_j\cap Z\ne\emptyset}u_{T_j}\lVert h_j\rVert e^{\mu D_j}
+            \leq s u_Z,\qquad D_j\geq\operatorname{diam}(T_j).
+    \]
+    For a Hermitian generator one also has
+    $\lVert[\tau_t(A),B]\rVert=\lVert[\tau_{-t}(B),A]\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:dynamics_recursion, lem:dynamics_volterra, lem:dynamics_commutator_norm}
+    Apply Lemma~\ref{lem:dynamics_volterra} to the commutator recursion with
+    $e(j)=T_j$, negating the interaction for negative time. In the graph
+    case $F_Z(0)$ vanishes off $Y$, and $d_G(Z,Y)\leq d_G(T_j,Y)+D_j$
+    for every contributing term. The last identity follows by unitary conjugation.
+\end{proof}
