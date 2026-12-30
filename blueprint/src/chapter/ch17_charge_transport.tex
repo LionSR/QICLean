@@ -935,6 +935,8 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     $U(s)^\dagger Q_\Gamma U(s)$ is the evolved sum of the currents of $W_1$, $W_2$ and $N$.
 \end{proof}
 
+\input{chapter/ch17_current_scaling}
+
 \begin{theorem}[Transport through two boundaries]
     \label{thm:connected_transport_torus}
     \lean{ManyBody.exists_hasRapidDecay_propagatorTransport}
@@ -963,18 +965,15 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
         \item $\lVert U_\pm(t)^\dagger J_\pm U_\pm(t)-U(t)^\dagger J_\pm U(t)\rVert\le b\,f(L)$, where
             $J_\pm=-i[G_\pm(t),Q]$.
     \end{enumerate}
-    This is~\cite[Proposition~2.5]{BachmannBolsDeRoeckFraas2020} at $t=1$; the source writes the
-    flow as $i\partial_sU=G(s)U$, which is the flow above for $-G$. The corollary after it allows
-    terms of every diameter whose norms, averaged over the sites, have a tail decaying faster than
-    any power; it is covered here only under the stronger pairwise decay bound above.
+    This is the two-boundary conclusion of
+    \cite[Proposition~2.5]{BachmannBolsDeRoeckFraas2020} at $t=1$,
+    for the strips used here. The source writes $i\partial_sU=G(s)U$,
+    which is the flow above for $-G$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:torus_strips, lem:charge_current, thm:decaying_localization,
-        thm:decay_bound_neighborhoods}
-    The Lieb--Robinson bound for stretched-exponential decay gives (1), also for $U_\pm(t)U_\pm(r)^\dagger$. Terms of
-    diameter at least $L/64$ have a rapidly decaying total norm. The others with a current lie within $2(L/64)$ of
-    a boundary and flow nearly within $3(L/64)$, where the terms outside $S_\pm$ do not act. So
-    Lemma~\ref{lem:connected_transport_duhamel} gives (3) and then (2).
+    \uses{thm:transport_rapid}
+    The displayed kernel has stretched rate $\alpha$. Apply
+    Theorem~\ref{thm:transport_rapid} and use $f=|b_1|(P+T)$.
 \end{proof}
 
 \begin{corollary}[Transport through two boundaries, constant generator]
@@ -1002,9 +1001,10 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     \end{enumerate}
 \end{corollary}
 \begin{proof}\leanok
-    Apply Theorem~\ref{thm:connected_transport_torus} to the constant family $-tG$, with
-    $\beta_k=\lvert t\rvert\lVert\Psi_k\rVert$ and $b=\lvert t\rvert b_1$, at the time $1$; the
-    third bound is divided by $\lvert t\rvert$.
+    \uses{thm:transport_rapid}
+    Apply the static bounds of Theorem~\ref{thm:transport_rapid}
+    with evolution length at most $|b_1\tau|$. The prefactors
+    can all be bounded by $(1+|b_1|)|b_1\tau|$.
 \end{proof}
 
 \section{Bloch's theorem}
