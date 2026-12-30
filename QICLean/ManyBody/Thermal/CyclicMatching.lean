@@ -9,7 +9,7 @@ public import QICLean.ManyBody.Thermal.CyclicBond
 public import QICLean.ManyBody.Thermal.BlockBounds
 public import QICLean.ManyBody.Sites.Lattice.BoxCrossing
 public import Mathlib.Data.ZMod.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
+import QICLean.Analysis.Real.TiltResponse
 
 /-!
 # Realizing the sharp temperature dependence on one cut edge
@@ -22,7 +22,7 @@ fixed temperature, without requiring a maximizer of finite dimension.
 
 @[expose] public section
 
-open Finset Matrix Filter Topology ManyBody.GlobalMarkov
+open Finset Matrix ManyBody.GlobalMarkov
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
 namespace ManyBody.SumBond
@@ -87,16 +87,11 @@ theorem logSpecht_le_of_area_law (r : ℕ) (hr : 0 < r) (β c : ℝ)
     r * Real.logSpecht (2 * |β|) ≤ c := by
   obtain ⟨p, hp, he⟩ := Real.exists_binaryTiltInformation_eq_logSpecht_abs (2 * β)
   rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at he
-  have ht := (tendsto_nat_floor_mul_div_atTop hp.1).comp
-    (tendsto_natCast_atTop_atTop (R := ℝ))
-  have hu := ((Real.continuousAt_binaryTiltInformation hp (2 * β)).tendsto.comp ht).const_mul
-    (r : ℝ)
-  rw [he] at hu
-  refine le_of_tendsto hu ?_
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-  let _ : NeZero n := ⟨hn.ne'⟩
-  have hm : ⌊p * n⌋₊ ≤ n :=
-    Nat.floor_le_of_le (mul_le_of_le_one_left (by positivity) hp.2)
+  rw [← he]
+  refine Real.le_of_rational_degeneracies
+    (f := fun q ↦ r * Real.binaryTiltInformation q (2 * β)) hp
+    (continuousAt_const.mul (Real.continuousAt_binaryTiltInformation hp _)) ?_
+  intro n m inst hm
   obtain ⟨l, u, A, S, Φ, hh, h1, h2, hs, hd, hJ, heq⟩ := exists_chain r hr n _ hm
   exact (heq β).symm.trans_le (h n l u A S Φ hh h1 h2 hs hd hJ)
 

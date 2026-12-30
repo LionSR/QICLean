@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Thermal.MarginalInformation
+public import QICLean.ManyBody.Thermal.CorrelationStability
 public import QICLean.ManyBody.Sites.Lattice.BoundarySmoothing
 import QICLean.Algebra.Combinatorics.GateIncidence
 import QICLean.Analysis.TraceNorm.TraceNormAbs
@@ -151,10 +151,8 @@ theorem traceNorm_productOfMarginals_sub_gibbsState_le
     (hA : HA ∈ supportedOperators X A) (hB : HB ∈ supportedOperators X Aᶜ)
     (hH : H.IsHermitian) (hsplit : H = HA + Hc + HB) (β : ℝ) :
     traceNorm (productOfMarginals (gibbsState β H) A Aᶜ - gibbsState β H) ≤ |β| * ‖Hc‖ := by
-  have h := (half_traceNorm_sq_le_stateMutualInformation (gibbsState_posSemidef β hH)
-    (gibbsState_trace β hH) A).trans (stateMutualInformation_gibbsState_le_sq hA hB hH hsplit β)
-  apply le_of_sq_le_sq _ (by positivity)
-  linarith
+  refine (traceNorm_productOfMarginals_sub_gibbsState_le_tanh hA hB hH hsplit β le_rfl).trans ?_
+  linarith only [Real.tanh_le_self (show 0 ≤ |β| * ‖Hc‖ / 2 by positivity)]
 
 /-- A state with small free-energy excess is close to the product of
 its own marginals whenever the boundary coupling is weak. -/

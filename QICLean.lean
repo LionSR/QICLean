@@ -655,6 +655,7 @@ public import QICLean.Analysis.Real.StretchedBallKernel
 public import QICLean.Analysis.Real.StretchedExponential
 public import QICLean.Analysis.Real.StretchedExponentialSummability
 public import QICLean.Analysis.Real.Tanh
+public import QICLean.Analysis.Real.TiltResponse
 public import QICLean.Analysis.Real.TypicalTailScales
 public import QICLean.Analysis.Real.UnitModulusPowerSum
 public import QICLean.Analysis.Real.Vajda
@@ -1578,6 +1579,7 @@ public import QICLean.Entropy.Recovery.WeylSupportRelativeEntropyEquality
 public import QICLean.Entropy.Relative.BinaryLikelihood
 public import QICLean.Entropy.Relative.BinaryPinsker
 public import QICLean.Entropy.Relative.EffectRelativeEntropy
+public import QICLean.Entropy.Relative.EntropyResponse
 public import QICLean.Entropy.Relative.GoldenThompson
 public import QICLean.Entropy.Relative.GoldenThompsonGap
 public import QICLean.Entropy.Relative.HiaiPetz
@@ -2380,6 +2382,7 @@ public import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Trimming
 public import QICLean.ManyBody.Thermal.AreaLaw
 public import QICLean.ManyBody.Thermal.BlockBounds
+public import QICLean.ManyBody.Thermal.BondResponse
 public import QICLean.ManyBody.Thermal.Chain.Blocks
 public import QICLean.ManyBody.Thermal.Chain.Contraction
 public import QICLean.ManyBody.Thermal.Chain.Cut
@@ -2393,10 +2396,13 @@ public import QICLean.ManyBody.Thermal.ClusterWeight
 public import QICLean.ManyBody.Thermal.Clustering
 public import QICLean.ManyBody.Thermal.CommutingClustering
 public import QICLean.ManyBody.Thermal.ConnectingDistance
+public import QICLean.ManyBody.Thermal.CorrelationStability
 public import QICLean.ManyBody.Thermal.CovarianceBound
 public import QICLean.ManyBody.Thermal.CyclicBond
 public import QICLean.ManyBody.Thermal.CyclicMatching
+public import QICLean.ManyBody.Thermal.FreeEnergyStability
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance
+public import QICLean.ManyBody.Thermal.GibbsStability
 public import QICLean.ManyBody.Thermal.IndependentBlocks
 public import QICLean.ManyBody.Thermal.IsingMatching
 public import QICLean.ManyBody.Thermal.IsingPairs
@@ -2406,6 +2412,7 @@ public import QICLean.ManyBody.Thermal.Locality
 public import QICLean.ManyBody.Thermal.MarginalInformation
 public import QICLean.ManyBody.Thermal.MutualInformation
 public import QICLean.ManyBody.Thermal.OptimalAreaLaw
+public import QICLean.ManyBody.Thermal.OptimalStability
 public import QICLean.ManyBody.Thermal.PerturbationFormula
 public import QICLean.ManyBody.Thermal.ProductApproximation
 public import QICLean.ManyBody.Thermal.ProjectionBond

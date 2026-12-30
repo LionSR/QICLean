@@ -33,6 +33,14 @@ variable {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
     {P : Matrix n n ℂ} {p : ℝ} (hP : P.IsHermitian) (hs : P * P = P)
     (ht : P.trace.re = Fintype.card n * p) (hp : p ∈ Set.Icc (0 : ℝ) 1)
 
+omit [Nonempty n] in
+/-- Shift and rescale a two-level Hamiltonian without changing the thermal state. -/
+theorem gibbsState_reflection (β : ℝ) (P : Matrix n n ℂ) :
+    gibbsState β (1 - (2 : ℝ) • P) = gibbsState (-(2 * β)) P := by
+  rw [sub_eq_add_neg, add_comm, ← one_smul ℝ (1 : Matrix n n ℂ), gibbsState_add_smul_one]
+  unfold gibbsState
+  rw [smul_neg, smul_smul, neg_mul, neg_neg, neg_smul, neg_neg, mul_comm β]
+
 include hP hs ht
 
 omit [Nonempty n] in
@@ -135,10 +143,7 @@ theorem stateMutualInformation_gibbsState_reflection (β : ℝ) :
     stateMutualInformation (gibbsState β (1 - (2 : ℝ) • P))
       (gibbsState_isHermitian β (isHermitian_one.sub (hP.smul (IsSelfAdjoint.all (2 : ℝ)))))
       A Aᶜ = Real.binaryTiltInformation p (2 * β) := by
-  have he : gibbsState β (1 - (2 : ℝ) • P) = gibbsState (-(2 * β)) P := by
-    rw [sub_eq_add_neg, add_comm, ← one_smul ℝ (1 : Op), gibbsState_add_smul_one]
-    unfold gibbsState
-    rw [smul_neg, smul_smul, neg_mul, neg_neg, neg_smul, neg_neg, mul_comm β]
-  simpa only [he] using stateMutualInformation_gibbsState_projection hP hs hp ha hb (2 * β)
+  simpa only [gibbsState_reflection] using
+    stateMutualInformation_gibbsState_projection hP hs hp ha hb (2 * β)
 
 end ManyBody
