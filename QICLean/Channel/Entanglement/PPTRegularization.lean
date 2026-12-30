@@ -47,13 +47,15 @@ theorem posDef_add_tracePrepare_one (hT : IsPositiveMap T) {t : ℝ} (ht : 0 < t
   rw [LinearMap.add_apply, LinearMap.smul_apply, tracePrepareMap_apply, add_comm]
   exact ((PosDef.one.smul hp).smul (show 0 < (t : ℂ) by positivity)).add_posSemidef (hT X hx)
 
-/-- Any failure at a fixed power occurs also for a positivity-improving
-trace-preserving PPT channel, in the same dimension. -/
-theorem exists_strict_pptChannel_not_entanglementBreaking_pow
-    (hT : IsCPMap T) (hT' : IsCompletelyCopositiveMap T)
-    {k : ℕ} (hn : ¬ IsEntanglementBreaking (T ^ k)) :
-    ∃ L : Module.End ℂ Mat, IsChannel L ∧ IsCompletelyCopositiveMap L ∧
-      (∀ X, X.PosSemidef → X ≠ 0 → (L X).PosDef) ∧ ¬ IsEntanglementBreaking (L ^ k) := by
+/-- A common regularization for the PPT and IPT cases. Positivity improving
+on both sides supplies a faithful left eigenmatrix. Only complete positivity
+is used here, so the regularization is independent of the symmetry class. -/
+theorem exists_strict_perturbation
+    (hT : IsCPMap T) {k : ℕ} (hn : ¬ IsEntanglementBreaking (T ^ k)) :
+    ∃ t : ℝ, 0 < t ∧
+      let U := T + (t : ℂ) • tracePrepareMap (α := Fin d) (1 : Mat)
+      ¬ IsEntanglementBreaking (U ^ k) ∧ (∀ X, X.PosSemidef → X ≠ 0 → (U X).PosDef) ∧
+        ∃ (H : Mat) (r : ℝ), H.PosDef ∧ 0 < r ∧ traceAdjointMap U H = (r : ℂ) • H := by
   have : NeZero d := ⟨by
     rintro rfl
     apply hn
@@ -66,16 +68,27 @@ theorem exists_strict_pptChannel_not_entanglementBreaking_pow
   let U := T + (t : ℂ) • Δ
   have hu : IsCPMap U :=
     hT.add ((tracePrepareMap_isCPMap 1 PosSemidef.one).smul_nonneg ht.le)
-  have hu' : IsCompletelyCopositiveMap U :=
-    hT'.add ((tracePrepareMap_isCompletelyCopositiveMap PosSemidef.one).smul_nonneg ht.le)
   have hstrict : ∀ X, X.PosSemidef → X ≠ 0 → (traceAdjointMap U X).PosDef := by
     dsimp only [U, Δ]
     rw [traceAdjointMap_add, traceAdjointMap_smul, traceAdjointMap_tracePrepare_one]
     exact posDef_add_tracePrepare_one hT.traceAdjointMap.isPositiveMap ht
-  obtain ⟨H, r, hH, hr, he⟩ :=
-    exists_posDef_eigenmatrix_of_strict hu.traceAdjointMap.isPositiveMap hstrict
+  exact ⟨t, ht, hn', posDef_add_tracePrepare_one hT.isPositiveMap ht,
+    exists_posDef_eigenmatrix_of_strict hu.traceAdjointMap.isPositiveMap hstrict⟩
+
+/-- Any failure at a fixed power occurs also for a positivity-improving
+trace-preserving PPT channel, in the same dimension. -/
+theorem exists_strict_pptChannel_not_entanglementBreaking_pow
+    (hT : IsCPMap T) (hT' : IsCompletelyCopositiveMap T)
+    {k : ℕ} (hn : ¬ IsEntanglementBreaking (T ^ k)) :
+    ∃ L : Module.End ℂ Mat, IsChannel L ∧ IsCompletelyCopositiveMap L ∧
+      (∀ X, X.PosSemidef → X ≠ 0 → (L X).PosDef) ∧ ¬ IsEntanglementBreaking (L ^ k) := by
+  obtain ⟨t, ht, hn', hstrict, H, r, hH, hr, he⟩ := exists_strict_perturbation hT hn
+  let U := T + (t : ℂ) • tracePrepareMap (α := Fin d) (1 : Mat)
+  have hu : IsCPMap U :=
+    hT.add ((tracePrepareMap_isCPMap 1 PosSemidef.one).smul_nonneg ht.le)
+  have hu' : IsCompletelyCopositiveMap U :=
+    hT'.add ((tracePrepareMap_isCompletelyCopositiveMap PosSemidef.one).smul_nonneg ht.le)
   obtain ⟨L, hl, hl', hpow, hs⟩ := exists_pptChannel_of_posDef_eigenmatrix hu hu' hH hr he
-  exact ⟨L, hl, hl', hs (posDef_add_tracePrepare_one hT.isPositiveMap ht),
-    fun h => hn' ((hpow k).mp h)⟩
+  exact ⟨L, hl, hl', hs hstrict, fun h => hn' ((hpow k).mp h)⟩
 
 end Matrix

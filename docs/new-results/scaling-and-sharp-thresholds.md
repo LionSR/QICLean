@@ -45,7 +45,29 @@ on some input. It also refutes the single-map conjecture. A separate
 [certificate](../../QICLean/Channel/Entanglement/LineIntersection.lean)
 uses sixteen conjugate and three rational directions from
 [Correia's construction](https://doi.org/10.5281/zenodo.25091375).
-For the precise dimension bounds see [open problems](../open_problems.md).
+
+**One channel on ten levels.** [Correia's dimension-ten construction](https://doi.org/10.5281/zenodo.25113569)
+uses the same six intermediate coordinates twice. The [three-block proof](../../QICLean/Channel/Entanglement/BlockWeights.lean)
+checks 81 choices of block labels for arbitrary block sizes admitting
+the reflection. It reduces the remaining arithmetic to two symmetric
+blocks and a zero block of size three. In every dimension $d\ge10$,
+[`QuantumInfo.exists_iptChannel_index_three`](../../QICLean/Channel/Entanglement/TenDimensional.lean)
+gives a trace-preserving channel whose Choi matrix is positive definite
+and fixed by both partial transposes. After two uses, some input
+remains entangled with a reference system. After three uses the output
+is separable from the reference for every input. The proof uses
+continuity over complex matrices and makes no claim of rational entries.
+The [smallest possible dimension](../open_problems.md) remains open.
+
+**Selecting the breaking time.** If a PPT map preserves entanglement
+through use $k$, a [channel of exact index $k+1$](../../QICLean/Channel/Entanglement/IPTChannel.lean)
+exists in the same dimension and every larger one. The same holds under
+both partial-transpose symmetries. After normalization, let $\rho$ be a
+faithful stationary state and $u$ the [greatest transmission probability](../../QICLean/Channel/Entanglement/TimeSelection.lean)
+that makes the $k$th power entanglement breaking when mixed with a reset to
+$\rho$. [Reset independently at each use](../../QICLean/Channel/Entanglement/ExactPower.lean)
+with probability $1-p$ for any $p$ satisfying $p^{k+1}\le u<p^k$.
+The choice $p=u^{1/(k+1)}$ always works.
 
 ## How much information can a perturbation create?
 
@@ -130,6 +152,7 @@ Lean file can be built using its dotted module name, for example
 ```sh
 lake build QICLean.Kraus.Wielandt.Inequality.Qutrit \
   QICLean.Channel.Entanglement.PPTSquaredRefutation \
+  QICLean.Channel.Entanglement.TenDimensional \
   QICLean.ManyBody.Thermal.SharpSpectralAreaLaw \
   QICLean.ManyBody.Dynamics.SpinTransfer.SharpFront \
   QICLean.ManyBody.ChargeTransport.ResponseExpansion

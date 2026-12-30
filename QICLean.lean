@@ -1117,6 +1117,8 @@ public import QICLean.Channel.Entanglement.BellBasis
 public import QICLean.Channel.Entanglement.BellOverlapBound
 public import QICLean.Channel.Entanglement.BipartiteChoi
 public import QICLean.Channel.Entanglement.BipartiteCopies
+public import QICLean.Channel.Entanglement.BlockFolding
+public import QICLean.Channel.Entanglement.BlockWeights
 public import QICLean.Channel.Entanglement.ChoiCertificate
 public import QICLean.Channel.Entanglement.ChoiDistillability
 public import QICLean.Channel.Entanglement.CoherenceAmplification
@@ -1138,6 +1140,8 @@ public import QICLean.Channel.Entanglement.EnsembleFidelity
 public import QICLean.Channel.Entanglement.EntanglementBreaking
 public import QICLean.Channel.Entanglement.EntanglementBreakingLimit
 public import QICLean.Channel.Entanglement.EntanglementWitness
+public import QICLean.Channel.Entanglement.ExactPower
+public import QICLean.Channel.Entanglement.ExteriorKraus
 public import QICLean.Channel.Entanglement.ExteriorMaps
 public import QICLean.Channel.Entanglement.FilteredPhase
 public import QICLean.Channel.Entanglement.FilteredPower
@@ -1145,7 +1149,9 @@ public import QICLean.Channel.Entanglement.FilteredPowers
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
 public import QICLean.Channel.Entanglement.FullDimension
 public import QICLean.Channel.Entanglement.GeneralCoherence
+public import QICLean.Channel.Entanglement.IPTChannel
 public import QICLean.Channel.Entanglement.IndependentOperations
+public import QICLean.Channel.Entanglement.IntegerKraus
 public import QICLean.Channel.Entanglement.InvariantTranspose
 public import QICLean.Channel.Entanglement.IsotropicCost
 public import QICLean.Channel.Entanglement.IsotropicProduct
@@ -1153,6 +1159,9 @@ public import QICLean.Channel.Entanglement.LineIntersection
 public import QICLean.Channel.Entanglement.LocalFiltering
 public import QICLean.Channel.Entanglement.LocalTensorCopies
 public import QICLean.Channel.Entanglement.MatchedBases
+public import QICLean.Channel.Entanglement.MatchedChoi
+public import QICLean.Channel.Entanglement.MatchedCoordinates
+public import QICLean.Channel.Entanglement.MatchedKraus
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 public import QICLean.Channel.Entanglement.NoiseLifetime
 public import QICLean.Channel.Entanglement.OmittedWord
@@ -1200,6 +1209,7 @@ public import QICLean.Channel.Entanglement.ReplacementComposition
 public import QICLean.Channel.Entanglement.ReplacementMemory
 public import QICLean.Channel.Entanglement.ReplacementSequence
 public import QICLean.Channel.Entanglement.ResetBounds
+public import QICLean.Channel.Entanglement.ResetIndex
 public import QICLean.Channel.Entanglement.ResetPair
 public import QICLean.Channel.Entanglement.ResetSpectrum
 public import QICLean.Channel.Entanglement.ResetTimeEstimate
@@ -1220,6 +1230,9 @@ public import QICLean.Channel.Entanglement.SharpNoiseThreshold
 public import QICLean.Channel.Entanglement.SingletProduct
 public import QICLean.Channel.Entanglement.SingularTransitions
 public import QICLean.Channel.Entanglement.Superactivation
+public import QICLean.Channel.Entanglement.SymmetricPower
+public import QICLean.Channel.Entanglement.TenDimensional
+public import QICLean.Channel.Entanglement.TimeSelection
 public import QICLean.Channel.Entanglement.TraceNormCoherence
 public import QICLean.Channel.Entanglement.TransposeDepolarizingSeparable
 public import QICLean.Channel.Entanglement.TwoQubitDistillability

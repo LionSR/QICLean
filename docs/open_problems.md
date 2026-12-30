@@ -49,7 +49,7 @@ partial transposes.
 
 | Declaration | Source | Status |
 |---|---|---|
-| `PPTSquaredConjecture` | M. Christandl; arXiv:1807.01266, Conjecture 1.1 | Refuted here by `not_pptSquaredConjecture`. True for $d=3$. |
+| `PPTSquaredConjecture` | M. Christandl; arXiv:1807.01266, Conjecture 1.1 | Refuted by `not_pptSquaredConjecture`. True for $d=3$. False for every $d\ge10$, even for channels fixed under both partial transposes. |
 | `PPTSquaredCompositionConjecture` | arXiv:1807.01266, Conjecture 4.1 | Refuted here by `not_pptSquaredCompositionConjecture`, even for trace-preserving maps of dimensions $10\to6\to10$. |
 | `PPTSchmidtNumberConjecture` | arXiv:1807.01266, Conjecture 2.1 | True for $d=2,3$. Proofs for $d=4$ announced (arXiv:2612.11228, arXiv:2612.24949). Open for $d\ge5$. |
 | `NPTBoundEntanglementConjecture` | arXiv:quant-ph/9910026, Section II; arXiv:quant-ph/9910022 | Proved downstream, for the definition of undistillability of this library: `NPTEnt.exists_npt_undistillable_iff_three_le` in [NPTEnt](https://github.com/LionSR/NPTEnt), after I. Faisal, arXiv:2611.34921. NPTEnt is built against an earlier revision of this library. |
@@ -70,7 +70,17 @@ $a\to b\to c$ that fails to break entanglement,
 `QuantumInfo.exists_pptChannel_not_entanglementBreaking_square` gives a
 trace-preserving counterexample in every dimension
 $d\ge \max(a,c,b+\min(a,c))$. The proof uses only two sectors and also
-handles singular maps. For $10\to6\to10$ the threshold is $16$.
+handles singular maps. For $10\to6\to10$ this general reduction gives $16$.
+
+[Correia's dimension-ten construction](https://doi.org/10.5281/zenodo.25113569)
+folds the two maps into overlapping coordinates. The
+[formal proof](../QICLean/Channel/Entanglement/TenDimensional.lean)
+gives a channel on complex matrices with positive definite Choi matrix
+fixed by both partial transposes. For every $d\ge10$ its powers are
+entanglement breaking exactly from the third power onward.
+`QuantumInfo.not_pptChannelSquare_of_ten_le` rules out the single-channel
+conjecture in all those dimensions. The proof gives existence and does
+not require rational coefficients.
 
 At each fixed dimension and power, `QuantumInfo.pptPower_iff_strict_channels`
 shows that the universal test can be restricted to positivity-improving
@@ -87,7 +97,7 @@ The notions needed are in the library unless the entry says otherwise.
 | Problem | Source | Status |
 |---|---|---|
 | The largest injectivity length of a normal family of $D$-by-$D$ matrices | [Cirac, Garre-Rubio and Pérez-García, Question 3](https://arxiv.org/pdf/1903.09439) and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf) | For $D\ge4$ the maximum lies in $[D^2-D+1,D^2-1]$. See the [proved thresholds](#proved-wielandt-thresholds) and [proof and examples](new-results/exact-word-length.md). |
-| The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open. Between $4$ and $10$ by the qutrit result and [Correia](https://doi.org/10.5281/zenodo.25113569). |
+| The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open. Between $4$ and $10$ by the qutrit result and [the formalization of Correia's construction](../QICLean/Channel/Entanglement/TenDimensional.lean). |
 | Undistillability of every two-qudit Werner state with non-positive partial transpose that is one-copy undistillable, for every $d\ge3$ | arXiv:quant-ph/9910026; arXiv:quant-ph/9910022 | Open. Two-copy undistillability of the whole range was announced in July 2026 (arXiv:2607.21367 and three independent manuscripts). |
 | Whether a positive map that is neither completely positive nor completely copositive can have all its tensor powers positive | A. Müller-Hermes, D. Reeb, M. M. Wolf, arXiv:1502.05630 | Open. |
 | Whether every absolutely PPT state on $\mathbb{C}^3\otimes\mathbb{C}^3$ is absolutely separable | S. Arunachalam, N. Johnston, V. Russo, arXiv:1405.5853 | Open. |
