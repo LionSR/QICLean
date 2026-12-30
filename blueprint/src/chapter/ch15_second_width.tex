@@ -1,0 +1,169 @@
+\section{The next correction and endpoint attainment}
+\label{sec:decaying_second_width}
+
+Use the balanced $R,u,b,C_*$ of Definition~\ref{def:decaying_width}.
+The answer at the leading threshold depends on whether $tu^5$
+is bounded. This section keeps the fifth-order term and resolves
+the endpoint for the edge spin.
+
+\begin{definition}[Second scale]
+    \label{def:decaying_second}
+    \lean{SpinRotation.correction, SpinRotation.secondWidth, SpinRotation.secondSpeed,
+        SpinRotation.fifth, SpinRotation.tangentDefect, SpinRotation.shiftedPosition}
+    \leanok
+    \uses{def:decaying_width, def:decaying_peak, def:decaying_moderate}
+    Put $F(s)=G(s)-s^3/3$ and
+    $D(x)=b(x+C_*)-b^3/3-ax^\alpha$. Define
+    \[
+      W=tu^4,\quad d_*=b^4/60,\quad
+      V^{(2)}_d=V_{C_*+du^2},\quad
+      x=z-C_*-du^2 .
+    \]
+    Here $z$ is the displacement of $j_{bu}$ in units of $R$.
+\end{definition}
+
+\begin{lemma}[Orders in the radius and the exponent]
+    \label{lem:decaying_second}
+    \lean{SpinRotation.secondWidth_pos, SpinRotation.correction_pos, SpinRotation.correction_eq,
+        SpinRotation.secondSpeed_mul, SpinRotation.correction_rpow,
+        SpinRotation.time_mul_frontTilt_fifth, SpinRotation.time_mul_frontTilt_fifth_le,
+        SpinRotation.tendsto_correction_div, SpinRotation.tendsto_time_mul_fifth,
+        SpinRotation.tendsto_log_div_fifth, SpinRotation.tendsto_polynomial_div_fifth,
+        SpinRotation.tendsto_volume_div_fifth, SpinRotation.fifth_lower, SpinRotation.fifth_upper,
+        SpinRotation.tendsto_fifth}
+    \leanok
+    \uses{def:decaying_second}
+    At $t>0$ the scales satisfy
+    \[
+        W=Ru^2=R^{2\alpha-1}>0,\quad
+        V^{(2)}_d t=2t+C_*R+dW,\quad tu^5=R^{3\alpha-2}.
+    \]
+    We have $d_*>0$, $W/R\to0$ and
+    $s^5/60\le F(s)\le s^5/60+s^7/1260$ for $0\le s\le1$,
+    with the lower bound valid for every $s\ge0$.
+    Thus $F(vu)/u^5\to b^5/60$ whenever $v\to b>0$.
+    If $\alpha\le2/3$ then $tu^5\le1$ for $t\ge1$. If
+    $\alpha>2/3$ then $tu^5\to\infty$ and both $\log(Kt^p)$ and
+    $B_{\lceil14t\rceil}$ are $o(tu^5)$ for fixed $K>0$, $p\in\N$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_tangency, lem:decaying_peak, thm:decaying_moderate}
+    Integrate the fifth-order upper estimate twice. The remaining
+    identities follow by collecting powers of $R$, and logarithms
+    grow more slowly than each positive power.
+\end{proof}
+
+\begin{lemma}[Fifth-order profile comparison]
+    \label{lem:decaying_defect}
+    \lean{SpinRotation.front_tangent_defect, SpinRotation.tangentDefect_nonneg,
+        SpinRotation.fifth_identity, SpinRotation.fifth_comparison,
+        SpinRotation.min_le_second_profile}
+    \leanok
+    \uses{def:decaying_second}
+    For $y=b^2-C_*$ and $x>0$,
+    \[
+       0\le D(x)\le\frac{b}{\alpha y}(x-y)^2.
+    \]
+    The lower bound holds also at zero. If $l-V^{(2)}_d t=xR$
+    with $x\ge0$ and $s=bu$, then
+    \begin{align*}
+      2t\sinh s-sl+a(xR)^\alpha
+        &=tF(s)-bdtu^5-D(x)R^\alpha .
+    \end{align*}
+    Consequently, if $\log K+tF(s)-bdtu^5\le B$ with
+    $K>0$, $B\ge0$, the capped bound $\min(1,Ke^{2t\sinh s-sl})$
+    is at most $e^B$ times the shifted profile at every $l$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:decaying_tangency, lem:decaying_second}
+    Take the tangent at $x$ to bound $y^\alpha$ from above.
+    Rearranging gives
+    $x^\alpha\ge y^\alpha x/((1-\alpha)x+\alpha y)$.
+    Use $a\alpha y^\alpha=by$ and bound the denominator below by
+    $\alpha y$. For the identity substitute $l$, then collect
+    terms using $uR=tu^3=R^\alpha$.
+\end{proof}
+
+\begin{theorem}[Second-order rate of the observable signal]
+    \label{thm:decaying_second_signal}
+    \lean{SpinRotation.tendsto_centered_displacement, SpinRotation.shiftedPosition_eq,
+        SpinRotation.tendsto_shiftedPosition, SpinRotation.shiftedPosition_pos,
+        SpinRotation.tendsto_fifth_comparison, ManyBody.SpinTransfer.tendsto_signal_correction,
+        ManyBody.SpinTransfer.signal_beyond_second}
+    \leanok
+    \uses{def:decaying_edge_signal, def:decaying_second}
+    Take $\alpha>2/3$ on the homogeneous test paths.
+    At $j=j_{bu}$ we have $(z-b^2)/u\to0$ and
+    $j-V^{(2)}_d t=xR$ with $x\to y=b^2-C_*>0$.
+    Both the tilted logarithmic bound $2t\sinh(bu)-buj$
+    and the actual log signal give the same limit,
+    \[
+       \frac{\log S_w(j,t)+a(j-V^{(2)}_d t)^\alpha}{tu^5}
+       \longrightarrow b(d_*-d).
+    \]
+    In particular every $d<d_*$ fails even with an arbitrary
+    fixed polynomial loss in time.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:decaying_peak, thm:decaying_edge_signal, lem:decaying_second,
+        lem:decaying_defect, thm:decaying_moderate}
+    Apply the secant inequality with $s=bu$ and $r=(b+hu)u$.
+    For any real $h$, the two fifth-order terms divided by $u^5$
+    have identical limits. The cubic leaves
+    $h(z-b^2)/u\le bh^2+o(1)$, so letting $h$ approach zero
+    from both sides gives the assertion on $z$.
+    Thus $D(x)/u^2\to0$. Use the profile identity for the upper
+    estimate. For the lower estimate the loss in passing to the peak
+    coefficient is at most $B_n=o(tu^5)$.
+\end{proof}
+
+\begin{theorem}[Second coefficient for all local observables]
+    \label{thm:decaying_second_width}
+    \lean{ManyBody.SpinTransfer.exists_amplification_of_eventual,
+        ManyBody.SpinTransfer.admitsFront_second,
+        ManyBody.SpinTransfer.AdmitsFront.eventually_lt_second,
+        ManyBody.SpinTransfer.isGLB_secondWidth, ManyBody.SpinTransfer.not_admitsFront_critical}
+    \leanok
+    \uses{def:decaying_second}
+    If $2/3<\alpha<1$ then the greatest lower bound of the
+    admissible second coefficients is $d_*$. Every $d>d_*$
+    works. For each $d<d_*$ any admissible radius must eventually
+    be larger than $2t+C_*R+dW$. In particular $2t+C_*R$ fails.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_second_signal, lem:decaying_defect, lem:decaying_second,
+        thm:decaying_front_upper}
+    The second-order signal limit proves necessity. For sufficiency
+    the spare exponent is asymptotic to $b(d-d_*)tu^5$.
+    It absorbs a prefactor $4t/b$ in the tilted bound.
+    A single tilt suffices for bounded times as in the first-order proof.
+\end{proof}
+
+\begin{definition}[Admissible edge radius]
+    \label{def:decaying_edge_width}
+    \lean{ManyBody.SpinTransfer.AdmitsEdgeFront}
+    \leanok
+    \uses{def:decaying_edge_signal, def:decaying_width}
+    For some uniform $K>0$, all unit-budget chains, sites and times,
+    require $S_w(j,t)\le K\exp(-a(j-V(|t|)|t|)_+^\alpha)$.
+\end{definition}
+
+\begin{theorem}[Attainment for the edge spin]
+    \label{thm:decaying_edge_width}
+    \lean{ManyBody.SpinTransfer.AdmitsFront.edge,
+        ManyBody.SpinTransfer.admitsEdgeFront_critical_iff}
+    \leanok
+    \uses{def:decaying_edge_width}
+    Every admissible nonnegative velocity gives an admissible
+    edge radius. The leading threshold $2t+C_*R$ is admissible
+    for edge signals if and only if $\alpha\le2/3$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_edge_signal, lem:decaying_second, lem:decaying_defect,
+        thm:decaying_second_signal}
+    Test the cone with a spin and detector. For sufficiency apply
+    the exact energy bound, which has prefactor one. For large time
+    the fifth-order term is bounded by $b^5/30$ and the short
+    interval costs a fixed constant. Above $2/3$ use the
+    homogeneous signal estimate with $d=0$.
+\end{proof}

@@ -76,6 +76,35 @@ private theorem short_profile (ha : 0 < a) (hα : 0 < α) (hα' : α < 1)
   linarith only [hk _ (show 0 ≤ max (l - r) 0 from le_max_right _ _), hx, ht,
     le_max_left (l - speed 1 * L) 0]
 
+/-- A large-time comparison with a single linear loss in time
+suffices for a uniform estimate with the correct short-time factor. -/
+theorem exists_amplification_of_eventual (ha : 0 < a) (hα : 0 < α) (hα' : α < 1)
+    (hb : 0 < b) {R : ℝ → ℝ} (hR : ∀ L : ℝ, 0 ≤ L → 0 ≤ R L)
+    (h : ∀ᶠ L in atTop, ∀ l : ℝ,
+        let s := b * frontTilt α L
+        min 1 (4 / b * L * exp (2 * sinh s * L - s * l)) ≤ profile a α (R L) l) :
+    ∃ K : ℝ, 0 < K ∧ ∀ L : ℝ, 0 ≤ L → ∀ l : ℝ, 0 ≤ l → ∃ s : ℝ, 0 < s ∧
+      min 1 (amplification s L l) ≤ K * min 1 L * profile a α (R L) l := by
+  have hu := (tendsto_frontTilt hα').const_mul b
+  rw [mul_zero] at hu
+  obtain ⟨T, ht⟩ := eventually_atTop.mp ((eventually_ge_atTop 1).and
+    ((hu.eventually (gt_mem_nhds zero_lt_one)).and h))
+  obtain ⟨K, hK, hk⟩ := short_profile ha hα hα' T
+  refine ⟨max 1 K, by positivity, fun L hL l hl ↦ ?_⟩
+  have hp := profile_pos a α (R L) l
+  rcases le_total L T with h | h
+  · refine ⟨1, zero_lt_one, (hk L hL h (R L) ?_ l hl).trans ?_⟩
+    · exact hR L hL
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _)
+      (by positivity)) hp.le
+  obtain ⟨ht', hs, he⟩ := ht L h
+  refine ⟨b * frontTilt α L, mul_pos hb (frontTilt_pos _ (zero_lt_one.trans_le ht')), ?_⟩
+  specialize he l
+  dsimp only at he
+  rw [min_eq_left ht', mul_one]
+  exact (min_le_min_left _ (amplification_tilt hα'.le ht' hb hs.le l)).trans
+    (he.trans (le_mul_of_one_le_left hp.le (le_max_left _ _)))
+
 /-- At any radius coefficient above the threshold, the shifted
 stretched tail holds with a uniform constant and the short-time gain. -/
 theorem exists_stretched_amplification (ha : 0 < a) (hα : 0 < α) (hα' : α < 1)
@@ -85,27 +114,9 @@ theorem exists_stretched_amplification (ha : 0 < a) (hα : 0 < α) (hα' : α < 
   let b := criticalTilt a α
   have hb : 0 < b := criticalTilt_pos ha hα
   have hc := (criticalWidth_pos ha hα hα'.le).trans hC
-  have hu := (tendsto_frontTilt hα').const_mul b
-  rw [mul_zero] at hu
-  obtain ⟨T, ht⟩ := eventually_atTop.mp ((eventually_ge_atTop 1).and
-    ((hu.eventually (gt_mem_nhds zero_lt_one)).and
-      (critical_profile ha hα hα' hC (show 0 < 4 / b by positivity) 1)))
-  obtain ⟨K, hK, hk⟩ := short_profile ha hα hα' T
-  refine ⟨max 1 K, by positivity, fun L hL l hl ↦ ?_⟩
-  have hp := profile_pos a α (2 * L + C * width α L) l
-  rcases le_total L T with h | h
-  · refine ⟨1, zero_lt_one, (hk L hL h (2 * L + C * width α L) ?_ l hl).trans ?_⟩
-    · unfold width
-      positivity
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _)
-      (by positivity)) hp.le
-  obtain ⟨ht', hs, he⟩ := ht L h
-  refine ⟨b * frontTilt α L, mul_pos hb (frontTilt_pos _ (zero_lt_one.trans_le ht')), ?_⟩
-  specialize he l
-  dsimp only at he
-  rw [pow_one] at he
-  rw [min_eq_left ht', mul_one]
-  exact (min_le_min_left _ (amplification_tilt hα'.le ht' hb hs.le l)).trans
-    (he.trans (le_mul_of_one_le_left hp.le (le_max_left _ _)))
+  refine exists_amplification_of_eventual ha hα hα' hb (R := fun L ↦ 2 * L + C * width α L)
+    (fun L hL ↦ by unfold width; positivity) ?_
+  simpa only [pow_one] using
+    critical_profile ha hα hα' hC (show 0 < 4 / b by positivity) 1
 
 end ManyBody.SpinTransfer
