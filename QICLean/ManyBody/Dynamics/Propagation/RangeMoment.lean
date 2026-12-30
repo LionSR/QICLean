@@ -66,18 +66,24 @@ theorem HasSiteMoment.of_range (hW : IsRadialWeight W) (ha : ∀ i, 0 ≤ a i)
   refine (mul_le_mul_of_nonneg_left (hW.sum_dist_le hx (hR i x hx) N) (ha i)).trans ?_
   linarith only [mul_le_mul_of_nonneg_left (hW.one_le R) (ha i)]
 
+/-- Convert an arity cap to a moving-site budget. -/
+theorem moving_cost_le {k : ℝ} {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i)
+    (hk : 1 ≤ k) (hcard : ∀ i, 0 < w i → ((T i).card : ℝ) ≤ k)
+    (h₂ : ∀ x, ∑ i with x ∈ T i, w i ≤ B) (x : V) :
+    ∑ i with x ∈ T i, ((T i).card - 1 : ℝ) * w i ≤ (k - 1) * B := by
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (h₂ x) (sub_nonneg.mpr hk))
+  rw [Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  rcases (hw i).eq_or_lt with he | h
+  · simp [← he]
+  exact mul_le_mul_of_nonneg_right (sub_le_sub (hcard i h) le_rfl) h.le
+
 /-- Uniform arity is only needed on terms carrying positive weight. -/
 theorem HasSiteMoment.of_arity (hW : IsRadialWeight W) (ha : ∀ i, 0 ≤ a i)
     (hR : ∀ i, ∀ x ∈ T i, ∀ y ∈ T i, G.edist x y ≤ (R : ℕ∞))
     {k : ℝ} (hk : 1 ≤ k) (hcard : ∀ i, 0 < a i → ((T i).card : ℝ) ≤ k)
     (hB : ∀ x, ∑ i with x ∈ T i, a i ≤ B) :
     HasSiteMoment G T a W ((k - 1) * B * W R + B) := by
-  refine .of_range_split hW ha hR (fun x ↦ ?_) hB
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hB x) (sub_nonneg.mpr hk))
-  rw [mul_sum]
-  refine sum_le_sum fun i _ ↦ ?_
-  rcases (ha i).eq_or_lt with he | h
-  · simp [← he]
-  exact mul_le_mul_of_nonneg_right (sub_le_sub (hcard i h) le_rfl) h.le
+  exact .of_range_split hW ha hR (moving_cost_le ha hk hcard hB) hB
 
 end ManyBody

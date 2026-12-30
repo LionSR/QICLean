@@ -543,6 +543,8 @@ public import QICLean.Analysis.Optimization.DensitySimplex
 public import QICLean.Analysis.Optimization.FiniteSpikeCenter
 public import QICLean.Analysis.Optimization.HermitianCongruence
 public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Optimization.Incidence
+public import QICLean.Analysis.Optimization.IncidenceDuality
 public import QICLean.Analysis.Optimization.JungRadius
 public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 public import QICLean.Analysis.Optimization.MixedStrategyMinimax
@@ -1947,6 +1949,7 @@ public import QICLean.ManyBody.ChargeTransport.GappedIndex
 public import QICLean.ManyBody.ChargeTransport.Hall
 public import QICLean.ManyBody.ChargeTransport.Index
 public import QICLean.ManyBody.ChargeTransport.IndexRates
+public import QICLean.ManyBody.ChargeTransport.LatticeCollar
 public import QICLean.ManyBody.ChargeTransport.LatticeVariance
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
@@ -1954,6 +1957,7 @@ public import QICLean.ManyBody.ChargeTransport.Mode
 public import QICLean.ManyBody.ChargeTransport.ModeBound
 public import QICLean.ManyBody.ChargeTransport.ModeDiameter
 public import QICLean.ManyBody.ChargeTransport.MomentEnvelope
+public import QICLean.ManyBody.ChargeTransport.OptimalCollar
 public import QICLean.ManyBody.ChargeTransport.OptimalMoment
 public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.PhaseDiameter
@@ -1961,6 +1965,7 @@ public import QICLean.ManyBody.ChargeTransport.RapidTransport
 public import QICLean.ManyBody.ChargeTransport.RegionalIndex
 public import QICLean.ManyBody.ChargeTransport.StripFlow
 public import QICLean.ManyBody.ChargeTransport.StructureFactor
+public import QICLean.ManyBody.ChargeTransport.SurfaceCollar
 public import QICLean.ManyBody.ChargeTransport.TopologicalOrder
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.ChargeTransport.TorusConnected
@@ -1969,6 +1974,7 @@ public import QICLean.ManyBody.ChargeTransport.TorusMode
 public import QICLean.ManyBody.ChargeTransport.TorusMoment
 public import QICLean.ManyBody.ChargeTransport.Transport
 public import QICLean.ManyBody.ChargeTransport.TransportBound
+public import QICLean.ManyBody.ChargeTransport.UniformCollar
 public import QICLean.ManyBody.ChargeTransport.Wire.Average
 public import QICLean.ManyBody.ChargeTransport.Wire.Counterexample
 public import QICLean.ManyBody.ChargeTransport.Wire.Decay
@@ -2605,6 +2611,8 @@ public import QICLean.ManyBody.Sites.Lattice.CirculantCrossing
 public import QICLean.ManyBody.Sites.Lattice.CirculantGrowth
 public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 public import QICLean.ManyBody.Sites.Lattice.CubeSupports
+public import QICLean.ManyBody.Sites.Lattice.CutBudget
+public import QICLean.ManyBody.Sites.Lattice.CutCapacity
 public import QICLean.ManyBody.Sites.Lattice.CutMoment
 public import QICLean.ManyBody.Sites.Lattice.CutSeparator
 public import QICLean.ManyBody.Sites.Lattice.Diamond

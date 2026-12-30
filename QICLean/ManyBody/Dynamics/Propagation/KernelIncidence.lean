@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.Propagation.Kernel
+import QICLean.Analysis.Optimization.Incidence
 import Mathlib.Tactic.Ring
 
 /-!
@@ -37,10 +38,7 @@ theorem sum_mul_sum_le_of_incidence {a : κ → ℝ} (hw : ∀ x, 0 ≤ w x)
     (ha : ∀ x, ∑ j ∈ J with x ∈ Z j, a j ≤ m) :
     ∑ j ∈ J, a j * ∑ x ∈ Z j, w x ≤ m * ∑ x, w x := by
   calc
-    _ = ∑ x, (∑ j ∈ J with x ∈ Z j, a j) * w x := by
-      simp only [sum_filter, sum_mul, ite_mul, zero_mul]
-      rw [sum_comm (γ := V)]
-      simp only [sum_ite_mem, Finset.univ_inter, mul_sum]
+    _ = ∑ x, (∑ j ∈ J with x ∈ Z j, a j) * w x := Incidence.sum_exchange Z J a w
     _ ≤ _ := by
       rw [mul_sum]
       exact sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_right (ha x) (hw x)
