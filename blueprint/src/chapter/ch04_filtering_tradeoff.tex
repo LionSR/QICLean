@@ -1,0 +1,202 @@
+\section{The probability cost of filtering two-qubit X-states}
+\label{sec:xstate_frontier}
+
+For a single two-qubit input, how much acceptance probability must
+one sacrifice to attain a prescribed Bell overlap?
+Verstraete and Verschelde \cite[Theorem~2]{VerstraeteVerschelde2003Teleportation}
+optimize at probability one for all two-qubit states.
+Rozp\k{e}dek et al.\ \cite[Figures~6 and~7]{Rozpedek2018Optimizing}
+compare filtering and a numerical PPT bound for two choices of a
+Bell pair mixed with an orthogonal product state. We determine the
+curve analytically for an entire class with two possibly coherent
+blocks. Fidelity here is the overlap with a pure Bell projector.
+
+\begin{lemma}[Tests on a successful output]
+    \label{lem:xstate_tests}
+    \lean{QuantumInfo.XState.Pair, QuantumInfo.XState.mass,
+        QuantumInfo.XState.excess, QuantumInfo.XState.Allowed,
+        QuantumInfo.XState.Allowed.separable, QuantumInfo.XState.Allowed.le,
+        QuantumInfo.XState.Allowed.ppt_le, QuantumInfo.XState.Allowed.bounds}
+    \leanok
+    \uses{def:is_ppt}
+    Let $P$ project onto $\Phi^+=(|00\rangle+|11\rangle)/\sqrt2$.
+    Write $m(B)=\operatorname{Re}\operatorname{Tr}B$ and
+    $J(B)=2\operatorname{Re}\operatorname{Tr}(PB)-m(B)$.
+    An allowed event $T$ is complex linear, positive, trace
+    nonincreasing on positive inputs, and preserves PPT on positive
+    inputs. This includes trace-nonincreasing separable operations.
+    For $B\ge0$, $|J(TB)|\le m(TB)\le m(B)$.
+    If $B$ is also PPT then $J(TB)\le0$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Use $0\le P\le I$ and $P^{T_1}\le I/2$. Partial transposition
+    conjugates each product Kraus operator on the first factor,
+    so separable events preserve PPT.
+\end{proof}
+
+\begin{lemma}[Two blocks]
+    \label{lem:xstate_blocks}
+    \lean{QuantumInfo.XState.tile, QuantumInfo.XState.even, QuantumInfo.XState.odd,
+        QuantumInfo.XState.point_psd, QuantumInfo.XState.tile_psd,
+        QuantumInfo.XState.even_psd, QuantumInfo.XState.even_trace,
+        QuantumInfo.XState.odd_trace, QuantumInfo.XState.mass_blocks,
+        QuantumInfo.XState.excess_blocks, QuantumInfo.XState.blocks_ppt,
+        QuantumInfo.XState.Data, QuantumInfo.XState.Data.state,
+        QuantumInfo.XState.Data.ha, QuantumInfo.XState.Data.hc,
+        QuantumInfo.XState.Data.a_pos, QuantumInfo.XState.Data.b_pos,
+        QuantumInfo.XState.Data.state_psd, QuantumInfo.XState.Data.state_trace}
+    \leanok
+    \uses{lem:xstate_tests}
+    On the ordered pairs $(00,11)$ and $(01,10)$ write
+    $D(a,b,k)$ and $N(c,d,z)$ for Hermitian blocks with the
+    indicated diagonal and upper right entry, extended by zero.
+    Assume
+    \[
+      a\ge b\ge0,\quad c\ge d\ge0,\quad a+b+c+d=1,\quad
+      k>0,\quad |z|^2\le cd<k^2\le ab .
+    \]
+    Then $\rho=D(a,b,k)+N(c,d,z)$ is a state with $a,b>0$.
+    On this block form the mass is $a+b+c+d$ and the excess
+    is $2k-c-d$. For nonnegative diagonals the partial transpose
+    is positive when $k^2\le cd$ and $|z|^2\le ab$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Factor a positive block into a rank-one term and its nonnegative
+    Schur complement. If the first diagonal entry vanishes, the
+    coherence vanishes. Partial transposition exchanges the two
+    coherences up to conjugation. Evaluate the two traces directly.
+\end{proof}
+
+\begin{lemma}[Positive-map certificate]
+    \label{lem:xstate_support}
+    \lean{QuantumInfo.XState.Allowed.support, QuantumInfo.XState.Data.support}
+    \leanok
+    \uses{lem:xstate_tests, lem:xstate_blocks}
+    Suppose $t\ge0$, $U,V\ge0$, $A+U\pm S\ge0$, and
+    $R=A-tS+(1+t)V$ is positive and PPT. Every allowed event satisfies
+    \[
+       J(TA)-t m(TA)\le t m(U)+(1+t)m(V).
+    \]
+    For $A=\rho$ the right side can be taken to be
+    $t(ar^2-b)+(1+t)(cu^2-d)$ whenever $r>0$, $u\ge0$,
+    $ar^2\ge b$, $cu^2\ge d$ and $k-tar=(1+t)cu$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The two sign tests give $J(TS)\le m(TA)+m(U)$.
+    Combine this with $J(TR)\le0$ and $J(TV)\ge-m(V)$.
+    In the block case take $U=(ar^2-b)|11\rangle\langle11|$,
+    $V=(cu^2-d)|10\rangle\langle10|$ and
+    $S=D(k/r,kr,ar)-N(c,d,z)$. The even blocks of the sign
+    tests have determinant zero. For the residual use
+    \begin{align*}
+      ar\big[(a-tk/r)(b-tkr)-(k-tar)^2\big]
+        &=(ar-tk)(ab-k^2)\\
+        &\quad +t((ar)^2-k^2)(k-tar)\ge0 .
+    \end{align*}
+    Indeed $tar\le k\le ar$ and $tkr\le k^2/a\le b$.
+    The odd block is $(1+t)N(c,cu^2,z)$. Its diagonal product
+    is exactly $(k-tar)^2$, so both blocks pass the partial
+    transpose test.
+\end{proof}
+
+\begin{lemma}[Parametric upper bound]
+    \label{lem:xstate_curve}
+    \lean{QuantumInfo.XState.ratio, QuantumInfo.XState.weight,
+        QuantumInfo.XState.ratio_le_one, QuantumInfo.XState.ratio_above,
+        QuantumInfo.XState.weight_eq, QuantumInfo.XState.Data.prob,
+        QuantumInfo.XState.Data.gain, QuantumInfo.XState.Data.cap,
+        QuantumInfo.XState.Data.cap_pos, QuantumInfo.XState.Data.cap_le_one,
+        QuantumInfo.XState.Data.prob_zero, QuantumInfo.XState.Data.prob_one,
+        QuantumInfo.XState.Data.prob_strict, QuantumInfo.XState.Data.prob_pos,
+        QuantumInfo.XState.Data.prob_le_one, QuantumInfo.XState.Data.prob_range,
+        QuantumInfo.XState.Data.supporting_line, QuantumInfo.XState.Data.gain_bound,
+        QuantumInfo.XState.Data.fidelity_bound,
+        QuantumInfo.XState.Data.global_bound}
+    \leanok
+    \uses{lem:xstate_support}
+    For $0\le y\le1$ set
+    \begin{align*}
+      r&=\max(y,\sqrt{b/a}), & u&=\max(y,\sqrt{d/c}),\\
+      A(y)&=2ary-(ar^2-b), & B(y)&=2cuy-(cu^2-d),\\
+      p(y)&=A(y)+B(y), & E(y)&=2ky-B(y).
+    \end{align*}
+    Use $d/c=0$ if $c=0$. Put $y_*=1$ if $c\le k$ and
+    $y_*=k/c$ otherwise. Then $p$ increases strictly and continuously
+    from zero to one. At $0<y\le y_*$ every allowed event satisfies
+    \[
+      J(T\rho)-t m(T\rho)\le E(y)-t p(y),\qquad
+      t=\frac{k-cu}{ar+cu}\ge0 .
+    \]
+    In particular, if $m(T\rho)\ge p(y)$, then
+    $J(T\rho)/m(T\rho)\le E(y)/p(y)$.
+    At any probability $J(T\rho)\le E(y_*)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Write $A(y)=ay^2+b-a\max(0,\sqrt{b/a}-y)^2$ and likewise
+    for $B$. This proves monotonicity and gives the endpoint values.
+    Since $cu=\max(cy,\sqrt{cd})\le k$, the preceding certificate
+    applies and its right side is $E(y)-tp(y)\ge0$.
+    If $c>k$ then $t=0$ at $y_*$. Otherwise $p(y_*)=1$.
+\end{proof}
+
+\begin{lemma}[Local tests with replacement]
+    \label{lem:xstate_protocol}
+    \lean{QuantumInfo.XState.Protocol, QuantumInfo.XState.Protocol.prob,
+        QuantumInfo.XState.Protocol.prob_mem, QuantumInfo.XState.Protocol.op,
+        QuantumInfo.XState.Protocol.op_eq, QuantumInfo.XState.Protocol.operation,
+        QuantumInfo.XState.Protocol.diag, QuantumInfo.XState.Protocol.map_eq,
+        QuantumInfo.XState.Protocol.trace_le, QuantumInfo.XState.Protocol.allowed,
+        QuantumInfo.XState.Protocol.mass_map,
+        QuantumInfo.XState.Protocol.excess_map,
+        QuantumInfo.XState.Protocol.restrict_tile}
+    \leanok
+    \uses{lem:xstate_tests}
+    Let $\ell_i,s_j,w\in[0,1]$. The diagonal $K$ with entries
+    $\sqrt{\ell_i s_j}$ is a product operator. The allowed
+    separable event
+    \[
+       H\longmapsto KHK^*+
+       w\operatorname{Tr}(H-KHK^*)\,|00\rangle\langle00|
+    \]
+    adds a fraction $w$ of the missing mass and leaves the
+    excess of the first term unchanged.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Supplement $K$ with the product operators
+    $\sqrt{w(1-\ell_i s_j)}\,|00\rangle\langle ij|$.
+    Their effects together with $K^*K$ sum to at most the identity.
+    The Bell overlap of $|00\rangle$ is $1/2$.
+\end{proof}
+
+\begin{theorem}[Optimal conditional Bell overlap]
+    \label{thm:xstate_tradeoff}
+    \lean{QuantumInfo.XState.Data.filter, QuantumInfo.XState.Data.pass_state,
+        QuantumInfo.XState.Data.filter_performance, QuantumInfo.XState.Data.attain,
+        QuantumInfo.XState.Data.attain_global, QuantumInfo.XState.Data.optimal}
+    \leanok
+    \uses{lem:xstate_curve, lem:xstate_protocol}
+    For every required probability $0<q\le1$, let
+    $y$ be the unique solution in $(0,y_*]$ of
+    $p(y)=\min(q,p(y_*))$. The maximum conditional overlap
+    over all allowed events with success at least $q$ equals
+    \[
+      \frac12+\frac{E(y)}{2q}.
+    \]
+    It is attained at success exactly $q$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Use $\ell=(ru,1)$ and $s=(y/u,y/r)$. All four entries are
+    in $[0,1]$. The even diagonal becomes $(ayr,by/r)$ and the
+    odd diagonal becomes $(cyu,dy/u)$. Both coherences acquire
+    a factor $y$. Since $r=y$ or $ar^2=b$, the even mass is
+    $A(y)$, and the same identity gives $B(y)$ on the odd block.
+    Use $w=0$ when $q=p(y)$. Otherwise set
+    $w=(q-p(y))/(1-p(y))$. The preceding upper bounds prove
+    optimality in the two regimes.
+\end{proof}

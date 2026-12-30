@@ -806,6 +806,10 @@ public import QICLean.Channel.Entanglement.DistillationWitness
 public import QICLean.Channel.Entanglement.EnsembleFidelity
 public import QICLean.Channel.Entanglement.EntanglementBreaking
 public import QICLean.Channel.Entanglement.EntanglementWitness
+public import QICLean.Channel.Entanglement.Filtering.OptimalFilter
+public import QICLean.Channel.Entanglement.Filtering.Protocol
+public import QICLean.Channel.Entanglement.Filtering.TradeoffBound
+public import QICLean.Channel.Entanglement.Filtering.XState
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
 public import QICLean.Channel.Entanglement.FullDimension
 public import QICLean.Channel.Entanglement.GeneralCoherence
