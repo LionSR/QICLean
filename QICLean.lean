@@ -1081,6 +1081,7 @@ public import QICLean.Channel.Convexity.OperatorMonotoneDual
 public import QICLean.Channel.Convexity.OperatorMonotoneJensen
 public import QICLean.Channel.Convexity.OperatorMonotoneSplitting
 public import QICLean.Channel.Convexity.OperatorPerspective
+public import QICLean.Channel.Convexity.OperatorRelativeEntropy
 public import QICLean.Channel.Convexity.PowerJensen
 public import QICLean.Channel.Convexity.TensorPowerConvexity
 public import QICLean.Channel.Determinant

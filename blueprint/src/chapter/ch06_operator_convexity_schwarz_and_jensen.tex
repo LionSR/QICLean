@@ -720,6 +720,132 @@ corrected integral characterization are proved below and recorded in
     Theorem~\ref{thm:entropic_jensen_subunital}.
 \end{proof}
 
+\subsection{Operator relative entropy}
+
+\begin{definition}[Operator relative entropy]
+    \label{def:operator_relative_entropy}
+    \lean{Matrix.operatorRelativeEntropy, Matrix.operatorRelativeEntropy_congr}
+    \leanok
+    For $A,B\ge0$ write $A\ll B$ if $\ker B\subseteq\ker A$.
+    For such a pair set
+    \begin{align}
+        D_{\mathrm{op}}(A\|B)
+        &= A^{1/2}\log(A^{1/2}B^{-1}A^{1/2})A^{1/2}.
+        \label{eq:ch06_operator_entropy}
+    \end{align}
+    Inverses are taken on the support. The value assigned to the logarithm
+    at zero is immaterial, since the argument of the logarithm has kernel
+    $\ker A$. See \cite[arXiv version, (35)]{Fawzi2024Certified}.
+\end{definition}
+
+\begin{theorem}[Perspective formula]
+    \label{thm:operator_entropy_perspective}
+    \lean{Matrix.operatorRelativeEntropy_eq_sqrt_mul,
+        Matrix.exists_sqrt_mul_log_eq_operatorRelativeEntropy}
+    \leanok
+    \uses{def:operator_relative_entropy}
+    Put $f(x)=x\log x$ for $x>0$ and $f(0)=0$.
+    If $A,B\ge0$ and $A\ll B$, then $X=B^{-1/2}AB^{-1/2}\ge0$ satisfies
+    \begin{align}
+        A &= B^{1/2}XB^{1/2},\\
+        D_{\mathrm{op}}(A\|B)&=B^{1/2}f(X)B^{1/2}.
+        \label{eq:ch06_entropy_perspective}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:functional_calculus_support_compression}
+    Set $R=B^{-1/2}A^{1/2}$. Then $B^{1/2}R=A^{1/2}$ by the support
+    condition and $RR^\dagger=X$. Move $R^\dagger$ through the logarithm
+    by $\log(R^\dagger R)R^\dagger=R^\dagger\log(RR^\dagger)$ in
+    (\ref{eq:ch06_operator_entropy}).
+\end{proof}
+
+\begin{theorem}[Support of the image of a positive map]
+    \label{thm:positive_map_image_support}
+    \lean{IsPositiveMap.mulVec_eq_zero_of_map_one,
+        IsPositiveMap.supportProj_map_one_mul_mul_supportProj}
+    \leanok
+    \uses{def:positive_map}
+    Let $T$ be a positive linear map between matrix algebras and let $P$
+    project onto the range of $T(\Id)$. For $A\ge0$ one has
+    $T(A)\ll T(\Id)$. For every matrix $Y$ one has $P T(Y)P=T(Y)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_monotone}
+    For $A\ge0$ one has $0\le T(A)\le\tr(A) T(\Id)$.
+    The second assertion follows since positive matrices span the algebra.
+\end{proof}
+
+\begin{theorem}[Operator relative entropy under a positive map]
+    \label{thm:positive_map_operator_entropy}
+    \lean{IsPositiveMap.operatorRelativeEntropy_map_one_le,
+        IsPositiveMap.operatorRelativeEntropy_map}
+    \leanok
+    \uses{def:positive_map, def:operator_relative_entropy}
+    Let $T$ be a positive linear map between matrix algebras.
+    For $A,B\ge0$ with $A\ll B$ one has $T(A)\ll T(B)$ and
+    \begin{align}
+        D_{\mathrm{op}}(T(A)\|T(B))&\le T(D_{\mathrm{op}}(A\|B)).
+        \label{eq:ch06_entropy_map}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:entropic_jensen_subunital, thm:operator_entropy_perspective,
+        thm:positive_map_image_support}
+    First take $B=\Id$. Write $D=T(\Id)$ and $U(Y)=D^{-1/2}T(Y)D^{-1/2}$.
+    Since $U(\Id)$ is a projection, $f(U(A))\le U(f(A))$.
+    Conjugating by $D^{1/2}$ gives (\ref{eq:ch06_entropy_map}) by
+    (\ref{eq:ch06_entropy_perspective}) and Theorem~\ref{thm:positive_map_image_support}.
+    For general $B$, apply this case to $Y\mapsto T(B^{1/2}YB^{1/2})$
+    at $X=B^{-1/2}AB^{-1/2}$.
+\end{proof}
+
+\begin{theorem}[Transformer inequality]
+    \label{thm:operator_entropy_transformer}
+    \lean{Matrix.operatorRelativeEntropy_conjTranspose_mul_mul_le,
+        Matrix.operatorRelativeEntropy_conjTranspose_mul_self_le}
+    \leanok
+    \uses{def:operator_relative_entropy}
+    For $A,B\ge0$ with $A\ll B$ and every rectangular $V$ of compatible
+    size one has \cite[arXiv version, (36)]{Fawzi2024Certified}
+    \begin{align}
+        D_{\mathrm{op}}(V^\dagger A V\|V^\dagger B V)
+            &\le V^\dagger D_{\mathrm{op}}(A\|B)V,\\
+        D_{\mathrm{op}}(V^\dagger A V\|V^\dagger V)
+            &\le V^\dagger f(A)V.
+        \label{eq:ch06_entropy_gram}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:positive_map_operator_entropy}
+    Apply (\ref{eq:ch06_entropy_map}) to $Y\mapsto V^\dagger Y V$.
+    The second assertion takes $B=\Id$.
+\end{proof}
+
+\begin{theorem}[Joint subadditivity and homogeneity]
+    \label{thm:operator_entropy_sum}
+    \lean{Matrix.operatorRelativeEntropy_sum_le, Matrix.operatorRelativeEntropy_smul}
+    \leanok
+    \uses{def:operator_relative_entropy}
+    For finitely many $A_i,B_i\ge0$ with $A_i\ll B_i$ one has
+    \begin{align}
+        D_{\mathrm{op}}\left(\sum_i A_i\,\middle\|\,\sum_i B_i\right)
+        &\le\sum_i D_{\mathrm{op}}(A_i\|B_i).
+    \end{align}
+    For $c\ge0$ one has $D_{\mathrm{op}}(cA_i\|cB_i)=cD_{\mathrm{op}}(A_i\|B_i)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:operator_entropy_perspective, thm:positive_map_operator_entropy,
+        lem:sum_block_map_props}
+    For each pair choose $X_i$ as in (\ref{eq:ch06_entropy_perspective}).
+    Apply the identity case of (\ref{eq:ch06_entropy_map}) to
+    $\bigoplus_i X_i$ and $Y\mapsto\sum_i B_i^{1/2}Y_{ii}B_i^{1/2}$,
+    where $Y_{ii}$ are the diagonal blocks. Homogeneity follows by
+    cancelling $\sqrt c$ against its inverse in (\ref{eq:ch06_operator_entropy})
+    when $c>0$. At zero both sides vanish.
+\end{proof}
+
+
 \section{L\"owner's theorem and integral representations}
 
 This section treats L\"owner's characterization of operator-monotone
