@@ -11,7 +11,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Dynamics.Interaction
 import QICLean.ManyBody.Dynamics.DecayPropagation
-import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+import QICLean.ManyBody.Dynamics.DecayFunction.PowerTail
 import QICLean.ManyBody.Sites.Twirl
 
 /-!
@@ -25,9 +25,9 @@ interaction, and it has the rate `c` of the interaction. The interaction belongs
 net with localizing expectations `E_D`: the region expectations of a spin system, or the
 expectations onto the even algebras of lattice fermions.
 
-For power decay the bounds here need twice the exponent that
-`QICLean.ManyBody.Dynamics.MultiscalePropagation` needs; its errors are powers, and do not replace
-the stretched-exponential errors.
+For power-law interactions with exponent above the volume growth degree,
+we lose precisely that degree in summing the tail. The mixed estimate
+also keeps the stretched exponential and is linear in the strength for bounded times.
 
 ## Main results
 
@@ -159,6 +159,53 @@ theorem sum_stretchedDecayFunction_neighborhood_le {V : Type*} [Fintype V] [Deci
 
 universe uV un uk
 
+/-- **Sharp power and mixed tails.** If spheres grow with exponent `kg` and the
+interaction decays with power `p > kg+1`, retain the full real exponent `q = p-kg-1`.
+Any additional stretched exponential keeps its rate. -/
+theorem exists_norm_propagator_sub_regionExpectation_le_rpow (Kg : ℝ) (kg : ℕ) (b₁ : ℝ)
+    {q p c α : ℝ} (hq : 0 < q) (hp : p = (kg : ℝ) + (q + 1))
+    (hc : 0 ≤ c) (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {n : Type un}
+      [Fintype n] [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+      {E : Finset V → Matrix n n ℂ → Matrix n n ℂ} [IsObservableNet 𝓡 𝓕]
+      [IsLocalExpectation 𝓡 𝓕 E] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
+      (G : SimpleGraph V),
+      (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+        Kg * ((d : ℝ) + 1) ^ kg) →
+      ∀ (Φ : ℝ → LocalInteraction 𝓡 T) (β : κ → ℝ) (b : ℝ), 0 ≤ b → b ≤ b₁ →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian) →
+      (∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1)) →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) →
+      HasDecayBound G T β (stretchedDecayFunction c α p) b →
+      ∀ U : ℝ → Matrix n n ℂ, U 0 = 1 →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1,
+        HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t) →
+      ∀ (S : Finset V), ∀ A ∈ 𝓡 S, ∀ (l : ℕ), ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        ‖(U t)ᴴ * A * U t -
+            E (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
+          b * ‖A‖ * S.card * (C * Real.exp (-(c * ((l : ℝ) + 1) ^ α)) / ((l : ℝ) + 1) ^ q) := by
+  obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction_of_lt.{uV} Kg
+    (show (kg : ℝ) + 1 < p by linarith)
+  refine ⟨4 * |Kg| * Real.exp (2 * b₁ * C) / q + 1, by positivity, ?_⟩
+  intro V _ _ n _ _ 𝓡 𝓕 E _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l t ht
+  refine (norm_propagator_sub_regionExpectation_le G (hF G hG c α hc hα hα1).1 hC Φ β hb0
+    hHerm hcont hβ hb U hU0 hU subset_graphNeighborhood hA ht).trans ?_
+  let F := Real.exp (-(c * ((l : ℝ) + 1) ^ α))
+  have hF0 : 0 < F := Real.exp_pos _
+  calc _ ≤ 2 * ‖A‖ * (2 * b * Real.exp (2 * b₁ * C)) *
+        (S.card * (|Kg| * F / (q * ((l : ℝ) + 1) ^ q))) := by
+        gcongr
+        · exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+            stretchedDecayFunction_nonneg _ _ _ _
+        · exact exp_sub_one_div_le hb0 hb₁ hC ht
+        · exact sum_decay_exterior_le hc hα.le hq hp hG S l
+    _ = b * ‖A‖ * S.card *
+        (4 * |Kg| * Real.exp (2 * b₁ * C) / q * F / ((l : ℝ) + 1) ^ q) := by ring
+    _ ≤ _ := by
+        unfold F
+        gcongr
+        linarith
+
 /-- **Locality of the flow.** The evolution by a propagator with stretched-exponential decay moves
 an operator on `S` into the neighbourhoods of `S`, up to a stretched-exponential error proportional
 to the strength `b` of the interaction. The constant depends on the growth of the spheres, on the
@@ -186,23 +233,16 @@ theorem exists_norm_propagator_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) (b
         ‖(U t)ᴴ * A * U t -
             E (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
           b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
-  obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} Kg kg
-  refine ⟨8 * |Kg| * Real.exp (2 * b₁ * C) + 1, by positivity, ?_⟩
+  obtain ⟨C, hC, h⟩ := exists_norm_propagator_sub_regionExpectation_le_rpow.{uV, un, uk}
+    Kg kg b₁ (q := 1) (p := kg + 2) one_pos (by norm_num) hc.le hα hα1
+  refine ⟨C, hC, ?_⟩
   intro V _ _ n _ _ 𝓡 𝓕 E _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l t ht
-  refine (norm_propagator_sub_regionExpectation_le G (hF G hG c α hc.le hα hα1) hC Φ β hb0 hHerm
-    hcont hβ hb U hU0 hU subset_graphNeighborhood hA ht).trans ?_
-  have hsum := sum_stretchedDecayFunction_neighborhood_le hc.le hα.le hG S l
-  calc _ ≤ 2 * ‖A‖ * (2 * b * Real.exp (2 * b₁ * C)) *
-        (S.card * (2 * |Kg| * Real.exp (-(c * (l : ℝ) ^ α)))) := by
-        gcongr
-        · exact Finset.sum_nonneg fun x _ ↦ Finset.sum_nonneg fun y _ ↦
-            stretchedDecayFunction_nonneg _ _ _ _
-        · exact exp_sub_one_div_le hb0 hb₁ hC ht
-    _ = b * ‖A‖ * S.card *
-        (8 * |Kg| * Real.exp (2 * b₁ * C) * Real.exp (-(c * (l : ℝ) ^ α))) := by ring
-    _ ≤ _ := by
-        gcongr
-        linarith
+  refine (h G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l t ht).trans ?_
+  rw [Real.rpow_one]
+  refine mul_le_mul_of_nonneg_left
+    ((div_le_self (by positivity) (by simp)).trans ?_) (by positivity)
+  gcongr
+  linarith
 
 /-- **Locality of the flow for power decay.** If the interaction has a decay bound with the power
 `(d + 1)^{-(kg + q + 2)}` of the distance, the evolution at the times in `[0, 1]` moves an operator
@@ -227,51 +267,18 @@ theorem exists_norm_propagator_sub_regionExpectation_le_pow (Kg : ℝ) (kg q : �
         ‖(U t)ᴴ * A * U t -
             E (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
           ‖A‖ * S.card * (C / ((l : ℝ) + 1) ^ q) := by
-  obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} |Kg| (kg + q)
-  push_cast at hF
-  refine ⟨8 * |Kg| * |b| * Real.exp (2 * b * C) + 1, by positivity, ?_⟩
+  obtain ⟨C, hC, h⟩ := exists_norm_propagator_sub_regionExpectation_le_rpow.{uV, un, uk}
+    Kg kg b (q := q + 1) (p := kg + q + 2) (by positivity) (by ring) (c := 0) le_rfl
+    (α := 1) one_pos le_rfl
+  refine ⟨|b| * C + 1, by positivity, ?_⟩
   intro V _ _ n _ _ 𝓡 𝓕 E _ _ κ _ T G hG Φ β hb0 hHerm hcont hβ hb U hU0 hU S A hA l t ht
-  have hG' (x : V) (d : ℕ) : ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
-      |Kg| * ((d : ℝ) + 1) ^ (kg + q) :=
-    (hG x d).trans (mul_le_mul (le_abs_self _) (pow_le_pow_right₀ (by simp) (Nat.le_add_right _ _))
-      (by positivity) (abs_nonneg _))
-  refine (norm_propagator_sub_regionExpectation_le G (hF G hG' 0 1 le_rfl one_pos le_rfl) hC Φ β hb0
-    hHerm hcont hβ hb U hU0 hU subset_graphNeighborhood hA ht).trans ?_
-  -- the tail gains the power `q`
-  have hsum : ∑ x ∈ S, ∑ y ∈ (graphNeighborhood G S l)ᶜ,
-      stretchedDecayFunction 0 1 (kg + q + 2) (G.edist x y) ≤
-        S.card * (2 * |Kg|) / ((l : ℝ) + 1) ^ q := by
-    calc _ ≤ ∑ x ∈ S, ∑ y ∈ (graphNeighborhood G S l)ᶜ,
-          1 / ((l : ℝ) + 1) ^ q * stretchedDecayFunction 0 1 (kg + 2) (G.edist x y) :=
-          Finset.sum_le_sum fun x hx ↦ Finset.sum_le_sum fun y hy ↦ by
-            have hl := (lt_edist_of_notMem_graphNeighborhood (Finset.mem_compl.mp hy) hx).le
-            generalize G.edist x y = d at hl
-            induction d using ENat.recTopCoe with
-            | top => simp
-            | coe d =>
-              have hl' : (l : ℝ) ≤ d := by exact_mod_cast hl
-              rw [stretchedDecayFunction_natCast, stretchedDecayFunction_natCast, add_right_comm,
-                Real.rpow_add (by positivity) _ (q : ℝ), Real.rpow_natCast, one_div_mul_eq_div,
-                div_div]
-              gcongr
-      _ = 1 / ((l : ℝ) + 1) ^ q * ∑ x ∈ S, ∑ y ∈ (graphNeighborhood G S l)ᶜ,
-          stretchedDecayFunction 0 1 (kg + 2) (G.edist x y) := by simp only [Finset.mul_sum]
-      _ ≤ 1 / ((l : ℝ) + 1) ^ q * (S.card * (2 * |Kg| * Real.exp (-(0 * (l : ℝ) ^ (1 : ℝ))))) := by
-          gcongr
-          exact sum_stretchedDecayFunction_neighborhood_le le_rfl zero_le_one hG S l
-      _ = _ := by rw [zero_mul, neg_zero, Real.exp_zero]; ring
-  calc _ ≤ 2 * ‖A‖ * (2 * b * Real.exp (2 * b * C)) *
-        (S.card * (2 * |Kg|) / ((l : ℝ) + 1) ^ q) := by
-        gcongr
-        · exact Finset.sum_nonneg fun x _ ↦ Finset.sum_nonneg fun y _ ↦
-            stretchedDecayFunction_nonneg _ _ _ _
-        · exact exp_sub_one_div_le hb0 le_rfl hC ht
-    _ = ‖A‖ * S.card * (8 * |Kg| * |b| * Real.exp (2 * b * C) / ((l : ℝ) + 1) ^ q) := by
-        rw [abs_of_nonneg hb0]
-        ring
+  refine (h G hG Φ β b hb0 le_rfl hHerm hcont hβ hb U hU0 hU S A hA l t ht).trans ?_
+  rw [zero_mul, neg_zero, Real.exp_zero, mul_one, Real.rpow_add (by positivity),
+    Real.rpow_natCast, Real.rpow_one, abs_of_nonneg hb0]
+  calc
+    _ = ‖A‖ * S.card * (b * C / ((l : ℝ) + 1) ^ (q + 1)) := by rw [pow_succ]; ring
     _ ≤ _ := by
-        gcongr
-        exact (lt_add_one _).le
+      gcongr <;> linarith
 
 /-- **Locality of the Heisenberg evolution at all times** for an interaction with a
 stretched-exponential decay bound: `‖τ_t(A) - E_{N_l(S)} τ_t(A)‖ ≤ ‖A‖ |S| C e^{v|t| - c l^α}`. The

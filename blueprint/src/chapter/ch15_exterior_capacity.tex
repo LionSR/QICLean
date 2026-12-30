@@ -1,0 +1,115 @@
+\section{Optimal local approximation for commuting interactions}
+\label{sec:decaying_capacity}
+
+Here the approximant may be any operator in the prescribed region.
+This allows a scalar correction to the truncated evolution and gives
+an exact worst-case error, including the regime of large times.
+
+\begin{definition}[Exterior strength and capacity]
+    \label{def:decaying_capacity}
+    \lean{Real.localizationModulus, ManyBody.Interaction.exteriorStrength,
+        ManyBody.exteriorCapacity}
+    \leanok
+    \uses{def:dynamics_interaction, def:decay_bound}
+    For $S\subseteq D$, let $b_{S,D}$ be the sum of the norms of the
+    terms meeting both $S$ and $D^c$. For a kernel $F\ge0$ and
+    strength $b\ge0$, define
+    \[
+        B(x,D)=\min\left\{bF(0),b\sum_{y\notin D} F(d(x,y))\right\},
+        \qquad M(t,u)=\sin\bigl(\min\{2u|t|,\pi/2\}\bigr).
+    \]
+\end{definition}
+
+\begin{lemma}[Angular response]
+    \label{lem:decaying_capacity_scalar}
+    \lean{Real.localizationModulus_nonneg, Real.localizationModulus_le_one,
+        Real.localizationModulus_le, Real.localizationModulus_mono,
+        Real.localizationModulus_eq_one, Real.mul_le_localizationModulus,
+        Real.exists_sin_eq_localizationModulus}
+    \leanok
+    \uses{def:decaying_capacity}
+    For $u\ge0$, $M(t,u)=\max_{0\le v\le u}|\sin(2tv)|$.
+    It is nondecreasing in $u$, lies between zero and
+    $\min(1,2u|t|)$, and is at least $4u|t|/\pi$ before reaching one.
+\end{lemma}
+\begin{proof}\leanok
+    The sine increases on $[0,\pi/2]$ and lies above the chord
+    between the endpoints. Use $v=u$ until a quarter turn is
+    possible, then take $v=\pi/(4|t|)$.
+\end{proof}
+
+\begin{theorem}[A single layer of interacting supports]
+    \label{thm:decaying_capacity_upper}
+    \lean{ManyBody.exists_local_of_norm_sub_le, ManyBody.Interaction.exteriorStrength_nonneg,
+        ManyBody.Interaction.exteriorStrength_le,
+        ManyBody.Interaction.exteriorStrength_singleton_le,
+        ManyBody.Interaction.exists_local_of_commute,
+        ManyBody.exteriorCapacity_nonneg,
+        ManyBody.Interaction.exists_local_of_exteriorCapacity}
+    \leanok
+    \uses{def:decaying_capacity, def:dynamics_heisenberg}
+    Let $A$ be supported on $S\subseteq D$. Suppose the terms are
+    Hermitian and each term meeting $S$ commutes with each term missing
+    $S$. There is an operator $B$ supported on $D$ such that
+    \[
+        \lVert\tau_t(A)-B\rVert\le M(t,b_{S,D})\lVert A\rVert.
+    \]
+    For a commuting interaction with decay bound $b$ for $F$, and
+    $S=\{x\}$, one may replace $b_{S,D}$ by $B(x,D)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_chord_scale, thm:decay_bound_sums, lem:decaying_capacity_scalar}
+    Remove the terms missing $S$. Their sum commutes with $A$ and
+    with the remaining Hamiltonian, so the evolution is unchanged.
+    Keep the remaining terms inside $D$ and scale their evolution by
+    $\cos(2b_{S,D}|t|)$ until the angle reaches $\pi/2$, after which
+    the zero operator suffices. The discarded norm is at most $b_{S,D}$.
+    At a single site this is bounded both by the diagonal decay
+    inequality and by summing the pairs to the exterior.
+\end{proof}
+
+\begin{definition}[Central spin and Ising star]
+    \label{def:decaying_star}
+    \lean{ManyBody.Ising.flipAt, ManyBody.Ising.flip_sign,
+        ManyBody.Ising.spinFlip, ManyBody.Ising.spinFlip_apply,
+        ManyBody.Ising.spinFlip_mem, ManyBody.Ising.spinFlip_isHermitian,
+        ManyBody.Ising.norm_spinFlip, ManyBody.Ising.starInteraction,
+        ManyBody.Ising.starInteraction_isHermitian, ManyBody.Ising.starInteraction_commute,
+        ManyBody.Ising.starEnergy, ManyBody.Ising.starInteraction_hamiltonian}
+    \leanok
+    \uses{def:dynamics_interaction, def:thermal_ising}
+    Use binary spins, the norm-one flip $X_x$ at $x$, and the
+    commuting bonds of $H=-\sum_{y\notin D}J_y Z_x Z_y$ with $x\in D$.
+    Write $E(\sigma)$ for the energy of the configuration $\sigma$.
+\end{definition}
+
+\begin{theorem}[Sharpness for every graph, kernel and time]
+    \label{thm:decaying_capacity_sharp}
+    \lean{ManyBody.Ising.starInteraction_hasDecayBound,
+        ManyBody.Ising.starEnergy_flip, ManyBody.Ising.abs_starEnergy_le,
+        ManyBody.Ising.heisenberg_star_spinFlip, ManyBody.Ising.sin_le_spinFlip_error,
+        ManyBody.Ising.isLeast_spinFlip_error, ManyBody.Ising.exists_star_error_ge}
+    \leanok
+    \uses{def:decaying_capacity, def:decaying_star}
+    For the fixed star put $u=\sum_y |J_y|$. The error of every
+    approximant supported on $D$ is at least $|\sin(2tu)|$.
+    Equality is attained if $2|t|u\le\pi/2$. Allowing the couplings
+    to vary under the decay bound, the largest attainable minimum
+    error is exactly $M(t,B(x,D))$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_capacity_upper, lem:decaying_capacity_scalar}
+    The central flip negates the energy. Thus the matrix entry of
+    $\tau_t(X_x)$ connecting a configuration to its flip is
+    $e^{2it E(\sigma)}$. The two extreme energies $\pm u$ are attained
+    by configurations agreeing on $D$, by aligning each external spin
+    according to the sign of its coupling or reversing them all.
+    An operator on $D$ has the same entry on both pairs, so its norm
+    error is at least half the distance between the phases.
+    The upper bound proves equality for small angles. For any
+    $u\le B(x,D)$ choose nonnegative couplings proportional to the
+    exterior pair caps with sum $u$, taking zero if their total
+    vanishes. The row cap bounds each diagonal constraint, and a
+    distinct pair occurs in at most one bond. Choose the maximizing
+    $u$ from the angular response lemma.
+\end{proof}
