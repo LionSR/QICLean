@@ -2206,3 +2206,103 @@ for one dimension and are not taken from there.
     $\operatorname{vec}(U_i)$. Apply Lemma~\ref{lem:thermal_exp_tangent}
     with $X=\beta L$ and use the Gram identities for both $a$ and $W$.
 \end{proof}
+
+\subsection{Equality in the comparison of thermal weights}
+
+\begin{lemma}[Intertwining exponentials]
+    \label{lem:thermal_intertwining}
+    \lean{Matrix.IsHermitian.exp_mul_eq_mul_exp_iff,
+        Matrix.IsHermitian.smul_exp_mul_eq_mul_exp_iff,
+        ManyBody.thermalAmplitudeDifference_eq_zero_iff}
+    \leanok
+    \uses{def:thermal_transition_errors}
+    For Hermitian $X,Y$, a rectangular matrix $V$ and $s\in\R$,
+    \begin{align}
+        e^s e^X V=V e^Y \quad\Longleftrightarrow\quad sV+XV=VY.
+    \end{align}
+    In particular, $U_i=0$ if and only if $W_i=0$.
+\end{lemma}
+\begin{proof}\leanok
+    An intertwining relation persists under functional calculus.
+    Apply the logarithm in one direction and the exponential in the
+    other, replacing $X$ by $X+sI$. Take $X=-\beta K/2$,
+    $Y=-\beta H/2$ and $s=t/2$.
+\end{proof}
+
+\begin{definition}[Linear combinations of transitions]
+    \label{def:thermal_combination}
+    \lean{ManyBody.transitionCombination}
+    \leanok
+    \uses{def:thermal_transition_correlations}
+    Given a matrix $P$ with one row per transition, write
+    $(aP)_i=\sum_j P_{ji}a_j$.
+\end{definition}
+
+\begin{lemma}[Testing the transition matrices]
+    \label{lem:thermal_combination}
+    \lean{ManyBody.forwardCorrelation_mul_apply,
+        ManyBody.backwardCorrelation_mul_apply, ManyBody.energyChange_mul_apply,
+        ManyBody.transitionCombination_thermalAmplitudeDifference,
+        ManyBody.transitionCombination_energyTransferResidual,
+        ManyBody.energyChange_mul_of_energyTransferResidual_eq_zero,
+        ManyBody.trace_mul_forwardCorrelation_one_nonpos_iff}
+    \leanok
+    \uses{def:thermal_combination, def:thermal_transition_errors}
+    Right multiplication of $A,B,C$ by $P$ replaces the unstarred
+    transition $a_j$ in each entry by $(aP)_j$. Also
+    $U(aP)=U(a)P$ and $W(aP)=W(a)P$.
+    In particular $W(aP)=0$ implies $\beta CP=tAP$.
+    For $P\ge 0$, $\tr(PG(a))\le 0$ if and only if $aP=0$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:thermal_transition_gram}
+    The first assertions follow by linearity. With the vectors
+    $\operatorname{vec}(a_j)$ as columns of $V$ we have $G(a)=V^\dagger V$.
+    The trace of a product of two positive semidefinite matrices
+    is nonnegative, with equality precisely when their product vanishes.
+    Finally $V^\dagger VP=0$ if and only if $VP=0$.
+\end{proof}
+
+\begin{theorem}[Equality for a positive test]
+    \label{thm:thermal_partition_equality}
+    \lean{ManyBody.forwardCorrelation_smul, ManyBody.backwardCorrelation_smul,
+        ManyBody.energyChange_smul, ManyBody.energyChange_gibbs_tangent_bounds,
+        ManyBody.trace_mul_energyChange_tangent_nonpos_iff,
+        ManyBody.trace_mul_eq_gibbsPartition_ratio_iff}
+    \leanok
+    \uses{def:thermal_combination, def:thermal_transition_errors,
+        def:thermal_gibbs_partition, thm:thermal_partition_comparison}
+    Take the separately normalized Gibbs states of
+    Theorem~\ref{thm:thermal_partition_comparison} and let $c=e^t Z_K/Z_H$.
+    For $P\ge 0$ and $\beta\tr(PC)\le t\tr(PA)$,
+    \begin{align}
+        \tr(PA)=c\tr(PB)
+        \quad\Longleftrightarrow\quad
+        \beta(Kb_i-b_iH)=t b_i\quad\text{for all }i,\qquad b=aP.
+    \end{align}
+    No restriction is imposed on the kernel of $P$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_transition_errors, lem:thermal_intertwining,
+        lem:thermal_combination, thm:thermal_partition_comparison}
+    Divide (\ref{eq:thermal_transition_errors}) by $Z_H$. Linearity
+    in the weights gives
+    \begin{align}
+       Z_H^{-1}G(U) \le D := \beta C-(1+t)A+cB
+          \le \tfrac13 A(W)+\tfrac16 cB(W).
+    \end{align}
+    The lower bound and the two lemmas give
+    $\tr(PD)\le 0\Rightarrow U(aP)=0\Rightarrow W(aP)=0$.
+    The upper bound gives the converse.
+    Equality in the comparison implies $\tr(PD)\le 0$ by the
+    hypothesis on $\tr(PC)$. Conversely $W(aP)=0$ also gives
+    $\beta CP=tAP$, so $\tr(PD)\le 0$ gives the reverse of
+    (\ref{eq:thermal_ratio_test}). This includes $\beta=t=0$,
+    when the equation for $b_i$ holds for every family.
+\end{proof}
+
+The mean energy bound is essential for the equality criterion.
+Take $\beta=1$, $H=0$ on a one-dimensional space, $K=\operatorname{diag}(0,1)$,
+$a=(1,1)^{\mathsf T}$ and $P=1$. Then $A=2$ and $B=C=1$.
+Equality $A=cB$ holds at $t=\log(2/(1+e^{-1}))<1/2$,
+although $a$ has two distinct energy transfers.
