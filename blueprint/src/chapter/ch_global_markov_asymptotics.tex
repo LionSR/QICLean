@@ -1,0 +1,143 @@
+\section{Exact high-temperature coefficients}
+\label{sec:gm_high_temperature}
+
+Take $D=A\cup B$ and $F=B\cup C$. Put $P=E_D$, $Q=E_F$,
+$T=E_{D\cap F}$ and $J=1-P-Q+T$. The dimensions and the
+Hamiltonian are fixed throughout these limits. We use the
+unnormalized Hilbert--Schmidt norm $\|\cdot\|_2$.
+
+\begin{definition}[Entropy and moment differences]
+    \label{def:gm_moments}
+    \lean{ManyBody.GlobalMarkov.entropyDifference, ManyBody.GlobalMarkov.jointMoment,
+        ManyBody.GlobalMarkov.centeredCommutator}
+    \leanok
+    \uses{def:sites_region_expectation, def:von_neumann_entropy}
+    For a Hermitian weight $U$ and an operator $H$ set
+    \begin{align*}
+       \mathcal I(U)&=S(PU)+S(QU)-S(TU)-S(U),\\
+       m_k(H)&=\operatorname{Re}\Tr\bigl(H^k-(PH)^k-(QH)^k+(TH)^k\bigr),\\
+       L&=H-QH,\qquad R=H-PH,\qquad K=[L,R].
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[All four entropies on the full system]
+    \label{lem:gm_common_entropy}
+    \lean{ManyBody.GlobalMarkov.IsTripartition.inter,
+        ManyBody.GlobalMarkov.entropyDifference_real_smul,
+        ManyBody.GlobalMarkov.vonNeumannEntropy_regionExpectation,
+        ManyBody.GlobalMarkov.mixedCMI_eq_entropyDifference,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_eq_entropyDifference}
+    \leanok
+    \uses{def:gm_moments, def:gm_gibbs_and_med}
+    For normalized $\rho$ one has $S(E_D\rho)=S(\rho_D)+\log d_{D^c}$
+    and $\mathcal I(\rho)=I(A:C\mid B)_\rho$. Also
+    $\mathcal I(tU)=t\mathcal I(U)$, so at equilibrium the conditional
+    information equals $\mathcal I(e^{-\beta H})/\Tr e^{-\beta H}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:entropy_kronecker, thm:sites_region_expectation}
+    Tensor the marginal with the maximally mixed state outside $D$.
+    The extra logarithms cancel because $D\cap F=B$ and
+    $B^c=D^c\sqcup F^c$. Under rescaling, the four equal traces
+    multiply the same scalar entropy, which therefore cancels as well.
+\end{proof}
+
+\begin{theorem}[Cancellations for split interactions]
+    \label{thm:gm_centered_moments}
+    \lean{ManyBody.GlobalMarkov.jointMoment_two,
+        ManyBody.GlobalMarkov.continuous_jointMoment,
+        ManyBody.GlobalMarkov.alternating_sq_of_split,
+        ManyBody.GlobalMarkov.jointFluctuation_sq_of_split,
+        ManyBody.GlobalMarkov.jointMoment_three_of_split,
+        ManyBody.GlobalMarkov.jointMoment_four_of_split,
+        ManyBody.GlobalMarkov.centeredCommutator_add,
+        ManyBody.GlobalMarkov.jointMoment_four_sub_of_split}
+    \leanok
+    \uses{def:gm_moments, def:sites_joint_fluctuation}
+    For Hermitian $H$, the moments are continuous, $m_2(H)=\|JH\|_2^2$
+    and $K$ is unchanged by adding any operator on the overlap.
+    If $JH=0$ then
+    \begin{align*}
+      U&=H^2-(PH)^2-(QH)^2+(TH)^2=J(H^2)=LR+RL,\\
+      m_3(H)&=0,\qquad
+      m_4(H)=4\Tr(L^2R^2)+2\Tr(LRLR),\\
+      \frac{m_4(H)}{12}-\frac{\Tr U^2}{8}&=\frac{\|K\|_2^2}{24}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_joint_fluctuation, lem:entropy_cyclic_words}
+    The quadratic identity follows from orthogonality. Write
+    $M=TH$. For a split, $H=L+M+R$ with $QL=PR=0$ and
+    $PL=L$, $QR=R$. Expansion gives the first equality for $U$.
+    Both cross products have zero expectation on both regions by
+    the bimodule property. Hence $JU=U$ and $U=J(H^2)$.
+    In the cyclic binomial expansions, words lacking $L$ or $R$
+    cancel. Words containing either letter just once have zero
+    trace, by moving the letter to the front and projecting it
+    onto the opposite region. This leaves precisely the stated
+    quartic terms. Subtract the anticommutator square and use
+    $K^*=-K$.
+\end{proof}
+
+\begin{theorem}[Fourth-order expansion and optimality at fixed tangent]
+    \label{thm:gm_path_fourth}
+    \lean{ManyBody.GlobalMarkov.tendsto_entropyDifference_sub_moments,
+        ManyBody.GlobalMarkov.tendsto_entropyDifference_div_sq,
+        ManyBody.GlobalMarkov.tendsto_jointMoment_three_div,
+        ManyBody.GlobalMarkov.tendsto_entropyDifference_div_fourth,
+        ManyBody.GlobalMarkov.entropyDifference_fourth_minimum}
+    \leanok
+    \uses{def:gm_moments, def:sites_joint_fluctuation}
+    Let $U(t)=1+tY(t)\ge0$ with $Y$ continuous at zero. Then
+    \[
+       \mathcal I(U(t))=\tfrac12t^2m_2(Y(t))-\tfrac16t^3m_3(Y(t))
+                   +\tfrac1{12}t^4m_4(Y(t))+o(t^4).
+    \]
+    Its quadratic coefficient is $m_2(Y(0))/2$. Suppose further that
+    $Y(t)=H+tW(t)$ with $H$ Hermitian, $JH=0$ and $W$ continuous
+    at zero. Then
+    \[
+       \lim_{t\to0}\frac{\mathcal I(U(t))}{t^4}
+       =\frac12\left\|J\bigl(W(0)-H^2/2\bigr)\right\|_2^2
+          +\frac{\|K\|_2^2}{24}.
+    \]
+    Equality with the second term holds exactly when the quadratic
+    correction $W(0)-H^2/2$ splits across the two regions.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:entropy_matrix_taylor, thm:gm_centered_moments, thm:sites_projection}
+    Combine the four degree-four remainders. The linear terms cancel
+    by trace preservation. Under the split hypothesis
+    $m_2(Y(t))=t^2m_2(W(t))$. The cubic trace identity and trace duality
+    give $m_3(Y(t))/t\to 3\Tr(J(H^2)W(0))$. Substitute, complete
+    the Hilbert--Schmidt square and use the quartic identity.
+    Hermiticity of $W(0)$ follows by continuity from nonzero $t$.
+\end{proof}
+
+\begin{theorem}[Exact Gibbs coefficients]
+    \label{thm:gm_gibbs_coefficients}
+    \lean{ManyBody.GlobalMarkov.tendsto_gibbsState_mixedCMI_div_sq,
+        ManyBody.GlobalMarkov.tendsto_gibbsState_mixedCMI_div_sq_zero_iff,
+        ManyBody.GlobalMarkov.tendsto_gibbsState_mixedCMI_div_fourth,
+        ManyBody.GlobalMarkov.tendsto_gibbsState_mixedCMI_div_fourth_zero_iff}
+    \leanok
+    \uses{def:gm_moments, def:gm_gibbs_and_med}
+    For every Hermitian $H$ in total dimension $d$,
+    \[
+      \lim_{\beta\to0}\frac{I(A:C\mid B)_{\sigma_\beta}}{\beta^2}
+        =\frac{\|JH\|_2^2}{2d}.
+    \]
+    This is zero exactly for split Hamiltonians. In that case
+    \[
+      \lim_{\beta\to0}\frac{I(A:C\mid B)_{\sigma_\beta}}{\beta^4}
+        =\frac{\|[H-QH,H-PH]\|_2^2}{24d}.
+    \]
+    The latter limit vanishes exactly when the two centered terms commute.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:entropy_exp_tail, lem:gm_common_entropy, thm:gm_path_fourth,
+        thm:sites_joint_fluctuation}
+    Use the exponential path with tangent $-H$. Its second coefficient
+    is $H^2/2$ and its trace tends to $d$. Apply definiteness of the
+    Hilbert--Schmidt norm.
+\end{proof}

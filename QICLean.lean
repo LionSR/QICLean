@@ -156,6 +156,7 @@ public import QICLean.Algebra.Matrix.RankOneFactorization
 public import QICLean.Algebra.Matrix.RankOneSandwich
 public import QICLean.Algebra.Matrix.SkewSymmetricMatrix
 public import QICLean.Algebra.Matrix.TraceFormDuality
+public import QICLean.Algebra.Matrix.TraceMoments
 public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
 public import QICLean.Algebra.MatrixAlgebra.LadderPhase
 public import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
@@ -297,6 +298,7 @@ public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
 public import QICLean.Analysis.Exponential.AlmostInvariantProjection
+public import QICLean.Analysis.Exponential.AnalyticTail
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
@@ -585,6 +587,7 @@ public import QICLean.Analysis.Real.ConeBaseNormSharpness
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.DistinguishabilityNorm
+public import QICLean.Analysis.Real.EntropyTaylor
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
@@ -1618,6 +1621,7 @@ public import QICLean.Entropy.VonNeumann.Bipartite
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Entropy.VonNeumann.EntropyDecomposition
 public import QICLean.Entropy.VonNeumann.EntropySubadditivity
+public import QICLean.Entropy.VonNeumann.EntropyTaylor
 public import QICLean.Entropy.VonNeumann.LeadingWeights
 public import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 public import QICLean.Entropy.VonNeumann.SpectralTail
@@ -1892,12 +1896,16 @@ public import QICLean.ManyBody.Entropy.GibbsMarkov.Commuting
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Entropy.GibbsMarkov.EntropySplit
+public import QICLean.ManyBody.Entropy.GibbsMarkov.ExpectedEntropy
 public import QICLean.ManyBody.Entropy.GibbsMarkov.FieldDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GraphDecay
+public import QICLean.ManyBody.Entropy.GibbsMarkov.HighTemperature
+public import QICLean.ManyBody.Entropy.GibbsMarkov.MomentLimits
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ProfileDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.RegionEntropy
 public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
+public import QICLean.ManyBody.Entropy.GibbsMarkov.TraceMoments
 public import QICLean.ManyBody.Entropy.InformationReset
 public import QICLean.ManyBody.Entropy.LocalTopologicalOrder
 public import QICLean.ManyBody.Entropy.MixedRegionEntropy
@@ -2213,6 +2221,7 @@ public import QICLean.ManyBody.Sites.FermionPermutation
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+public import QICLean.ManyBody.Sites.JointFluctuation
 public import QICLean.ManyBody.Sites.Lattice.BoundarySmoothing
 public import QICLean.ManyBody.Sites.Lattice.BoxCrossing
 public import QICLean.ManyBody.Sites.Lattice.Chain
@@ -2279,6 +2288,7 @@ public import QICLean.ManyBody.Sites.RegionExpectation
 public import QICLean.ManyBody.Sites.RegionIndependence
 public import QICLean.ManyBody.Sites.RegionMatrix
 public import QICLean.ManyBody.Sites.RegionProducts
+public import QICLean.ManyBody.Sites.RegionProjection
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.ManyBody.Sites.RegionUnion
 public import QICLean.ManyBody.Sites.RegisterPurification
