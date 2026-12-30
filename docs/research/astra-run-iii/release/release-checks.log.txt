@@ -1,0 +1,13 @@
++ git diff --cached --check
++ scripts/check_policies.sh
+2626 modules, 0 import violations
++ python3 scripts/fetch_tenkz.py
+tenkz 90512162614c79d3a0da3176e030e10001074b43 at .deps/tenkz
++ python3 .deps/tenkz/v2/blueprint/check_pictures.py
+603 files, 0 remarks
++ texra-blueprint paper-gaps check
+paper-gaps check: 149 referenced slugs resolve, all note names carry registered source keys
++ python3 scripts/blueprint_decls.py
+19135 cited declarations, 0 problems
++ scripts/build_changed.sh origin/main
+Build completed successfully (7422 jobs).

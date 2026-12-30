@@ -1,0 +1,2 @@
+✔ [6577/6578] Built QICLean.Spectral.Gap.SpinWave.Packet (1.4s)
+Build completed successfully (6578 jobs).

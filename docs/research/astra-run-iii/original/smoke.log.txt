@@ -1,0 +1,82 @@
+ProjectionGeometry.quadraticForm_sum_contractions_of_cyclic_spin_wave.{u_1} {N : ℕ} [NeZero N] {E : Type u_1}
+  [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {k : ℕ} (h : ZMod N → E →ₗ[ℂ] E)
+  (hpos : ∀ (i : ZMod N), 0 ≤ h i) (hle : ∀ (i : ZMod N), h i ≤ 1) (hN : 2 * k ≤ N) (hk : 2 ≤ k)
+  (hcomm : ∀ (d : ℕ), 2 ≤ d → d + 2 ≤ N → ∀ (i : ZMod N), Commute (h i) (h (i + ↑d))) {γ : ℝ}
+  (gap :
+    ∀ (s : ZMod N) (v : E),
+      γ * (⟪(cyclicWindowSum h k s) v, v⟫_ℂ).re ≤ (⟪(cyclicWindowSum h k s) v, (cyclicWindowSum h k s) v⟫_ℂ).re)
+  (v : E) : (γ - (1 - cos (π / (↑k + 1)))) / 2 * (⟪(∑ i, h i) v, v⟫_ℂ).re ≤ (⟪(∑ i, h i) v, (∑ i, h i) v⟫_ℂ).re
+ManyBody.ExchangeChain.threshold_sharp.{u_2} {k : ℕ} (X : Type u_2) [Fintype X] [Nontrivial X] (hk : 2 ≤ k) {δ : ℝ}
+  (hδ : 0 < δ) (M : ℕ) :
+  ∃ N,
+    ∃ (x : NeZero N),
+      M ≤ N ∧
+        2 * k ≤ N ∧
+          (∃ v, v ≠ 0 ∧ ∀ (i : ZMod N), (bond X i) v = 0) ∧
+            (∀ (s : ZMod N) (γ : ℝ),
+                (∀ (v : Space N X),
+                    γ * (⟪(cyclicWindowSum (bond X) k s) v, v⟫_ℂ).re ≤
+                      (⟪(cyclicWindowSum (bond X) k s) v, (cyclicWindowSum (bond X) k s) v⟫_ℂ).re) ↔
+                  γ ≤ 1 - cos (π / (↑k + 1))) ∧
+              ∃ v, (⟪(∑ i, bond X i) v, (∑ i, bond X i) v⟫_ℂ).re < δ * (⟪(∑ i, bond X i) v, v⟫_ℂ).re
+'ProjectionGeometry.quadraticForm_sum_contractions_of_cyclic_spin_wave' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_spin_wave' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ProjectionGeometry.SpinWave.CenteredEstimate.gap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Chain.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.CenteredEstimate.mass_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ManyBody.ExchangeChain.window_gap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ManyBody.ExchangeChain.threshold_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProjectionGeometry.SpinWave.spectral_band_of_critical_windows.{u} {δ : ℝ} (hδ : 0 < δ) :
+  ∃ r,
+    0 < r ∧
+      ∃ M,
+        ∀ {k N : ℕ} [inst : NeZero N],
+          2 ≤ k →
+            2 * k ≤ N →
+              M ≤ N →
+                ∀ {V : Type u} [inst_1 : NormedAddCommGroup V] [inst_2 : InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
+                  {h : ZMod N → V →ₗ[ℂ] V},
+                  Chain h →
+                    (∀ (s : ZMod N) (y : V),
+                        (1 - r) * threshold k * (⟪(cyclicWindowSum h k s) y, y⟫_ℂ).re ≤
+                          (⟪(cyclicWindowSum h k s) y, (cyclicWindowSum h k s) y⟫_ℂ).re) →
+                      (∃ v, (⟪(∑ i, h i) v, (∑ i, h i) v⟫_ℂ).re < r * threshold k * (⟪(∑ i, h i) v, v⟫_ℂ).re) →
+                        ∀ ν ∈ Set.Icc 0 2, ∃ ξ, (∑ i, h i).HasEigenvalue ↑ξ ∧ |ξ - ν| < δ
+'ProjectionGeometry.quadraticForm_sum_contractions_of_cyclic_blocks' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ProjectionGeometry.SpinWave.CenteredEstimate.trial_remainder' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ProjectionGeometry.SpinWave.Moments.approximateMode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.ApproximateMode.current_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Moments.mode_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Chain.cycle_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Chain.spectral_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.spectral_band_of_critical_windows' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ProjectionGeometry.SpinWave.MagneticCycle.rate_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.MagneticCycle.twist_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.AlternatingCycle.relative_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ProjectionGeometry.SpinWave.AlternatingCycle.window_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.AlternatingCycle.spectral_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.alternating_path_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Moments.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Moments.distant_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.CenteredEstimate.good_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.FrameLift.eigenvalue_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.LiftedCycle.critical_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ProjectionGeometry.SpinWave.LiftedCycle.slope_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZMod.hartley_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Chain.structure_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Chain.bond_response' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProjectionGeometry.SpinWave.Chain.bond_autocorrelation' depends on axioms: [propext, Classical.choice, Quot.sound]

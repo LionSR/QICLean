@@ -1,0 +1,125 @@
+import QICLean
+open scoped InnerProductSpace
+open LinearMap Real ProjectionGeometry
+open ProjectionGeometry.SpinWave
+#check spectral_band_of_critical_windows
+#print axioms CenteredEstimate.trial_remainder
+#print axioms Moments.approximateMode
+#print axioms ApproximateMode.current_bound
+#print axioms Moments.mode_energy
+#print axioms Chain.cycle_spectrum
+#print axioms Chain.spectral_band
+#print axioms spectral_band_of_critical_windows
+example {N k : ℕ} [NeZero N] (hk : 2 ≤ k) (hN : 2 * k ≤ N)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    {h : ZMod N → E →ₗ[ℂ] E} (p : ProjectionGeometry.SpinWave.Chain h)
+    {η : ℝ} (hη : 8 * η ≤ intervalGapThreshold k)
+    (hw : ∀ s y, (intervalGapThreshold k - η) * (⟪cyclicWindowSum h k s y, y⟫_ℂ).re ≤
+      (⟪cyclicWindowSum h k s y, cyclicWindowSum h k s y⟫_ℂ).re)
+    (hv : ∃ v : E, (⟪(∑ i, h i) v, (∑ i, h i) v⟫_ℂ).re < η * (⟪(∑ i, h i) v, v⟫_ℂ).re) :
+    ∃ ξ : ℝ, Module.End.HasEigenvalue (∑ i, h i) (ξ : ℂ) ∧
+      |ξ - 1| < 6400 * √(η / intervalGapThreshold k) + π / N :=
+  p.spectral_band hk hN hη hw hv 1 (by constructor <;> norm_num)
+
+#print axioms MagneticCycle.rate_obstruction
+#print axioms MagneticCycle.twist_bound
+
+example :
+    ∃ z : ℂ, ∃ η : ℝ, 0 < η ∧ η ≤ 1/1000000 ∧
+      Module.End.HasEigenvalue (∑ i : ZMod 8, MagneticCycle.bond z i) ((η / 2 : ℝ) : ℂ) ∧
+      ∀ ξ : ℝ, Module.End.HasEigenvalue (∑ i : ZMod 8, MagneticCycle.bond z i) (ξ : ℂ) →
+        √η / 2 ≤ |ξ - 1| := by
+  obtain ⟨z, η, _, hpos, hδ, _, _, _, he, _, hhole⟩ :=
+    MagneticCycle.rate_obstruction (N := 8) (L := 4) (k := 4) (by decide) (by decide)
+      (by decide) (by norm_num : (0 : ℝ) < 1/1000000)
+  exact ⟨z, η, hpos, hδ, he, fun ξ hξ ↦ (hhole ξ hξ).1⟩
+
+example {δ : ℝ} (hδ : 0 < δ) :
+    ∃ z : ℂ, ∃ η : ℝ, 0 < η ∧ η ≤ δ ∧
+      Module.End.HasEigenvalue (∑ i : ZMod 10, MagneticCycle.bond z i) ((η / 2 : ℝ) : ℂ) ∧
+      ∀ ξ : ℝ, Module.End.HasEigenvalue (∑ i : ZMod 10, MagneticCycle.bond z i) (ξ : ℂ) →
+        1 / 10 ≤ |ξ - 1| := by
+  obtain ⟨z, η, _, hpos, hδ', _, _, _, he, _, hhole⟩ :=
+    MagneticCycle.rate_obstruction (N := 10) (L := 5) (k := 5) (by decide) (by decide)
+      (by decide) hδ
+  refine ⟨z, η, hpos, hδ', he, fun ξ hξ ↦ ?_⟩
+  have h := (hhole ξ hξ).2 (by exact ⟨2, rfl⟩)
+  norm_num at h
+  linarith
+
+#print axioms AlternatingCycle.relative_obstruction
+#print axioms AlternatingCycle.window_gap
+#print axioms AlternatingCycle.spectral_hole
+#print axioms alternating_path_le
+#print axioms Moments.endpoint
+#print axioms Moments.distant_prefix
+#print axioms CenteredEstimate.good_pair
+
+example (M : ℕ) :
+    ∃ N : ℕ, ∃ _ : NeZero N, M ≤ N ∧ 14 ≤ N ∧
+      (∃ x : MagneticCycle.Space N, x ≠ 0 ∧ ∀ i : ZMod N, AlternatingCycle.bond (1/16) i x = 0) ∧
+      (∀ s : ZMod N, ∀ x : MagneticCycle.Space N,
+        (127/128) * intervalGapThreshold 7 * (⟪cyclicWindowSum (AlternatingCycle.bond (1/16)) 7 s x, x⟫_ℂ).re ≤
+          (⟪cyclicWindowSum (AlternatingCycle.bond (1/16)) 7 s x,
+            cyclicWindowSum (AlternatingCycle.bond (1/16)) 7 s x⟫_ℂ).re) ∧
+      (∃ v : MagneticCycle.Space N,
+        (⟪(∑ i, AlternatingCycle.bond (1/16) i) v, (∑ i, AlternatingCycle.bond (1/16) i) v⟫_ℂ).re <
+          min (1 / 1000000) (1 / 128 * intervalGapThreshold 7) * (⟪(∑ i, AlternatingCycle.bond (1/16) i) v, v⟫_ℂ).re) ∧
+      ∀ ξ : ℝ, Module.End.HasEigenvalue (∑ i : ZMod N, AlternatingCycle.bond (1/16) i) (ξ : ℂ) →
+        1 / 16 ≤ |ξ - 1| := by
+  have h := AlternatingCycle.relative_obstruction (k := 7) (by decide) (by exact ⟨3, rfl⟩)
+    (r := 1/128) (by norm_num) (by norm_num) (by norm_num : (0 : ℝ) < 1 / 1000000) M
+  have he : √((1 / 128 : ℝ) / 2) = 1/16 :=
+    (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+  dsimp only at h
+  rw [he, show (1 : ℝ) - 1 / 128 = 127/128 by norm_num] at h
+  obtain ⟨N, hN, hM, hkN, _, _, hv, hwin, htest, hhole⟩ := h
+  exact ⟨N, hN, hM, hkN, hv, hwin, htest, hhole⟩
+
+#print axioms ProjectionGeometry.FrameLift.eigenvalue_transfer
+#print axioms LiftedCycle.critical_obstruction
+
+example :
+    let H := ∑ i : ZMod 12, LiftedCycle.bond (1/12) (intervalGapThreshold 5 / 32) i
+    Module.End.HasEigenvalue H (↑(intervalGapThreshold 5 / 32) : ℂ) ∧
+    ∀ ξ : ℝ, Module.End.HasEigenvalue H (ξ : ℂ) →
+      (ξ ≠ 0 → intervalGapThreshold 5 / 32 ≤ ξ) ∧ 1 / 16 ≤ |ξ - 1| := by
+  have h := LiftedCycle.critical_obstruction (N := 12) (k := 5) (by decide)
+    (by exact ⟨2, rfl⟩) (by decide) (by decide) (r := 1/16) (by norm_num) (by norm_num)
+  have hr : √((1 / 16 : ℝ)) = 1/4 :=
+    (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+  dsimp only at h
+  rw [hr, show (1 / 4 / 3 : ℝ) = 1 / 12 by norm_num,
+    show (1 / 4 / 4 : ℝ) = 1/16 by norm_num,
+    show 1 / 16 * intervalGapThreshold 5 / 2 = intervalGapThreshold 5 / 32 by ring] at h
+  exact h.2.2.2.2
+
+#print axioms ZMod.hartley_orthogonal
+#print axioms ProjectionGeometry.SpinWave.Chain.structure_factor
+#print axioms ProjectionGeometry.SpinWave.Chain.bond_response
+#print axioms ProjectionGeometry.SpinWave.Chain.bond_autocorrelation
+
+example {N k : ℕ} [NeZero N] (hk : 2 ≤ k) (hN : 2 * k ≤ N)
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    {h : ZMod N → E →ₗ[ℂ] E} (p : ProjectionGeometry.SpinWave.Chain h)
+    {η μ : ℝ} (hη : 8 * η ≤ intervalGapThreshold k)
+    (hw : ∀ s y, (intervalGapThreshold k - η) * (⟪cyclicWindowSum h k s y, y⟫_ℂ).re ≤
+      (⟪cyclicWindowSum h k s y, cyclicWindowSum h k s y⟫_ℂ).re)
+    (hμ : 0 < μ) (hμη : μ ≤ η) {u : E} (hu : (∑ i, h i) u = (μ : ℂ) • u)
+    (h1 : (⟪(∑ i, h i) u, u⟫_ℂ).re = 1) (t : ℝ) :
+    let ε := 256 * √(η / intervalGapThreshold k)
+    let phase := fun x : ℝ ↦ Complex.exp (Complex.I * ((t * x : ℝ) : ℂ))
+    ∃ b : OrthonormalBasis (Fin (Module.finrank ℂ E)) ℂ E, ∃ a : Fin (Module.finrank ℂ E) → ℝ,
+      (∀ α, (∑ i, h i) (b α) = (a α : ℂ) • b α) ∧
+      (∀ j : ZMod N, |(∑ α, structureFactor h u b j α) - ZMod.cycleEnergy j| ≤ 5 * ε ^ 2) ∧
+      ‖(∑ α, (bondWeight h u b α : ℂ) * phase (a α - μ)) -
+        (∑ j : ZMod N, (ZMod.cycleEnergy j : ℂ) * phase (ZMod.cycleEnergy j)) / N‖ ≤
+        23 * ε * |t| + 5 * ε ^ 2 := by
+  have hp := LinearMap.nonneg_iff_isPositive.mp
+    (Finset.sum_nonneg (s := Finset.univ) fun i _ ↦ p.nonneg i)
+  let b := hp.isSymmetric.eigenvectorBasis rfl
+  let a := hp.isSymmetric.eigenvalues rfl
+  have he : ∀ α, (∑ i, h i) (b α) = (a α : ℂ) • b α :=
+    hp.isSymmetric.apply_eigenvectorBasis rfl
+  exact ⟨b, a, he, fun j ↦ (p.structure_factor hk hN hη hw hμ hμη hu h1 b a he j).1,
+    p.bond_autocorrelation hk hN hη hw hμ hμη hu h1 b a he t⟩

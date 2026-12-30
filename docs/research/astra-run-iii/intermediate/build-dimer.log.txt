@@ -1,0 +1,5 @@
+✔ [14735/14749] Built QICLean.Spectral.Gap.SpinWave.MagneticTwist (2.5s)
+✔ [14737/14749] Built QICLean.Spectral.Gap.SpinWave.AlternatingHole (2.9s)
+✔ [14739/14749] Built QICLean.ManyBody.Hamiltonian.ExchangeChain.LocalGap (4.4s)
+✔ [14747/14749] Built QICLean (2.0s)
+Build completed successfully (14749 jobs).

@@ -1,0 +1,5 @@
+✔ [14699/14731] Built QICLean.Spectral.Gap.SpinWave.WindowMass (3.7s)
+✔ [14715/14731] Built QICLean.Spectral.Gap.SpinWave.CyclicCriterion (1.5s)
+✔ [14721/14731] Built QICLean.ManyBody.Hamiltonian.ExchangeChain.LocalGap (3.2s)
+✔ [14727/14731] Built QICLean.ManyBody.Hamiltonian.ExchangeChain.Sharpness (2.4s)
+Build completed successfully (14731 jobs).
