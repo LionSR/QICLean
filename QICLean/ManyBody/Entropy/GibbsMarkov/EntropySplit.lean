@@ -29,7 +29,9 @@ open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
 namespace ManyBody.GlobalMarkov
 
-private theorem dpi_relabel {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
+/-- Relative entropy contracts when a factor is traced out after relabeling.
+The reference can be any positive definite weight. -/
+theorem dpi_relabel {m n k : Type*} [Fintype m] [Fintype n] [Fintype k]
     [DecidableEq m] [DecidableEq n] [Nonempty k]
     {ρ σ : Matrix m m ℂ} (e : m ≃ n × k) (hρ : ρ.PosSemidef) (hσ : σ.PosDef) :
     quantumRelativeEntropy (partialTraceRight (ρ.submatrix e.symm e.symm))

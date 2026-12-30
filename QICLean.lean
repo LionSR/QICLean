@@ -302,6 +302,7 @@ public import QICLean.Analysis.Exponential.AnalyticTail
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
+public import QICLean.Analysis.Exponential.CubicRemainder
 public import QICLean.Analysis.Exponential.DiamagneticTrace
 public import QICLean.Analysis.Exponential.DuhamelDerivative
 public import QICLean.Analysis.Exponential.DuhamelTrace
@@ -318,6 +319,7 @@ public import QICLean.Analysis.Exponential.LayeredConjugation
 public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 public import QICLean.Analysis.Exponential.MatrixCommutator
 public import QICLean.Analysis.Exponential.MatrixFilter
+public import QICLean.Analysis.Exponential.NormTail
 public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.Analysis.Exponential.ProductFormulaGrowth
 public import QICLean.Analysis.Exponential.ProjectedEvolution
@@ -584,6 +586,7 @@ public import QICLean.Analysis.Real.ComplexSqrt
 public import QICLean.Analysis.Real.ConeBaseNorm
 public import QICLean.Analysis.Real.ConeBaseNormContraction
 public import QICLean.Analysis.Real.ConeBaseNormSharpness
+public import QICLean.Analysis.Real.CubicExponential
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.DistinguishabilityNorm
@@ -785,6 +788,8 @@ public import QICLean.Channel.Convexity.LiebConvexity
 public import QICLean.Channel.Convexity.LoewnerKreinMilman
 public import QICLean.Channel.Convexity.LoewnerRepresentation
 public import QICLean.Channel.Convexity.LoewnerTheorem
+public import QICLean.Channel.Convexity.LogExpectation
+public import QICLean.Channel.Convexity.LogVariance
 public import QICLean.Channel.Convexity.OperatorConvexCounterexamples
 public import QICLean.Channel.Convexity.OperatorConvexIntegral
 public import QICLean.Channel.Convexity.OperatorConvexJensen
@@ -1901,9 +1906,14 @@ public import QICLean.ManyBody.Entropy.GibbsMarkov.FieldDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GraphDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.HighTemperature
+public import QICLean.ManyBody.Entropy.GibbsMarkov.MarginalExtension
 public import QICLean.ManyBody.Entropy.GibbsMarkov.MomentLimits
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ProfileDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.RegionEntropy
+public import QICLean.ManyBody.Entropy.GibbsMarkov.RegionalLog
+public import QICLean.ManyBody.Entropy.GibbsMarkov.RelaxationError
+public import QICLean.ManyBody.Entropy.GibbsMarkov.RelaxationLimit
+public import QICLean.ManyBody.Entropy.GibbsMarkov.ResidualBound
 public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
 public import QICLean.ManyBody.Entropy.GibbsMarkov.TraceMoments
 public import QICLean.ManyBody.Entropy.InformationReset

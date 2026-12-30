@@ -1,0 +1,92 @@
+\subsection{A global bound on the variance approximation}
+\label{sec:operator_variance}
+
+\begin{lemma}[Exponential tails]
+    \label{lem:operator_variance_tails}
+    \lean{NormedSpace.norm_exp_sub_sum_le_factorial,
+        NormedSpace.norm_exp_sub_sum_le_geometric}
+    \leanok
+    For $A$ in a complete normed real algebra with $\|1\|=1$,
+    put $r=\|A\|$. For any $k\ge0$,
+    \[
+      \left\|e^A-\sum_{i<k}\frac{A^i}{i!}\right\|
+      \le \frac{r^k}{k!}e^r .
+    \]
+    If $r<k+1$, the factor $e^r$ may be replaced by
+    $(1-r/(k+1))^{-1}$.
+\end{lemma}
+\begin{proof}\leanok
+    Bound the term at $k+j$ using $(k+j)!\ge k!\,j!$ or
+    $(k+j)!\ge k!(k+1)^j$. Sum the two majorants.
+\end{proof}
+
+\begin{lemma}[Asymmetric exponential estimates]
+    \label{lem:operator_variance_remainders}
+    \lean{Real.cubic_le_exp, Matrix.IsHermitian.one_add_le_exp,
+        Matrix.IsHermitian.cubic_le_exp, Matrix.IsHermitian.exp_sub_quadratic_bounds,
+        Matrix.IsHermitian.exp_sub_linear_le_small, Matrix.IsHermitian.exp_sub_linear_le_middle}
+    \leanok
+    For Hermitian $A$ write $R_2(A)=e^A-1-A$ and
+    $R_3(A)=R_2(A)-A^2/2$. Then $R_2(A)\ge0$ and $R_3(A)\ge A^3/6$.
+    For $\|A\|\le r\le2/3$ one has
+    \[
+      -r^3/6\le R_3(A)\le r^3/5,\qquad
+      R_2(A)\le 19r^2/30
+    \]
+    in operator order, with scalar multiples of the identity understood.
+    For $2/3\le r=\|A\|\le2$ one has $R_2(A)\le r^3$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:operator_variance_tails}
+    The derivative of $e^x-1-x-x^2/2-x^3/6$ has the sign of $x$.
+    Apply functional calculus, then the geometric bound with $k=3$.
+    Add $r^2/2$ for the linear remainder. For the intermediate range
+    use $k=2$ and $1/2\le r(1-r/3)$.
+\end{proof}
+
+\begin{theorem}[Logarithmic weights and variance]
+    \label{thm:operator_log_weight}
+    \lean{IsPositiveMap.map_real_smul_one, IsPositiveMap.sq_map_le_map_sq,
+        IsPositiveMap.norm_map_le_of_unital, IsPositiveMap.exp_bounds_of_unital,
+        IsPositiveMap.exp_log_map_exp, IsPositiveMap.norm_log_map_exp_le,
+        IsPositiveMap.log_map_exp_sub_bounds, IsPositiveMap.variance_bounds}
+    \leanok
+    \uses{def:positive_map}
+    For a positive unital linear map $T$ on matrix algebras,
+    put $U=T(A)$ and $Y=\log T(e^A)$ for $A$ Hermitian and $r=\|A\|$.
+    The map fixes real scalar matrices, $\|U\|,\|Y\|\le r$,
+    $e^{-r}\le T(e^A)=e^Y\le e^r$, and
+    \[
+       0\le T(A^2)-U^2\le r^2,\qquad
+       0\le Y-U\le T(R_2(A)).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_12_unital_jensen, thm:posMap_log_concave_jensen,
+        lem:operator_variance_remainders}
+    Preserve spectral enclosures by positivity and unitality. Use
+    monotonicity of the logarithm and Jensen for the square and
+    the logarithm. Finally $1+Y\le e^Y=T(e^A)$.
+\end{proof}
+
+\begin{theorem}[Cubic error with constant one]
+    \label{thm:operator_variance_cubic}
+    \lean{IsPositiveMap.norm_log_map_exp_sub_variance_le}
+    \leanok
+    \uses{def:positive_map}
+    In positive input and output dimensions, with the preceding notation,
+    \[
+       \left\|\log T(e^A)-T(A)-\tfrac12\bigl(T(A^2)-T(A)^2\bigr)\right\|
+         \le \|A\|^3 .
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:operator_log_weight, lem:operator_variance_remainders}
+    If $r\le2/3$, rewrite the error as
+    $T(R_3(A))-R_3(Y)-(Y^2-U^2)/2$. The two remainders lie in
+    the same order interval of width $11r^3/30$.
+    The last term has norm at most $r\|Y-U\|\le19r^3/30$.
+    If $2/3\le r\le2$, both $Y-U$ and the half variance lie
+    between zero and $r^3$. The same holds for $r\ge2$ since
+    $\|Y-U\|\le2r$.
+\end{proof}
