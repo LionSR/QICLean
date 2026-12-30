@@ -471,6 +471,7 @@ public import QICLean.Analysis.Norm.BlockDiagonalNorm
 public import QICLean.Analysis.Norm.CStarCompletion
 public import QICLean.Analysis.Norm.CStarMatrixKronecker
 public import QICLean.Analysis.Norm.Commutator
+public import QICLean.Analysis.Norm.ComplexGruss
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.Norm.ExpectationOverlap
 public import QICLean.Analysis.Norm.FrequencySelection
@@ -492,7 +493,9 @@ public import QICLean.Analysis.Norm.MatrixL2Contraction
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.MinimumGain
+public import QICLean.Analysis.Norm.NormalRadius
 public import QICLean.Analysis.Norm.NormedRingTelescoping
+public import QICLean.Analysis.Norm.ObservableDiameter
 public import QICLean.Analysis.Norm.OrthogonalPart
 public import QICLean.Analysis.Norm.PhaseArc
 public import QICLean.Analysis.Norm.PiKroneckerNorm
@@ -1933,7 +1936,9 @@ public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
 public import QICLean.ManyBody.ChargeTransport.Mode
 public import QICLean.ManyBody.ChargeTransport.ModeBound
+public import QICLean.ManyBody.ChargeTransport.ModeDiameter
 public import QICLean.ManyBody.ChargeTransport.PatchIndex
+public import QICLean.ManyBody.ChargeTransport.PhaseDiameter
 public import QICLean.ManyBody.ChargeTransport.RapidTransport
 public import QICLean.ManyBody.ChargeTransport.RegionalIndex
 public import QICLean.ManyBody.ChargeTransport.StripFlow

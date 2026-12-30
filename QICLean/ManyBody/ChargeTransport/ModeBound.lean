@@ -39,14 +39,15 @@ variable [Fintype ι] {r : V → ℝ} {c : V → ℂ} {E δ : ℝ}
   {Ω : EuclideanSpace ℂ (Config X)}
 
 private theorem per_term (hq : IsOnSiteObservable q)
-    (hr : ∀ v, ‖q v - c v • 1‖ ≤ r v) {B : Op} (hB : B ∈ supportedOperators X S)
-    (hc : Commute B (regionCharge q Finset.univ)) (f : V → ℂ) (a z : ℂ) :
-    ‖B * chargeMode q f - chargeMode q f * B‖ ≤ 2 * modeCost S r f a * ‖B - z • 1‖ ∧
-    ‖doubleCommutator B (chargeMode q f)‖ ≤ 4 * (modeCost S r f a) ^ 2 * ‖B - z • 1‖ := by
+    {B : Op} (hB : B ∈ supportedOperators X S)
+    (hc : Commute B (regionCharge q Finset.univ)) (f : V → ℂ) (a z : ℂ)
+    {b : ℝ} (hL : ‖localMode q S f c a‖ ≤ b) :
+    ‖B * chargeMode q f - chargeMode q f * B‖ ≤ 2 * b * ‖B - z • 1‖ ∧
+    ‖doubleCommutator B (chargeMode q f)‖ ≤ 4 * b ^ 2 * ‖B - z • 1‖ := by
   let L := localMode q S f c a
   let C := B - z • 1
-  have hL : ‖L‖ ≤ modeCost S r f a := norm_localMode_le hr _ _ _
-  have ht : ‖C * L - L * C‖ ≤ 2 * modeCost S r f a * ‖C‖ :=
+  change ‖L‖ ≤ b at hL
+  have ht : ‖C * L - L * C‖ ≤ 2 * b * ‖C‖ :=
     (_root_.norm_commutator_le _ _).trans (by gcongr)
   rw [hq.mode_commutator_eq hB hc f c a z, hq.mode_doubleCommutator_eq hB hc f c a z]
   refine ⟨ht, ?_⟩
@@ -55,6 +56,35 @@ private theorem per_term (hq : IsOnSiteObservable q)
   rw [l2_opNorm_conjTranspose]
   exact (mul_le_mul (mul_le_mul_of_nonneg_left hL zero_le_two) ht (norm_nonneg _)
     (mul_nonneg zero_le_two ((norm_nonneg _).trans hL))).trans_eq (by unfold C; ring)
+
+/-- Local modes may be bounded by arbitrary nonnegative radii after
+subtracting a different background on each support. -/
+theorem mode_commutator_bounds_of_norm
+    (hq : IsOnSiteObservable q) (hc : Commute Φ.hamiltonian (regionCharge q Finset.univ))
+    (f : V → ℂ) (a z : ι → ℂ) {b : ι → ℝ}
+    (hb : ∀ i, ‖localMode q (T i) f c (a i)‖ ≤ b i) :
+    ‖Φ.hamiltonian * chargeMode q f - chargeMode q f * Φ.hamiltonian‖ ≤
+      2 * ∑ i, b i * ‖Φ.term i - z i • 1‖ ∧
+    ‖doubleCommutator Φ.hamiltonian (chargeMode q f)‖ ≤
+      4 * ∑ i, b i ^ 2 * ‖Φ.term i - z i • 1‖ := by
+  let Ψ := Φ.symmetrize {Φ.hamiltonian}
+  have he : Ψ.hamiltonian = Φ.hamiltonian := Φ.hamiltonian_symmetrize _ rfl
+  have hi (i) := hq.per_term (Ψ.mem i) (hq.commute_symmetrize_singleton hc i) f (a i) (z i) (hb i)
+  have hn (i) : ‖Ψ.term i - z i • 1‖ ≤ ‖Φ.term i - z i • 1‖ :=
+    Φ.norm_symmetrize_sub_scalar_le _ i _
+  rw [← he, LocalInteraction.hamiltonian, Matrix.sum_mul, Matrix.mul_sum, ← Finset.sum_sub_distrib]
+  constructor
+  · rw [Finset.mul_sum]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (hi i).1.trans ?_)
+    rw [← mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hn i) (mul_nonneg zero_le_two
+      ((norm_nonneg _).trans (hb i)))
+  rw [doubleCommutator, Matrix.sum_mul, Matrix.mul_sum, ← Finset.sum_sub_distrib,
+    Matrix.sum_mul, Matrix.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (hi i).2.trans ?_)
+  rw [← mul_assoc]
+  gcongr
+  exact hn i
 
 /-- **Current and oscillator strength.** Each term pays only for
 the profile relative to a constant chosen on its own support. The
@@ -67,25 +97,8 @@ theorem mode_commutator_bounds
     ‖Φ.hamiltonian * chargeMode q f - chargeMode q f * Φ.hamiltonian‖ ≤
       2 * ∑ i, modeCost (T i) r f (a i) * ‖Φ.term i - z i • 1‖ ∧
     ‖doubleCommutator Φ.hamiltonian (chargeMode q f)‖ ≤
-      4 * ∑ i, (modeCost (T i) r f (a i)) ^ 2 * ‖Φ.term i - z i • 1‖ := by
-  let Ψ := Φ.symmetrize {Φ.hamiltonian}
-  have he : Ψ.hamiltonian = Φ.hamiltonian := Φ.hamiltonian_symmetrize _ rfl
-  have hi (i) := hq.per_term hr (Ψ.mem i) (hq.commute_symmetrize_singleton hc i) f (a i) (z i)
-  have hn (i) : ‖Ψ.term i - z i • 1‖ ≤ ‖Φ.term i - z i • 1‖ :=
-    Φ.norm_symmetrize_sub_scalar_le _ i _
-  rw [← he, LocalInteraction.hamiltonian, Matrix.sum_mul, Matrix.mul_sum, ← Finset.sum_sub_distrib]
-  constructor
-  · rw [Finset.mul_sum]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (hi i).1.trans ?_)
-    rw [← mul_assoc]
-    exact mul_le_mul_of_nonneg_left (hn i) (mul_nonneg zero_le_two
-      ((norm_nonneg _).trans (norm_localMode_le hr _ _ _)))
-  rw [doubleCommutator, Matrix.sum_mul, Matrix.mul_sum, ← Finset.sum_sub_distrib,
-    Matrix.sum_mul, Matrix.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (hi i).2.trans ?_)
-  rw [← mul_assoc]
-  gcongr
-  exact hn i
+      4 * ∑ i, (modeCost (T i) r f (a i)) ^ 2 * ‖Φ.term i - z i • 1‖ :=
+  hq.mode_commutator_bounds_of_norm hc f a z fun _ ↦ norm_localMode_le hr _ _ _
 
 /-- **Feynman bound** for the static variance of a complex mode in a
 unique ground state. Multiplying by the gap avoids any division by zero. -/
