@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GraphDecay
+public import QICLean.ManyBody.Sites.OnsiteSplitting
 
 /-!
 # Global Markov estimates independent of all one-site fields
@@ -42,6 +43,33 @@ theorem Interaction.couplings_pathBound
     · exact .zero
   · simpa only [filter_filter, sum_filter, ite_and, ite_mul, zero_mul] using hs x
 
+/-- The arity bound converts an operator-norm budget on couplings
+into a path budget. The one-site terms have zero weight. -/
+theorem Interaction.arity_budget [∀ x, Nonempty (X x)] {k d : ℕ} {J : ℝ}
+    (hk : ∀ i, 1 < (S i).card → (S i).card ≤ k)
+    (hdim : ∀ x, Fintype.card (X x) ≤ d)
+    (hs : ∀ x, ∑ i with x ∈ S i ∧ 1 < (S i).card, ‖Φ.term i‖ ≤ J) :
+    ∃ w : ι → ℝ, (∀ i, HasOnsiteCost (S i) (Φ.couplings.term i) (w i)) ∧
+      ∀ x, ∑ i with x ∈ S i, w i * (S i).card ≤ k * arityCost k d * J := by
+  let w (i : ι) := if 1 < (S i).card then arityCost k d * ‖Φ.term i‖ else 0
+  refine ⟨w, fun i ↦ ?_, fun x ↦ ?_⟩
+  · rw [Interaction.couplings_term]
+    unfold w
+    split
+    · exact (IsOnsiteFactor.arity (hk i ‹_›) fun x _ ↦ hdim x).estimate (Φ.mem i)
+    · exact .zero
+  · have ha := zero_lt_one.trans_le (one_le_arityCost k d)
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (hs x) (by positivity :
+      0 ≤ (k : ℝ) * arityCost k d))
+    conv_rhs => rw [mul_sum, ← filter_filter, sum_filter]
+    refine sum_le_sum fun i _ ↦ ?_
+    unfold w
+    split
+    · have hc := hk i ‹_›
+      rw [mul_comm (_ * ‖Φ.term i‖), ← mul_assoc]
+      gcongr
+    · simp
+
 namespace GlobalMarkov
 
 variable [∀ x, Nonempty (X x)] {ρ : Matrix (Config X) (Config X) ℂ}
@@ -58,13 +86,9 @@ theorem mixedCMI_sub_relativeEntropy_couplings (hpart : IsTripartition A B C)
       quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian)) (|β| * L)
         (min (innerBoundary (supportGraph S) A).card (innerBoundary (supportGraph S) C).card : ℕ)
         m := by
-  rcases le_total (innerBoundary (supportGraph S) A).card
-      (innerBoundary (supportGraph S) C).card with h | h
-  · rw [min_eq_left h]
-    exact mixedCMI_sub_relativeEntropy_couplingEstimate hpart hHerm
-      (Interaction.couplings_pathBound hw hL hs hd) β hρ hρ1
-  rw [min_eq_right h, mixedCMI_comm]
-  exact mixedCMI_sub_relativeEntropy_couplingEstimate hpart.swap hHerm
+  rw [Nat.cast_min]
+  exact mixedCMI_sub_relativeEntropy_couplingEstimate_min hpart hHerm
+    (Interaction.couplings_pathBound hw hL hs hd)
     (Interaction.couplings_pathBound hw hL hs fun x hx y hy ↦ by
       rw [SimpleGraph.edist_comm]
       exact hd y hy x hx) β hρ hρ1
@@ -129,8 +153,8 @@ theorem gibbsState_mixedCMI_of_cost_factor (hpart : IsTripartition A B C)
   have := hk i (mem_filter.mp hi).2.2
   gcongr
 
-/-- **Arbitrary k-body couplings** on a finite graph. Only their
-actual arity, not the size of a metric ball, enters the rate. -/
+/-- **Arbitrary k-body couplings** on a finite graph. The
+dimension dependence is `min(d^k, (2d)^(k-1))` for positive `d`. -/
 theorem gibbsState_mixedCMI_k_body (hpart : IsTripartition A B C)
     (hHerm : ∀ i, (Φ.term i).IsHermitian) (hk : ∀ i, 1 < (S i).card → (S i).card ≤ k)
     (hdim : ∀ x, Fintype.card (X x) ≤ d)
@@ -139,18 +163,42 @@ theorem gibbsState_mixedCMI_k_body (hpart : IsTripartition A B C)
     (β : ℝ) :
     Real.PathEstimate (mixedCMI (gibbsState β Φ.hamiltonian)
       (gibbsState_isHermitian β (Φ.isHermitian_hamiltonian hHerm)) A B C)
-        (|β| * (k * (d : ℝ) ^ k * J))
+        (|β| * (k * arityCost k d * J))
         (min (innerBoundary (supportGraph S) A).card (innerBoundary (supportGraph S) C).card : ℕ)
         m := by
+  exact gibbsState_mixedCMI_of_cost_factor hpart hHerm hk
+    (zero_le_one.trans (one_le_arityCost k d)) (fun i hi ↦
+      (IsOnsiteFactor.arity (hk i hi) fun x _ ↦ hdim x).estimate (Φ.mem i)) hJ hs hd β
+
+/-- Two-site couplings with incident strength `J`. Each pair may
+have one endpoint of arbitrarily large dimension. -/
+theorem gibbsState_mixedCMI_two_body (hpart : IsTripartition A B C)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (hk : ∀ i, 1 < (S i).card → (S i).card ≤ 2)
+    (hdim : ∀ i, 1 < (S i).card → ∃ x ∈ S i, Fintype.card (X x) ≤ d)
+    (hJ : 0 ≤ J) (hs : ∀ x, ∑ i with x ∈ S i ∧ 1 < (S i).card, ‖Φ.term i‖ ≤ J)
+    (hd : ∀ x ∈ A, ∀ y ∈ C, (m : ℕ∞) ≤ (supportGraph S).edist x y)
+    (β : ℝ) :
+    Real.PathEstimate (mixedCMI (gibbsState β Φ.hamiltonian)
+      (gibbsState_isHermitian β (Φ.isHermitian_hamiltonian hHerm)) A B C)
+        (|β| * (4 * d * J))
+        (min (innerBoundary (supportGraph S) A).card (innerBoundary (supportGraph S) C).card : ℕ)
+        m := by
+  rw [show (4 : ℝ) * d = (2 : ℕ) * (2 * (d : ℝ)) by push_cast; ring]
   refine gibbsState_mixedCMI_of_cost_factor hpart hHerm hk (by positivity) ?_ hJ hs hd β
   intro i hi
-  refine (HasOnsiteCost.of_supported (Φ.mem i)).mono (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-  obtain ⟨x, _⟩ := card_pos.mp (zero_lt_one.trans hi)
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (Fintype.card_pos (α := X x)).trans_le (hdim x)
-  refine le_trans (b := ∏ _y ∈ S i, (d : ℝ))
-    (prod_le_prod₀ (fun _ _ ↦ Nat.cast_nonneg _) fun y _ ↦ Nat.cast_le.mpr (hdim y)) ?_
-  rw [prod_const]
-  exact pow_le_pow_right₀ hd1 (hk i hi)
+  obtain ⟨x, hx, hd'⟩ := hdim i hi
+  have h1 : ((S i).erase x).card = 1 := by
+    rw [card_erase_of_mem hx]
+    have := hk i hi
+    omega
+  obtain ⟨y, hy⟩ := card_eq_one.mp h1
+  have hxy : x ∉ ({y} : Finset Ω) := hy ▸ notMem_erase _ _
+  have h : IsOnsiteFactor X (S i) (2 * d) := by
+    have he : insert x ({y} : Finset Ω) = S i := by rw [← hy, insert_erase hx]
+    have hc := (IsOnsiteFactor.singleton (X := X) y).insert_site hxy
+    rw [he, mul_one] at hc
+    exact hc.mono (Matrix.Grothendieck.testCost_le_two_mul hd')
+  exact h.estimate (Φ.mem i)
 
 end GlobalMarkov
 end ManyBody

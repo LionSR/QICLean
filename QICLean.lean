@@ -449,9 +449,11 @@ public import QICLean.Analysis.Norm.SchwingerDysonGibbs
 public import QICLean.Analysis.Norm.SchwingerDysonLimit
 public import QICLean.Analysis.Norm.SchwingerDysonPositivity
 public import QICLean.Analysis.Norm.SchwingerDysonRate
+public import QICLean.Analysis.Norm.SwapExpansion
 public import QICLean.Analysis.Norm.TraceOrthogonal
 public import QICLean.Analysis.Norm.UnitNormalizationDistance
 public import QICLean.Analysis.Norm.VectorPreparation
+public import QICLean.Analysis.Norm.WeylBasis
 public import QICLean.Analysis.OperatorMean.FiniteTree
 public import QICLean.Analysis.OperatorMean.MeanTreeLogFloorExp
 public import QICLean.Analysis.OperatorMean.MeanTreeProjectionSectors
@@ -1875,6 +1877,7 @@ public import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
 public import QICLean.ManyBody.Entropy.Filter.Stationarity
 public import QICLean.ManyBody.Entropy.Filter.ZeroFloor
 public import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
+public import QICLean.ManyBody.Entropy.GibbsMarkov.ArityDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.BoxDecay
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
@@ -2239,8 +2242,12 @@ public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.NearbyUnitary
 public import QICLean.ManyBody.Sites.OneMagnon
 public import QICLean.ManyBody.Sites.OnsiteCost
+public import QICLean.ManyBody.Sites.OnsiteProduct
+public import QICLean.ManyBody.Sites.OnsiteSplitting
+public import QICLean.ManyBody.Sites.OnsiteSwap
 public import QICLean.ManyBody.Sites.OperatorSchmidtRank
 public import QICLean.ManyBody.Sites.OperatorSchmidtRankTwo
+public import QICLean.ManyBody.Sites.OrderedCut
 public import QICLean.ManyBody.Sites.OrderedNorm
 public import QICLean.ManyBody.Sites.PairSwap
 public import QICLean.ManyBody.Sites.PairSwapPermutation
@@ -2260,6 +2267,7 @@ public import QICLean.ManyBody.Sites.Product.RetainedProduct
 public import QICLean.ManyBody.Sites.RegionExpectation
 public import QICLean.ManyBody.Sites.RegionIndependence
 public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Sites.RegionProducts
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.ManyBody.Sites.RegionUnion
 public import QICLean.ManyBody.Sites.RegisterPurification

@@ -51,6 +51,10 @@ $m\ge1$. There is no hypothesis on volume growth.
     only its factor.
 \end{proof}
 
+\input{chapter/ch_global_markov_products}
+
+\subsection{Schedules and interaction profiles}
+
 \begin{definition}[Admissible supports and a common cost profile]
     \label{def:gm_profile}
     \lean{ManyBody.SupportRange, ManyBody.integerBoxSupportRange,
@@ -539,7 +543,10 @@ $m\ge1$. There is no hypothesis on volume growth.
         ManyBody.GlobalMarkov.gibbsState_mixedCMI_couplings,
         ManyBody.GlobalMarkov.gibbsState_mixedCMI_product_couplings,
         ManyBody.GlobalMarkov.gibbsState_mixedCMI_of_cost_factor,
-        ManyBody.GlobalMarkov.gibbsState_mixedCMI_k_body}
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_k_body,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_couplingEstimate_min,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_two_body,
+        ManyBody.Interaction.arity_budget}
     \leanok
     \uses{def:gm_onsite_field, def:gm_path_estimate, def:gm_path_graph}
     All three quantities in (\ref{eq:gm_path_quantities}) satisfy the
@@ -554,17 +561,20 @@ $m\ge1$. There is no hypothesis on volume growth.
     Theorem~\ref{thm:gm_graph_markov}. If each coupling involves at most
     $k$ sites and $w_i\le M\|\Phi_i\|$, the Gibbs-state estimate holds
     with $L=kMJ$, where $J$ bounds the site sum of coupling norms.
-    For local dimensions bounded by $d$ one may take $M=d^k$.
+    For local dimensions bounded by $d$ one may take $M=H_k(d)$.
+    For two-site couplings it suffices that each pair has at least
+    one endpoint of dimension at most $d$ to use $L=4dJ$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:gm_onsite_field, thm:gm_cost_calculus, thm:gm_grouping,
-        thm:gm_path_cmi, thm:gm_graph_markov}
+        thm:gm_path_cmi, thm:gm_graph_markov, thm:gm_arity_cost}
     No crossing term is removed. Thus the area estimate uses only
     the coupling costs. In the integral estimate apply
     Theorem~\ref{thm:gm_onsite_field} before integrating.
     In the graph set the profile cost of the removed terms to zero
     and sum the remaining costs using $|S_i|\le k$.
+    For a pair split off the endpoint of dimension at most $d$.
 \end{proof}
 
 
@@ -577,13 +587,13 @@ $m\ge1$. There is no hypothesis on volume growth.
         ManyBody.GlobalMarkov.pathMarkovRate, ManyBody.GlobalMarkov.pathMarkovPrefactor,
         ManyBody.GlobalMarkov.pathMarkovRate_pos, ManyBody.GlobalMarkov.pathMarkovPrefactor_pos}
     \leanok
-    \uses{def:gm_locality_constants, cor:sites_crossing_factor, def:gm_integer_box}
+    \uses{def:gm_locality_constants, cor:sites_crossing_factor, def:gm_integer_box, def:gm_arity_cost}
     Let $r=r_H$ and $F=F(D,r)$. Let $V$ be the diameter bound on
     support size and $E(R)$ the number of undirected edges across the
     cut at $R$. Put
     \begin{align*}
         b_R&=\min(rE(R),F|\partial R|),\qquad
-        \kappa=V\max(1,d)^V,\\
+        \kappa=V H_V(d),\\
         c_*&=\frac{1}{2\max(1,r)\kappa},\qquad
         M_*=16\kappa\max(1,F).
     \end{align*}
@@ -612,10 +622,10 @@ $m\ge1$. There is no hypothesis on volume growth.
 
 \begin{proof}\leanok
     \uses{thm:gm_graph_markov, thm:gm_box_graph, thm:gm_path_cmi,
-        thm:sites_open_cut, cor:sites_crossing_factor, thm:gm_cost_calculus}
+        thm:sites_open_cut, cor:sites_crossing_factor, thm:gm_arity_cost}
     Apply the crossing estimates to the weights $|S_i|w_i$.
     Graph distance is the $\ell^1$ distance in the box. For general
-    terms take $w_i=\|\Phi_i\|\prod_{x\in S_i}|X_x|$ and bound $|S_i|$ by $V$.
+    terms take $w_i=H_V(d)\|\Phi_i\|$ and bound $|S_i|$ by $V$.
 \end{proof}
 
 \begin{theorem}[Improved constants in the normalized bounds]
@@ -624,6 +634,8 @@ $m\ge1$. There is no hypothesis on volume growth.
         ManyBody.GlobalMarkov.IsLocalHamiltonian.mixedCMI_le_normalized,
         ManyBody.GlobalMarkov.IsLocalHamiltonian.gibbsCMI_le_normalized,
         ManyBody.GlobalMarkov.pathMarkovRate_one, ManyBody.GlobalMarkov.pathMarkovRate_eq,
+        ManyBody.GlobalMarkov.pathMarkovRate_chain,
+        ManyBody.GlobalMarkov.four_exp_mul_globalMarkovDecayRate_le,
         ManyBody.GlobalMarkov.globalMarkovDecayRate_le_pathMarkovRate,
         ManyBody.GlobalMarkov.ten_mul_pathMarkovPrefactor_le}
     \leanok
@@ -633,21 +645,52 @@ $m\ge1$. There is no hypothesis on volume growth.
     (\ref{eq:gm_path_quantities}) satisfies
     \begin{align}
         y\le M_*(1+u)\,N\left(\frac{u}{1+u}\right)^{c_*\ell},
-        \qquad c_*=4e^2 c,\qquad 10 M_*\le M,
+        \qquad c_*\ge4e^2 c,\qquad 10 M_*\le M,
         \label{eq:gm_decay_conversion}
     \end{align}
     with $N=|\partial A|$ for the MED gap and
     $N=\min(|\partial A|,|\partial C|)$ for the two information bounds.
-    For $D\ge1$ and $r=1$ the rate is $1/(4\max(1,d)^2)$.
+    More precisely $c_*=4e^2c\,\max(1,d)^V/H_V(d)$.
+    For $D\ge1$, $d\ge2$ and $r=1$ the rate is $1/(8d)$.
+    On a chain of range $r\ge1$ with $d\ge1$ it is
+    $1/(2r(r+1)\min\{d^{r+1},(2d)^r\})$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:gm_box_path, thm:gm_path_power, def:gm_locality_constants}
     Use Theorem~\ref{thm:gm_path_power} with $x=\kappa u$ and $b\le FN$.
-    Since $v_0=2e^2\kappa$ the rates have the stated ratio.
+    Use $v_0=2e^2V\max(1,d)^V\ge 2e^2\kappa$ for the rate comparison.
     To compare the prefactors let $a=\max(1,r)$ and
     $z=(1+e^{-1/a})/(1-e^{-1/a})$. Then $z\ge2$ and $z\ge r$,
     so $Dr\le z^D$ by $D\le 2^{D-1}$ for $D\ge1$.
     Thus $\max(1,F)\le2C_0$ and $10 M_*\le320 C_0\kappa\le22C_0 v_0$.
     Finally $V=2$ for nearest neighbours in positive dimension.
+\end{proof}
+
+\begin{theorem}[Arity and coupling strength on a box]
+    \label{thm:gm_box_arity}
+    \lean{ManyBody.GlobalMarkov.exists_box_coupling_profile,
+        ManyBody.GlobalMarkov.medGap_box_arity,
+        ManyBody.GlobalMarkov.mixedCMI_sub_relativeEntropy_box_arity,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_box_arity,
+        ManyBody.GlobalMarkov.gibbsState_mixedCMI_nearest}
+    \leanok
+    \uses{def:gm_path_box, def:gm_arity_cost, def:gm_path_estimate}
+    For range $r\ge1$, suppose only the couplings of arity at least
+    two have incident strength at most $J$, and each involves at most
+    $k$ sites. The three estimates of Theorem~\ref{thm:gm_box_path} hold
+    with $L=k H_k(d) J$, at both signs of $\beta$ and with arbitrary
+    one-site fields. For nearest neighbours and $d\ge2$, set $u=|\beta|J$.
+    Then
+    \begin{align}
+        I(A:C\mid B)_{\sigma_\beta}\le
+        64d(1+u)\min(|\partial A|,|\partial C|)
+        \left(\frac{u}{1+u}\right)^{\ell/(8d)} .
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:gm_field_markov, thm:gm_box_path, thm:gm_path_power, thm:gm_arity_cost}
+    Use $w_i=H_k(d)\|\Phi_i\|$ for couplings and zero otherwise.
+    At range one $k\le2$ suffices and $F\le1$.
+    Apply Theorem~\ref{thm:gm_path_power} with $\kappa=4d$.
 \end{proof}

@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.GibbsMarkov.GraphDecay
+public import QICLean.ManyBody.Entropy.GibbsMarkov.FieldDecay
 public import QICLean.ManyBody.Sites.Lattice.BoxCrossing
 public import QICLean.Analysis.Real.PathPower
 
@@ -102,29 +102,33 @@ theorem gibbsState_mixedCMI_box [∀ x, Nonempty (X x)]
   rwa [quantumRelativeEntropy_self, sub_zero] at hi
 
 /-- The universal factor for passing from local operator norms to
-incident cost, using the diameter and the trace-orthogonal expansion. -/
-def boxCostFactor (D d r : ℕ) : ℝ :=
-  (localBallCard D r : ℝ) * localExpansionCost D d r
+incident cost, using the better of the trace-orthogonal and the
+successive bipartite expansions. -/
+noncomputable def boxCostFactor (D d r : ℕ) : ℝ :=
+  (localBallCard D r : ℝ) * arityCost (localBallCard D r) d
 
 theorem one_le_boxCostFactor (D d r : ℕ) : 1 ≤ boxCostFactor D d r :=
   one_le_mul_of_one_le_of_one_le (by exact_mod_cast one_le_localBallCard D r)
-    (one_le_localExpansionCost D d r)
+    (one_le_arityCost _ _)
 
 theorem IsLocalHamiltonian.exists_profile [∀ x, Nonempty (X x)]
     (h : IsLocalHamiltonian r J Φ) (hdim : ∀ x, Fintype.card (X x) ≤ d) :
     ∃ w : ι → ℝ, (∀ i, HasOnsiteCost (S i) (Φ.term i) (w i)) ∧
       ∀ x, ∑ i with x ∈ S i, w i * (S i).card ≤ boxCostFactor D d r * J := by
-  let w (i : ι) := (∏ v ∈ S i, (Fintype.card (X v) : ℝ)) * ‖Φ.term i‖
-  refine ⟨w, fun i ↦ .of_supported (Φ.mem i), fun x ↦ ?_⟩
-  have hk := zero_le_one.trans (one_le_boxCostFactor D d r)
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left (h.budget_le x) hk)
+  let k := localBallCard D r
+  let M := arityCost k d
+  have hm := zero_lt_one.trans_le (one_le_arityCost k d)
+  have har (i : ι) : (S i).card ≤ k := card_subset_le_diameterBound_of_diam_le (h.diam_le i)
+  refine ⟨fun i ↦ M * ‖Φ.term i‖, fun i ↦
+    (IsOnsiteFactor.arity (har i) fun x _ ↦ hdim x).estimate (Φ.mem i), fun x ↦ ?_⟩
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (h.budget_le x)
+    (zero_le_one.trans (one_le_boxCostFactor D d r)))
   rw [mul_sum]
   refine sum_le_sum fun i _ ↦ ?_
-  have hc := prod_card_le_localExpansionCost hdim (h.diam_le i)
-  have hs : (S i).card ≤ localBallCard D r := card_subset_le_diameterBound_of_diam_le (h.diam_le i)
-  unfold w boxCostFactor
+  change M * ‖Φ.term i‖ * (S i).card ≤ k * M * ‖Φ.term i‖
   rw [mul_comm (_ * ‖Φ.term i‖), ← mul_assoc]
-  gcongr
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (Nat.cast_le.mpr (har i)) hm.le) (norm_nonneg _)
 
 variable [∀ x, Nonempty (X x)]
 
@@ -183,10 +187,21 @@ theorem pathMarkovPrefactor_pos (D d r : ℕ) : 0 < pathMarkovPrefactor D d r :=
   unfold pathMarkovPrefactor
   positivity
 
-theorem pathMarkovRate_one (D d : ℕ) :
-    pathMarkovRate (D + 1) d 1 = 1 / (4 * ((max d 1 : ℕ) : ℝ) ^ 2) := by
-  simp [pathMarkovRate, boxCostFactor, localBallCard, localExpansionCost]
+/-- In all positive lattice dimensions nearest-neighbour couplings
+have a normalized decay exponent proportional to `1/d`. -/
+theorem pathMarkovRate_one (D d : ℕ) (hd : 2 ≤ d) :
+    pathMarkovRate (D + 1) d 1 = 1 / (8 * d) := by
+  simp [pathMarkovRate, boxCostFactor, localBallCard, arityCost_two d hd]
   ring
+
+/-- The power in the local dimension is reduced from `r+1` to `r`
+on a chain, for fixed range and growing dimension. -/
+theorem pathMarkovRate_chain (d r : ℕ) (hd : 1 ≤ d) :
+    pathMarkovRate 1 d r =
+      1 / (2 * (max r 1 : ℕ) * ((r + 1 : ℝ) *
+        min ((d : ℝ) ^ (r + 1)) ((2 * d : ℝ) ^ r))) := by
+  simp only [pathMarkovRate, boxCostFactor, localBallCard, IntegerLattice.diameterBound_one_dim,
+    arityCost, max_eq_right hd, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
 
 private theorem path_le_normalized {z u y : ℝ} (hu : 0 ≤ u) (hr : 0 < r)
     (h : Real.PathEstimate y (boxCostFactor D d r * u) z (regionDist A C ⌈/⌉ r))

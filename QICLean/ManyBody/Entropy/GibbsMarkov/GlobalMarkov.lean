@@ -103,19 +103,37 @@ theorem globalMarkovDecayRate_mul_range_le_one (D d : ℕ) {r_H : ℕ} (hr : 1 �
   rw [hmax, div_mul_eq_mul_div, one_mul, div_le_one (by positivity)]
   nlinarith only [hv0]
 
-/-- Exact gain in the distance exponent relative to the estimate
-obtained with a single time cutoff. -/
+private theorem arityCost_le_local (D d r : ℕ) :
+    arityCost (localBallCard D r) d ≤ localExpansionCost D d r := by
+  unfold arityCost localExpansionCost
+  rw [max_comm 1 d]
+  exact min_le_left _ _
+
+/-- Exact gain over the single time cutoff with trace-orthogonal
+expansion. The dimension-dependent ratio is always at least one. -/
 theorem pathMarkovRate_eq (D d r : ℕ) :
-    pathMarkovRate D d r = 4 * Real.exp 2 * globalMarkovDecayRate D d r := by
+    pathMarkovRate D d r =
+      4 * Real.exp 2 * (localExpansionCost D d r / arityCost (localBallCard D r) d) *
+        globalMarkovDecayRate D d r := by
   have he := Real.exp_pos 2
+  have hv : (0 : ℝ) < localBallCard D r := by
+    exact_mod_cast zero_lt_one.trans_le (one_le_localBallCard D r)
+  have ha := zero_lt_one.trans_le (one_le_arityCost (localBallCard D r) d)
+  have hb := zero_lt_one.trans_le (one_le_localExpansionCost D d r)
   unfold pathMarkovRate globalMarkovDecayRate localityVelocityFactor localityStepFactor
     boxCostFactor
-  rw [one_div, one_div, mul_inv_rev, mul_inv_rev]
   field_simp
+
+theorem four_exp_mul_globalMarkovDecayRate_le (D d r : ℕ) :
+    4 * Real.exp 2 * globalMarkovDecayRate D d r ≤ pathMarkovRate D d r := by
+  rw [pathMarkovRate_eq]
+  exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by positivity)
+    ((one_le_div (zero_lt_one.trans_le (one_le_arityCost _ _))).mpr (arityCost_le_local D d r)))
+    (globalMarkovDecayRate_pos _ _ _).le
 
 theorem globalMarkovDecayRate_le_pathMarkovRate (D d r : ℕ) :
     globalMarkovDecayRate D d r ≤ pathMarkovRate D d r := by
-  rw [pathMarkovRate_eq]
+  refine le_trans ?_ (four_exp_mul_globalMarkovDecayRate_le D d r)
   exact le_mul_of_one_le_left (globalMarkovDecayRate_pos _ _ _).le
     (by linarith [Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 2)])
 
@@ -169,12 +187,14 @@ theorem ten_mul_pathMarkovPrefactor_le (D d r : ℕ) :
   have he : 320 ≤ 44 * Real.exp 2 := by
     rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
     nlinarith [Real.exp_one_gt_d9]
-  have hv : localityVelocityFactor D d r = 2 * boxCostFactor D d r * Real.exp 2 := by
+  have hv : 2 * boxCostFactor D d r * Real.exp 2 ≤ localityVelocityFactor D d r := by
     unfold localityVelocityFactor localityStepFactor boxCostFactor
-    ring
+    rw [← mul_assoc]
+    gcongr
+    exact arityCost_le_local D d r
   refine le_trans ?_ (le_max_left _ _)
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hv (mul_nonneg (by norm_num) hc.le))
   unfold pathMarkovPrefactor
-  rw [hv]
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
     (crossingFactor_le_twice D d r) (by positivity : 0 ≤ 16 * boxCostFactor D d r))
     (by norm_num : (0 : ℝ) ≤ 10)).trans ?_

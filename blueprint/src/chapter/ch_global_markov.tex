@@ -633,6 +633,28 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
 \end{proof}
 
 
+\begin{definition}[Shift-and-clock matrices]
+    \label{def:gm_weyl}
+    \lean{Matrix.weylPhase, Matrix.weylUnitary}
+    \leanok
+    For $d\ge1$ set $\omega=\exp(2\pi\mathrm i/d)$ and
+    $(W_{a,b})_{ij}=\delta_{i+a,j}\omega^{bi}$ with indices modulo $d$.
+\end{definition}
+
+\begin{theorem}[Weyl orthogonality]
+    \label{thm:gm_weyl}
+    \lean{Matrix.weylUnitary_mem_unitaryGroup, Matrix.trace_conjTranspose_weylUnitary_mul}
+    \leanok
+    \uses{def:gm_weyl}
+    Each $W_{a,b}$ is unitary and
+    $\tr(W_{a,b}^\dagger W_{a',b'})=d\delta_{a,a'}\delta_{b,b'}$.
+\end{theorem}
+\begin{proof}\leanok
+    Each row and column has one entry of modulus one. Distinct shifts
+    have disjoint support. For equal shifts sum the geometric progression
+    with ratio $\omega^{b'-b}$.
+\end{proof}
+
 \begin{theorem}[Shift-and-clock on-site unitary expansion]
     \label{thm:gm_onsite_unitary_expansion}
     \lean{ManyBody.exists_onsite_unitary_expansion_le_prod,
@@ -664,7 +686,7 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary, lem:gm_parseval}
+    \uses{thm:gm_ordered_norm_axioms, thm:gm_ordered_norm_unitary, lem:gm_parseval, thm:gm_weyl}
     On a site of dimension $d_v = |X_v|$ the Weyl shift-and-clock matrices $W_{a,b}$ are a unitary basis with
     $\tr(W_{a,b}^\dagger W_{a',b'}) = d_v \delta_{a,a'}\delta_{b,b'}$. Their Kronecker products $P_\alpha$ over $Z$
     are an orthogonal unitary basis of $\prod_{v \in Z} d_v^2$ operators. For $M = \operatorname{place}_Z(K)$,

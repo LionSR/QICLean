@@ -29,18 +29,28 @@ variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {ι : Type*} [Fintype ι] {S : ι → Finset Ω} {Φ : Interaction X S} {w : ι → ℝ}
     {A B C : Finset Ω} {p : Ω → ℕ} {m : ℕ} {L b β : ℝ}
 
+/-- Choose the cheaper of two coupling certificates in opposite directions.
+The fields may have any strength. -/
+theorem mixedCMI_sub_relativeEntropy_couplingEstimate_min (hpart : IsTripartition A B C)
+    (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ.couplings w A C p m L b)
+    {q : Ω → ℕ} {b' : ℝ} (h' : Interaction.PathBound Φ.couplings w C A q m L b')
+    (β : ℝ) {ρ : Matrix (Config X) (Config X) ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
+    Real.PathEstimate (mixedCMI ρ hρ.isHermitian A B C -
+      quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian)) (|β| * L) (min b b') m := by
+  rcases le_total b b' with hb | hb
+  · rw [min_eq_left hb]
+    exact mixedCMI_sub_relativeEntropy_couplingEstimate hpart hHerm h β hρ hρ1
+  rw [min_eq_right hb, mixedCMI_comm]
+  exact mixedCMI_sub_relativeEntropy_couplingEstimate hpart.swap hHerm h' β hρ hρ1
+
 /-- The cheaper end of a cut can be used with every estimate. -/
 theorem mixedCMI_sub_relativeEntropy_pathEstimate_min (hpart : IsTripartition A B C)
     (hHerm : ∀ i, (Φ.term i).IsHermitian) (h : Interaction.PathBound Φ w A C p m L b)
     {q : Ω → ℕ} {b' : ℝ} (h' : Interaction.PathBound Φ w C A q m L b')
     (β : ℝ) {ρ : Matrix (Config X) (Config X) ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
     Real.PathEstimate (mixedCMI ρ hρ.isHermitian A B C -
-      quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian)) (|β| * L) (min b b') m := by
-  rcases le_total b b' with hb | hb
-  · rw [min_eq_left hb]
-    exact mixedCMI_sub_relativeEntropy_pathEstimate hpart hHerm h β hρ hρ1
-  rw [min_eq_right hb, mixedCMI_comm]
-  exact mixedCMI_sub_relativeEntropy_pathEstimate hpart.swap hHerm h' β hρ hρ1
+      quantumRelativeEntropy ρ (gibbsState β Φ.hamiltonian)) (|β| * L) (min b b') m :=
+  mixedCMI_sub_relativeEntropy_couplingEstimate_min hpart hHerm h.couplings h'.couplings β hρ hρ1
 
 /-- **Graph-distance decay** for arbitrary states, using only a
 one-site budget. The prefactor counts sites on the smaller boundary. -/
