@@ -294,10 +294,10 @@ Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Proposition `prop:Nu if co
 at the end time `t = 1`. The source writes the flow as `i ∂_s U = G(s) U`: this is the flow above
 for the interactions `-Ψ(s)`, which have the same norms, supports and charge conservation.
 
-For instantaneous rapid pair bounds use `IsChargeDrive.torus`. Corollary `cor: u connected`
-allows terms of every diameter and asks only that `|Λ|⁻¹ ∑_{diam X ≥ R} ‖Φ_X(s)‖` decay faster
-than any power of `R`; here the terms satisfy the stronger pairwise stretched-exponential bound.
-See `docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
+**Corrected (false-source, average tails):** The displayed conditions in
+`cor: u connected` alone fail by `ManyBody.Wire.no_vanishing_bound`. A rapid pair
+bound suffices by `IsChargeDrive.torus`, including the stretched-exponential case
+here. See `docs/paper-gaps/bbdf_averaged_tail.tex`. -/
 theorem exists_hasRapidDecay_propagatorTransport (d : ℕ) {c α : ℝ} (hc : 0 < c) (hα : 0 < α)
     (hα1 : α ≤ 1) (b₁ m : ℝ) :
     ∃ f : ℕ → ℝ, HasRapidDecay f ∧ (∀ n, 0 ≤ f n) ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)

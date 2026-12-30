@@ -1872,6 +1872,18 @@ public import QICLean.ManyBody.ChargeTransport.TorusGapped
 public import QICLean.ManyBody.ChargeTransport.TorusMoment
 public import QICLean.ManyBody.ChargeTransport.Transport
 public import QICLean.ManyBody.ChargeTransport.TransportBound
+public import QICLean.ManyBody.ChargeTransport.Wire.Average
+public import QICLean.ManyBody.ChargeTransport.Wire.Counterexample
+public import QICLean.ManyBody.ChargeTransport.Wire.Decay
+public import QICLean.ManyBody.ChargeTransport.Wire.Drive
+public import QICLean.ManyBody.ChargeTransport.Wire.Endpoint
+public import QICLean.ManyBody.ChargeTransport.Wire.Exchange
+public import QICLean.ManyBody.ChargeTransport.Wire.Geometry
+public import QICLean.ManyBody.ChargeTransport.Wire.Increment
+public import QICLean.ManyBody.ChargeTransport.Wire.Scaling
+public import QICLean.ManyBody.ChargeTransport.Wire.Supports
+public import QICLean.ManyBody.ChargeTransport.Wire.Tags
+public import QICLean.ManyBody.ChargeTransport.Wire.Word
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Dynamics.BoxSimulation
 public import QICLean.ManyBody.Dynamics.BoxVelocity
@@ -1912,6 +1924,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction.Transformations
 public import QICLean.ManyBody.Dynamics.DecayPropagation
 public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
+public import QICLean.ManyBody.Dynamics.DiameterTail
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.DrivenInteraction
 public import QICLean.ManyBody.Dynamics.DrivenMidpoint
@@ -2518,6 +2531,7 @@ public import QICLean.ManyBody.Sites.SpectralRecovery
 public import QICLean.ManyBody.Sites.Subregion
 public import QICLean.ManyBody.Sites.SumSites
 public import QICLean.ManyBody.Sites.Support
+public import QICLean.ManyBody.Sites.SupportDiameter
 public import QICLean.ManyBody.Sites.SupportedDecomposition
 public import QICLean.ManyBody.Sites.SupportedUnitary
 public import QICLean.ManyBody.Sites.SystemUpdate
