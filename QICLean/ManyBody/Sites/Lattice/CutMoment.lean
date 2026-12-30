@@ -37,6 +37,22 @@ theorem cutMoment_eq_sum [Fintype ι] (T : ι → Finset V) (D : Finset V)
     hi (mem_crossingTerms.mpr ((cutMultiplicity_pos D _).mp h))
   rw [ht, Nat.cast_zero, zero_pow hp.ne', mul_zero]
 
+theorem cutMoment_nonneg [Fintype ι] {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i)
+    (D : Finset V) (p : ℕ) : 0 ≤ cutMoment T D w p :=
+  sum_nonneg fun i _ ↦ mul_nonneg (hw i) (by positivity)
+
+theorem cutMoment_mono [Fintype ι] {w b : ι → ℝ} (h : ∀ i, w i ≤ b i)
+    (D : Finset V) (p : ℕ) : cutMoment T D w p ≤ cutMoment T D b p :=
+  sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (h i) (by positivity)
+
+theorem cutMoment_one_le_two [Fintype ι] {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i)
+    (D : Finset V) : cutMoment T D w 1 ≤ cutMoment T D w 2 := by
+  refine sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_left ?_ (hw i)
+  have hp : 1 ≤ cutMultiplicity D (T i) :=
+    (cutMultiplicity_pos D _).mpr (mem_crossingTerms.mp hi)
+  exact pow_le_pow_right₀ (show (1 : ℝ) ≤ cutMultiplicity D (T i) by exact_mod_cast hp)
+    (by decide)
+
 /-- A support has at least twice as many sites as disjoint crossing pairs. -/
 theorem two_mul_cutMultiplicity_le (D S : Finset V) :
     2 * cutMultiplicity D S ≤ S.card := by

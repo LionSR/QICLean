@@ -38,7 +38,8 @@ namespace IsOnSiteObservable
 variable [Fintype ι] {r : V → ℝ} {c : V → ℂ} {E δ : ℝ}
   {Ω : EuclideanSpace ℂ (Config X)}
 
-private theorem per_term (hq : IsOnSiteObservable q)
+/-- Centering a single conserving term controls both commutators. -/
+theorem mode_commutator_single (hq : IsOnSiteObservable q)
     {B : Op} (hB : B ∈ supportedOperators X S)
     (hc : Commute B (regionCharge q Finset.univ)) (f : V → ℂ) (a z : ℂ)
     {b : ℝ} (hL : ‖localMode q S f c a‖ ≤ b) :
@@ -69,7 +70,8 @@ theorem mode_commutator_bounds_of_norm
       4 * ∑ i, b i ^ 2 * ‖Φ.term i - z i • 1‖ := by
   let Ψ := Φ.symmetrize {Φ.hamiltonian}
   have he : Ψ.hamiltonian = Φ.hamiltonian := Φ.hamiltonian_symmetrize _ rfl
-  have hi (i) := hq.per_term (Ψ.mem i) (hq.commute_symmetrize_singleton hc i) f (a i) (z i) (hb i)
+  have hi (i) := hq.mode_commutator_single (Ψ.mem i)
+    (hq.commute_symmetrize_singleton hc i) f (a i) (z i) (hb i)
   have hn (i) : ‖Ψ.term i - z i • 1‖ ≤ ‖Φ.term i - z i • 1‖ :=
     Φ.norm_symmetrize_sub_scalar_le _ i _
   rw [← he, LocalInteraction.hamiltonian, Matrix.sum_mul, Matrix.mul_sum, ← Finset.sum_sub_distrib]

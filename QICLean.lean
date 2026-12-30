@@ -1922,6 +1922,9 @@ public import QICLean.ManyBody.ChargeTransport.ChargeAverage
 public import QICLean.ManyBody.ChargeTransport.CircleCover
 public import QICLean.ManyBody.ChargeTransport.CircleIndex
 public import QICLean.ManyBody.ChargeTransport.CircleLayer
+public import QICLean.ManyBody.ChargeTransport.CollarBound
+public import QICLean.ManyBody.ChargeTransport.CollarFluctuation
+public import QICLean.ManyBody.ChargeTransport.CollarVariance
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
 public import QICLean.ManyBody.ChargeTransport.ConservedShells
 public import QICLean.ManyBody.ChargeTransport.ContinuousSymmetry
@@ -1930,6 +1933,7 @@ public import QICLean.ManyBody.ChargeTransport.CurrentEvolution
 public import QICLean.ManyBody.ChargeTransport.CurrentMoment
 public import QICLean.ManyBody.ChargeTransport.CurrentWeight
 public import QICLean.ManyBody.ChargeTransport.CutCover
+public import QICLean.ManyBody.ChargeTransport.CutCurrent
 public import QICLean.ManyBody.ChargeTransport.DimerChain
 public import QICLean.ManyBody.ChargeTransport.DimerGround
 public import QICLean.ManyBody.ChargeTransport.DimerModes
@@ -2291,6 +2295,7 @@ public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
 public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
+public import QICLean.ManyBody.Hamiltonian.CorrectedSector
 public import QICLean.ManyBody.Hamiltonian.DisjointProjectors
 public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 public import QICLean.ManyBody.Hamiltonian.ExcitationGap
