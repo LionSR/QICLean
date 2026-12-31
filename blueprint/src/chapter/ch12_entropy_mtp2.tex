@@ -240,3 +240,31 @@
     $G(s)$, small $s\ge0$, with $G(0)=I$ and $G'(0)=L$ give $\exp(tL)=\lim_n G(t/n)^n$; take Euler steps or
     products of exponentials. For the ground projection subtract the least energy and let $t\to\infty$.
 \end{proof}
+
+\begin{theorem}[Composition in an infinite basis]\label{thm:mtp2_hilbert_kernel}
+    \lean{ProbabilityTheory.isMTP2_of_tendsto, ProbabilityTheory.IsMTP2.mul,
+      ProbabilityTheory.IsMTP2.endpoints, ProbabilityTheory.IsMTP2.marginal_of_hasSum,
+      ProbabilityTheory.IsMTP2.comp_of_hasSum, ProbabilityTheory.IsMTP2.inner_mul,
+      ProbabilityTheory.IsMTP2.inner_pow,
+      ProbabilityTheory.norm_le_iff_rank_decay_of_kernel,
+      ProbabilityTheory.norm_le_iff_rank_decay_of_kernels}
+    \leanok
+    \uses{def:mtp2_mass, thm:mtp2_rank_decay}
+    The product of two MTP$_2$ kernels is MTP$_2$ if the intermediate
+    lattice has finite order intervals and each entry converges.
+    This includes products of bounded operators written in a real
+    Hilbert basis $(b_i)$. Thus for the discrete decay criterion
+    it suffices to check that the one-step kernel is MTP$_2$ and
+    that the coordinates $w_i$ of the stationary unit vector are
+    positive and MTP$_2$. Take $a_i=w_ib_i$ and $u_i=r(i)w_i$,
+    assuming the latter coordinates are square summable.
+    In continuous time use the kernels at all positive times.
+\end{theorem}
+\begin{proof}\leanok
+    Multiply the two weights on the lattice of triples and sum over
+    the middle variable in finite intervals. Pass to the limit at
+    each pair of endpoints. In a Hilbert basis convergence follows
+    from the expansion of a vector. Multiplying the two endpoints
+    by the stationary amplitudes preserves the inequality and gives
+    the joint mass. Strict positivity gives density of the span.
+\end{proof}
