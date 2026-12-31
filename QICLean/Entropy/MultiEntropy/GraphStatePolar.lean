@@ -29,6 +29,10 @@ namespace MultiEntropy
 
 variable {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
+/-- The complex sign of a bit is the image of the integer sign used by the binary Gauss sums. -/
+theorem bitSign_eq_sgn (t : ZMod 2) : bitSign t = ((BinaryGaussSum.sgn t : ℤ) : ℂ) := by
+  rcases ZMod.eq_zero_or_one t with rfl | rfl <;> simp [BinaryGaussSum.sgn]
+
 /-- The polar of the phase of a graph state. -/
 theorem graphPhase_add (a b : V → ZMod 2) :
     graphPhase G (a + b) = graphPhase G a + graphPhase G b +

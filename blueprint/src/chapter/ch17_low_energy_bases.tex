@@ -999,11 +999,11 @@ particle number alone.
 
 \begin{definition}[Qubit lowering and particle number]
     \label{def:hardcore_number}
-    \lean{ManyBody.HardCore.qubitLowering, ManyBody.HardCore.lowering,
+    \lean{ManyBody.HardCore.lowering,
         ManyBody.HardCore.numberOperator, ManyBody.HardCore.occupation,
         ManyBody.HardCore.IsParticleSector}
     \leanok
-    \uses{def:sites_place_at}
+    \uses{def:sites_place_at,def:sites_fermions}
     Let $\iota$ be a finite set of sites, each carrying a qubit with occupation basis
     $\{0,1\}$. The lowering of a qubit is $a=\ketbra{0}{1}$, and the lowering $a_v$ at
     the site $v$ is $a$ placed at $v$. The particle number is

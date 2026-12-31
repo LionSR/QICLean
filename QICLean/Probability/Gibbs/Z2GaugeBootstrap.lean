@@ -46,6 +46,8 @@ open Finset
 
 namespace Z2Gauge
 
+open FlipEquations (signReal signReal_mul_self signReal_mul)
+
 variable {D L : ℕ}
 
 /-! ### Gauge invariance of the action -/
@@ -54,13 +56,14 @@ theorem plaq_gaugeAct (g : Gauge D L) (σ : Config D L) (x : Site D L) (μ ν : 
     plaq (gaugeAct g σ) x μ ν = plaq σ x μ ν := by
   have hc : x + e ν + e μ = x + e μ + e ν := add_right_comm _ _ _
   simp only [plaq, sv_gaugeAct, hc]
-  have h1 := uv_mul_self (g x)
-  have h2 := uv_mul_self (g (x + e μ))
-  have h3 := uv_mul_self (g (x + e ν))
-  have h4 := uv_mul_self (g (x + e μ + e ν))
-  calc _ = plaq σ x μ ν * ((uv (g x) * uv (g x)) * (uv (g (x + e μ)) * uv (g (x + e μ))) *
-        (uv (g (x + e ν)) * uv (g (x + e ν))) *
-        (uv (g (x + e μ + e ν)) * uv (g (x + e μ + e ν)))) := by
+  have h1 := signReal_mul_self (g x)
+  have h2 := signReal_mul_self (g (x + e μ))
+  have h3 := signReal_mul_self (g (x + e ν))
+  have h4 := signReal_mul_self (g (x + e μ + e ν))
+  calc _ = plaq σ x μ ν * ((signReal (g x) * signReal (g x)) *
+        (signReal (g (x + e μ)) * signReal (g (x + e μ))) *
+        (signReal (g (x + e ν)) * signReal (g (x + e ν))) *
+        (signReal (g (x + e μ + e ν)) * signReal (g (x + e μ + e ν)))) := by
         simp only [plaq]; ring
     _ = plaq σ x μ ν := by rw [h1, h2, h3, h4]; ring
 

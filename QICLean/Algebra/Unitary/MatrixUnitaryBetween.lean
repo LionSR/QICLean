@@ -98,6 +98,11 @@ theorem basisInclusion_isIsometry {ι κ : Type*} [Fintype ι] [DecidableEq ι]
   ext a b
   simp [basisInclusion, Matrix.mul_apply, Matrix.one_apply, e.injective.eq_iff]
 
+/-- Any smaller coordinate space embeds isometrically. -/
+theorem exists_fin_isometry {a d : ℕ} (h : a ≤ d) :
+    ∃ U : Matrix (Fin d) (Fin a) ℂ, Uᴴ * U = 1 :=
+  ⟨_, basisInclusion_isIsometry (Fin.castLEEmb h)⟩
+
 /-- The columns of `M * J_e` are the columns of `M` at the image of `e`. -/
 theorem mul_basisInclusion_apply {κ ι μ : Type*} [Fintype ι] [DecidableEq ι]
     (e : κ ↪ ι) (M : Matrix μ ι ℂ) (y : μ) (a : κ) :
@@ -279,6 +284,14 @@ theorem isUnitaryBetween_of_card_eq (A : Matrix m n ℂ) (hA : A.IsIsometry)
     rw [← hBA]
     exact hB
   exact ⟨hA, hcoisometry⟩
+
+omit [Fintype n] [DecidableEq m] in
+/-- The entrywise complex conjugate of an isometry is an isometry. -/
+theorem map_star {A : Matrix m n ℂ} (hA : A.IsIsometry) : (A.map star).IsIsometry := by
+  have hA' : Aᴴ * A = 1 := hA
+  unfold IsIsometry
+  rw [← conjTranspose_transpose, conjTranspose_transpose_eq_transpose_conjTranspose,
+    conjTranspose_conjTranspose, ← transpose_mul, hA', transpose_one]
 
 end IsIsometry
 

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 public import QICLean.Channel.Distance.InducedTraceNorm
 public import QICLean.Channel.Schmidt.ReferenceTraceNorm
@@ -97,26 +98,6 @@ def diamondNorm (T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : ℝ :=
 theorem diamondNorm_nonneg (T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : 0 ≤ diamondNorm T :=
   superopTraceNorm_nonneg _
 
-omit [DecidableEq m] in
-/-- A unit vector has unit squared length in the dot-product form. -/
-private theorem star_dotProduct_ofLp_self_of_norm_eq_one {ι : Type*} [Fintype ι]
-    {u : EuclideanSpace ℂ ι} (hu : ‖u‖ = 1) : star u.ofLp ⬝ᵥ u.ofLp = 1 := by
-  rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K,
-    hu]
-  simp
-
-omit [DecidableEq m] in
-/-- Conversely, unit squared length in the dot-product form gives a unit vector. -/
-private theorem norm_toLp_eq_one_of_star_dotProduct_self {ι : Type*} [Fintype ι]
-    {w : ι → ℂ} (hw : star w ⬝ᵥ w = 1) : ‖(WithLp.toLp 2 w : EuclideanSpace ℂ ι)‖ = 1 := by
-  have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (WithLp.toLp 2 w : EuclideanSpace ℂ ι)
-  rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at h
-  change star w ⬝ᵥ w = _ at h
-  rw [hw] at h
-  change (1 : ℂ) = ((‖(WithLp.toLp 2 w : EuclideanSpace ℂ ι)‖ : ℝ) : ℂ) ^ 2 at h
-  have h' : ‖(WithLp.toLp 2 w : EuclideanSpace ℂ ι)‖ ^ 2 = 1 := by exact_mod_cast h.symm
-  nlinarith [norm_nonneg (WithLp.toLp 2 w : EuclideanSpace ℂ ι)]
-
 omit [Fintype m] in
 /-- An isometry preserves the squared length of a vector. -/
 private theorem star_mulVec_dotProduct_mulVec_of_isometry {ι κ : Type*} [Fintype ι]
@@ -194,13 +175,13 @@ theorem exists_unit_traceNorm_tensorMapIdLM_eq {r : Type*} [Fintype r]
     have hKW := one_kronecker_reference_isometry (a := m) W hW
     have hw1 : star w ⬝ᵥ w = 1 := by
       rw [← star_mulVec_dotProduct_mulVec_of_isometry hKV w, hw]
-      exact star_dotProduct_ofLp_self_of_norm_eq_one hu
+      exact EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hu
     have hz1 : star z ⬝ᵥ z = 1 := by
       rw [← star_mulVec_dotProduct_mulVec_of_isometry hKW z, hz]
-      exact star_dotProduct_ofLp_self_of_norm_eq_one hv
-    refine ⟨norm_toLp_eq_one_of_star_dotProduct_self
+      exact EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hv
+    refine ⟨EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct
       ((star_mulVec_dotProduct_mulVec_of_isometry hKJ w).trans hw1),
-      norm_toLp_eq_one_of_star_dotProduct_self
+      EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct
       ((star_mulVec_dotProduct_mulVec_of_isometry hKJ z).trans hz1), ?_⟩
     simp only [tensorMapIdLM_apply, euclideanOuterProduct]
     rw [← hw, ← hz, houter, tensorMapId_reference_sandwich,

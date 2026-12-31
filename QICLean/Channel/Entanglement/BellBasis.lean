@@ -5,6 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Algebra.Kronecker.PauliString
 public import QICLean.Channel.Entanglement.QubitRecurrence
 
 /-!
@@ -68,21 +70,6 @@ def boolToFin2 (b : Bool) : Fin 2 := if b then 1 else 0
 
 @[simp] theorem boolToFin2_fin2ToBool (a : Fin 2) : boolToFin2 (fin2ToBool a) = a := by
   fin_cases a <;> rfl
-
-/-- Multiplicative sign `(-1)^b` for `b : Bool`. -/
-def zSign (b : Bool) : ℂ := if b then -1 else 1
-
-@[simp] theorem zSign_false : zSign false = 1 := rfl
-@[simp] theorem zSign_true : zSign true = -1 := rfl
-
-theorem zSign_xor (a b : Bool) : zSign (xor a b) = zSign a * zSign b := by
-  cases a <;> cases b <;> simp [zSign]
-
-theorem zSign_mul_self (a : Bool) : zSign a * zSign a = 1 := by
-  cases a <;> simp [zSign]
-
-@[simp] theorem star_zSign (a : Bool) : star (zSign a) = zSign a := by
-  cases a <;> simp [zSign]
 
 /-- XOR parity of a Boolean-valued function over a `Finset`. -/
 def bitParity {ι : Type*} (s : Finset ι) (f : ι → Bool) : Bool :=
@@ -179,15 +166,11 @@ noncomputable def bellTensorProj {n : ℕ} (x : Fin n → BellBit) :
     Matrix ((Fin n → Fin 2) × (Fin n → Fin 2)) ((Fin n → Fin 2) × (Fin n → Fin 2)) ℂ :=
   Matrix.vecMulVec (bellTensorVec x) (star (bellTensorVec x))
 
-private theorem inv_sqrt_two_mul_self :
-    ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
-  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-  norm_num
-
 theorem bellProj_zero : bellProj (false, false) = Matrix.omegaProj 2 := by
   ext ⟨i, j⟩ ⟨k, l⟩
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    simp [bellProj, bellVec, Matrix.vecMulVec_apply, omegaProj_two_apply, inv_sqrt_two_mul_self]
+    simp [bellProj, bellVec, Matrix.vecMulVec_apply, omegaProj_two_apply,
+      Complex.ofReal_sqrt_two_inv_mul_self]
 
 theorem bellTensorProj_apply {n : ℕ} (x : Fin n → BellBit)
     (p q : (Fin n → Fin 2) × (Fin n → Fin 2)) :
@@ -208,7 +191,7 @@ theorem trace_bellProj (b : BellBit) : (bellProj b).trace = 1 := by
   rcases b with ⟨u, v⟩
   cases u <;> cases v <;>
     simp [Matrix.trace, Matrix.diag, Fintype.sum_prod_type, Fin.sum_univ_two, bellProj, bellVec,
-      Matrix.vecMulVec_apply, inv_sqrt_two_mul_self] <;> norm_num
+      Matrix.vecMulVec_apply, Complex.ofReal_sqrt_two_inv_mul_self] <;> norm_num
 
 theorem trace_bellTensorProj {n : ℕ} (x : Fin n → BellBit) :
     (bellTensorProj x).trace = 1 := by
@@ -246,7 +229,7 @@ theorem isotropicState2_eq_sum_bellProj (f : ℝ) :
     Fintype.sum_bool, smul_eq_mul, isoWeight, bellProj, bellVec, Matrix.vecMulVec_apply,
     Pi.star_apply]
   fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    simp [inv_sqrt_two_mul_self] <;> ring
+    simp [Complex.ofReal_sqrt_two_inv_mul_self] <;> ring
 
 theorem bipartiteCopies_isotropicState2_eq_sum_bellTensorProj (n : ℕ) (f : ℝ) :
     bipartiteCopies n (isotropicState2 f) =
@@ -393,7 +376,7 @@ theorem extractClifford_mulVec_bellVec (s b : BellBit) :
       (((((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • M) ⊗ₖ ((((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • M).map star)) *ᵥ
           bellVec (u, v)) (i, j) =
         (2 : ℂ)⁻¹ * ∑ k, ∑ l, M i k * star (M j l) * bellVec (u, v) (k, l) := by
-    rw [← inv_sqrt_two_mul_self]
+    rw [← Complex.ofReal_sqrt_two_inv_mul_self]
     simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
       Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, star_mul', Finset.mul_sum]
     refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_

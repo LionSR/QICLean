@@ -40,8 +40,6 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 def IsEigen (ψ : (V → ZMod 2) → ℂ) (x : (V → ZMod 2) × (V → ZMod 2)) : Prop :=
   ∃ z : ℂ, pauliString x.fst x.snd *ᵥ ψ = z • ψ
 
-theorem bitSign_mul_bitSign (x : ZMod 2) : bitSign x * bitSign x = 1 := bitSign_mul_self x
-
 theorem isEigen_add {ψ : (V → ZMod 2) → ℂ} {x y : (V → ZMod 2) × (V → ZMod 2)}
     (hx : IsEigen ψ x) (hy : IsEigen ψ y) : IsEigen ψ (x + y) := by
   obtain ⟨z, hz⟩ := hx
@@ -50,7 +48,7 @@ theorem isEigen_add {ψ : (V → ZMod 2) → ℂ} {x y : (V → ZMod 2) × (V �
   have h := pauliString_mul x.fst x.snd y.fst y.snd
   have h' : pauliString (x + y).fst (x + y).snd =
       bitSign (x.snd ⬝ᵥ y.fst) • (pauliString x.fst x.snd * pauliString y.fst y.snd) := by
-    rw [h, smul_smul, bitSign_mul_bitSign, one_smul]; rfl
+    rw [h, smul_smul, bitSign_mul_self, one_smul]; rfl
   rw [h', smul_mulVec, ← mulVec_mulVec, hw, mulVec_smul, hz, smul_smul, smul_smul]
   congr 1; ring
 

@@ -10,7 +10,7 @@ public import QICLean.Channel.Positive.ProjectiveTraceContraction
 public import QICLean.Channel.Positive.TraceNormContractionCoefficient
 public import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Channel.KrausMap.KrausMap
 
@@ -239,19 +239,16 @@ theorem sSup_traceNormContractionRatios_amplitudeDamping_pow {r : ℝ}
   rw [amplitudeDamping_pow hr hr₁]
   exact sSup_traceNormContractionRatios_amplitudeDamping (pow_nonneg hr n) (pow_le_one₀ hr hr₁)
 
-/-- The ground-state density matrix of the computational qubit basis. -/
-def dampingGroundState : M₂ := !![1, 0; 0, 0]
-
 /-- The excited-state density matrix of the computational qubit basis. -/
 def dampingExcitedState : M₂ := !![0, 0; 0, 1]
 
 /-- The ground-state projector is a density matrix. -/
-theorem dampingGroundState_mem_densityMatrices : dampingGroundState ∈ densityMatrices 2 := by
+theorem qubitZeroProjection_mem_densityMatrices : qubitZeroProjection ∈ densityMatrices 2 := by
   let ψ : Fin 2 → ℂ := ![1, 0]
   have hu : IsUnitVector ψ := by simp [ψ, IsUnitVector, dotProduct, Fin.sum_univ_two]
   convert pureStateProj_mem_densityMatrices hu using 1
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [ψ, dampingGroundState, pureStateProj, vecMulVec]
+  fin_cases i <;> fin_cases j <;> simp [ψ, qubitZeroProjection, pureStateProj, vecMulVec]
 
 /-- The excited-state projector is a density matrix. -/
 theorem dampingExcitedState_mem_densityMatrices : dampingExcitedState ∈ densityMatrices 2 := by
@@ -263,10 +260,10 @@ theorem dampingExcitedState_mem_densityMatrices : dampingExcitedState ∈ densit
 
 /-- The ground state is fixed by each damping channel. -/
 theorem amplitudeDamping_groundState {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
-    amplitudeDamping r dampingGroundState = dampingGroundState := by
+    amplitudeDamping r qubitZeroProjection = qubitZeroProjection := by
   rw [amplitudeDamping_apply hr hr₁]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [dampingGroundState]
+  fin_cases i <;> fin_cases j <;> simp [qubitZeroProjection]
 
 /-- Damping transfers the lost excited-state weight to the ground state. -/
 theorem amplitudeDamping_excitedState {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
@@ -280,26 +277,26 @@ theorem amplitudeDamping_excitedState {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1)
 with the same rate as its trace contraction coefficient. -/
 theorem traceNorm_amplitudeDamping_pow_sub_groundState_le {r : ℝ}
     (hr : 0 ≤ r) (hr₁ : r ≤ 1) (n : ℕ) {ρ : M₂} (hρ : ρ ∈ densityMatrices 2) :
-    traceNorm ((amplitudeDamping r ^ n) ρ - dampingGroundState) ≤
-      r ^ n * traceNorm (ρ - dampingGroundState) := by
+    traceNorm ((amplitudeDamping r ^ n) ρ - qubitZeroProjection) ≤
+      r ^ n * traceNorm (ρ - qubitZeroProjection) := by
   rw [amplitudeDamping_pow hr hr₁]
   have h₀ := pow_nonneg hr n
   have h₁ := pow_le_one₀ hr hr₁ (n := n)
-  have heq : amplitudeDamping (r ^ n) (ρ - dampingGroundState) =
-      amplitudeDamping (r ^ n) ρ - dampingGroundState := by
+  have heq : amplitudeDamping (r ^ n) (ρ - qubitZeroProjection) =
+      amplitudeDamping (r ^ n) ρ - qubitZeroProjection := by
     rw [map_sub, amplitudeDamping_groundState h₀ h₁]
   rw [← heq]
-  have hgd := dampingGroundState_mem_densityMatrices
+  have hgd := qubitZeroProjection_mem_densityMatrices
   apply traceNorm_amplitudeDamping_le h₀ h₁ (hρ.1.isHermitian.sub hgd.1.isHermitian)
   rw [trace_sub, hρ.2, hgd.2, sub_self]
 
 /-- For survival amplitude below one, the trace-norm error tends to zero. -/
 theorem tendsto_traceNorm_amplitudeDamping_pow_sub_groundState {r : ℝ}
     (hr : 0 ≤ r) (hr₁ : r < 1) {ρ : M₂} (hρ : ρ ∈ densityMatrices 2) :
-    Filter.Tendsto (fun n : ℕ ↦ traceNorm ((amplitudeDamping r ^ n) ρ - dampingGroundState))
+    Filter.Tendsto (fun n : ℕ ↦ traceNorm ((amplitudeDamping r ^ n) ρ - qubitZeroProjection))
       Filter.atTop (𝓝 0) := by
   have h := (tendsto_pow_atTop_nhds_zero_of_lt_one hr hr₁).mul_const
-    (traceNorm (ρ - dampingGroundState))
+    (traceNorm (ρ - qubitZeroProjection))
   rw [zero_mul] at h
   exact squeeze_zero (fun n ↦ traceNorm_nonneg _) (fun n ↦
     traceNorm_amplitudeDamping_pow_sub_groundState_le hr hr₁.le n hρ) h
@@ -309,10 +306,10 @@ theorem amplitudeDamping_posSemidef {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) (
     (hX : X.PosSemidef) : (amplitudeDamping r X).PosSemidef :=
   (amplitudeDamping_isChannel hr hr₁).map_posSemidef hX
 
-private theorem dampingGroundState_mulVec_excited :
-    dampingGroundState *ᵥ (![0, 1] : Fin 2 → ℂ) = 0 := by
+private theorem qubitZeroProjection_mulVec_excited :
+    qubitZeroProjection *ᵥ (![0, 1] : Fin 2 → ℂ) = 0 := by
   ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, dampingGroundState]
+  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, qubitZeroProjection]
 
 /-- At every positive survival amplitude, two computational basis states yield outputs with
 different support, so the interior projective diameter is infinite. -/
@@ -323,10 +320,10 @@ theorem positiveMapProjectiveDiameter_amplitudeDamping_eq_top {r : ℝ}
   by_contra hd
   have heq := kernel_eq_of_positiveMapProjectiveDiameter_ne_top
     (amplitudeDamping_posSemidef hr.le hr₁) (amplitudeDamping_isChannel hr.le hr₁).tp hd
-    dampingGroundState_mem_densityMatrices dampingExcitedState_mem_densityMatrices
+    qubitZeroProjection_mem_densityMatrices dampingExcitedState_mem_densityMatrices
     (![0, 1] : Fin 2 → ℂ)
   rw [amplitudeDamping_groundState hr.le hr₁, amplitudeDamping_excitedState hr.le hr₁] at heq
-  have hnil := congrFun (heq.mp dampingGroundState_mulVec_excited) (1 : Fin 2)
+  have hnil := congrFun (heq.mp qubitZeroProjection_mulVec_excited) (1 : Fin 2)
   have hh : (r : ℂ) ^ 2 = 0 := by
     simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using hnil
   exact (pow_ne_zero _ (by exact_mod_cast hr.ne') : (r : ℂ) ^ 2 ≠ 0) hh
@@ -353,18 +350,18 @@ private theorem realQubit_isUnitVector {p q : ℝ} (h : p ^ 2 + q ^ 2 = 1) :
 
 private theorem damping_realQubit_proj {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) (p q : ℝ) :
     amplitudeDamping r (pureStateProj (realQubit p q)) =
-      pureStateProj (realQubit p (r * q)) + ((1 - r ^ 2) * q ^ 2) • dampingGroundState := by
+      pureStateProj (realQubit p (r * q)) + ((1 - r ^ 2) * q ^ 2) • qubitZeroProjection := by
   rw [amplitudeDamping_apply hr hr₁]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [realQubit, dampingGroundState, pureStateProj, vecMulVec, ← Complex.coe_smul] <;> ring_nf
+    simp [realQubit, qubitZeroProjection, pureStateProj, vecMulVec, ← Complex.coe_smul] <;> ring_nf
   simp only [true_or]
 
-private theorem eq_smul_dampingGroundState_of_posSemidef_le {B : M₂} (hB : B.PosSemidef)
-    (hle : B ≤ dampingGroundState) : B = (B 0 0).re • dampingGroundState := by
-  have hd : (dampingGroundState - B).PosSemidef := Matrix.le_iff.mp hle
-  have hsum : (B + (dampingGroundState - B)) *ᵥ (![0, 1] : Fin 2 → ℂ) = 0 := by
-    rw [add_sub_cancel, dampingGroundState_mulVec_excited]
+private theorem eq_smul_qubitZeroProjection_of_posSemidef_le {B : M₂} (hB : B.PosSemidef)
+    (hle : B ≤ qubitZeroProjection) : B = (B 0 0).re • qubitZeroProjection := by
+  have hd : (qubitZeroProjection - B).PosSemidef := Matrix.le_iff.mp hle
+  have hsum : (B + (qubitZeroProjection - B)) *ᵥ (![0, 1] : Fin 2 → ℂ) = 0 := by
+    rw [add_sub_cancel, qubitZeroProjection_mulVec_excited]
   have hBv := hB.mulVec_eq_zero_left hd (![0, 1] : Fin 2 → ℂ) hsum
   have hcol (i : Fin 2) : B i 1 = 0 := by
     simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hBv i
@@ -376,11 +373,11 @@ private theorem eq_smul_dampingGroundState_of_posSemidef_le {B : M₂} (hB : B.P
     Complex.ext rfl (by simpa using (Complex.nonneg_iff.mp (hB.diag_nonneg (i := 0))).2.symm)
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [dampingGroundState, ← Complex.coe_smul, hcol, hrow, ← hre]
+    simp [qubitZeroProjection, ← Complex.coe_smul, hcol, hrow, ← hre]
 
 private theorem damping_minorant_le_probe_weight
     {r : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) {p q b : ℝ} (hq : 0 < q)
-    (hle : b • dampingGroundState ≤ amplitudeDamping r (pureStateProj (realQubit p q))) :
+    (hle : b • qubitZeroProjection ≤ amplitudeDamping r (pureStateProj (realQubit p q))) :
     b ≤ (1 - r ^ 2) * q ^ 2 := by
   let v := realQubit p (r * q)
   let w := realQubit (r * q) (-p)
@@ -392,16 +389,16 @@ private theorem damping_minorant_le_probe_weight
     simp
   rw [damping_realQubit_proj hr.le hr₁] at hle
   let a := (1 - r ^ 2) * q ^ 2 - b
-  have hp : (pureStateProj v + a • dampingGroundState).PosSemidef := by
+  have hp : (pureStateProj v + a • qubitZeroProjection).PosSemidef := by
     have hz := Matrix.le_iff.mp hle
-    change (pureStateProj v + ((1 - r ^ 2) * q ^ 2) • dampingGroundState -
-      b • dampingGroundState).PosSemidef at hz
+    change (pureStateProj v + ((1 - r ^ 2) * q ^ 2) • qubitZeroProjection -
+      b • qubitZeroProjection).PosSemidef at hz
     rw [add_sub_assoc, ← sub_smul] at hz
     exact hz
   have h := (Complex.nonneg_iff.mp (hp.dotProduct_mulVec_nonneg w)).1
   rw [Matrix.add_mulVec, hproj, zero_add] at h
-  have hqf : (star w ⬝ᵥ (a • dampingGroundState) *ᵥ w).re = a * (r * q) ^ 2 := by
-    simp [w, realQubit, dampingGroundState, Matrix.mulVec, dotProduct,
+  have hqf : (star w ⬝ᵥ (a • qubitZeroProjection) *ᵥ w).re = a * (r * q) ^ 2 := by
+    simp [w, realQubit, qubitZeroProjection, Matrix.mulVec, dotProduct,
       Fin.sum_univ_two, ← Complex.coe_smul, Complex.mul_re]
     ring
   rw [hqf] at h
@@ -413,11 +410,11 @@ minorization obstruction of arXiv:2605.00157, Appendix A, Example 5. -/
 theorem eq_zero_of_le_all_amplitudeDamping_density_outputs
     {r : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) {B : M₂} (hB : B.PosSemidef)
     (hle : ∀ ρ ∈ densityMatrices 2, B ≤ amplitudeDamping r ρ) : B = 0 := by
-  have hb₀ : B ≤ dampingGroundState := by
+  have hb₀ : B ≤ qubitZeroProjection := by
     simpa only [amplitudeDamping_groundState hr.le hr₁] using
-      hle dampingGroundState dampingGroundState_mem_densityMatrices
+      hle qubitZeroProjection qubitZeroProjection_mem_densityMatrices
   let b := (B 0 0).re
-  have hB_eq : B = b • dampingGroundState := eq_smul_dampingGroundState_of_posSemidef_le hB hb₀
+  have hB_eq : B = b • qubitZeroProjection := eq_smul_qubitZeroProjection_of_posSemidef_le hB hb₀
   have hb : 0 ≤ b := (Complex.nonneg_iff.mp (hB.diag_nonneg (i := 0))).1
   by_contra hne
   have hbpos : 0 < b := lt_of_le_of_ne hb (fun h ↦ hne (by simp [hB_eq, ← h]))

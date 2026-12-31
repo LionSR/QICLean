@@ -40,6 +40,23 @@ open Finset
 
 namespace FlipEquations
 
+/-- A sign `±1` as a real number, the value of a `ℤ₂` link or plaquette variable. -/
+def signReal (x : ℤˣ) : ℝ := ((x : ℤ) : ℝ)
+
+@[simp] theorem signReal_one : signReal 1 = 1 := by simp [signReal]
+
+@[simp] theorem signReal_neg_one : signReal (-1) = -1 := by simp [signReal]
+
+theorem signReal_mul_self (x : ℤˣ) : signReal x * signReal x = 1 := by
+  rcases Int.units_eq_one_or x with h | h <;> simp [signReal, h]
+
+theorem signReal_mul (x y : ℤˣ) : signReal (x * y) = signReal x * signReal y := by simp [signReal]
+
+theorem signReal_neg (x : ℤˣ) : signReal (-x) = -signReal x := by simp [signReal]
+
+theorem signReal_eq_one_or (x : ℤˣ) : signReal x = 1 ∨ signReal x = -1 := by
+  rcases Int.units_eq_one_or x with h | h <;> simp [h]
+
 variable {Ω : Type*} [Fintype Ω]
 
 /-- The Gibbs expectation `∑ ρ F / ∑ ρ` for the weight `ρ`, as a linear functional. -/

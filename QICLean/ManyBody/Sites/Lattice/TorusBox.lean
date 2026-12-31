@@ -65,6 +65,8 @@ theorem isNear_intCast {r : ℕ} {m : ℤ} (h : m.natAbs ≤ r) : IsNear r (m : 
 theorem isNear_one : IsNear 1 (1 : ZMod L) := by
   simpa using isNear_intCast (L := L) (m := 1) le_rfl
 
+theorem isNear_neg_one : IsNear 1 (-1 : ZMod L) := isNear_neg.mpr isNear_one
+
 /-- A residue near zero is the class of a small integer. -/
 theorem IsNear.exists_intCast {r : ℕ} {a : ZMod L} (h : IsNear r a) :
     ∃ m : ℤ, -r ≤ m ∧ m ≤ r ∧ (m : ZMod L) = a :=

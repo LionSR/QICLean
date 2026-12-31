@@ -27,11 +27,6 @@ local notation "Mat " n:max => Matrix (Fin n) (Fin n) ℂ
 variable {E : Matrix (Fin a) (Fin a) ℂ →ₗ[ℂ] Matrix (Fin b) (Fin b) ℂ}
   {F : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin c) (Fin c) ℂ}
 
-/-- Any smaller coordinate space embeds isometrically. -/
-theorem exists_fin_isometry (h : a ≤ d) :
-    ∃ U : Matrix (Fin d) (Fin a) ℂ, Uᴴ * U = 1 := by
-  exact ⟨_, coordinateInclusion_isometry (Fin.castLEEmb h)⟩
-
 /-- Orthogonal isometries of prescribed sizes, also for zero-size sectors. -/
 theorem exists_fin_orthogonal_frames (h : a + b ≤ d) :
     ∃ (U : Matrix (Fin d) (Fin a) ℂ) (V : Matrix (Fin d) (Fin b) ℂ),

@@ -39,7 +39,7 @@ variable {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V) [DecidableR
 theorem zmod_two_mul_self (c : ZMod 2) : c * c = c := by revert c; decide
 
 theorem cell_singleton (a : Fin m) (r : Fin m → ZMod 2) : cell {a} r = r a := by
-  rcases zmod_two_cases (r a) with h | h <;> simp [cell, supp, h]
+  rcases ZMod.eq_zero_or_one (r a) with h | h <;> simp [cell, supp, h]
 
 /-- The weight `w_A(u) = Σ_r [A ⊆ supp r] [party of u ∈ supp r]`. -/
 def weight (A : Finset (Fin m)) (u : V) : ZMod 2 :=

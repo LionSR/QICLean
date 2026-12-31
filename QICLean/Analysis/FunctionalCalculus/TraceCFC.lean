@@ -69,6 +69,30 @@ theorem cfc_form {A : Matrix n n ℂ} (hA : A.IsHermitian) (f : ℝ → ℝ) :
   rw [Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
   rfl
 
+/-- If `D` acts on the columns of `R` by the scalar `r`, then `f D` acts on them by `f r`. -/
+theorem cfc_mul_of_mul_eq_smul {A : Type*} [Fintype A] [DecidableEq A] {D R : Matrix A A ℂ}
+    (hD : D.IsHermitian) (r : ℝ) (hR : D * R = (r : ℂ) • R) (f : ℝ → ℝ) :
+    cfc f D * R = (f r : ℂ) • R := by
+  rw [hD.cfc_eq, hD.cfc_form]
+  have hR' := congrArg
+    (fun M : Matrix A A ℂ ↦ star (hD.eigenvectorUnitary : Matrix A A ℂ) * M) hR
+  conv at hR' => lhs; rhs; lhs; rw [hD.spectral_form]
+  simp only [← mul_assoc, Unitary.coe_star_mul_self, one_mul, mul_smul_comm] at hR'
+  have hf : diagonal (fun i ↦ (f (hD.eigenvalues i) : ℂ)) *
+      (star (hD.eigenvectorUnitary : Matrix A A ℂ) * R) =
+      (f r : ℂ) • (star (hD.eigenvectorUnitary : Matrix A A ℂ) * R) := by
+    ext i j
+    have hij := congrArg (fun M : Matrix A A ℂ ↦ M i j) hR'
+    simp only [mul_assoc, diagonal_mul, Matrix.smul_apply, smul_eq_mul] at hij ⊢
+    rcases mul_eq_mul_right_iff.mp hij with heig | hzero
+    · exact congrArg
+        (fun x : ℝ ↦ (f x : ℂ) * (star (hD.eigenvectorUnitary : Matrix A A ℂ) * R) i j)
+        (Complex.ofReal_injective heig)
+    · simp only [hzero, mul_zero]
+  simpa only [← mul_assoc, mul_smul_comm, Unitary.mul_star_self_of_mem
+    hD.eigenvectorUnitary.prop, one_mul] using
+    congrArg (fun M : Matrix A A ℂ ↦ (hD.eigenvectorUnitary : Matrix A A ℂ) * M) hf
+
 /-- The Hermitian functional calculus is multiplicative: `cfc (f · g) = cfc f · cfc g`.
 On a Hermitian matrix the calculus is realized by simultaneous diagonalization, so
 this holds for arbitrary `f, g` (no continuity hypothesis is needed because the

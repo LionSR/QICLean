@@ -34,17 +34,9 @@ open Finset
 
 namespace Z2Gauge
 
+open FlipEquations (signReal signReal_mul_self signReal_mul)
+
 variable {D L : ℕ}
-
-/-- A sign `±1` as a real number. -/
-def uv (g : ℤˣ) : ℝ := ((g : ℤ) : ℝ)
-
-theorem uv_mul_self (g : ℤˣ) : uv g * uv g = 1 := by
-  rcases Int.units_eq_one_or g with h | h <;> simp [uv, h]
-
-theorem uv_mul (a b : ℤˣ) : uv (a * b) = uv a * uv b := by simp [uv]
-
-theorem sv_eq_uv (σ : Config D L) (ℓ : Link D L) : sv σ ℓ = uv (σ ℓ) := rfl
 
 /-! ### Gauge transformations -/
 
@@ -56,8 +48,8 @@ def gaugeAct (g : Gauge D L) (σ : Config D L) : Config D L :=
   fun ℓ ↦ g ℓ.1 * σ ℓ * g (ℓ.1 + e ℓ.2)
 
 theorem sv_gaugeAct (g : Gauge D L) (σ : Config D L) (ℓ : Link D L) :
-    sv (gaugeAct g σ) ℓ = uv (g ℓ.1) * sv σ ℓ * uv (g (ℓ.1 + e ℓ.2)) := by
-  simp [sv, gaugeAct, uv]
+    sv (gaugeAct g σ) ℓ = signReal (g ℓ.1) * sv σ ℓ * signReal (g (ℓ.1 + e ℓ.2)) := by
+  simp [sv, gaugeAct, signReal]
 
 theorem gaugeAct_gaugeAct (g : Gauge D L) (σ : Config D L) : gaugeAct g (gaugeAct g σ) = σ := by
   funext ℓ
@@ -147,9 +139,9 @@ theorem wilson_mul_self (σ : Config D L) (x : Site D L) (p : List (Step D)) :
             (wilson σ (step x s) p * wilson σ (step x s) p) := by ring
       _ = 1 := by rw [sv_mul_self, ih, one_mul]
 
-theorem uv_gauge_stepLink (g : Gauge D L) (x : Site D L) (s : Step D) :
-    uv (g (stepLink x s).1) * uv (g ((stepLink x s).1 + e (stepLink x s).2)) =
-      uv (g x) * uv (g (step x s)) := by
+theorem signReal_gauge_stepLink (g : Gauge D L) (x : Site D L) (s : Step D) :
+    signReal (g (stepLink x s).1) * signReal (g ((stepLink x s).1 + e (stepLink x s).2)) =
+      signReal (g x) * signReal (g (step x s)) := by
   rcases s with ⟨μ, b⟩
   cases b
   · simp [stepLink, step, mul_comm]
@@ -157,21 +149,22 @@ theorem uv_gauge_stepLink (g : Gauge D L) (x : Site D L) (s : Step D) :
 
 /-- A gauge transformation multiplies a Wilson line by the gauge signs at its two ends. -/
 theorem wilson_gaugeAct (g : Gauge D L) (σ : Config D L) (x : Site D L) (p : List (Step D)) :
-    wilson (gaugeAct g σ) x p = uv (g x) * uv (g (endpoint x p)) * wilson σ x p := by
+    wilson (gaugeAct g σ) x p = signReal (g x) * signReal (g (endpoint x p)) * wilson σ x p := by
   induction p generalizing x with
-  | nil => simp [uv_mul_self]
+  | nil => simp [signReal_mul_self]
   | cons s p ih =>
     simp only [wilson_cons, endpoint_cons, ih, sv_gaugeAct]
-    have h := uv_gauge_stepLink g x s
-    have h2 := uv_mul_self (g (step x s))
-    calc uv (g (stepLink x s).1) * sv σ (stepLink x s) *
-          uv (g ((stepLink x s).1 + e (stepLink x s).2)) *
-          (uv (g (step x s)) * uv (g (endpoint (step x s) p)) * wilson σ (step x s) p)
-        = (uv (g (stepLink x s).1) * uv (g ((stepLink x s).1 + e (stepLink x s).2))) *
-            uv (g (step x s)) * uv (g (endpoint (step x s) p)) *
+    have h := signReal_gauge_stepLink g x s
+    have h2 := signReal_mul_self (g (step x s))
+    calc signReal (g (stepLink x s).1) * sv σ (stepLink x s) *
+          signReal (g ((stepLink x s).1 + e (stepLink x s).2)) *
+          (signReal (g (step x s)) * signReal (g (endpoint (step x s) p)) * wilson σ (step x s) p)
+        = (signReal (g (stepLink x s).1) * signReal (g ((stepLink x s).1 + e (stepLink x s).2))) *
+            signReal (g (step x s)) * signReal (g (endpoint (step x s) p)) *
             (sv σ (stepLink x s) * wilson σ (step x s) p) := by ring
-      _ = uv (g x) * (uv (g (step x s)) * uv (g (step x s))) *
-            uv (g (endpoint (step x s) p)) * (sv σ (stepLink x s) * wilson σ (step x s) p) := by
+      _ = signReal (g x) * (signReal (g (step x s)) * signReal (g (step x s))) *
+            signReal (g (endpoint (step x s) p)) *
+            (sv σ (stepLink x s) * wilson σ (step x s) p) := by
           rw [h]; ring
       _ = _ := by rw [h2]; ring
 
@@ -179,7 +172,7 @@ theorem wilson_gaugeAct (g : Gauge D L) (σ : Config D L) (x : Site D L) (p : Li
 theorem isGaugeInvariant_wilson {x : Site D L} {p : List (Step D)} (hp : endpoint x p = x) :
     IsGaugeInvariant fun σ ↦ wilson σ x p := by
   intro g σ
-  simp only [wilson_gaugeAct, hp, uv_mul_self, one_mul]
+  simp only [wilson_gaugeAct, hp, signReal_mul_self, one_mul]
 
 /-! ### Reversed paths -/
 
@@ -391,12 +384,13 @@ theorem eq_sum_coeff_smul_chi [NeZero L] (F : Config D L → ℝ) :
 /-- The gauge transformation that is `-1` at the site `x` only. -/
 def signAt (x : Site D L) : Gauge D L := fun y ↦ if y = x then -1 else 1
 
-theorem uv_signAt (x y : Site D L) : uv (signAt x y) = if y = x then -1 else 1 := by
-  unfold signAt; split_ifs <;> simp [uv]
+theorem signReal_signAt (x y : Site D L) : signReal (signAt x y) = if y = x then -1 else 1 := by
+  unfold signAt; split_ifs <;> simp [signReal]
 
 theorem chi_gaugeAct_signAt [NeZero L] (A : Finset (Link D L)) (x : Site D L)
     (σ : Config D L) : chi A (gaugeAct (signAt x) σ) = (-1) ^ deg A x * chi A σ := by
-  simp only [chi, sv_gaugeAct, prod_mul_distrib, uv_signAt, prod_ite, prod_const, deg, pow_add]
+  simp only [chi, sv_gaugeAct, prod_mul_distrib, signReal_signAt, prod_ite, prod_const,
+    deg, pow_add]
   ring
 
 theorem coeff_eq_zero_of_not_even [NeZero L] {F : Config D L → ℝ} (hF : IsGaugeInvariant F)

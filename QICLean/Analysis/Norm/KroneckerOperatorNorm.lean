@@ -79,7 +79,8 @@ theorem exists_unit_toEuclideanLin_norm_eq_l2_opNorm {m n : Type*} [Fintype m] [
     intro y hy
     exact hmax (by simpa only [Metric.mem_sphere, dist_zero_right] using hy)
 
-private theorem norm_toLp_prod {α β : Type*} [Fintype α] [Fintype β]
+/-- The Euclidean norm of a product vector is the product of the two norms. -/
+theorem _root_.EuclideanSpace.norm_toLp_prod_mul {α β : Type*} [Fintype α] [Fintype β]
     (u : EuclideanSpace ℂ α) (v : EuclideanSpace ℂ β) :
     ‖(WithLp.toLp 2 fun r : α × β ↦ u r.1 * v r.2 : EuclideanSpace ℂ (α × β))‖ = ‖u‖ * ‖v‖ := by
   rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, ← Real.sqrt_mul
@@ -109,7 +110,7 @@ theorem l2_opNorm_kronecker {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p
   obtain ⟨y, hy, hyB⟩ := exists_unit_toEuclideanLin_norm_eq_l2_opNorm B
   let xy : EuclideanSpace ℂ (n × q) := WithLp.toLp 2 fun r ↦ x r.1 * y r.2
   have hxy : ‖xy‖ = 1 := by
-    simpa only [xy, hx, hy, one_mul] using norm_toLp_prod x y
+    simpa only [xy, hx, hy, one_mul] using EuclideanSpace.norm_toLp_prod_mul x y
   have happly : toEuclideanLin (A ⊗ₖ B) xy =
       WithLp.toLp 2 fun r : m × p ↦ toEuclideanLin A x r.1 * toEuclideanLin B y r.2 := by
     ext ⟨i, j⟩
@@ -120,8 +121,8 @@ theorem l2_opNorm_kronecker {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p
   apply le_antisymm hle
   have h := (toEuclideanLin.trans LinearMap.toContinuousLinearMap (A ⊗ₖ B)).le_opNorm xy
   change ‖toEuclideanLin (A ⊗ₖ B) xy‖ ≤ ‖A ⊗ₖ B‖ * ‖xy‖ at h
-  rw [happly, norm_toLp_prod (toEuclideanLin A x) (toEuclideanLin B y), hxA, hyB, hxy,
-    mul_one] at h
+  rw [happly, EuclideanSpace.norm_toLp_prod_mul (toEuclideanLin A x) (toEuclideanLin B y), hxA,
+    hyB, hxy, mul_one] at h
   exact h
 
 /-- Tensoring a rectangular matrix on the left with the identity of a nonempty space preserves

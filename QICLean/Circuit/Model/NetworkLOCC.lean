@@ -24,7 +24,7 @@ noncomputable section
 
 namespace QuantumCircuit
 
-open Matrix Finset QuantumInfo.Repeater
+open Matrix Finset QuantumInfo.Repeater DimensionFlow
 open scoped Matrix Kronecker
 
 namespace PureLOCC
@@ -144,8 +144,6 @@ end PureLOCC
 
 open PureLOCC PairNetwork
 
-attribute [local instance] Coherent.Network.finiteNonempty
-
 variable {V E Z : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   {G : E → V × V} {src dst : V} {m : ℕ+} {d : E → ℕ+}
 
@@ -245,7 +243,7 @@ theorem send_half {n : ℕ+} {X : Bundle V} (x : Fin m × Fin n → ℂ)
     (h : Sends (fun i : Fin m ↦ tensor (ket (pin src i)) (resource G d)) y) :
     Sends (fun _ : Unit ↦ resource G d)
       (fun _ ↦ ∑ a, x a • tensor (ket (pin src a.2)) (y a.1)) := by
-  let z (a : Index d) (i : Fin m × Fin n) :=
+  let z (a : Labels d) (i : Fin m × Fin n) :=
     PureLOCC.pair (pin src i.2) (PureLOCC.pair (pin src i.1) (ends G d a))
   let K : Unit → Matrix (Fin m × Fin n) Unit ℂ := fun _ ↦ of fun i _ ↦ x i
   have hk : Kraus.IsTP K := by
@@ -255,14 +253,14 @@ theorem send_half {n : ℕ+} {X : Bundle V} (x : Fin m × Fin n → ℂ)
     simp only [Fintype.sum_unique, Matrix.mul_apply, conjTranspose_apply, K, of_apply,
       Matrix.one_apply, Subsingleton.elim i j, ite_true]
     exact hx
-  have hz (v : V) (a b : Index d) (i j : Fin m × Fin n) :
+  have hz (v : V) (a b : Labels d) (i j : Fin m × Fin n) :
       z a i v = z b j v ↔ (v = src → i = j) ∧ ends G d a v = ends G d b v := by
     simp only [z, PureLOCC.pair, Prod.mk.injEq, pin_eq, Prod.ext_iff (x := i)]
     tauto
   have hp := Implements.factor src K hk (ends G d) z (ends G d) (fun _ ↦ ())
     (by simp) hz
-  have hi := hp.linear (B := Unit) (D := fun _ ↦ Index d)
-    (fun _ _ ↦ amp (Fintype.card (Index d))) (fun _ j ↦ j)
+  have hi := hp.linear (B := Unit) (D := fun _ ↦ Labels d)
+    (fun _ _ ↦ amp (Fintype.card (Labels d))) (fun _ j ↦ j)
   have ho := ((h.pull (fun a : Fin m × Fin n ↦ a.1)).left (fun a ↦ ket (pin src a.2))).linear
     (B := Unit) (D := fun _ ↦ Fin m × Fin n) (fun _ ↦ x) (fun _ i ↦ i)
   simp only [resource, tensor_sum_right, tensor_smul_right, tensor_ket, Finset.smul_sum,

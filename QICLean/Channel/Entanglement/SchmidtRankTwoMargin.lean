@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Analysis.Order.PowerAmplification
 public import QICLean.Channel.Entanglement.SchmidtRankSupermultiplicative
 
 /-!
@@ -108,30 +109,6 @@ private theorem gram_real_smul {γ : Type*} [Fintype γ] (z : ℝ) (X : Matrix �
   push_cast
   rw [sq]
 
-private theorem le_two_sqrt_of_forall_scale {x y V : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (h : ∀ s : ℝ, 0 < s → V ≤ s * x + s⁻¹ * y) : V ≤ 2 * √(x * y) := by
-  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-  -- take `s = (√y + δ) / (√x + δ)`
-  obtain ⟨p, hp0, hp⟩ : ∃ p : ℝ, 0 ≤ p ∧ p ^ 2 = x := ⟨√x, Real.sqrt_nonneg _, Real.sq_sqrt hx⟩
-  obtain ⟨q, hq0, hq⟩ : ∃ q : ℝ, 0 ≤ q ∧ q ^ 2 = y := ⟨√y, Real.sqrt_nonneg _, Real.sq_sqrt hy⟩
-  have hs : √(x * y) = p * q := by
-    rw [← hp, ← hq, ← mul_pow, Real.sqrt_sq (mul_nonneg hp0 hq0)]
-  set δ := ε / (p + q + 1) with hδ
-  have hδ0 : 0 < δ := by positivity
-  have hs0 : 0 < (q + δ) / (p + δ) := by positivity
-  have h1 := h _ hs0
-  have h2 : (q + δ) / (p + δ) * x ≤ (q + δ) * p := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity), ← hp]
-    nlinarith [mul_nonneg (mul_nonneg (add_nonneg hq0 hδ0.le) hp0) hδ0.le]
-  have h3 : ((q + δ) / (p + δ))⁻¹ * y ≤ (p + δ) * q := by
-    rw [inv_div, div_mul_eq_mul_div, div_le_iff₀ (by positivity), ← hq]
-    nlinarith [mul_nonneg (mul_nonneg (add_nonneg hp0 hδ0.le) hq0) hδ0.le]
-  have h4 : δ * (p + q) ≤ ε := by
-    rw [hδ, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-    nlinarith
-  rw [hs]
-  linarith
-
 /-- Rescaling the two factors turns the sum of the two determinants into twice the square root of
 their product. -/
 theorem RankTwoBound.sqrt {t c : ℝ} {ρ : Matrix (α × β) (α × β) ℂ} (h : RankTwoBound t c ρ)
@@ -166,7 +143,7 @@ theorem RankTwoBound.sqrt {t c : ℝ} {ρ : Matrix (α × β) (α × β) ℂ} (h
       rw [← mul_pow, mul_inv_cancel₀ hr', one_pow, one_smul]
     rw [hv, gram_real_smul, gram_real_smul, htr, hdet, hdet, inv_pow, hr4] at h1
     linarith
-  have h2 := le_two_sqrt_of_forall_scale (mul_nonneg (mul_nonneg hc ht) hx)
+  have h2 := Real.le_two_mul_sqrt_of_forall_le (mul_nonneg (mul_nonneg hc ht) hx)
     (mul_nonneg (mul_nonneg hc ht) hy) hs
   have h3 : √(c * t * (Mᴴ * M).det.re * (c * t * (Nᴴ * N).det.re)) =
       c * t * √((Mᴴ * M).det.re * (Nᴴ * N).det.re) := by

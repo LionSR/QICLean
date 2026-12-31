@@ -94,8 +94,6 @@ theorem sheet_split (ha : Visible L a) (hb : Visible L b) (t : V)
 vertices of a walk. -/
 abbrev Ticket (p : ℕ+) (a : Shape V Z) := Σ z, Fin p × Board a z
 
-attribute [local instance] finiteNonempty
-
 def ticket (u : V) (i : Ticket p a) :
     ((site u (Fin p)).prod (Packet.alphabet V (Letters a))).Label :=
   PureLOCC.pair (pin u i.2.1) (sheet L a i.1 i.2.2)

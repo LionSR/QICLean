@@ -32,18 +32,16 @@ open scoped Matrix Kronecker ComplexOrder
 open QuantumInfo.Repeater (amp)
 open Expansion
 
-attribute [local instance] Coherent.Network.finiteNonempty
-
 variable {V E : Type} [DecidableEq V] [Fintype E] [DecidableEq E]
   {G : E → V × V} {s t : V} {d : E → ℕ+} {m : ℕ+}
 
 /-- Expansion of the product of all input pairs. -/
 def pairs (G : E → V × V) (d : E → ℕ+) : Expansion V where
   space := systems G d
-  Index := Index d
+  Index := Labels d
   code := ⟨ends G d, fun i j h ↦ funext fun e ↦
     Fin.ext ((ends_eq G d (G e).1 i j).mp (congrFun h _) e (.inl rfl))⟩
-  coeff _ := amp (Fintype.card (Index d))
+  coeff _ := amp (Fintype.card (Labels d))
 
 /-- Expansion of a single terminal pair. -/
 def demand (s t : V) (m : ℕ+) : Expansion V where
@@ -59,12 +57,12 @@ private theorem uniform_amp {A B C : Type} [Fintype A] [Fintype B] [Fintype C]
   rw [← Fintype.card_congr e, Fintype.card_prod]
   simp [amp, Real.sqrt_mul, mul_comm]
 
-private def combine (d w : E → ℕ+) : Index d × Index w ≃ Index (d * w) :=
+private def combine (d w : E → ℕ+) : Labels d × Labels w ≃ Labels (d * w) :=
   (Equiv.arrowProdEquivProdArrow E (fun e ↦ Fin (d e)) (fun e ↦ Fin (w e))).symm.trans
     (Equiv.piCongrRight fun _ ↦ finProdFinEquiv)
 
 omit [Fintype E] [DecidableEq E] in
-private theorem combine_eq (d w : E → ℕ+) (i j : Index d × Index w) (e : E) :
+private theorem combine_eq (d w : E → ℕ+) (i j : Labels d × Labels w) (e : E) :
     ((combine d w i) e).val = ((combine d w j) e).val ↔
       (i.1 e).val = (j.1 e).val ∧ (i.2 e).val = (j.2 e).val := by
   rw [← Fin.ext_iff, ← Fin.ext_iff, ← Fin.ext_iff]
@@ -76,7 +74,7 @@ the ordinary pair resources, including loops and parallel edges. -/
 theorem pairs_times (G : E → V × V) (d w : E → ℕ+) :
     ((pairs G d).times (pairs G w)).Matches (pairs G (d * w)) := by
   refine ⟨combine d w, fun _ ↦ uniform_amp (combine d w), ?_⟩
-  change ∀ v (i j : Index d × Index w),
+  change ∀ v (i j : Labels d × Labels w),
     (ends G d i.1 v, ends G w i.2 v) = (ends G d j.1 v, ends G w j.2 v) ↔
     ends G (d * w) (combine d w i) v = ends G (d * w) (combine d w j) v
   intro v i j
@@ -225,9 +223,9 @@ theorem pairs_single (G : E → V × V) (e : E) (m : ℕ+) :
     (pairs G (Pi.mulSingle e m)).Matches (demand (G e).1 (G e).2 m) := by
   let a : E → ℕ+ := Pi.mulSingle e m
   have ha : a e = m := Pi.mulSingle_eq_same _ _
-  let f : Index a → Fin m := fun i ↦ finCongr (congrArg PNat.val ha) (i e)
+  let f : Labels a → Fin m := fun i ↦ finCongr (congrArg PNat.val ha) (i e)
   have h1 (j) (hj : j ≠ e) : a j = 1 := Pi.mulSingle_eq_of_ne hj _
-  have hh (i k : Index a) (j) (hj : j ≠ e) : i j = k j := by
+  have hh (i k : Labels a) (j) (hj : j ≠ e) : i j = k j := by
     have ht : Subsingleton (Fin (a j)) := by
       rw [h1 j hj]
       exact inferInstanceAs (Subsingleton (Fin 1))
@@ -246,7 +244,7 @@ theorem pairs_single (G : E → V × V) (e : E) (m : ℕ+) :
     exact fun j _ hj ↦ by rw [h1 j hj, Fintype.card_fin]; rfl
   let g := Equiv.ofBijective f hf
   refine ⟨g, fun i ↦ congrArg amp (Fintype.card_congr g), ?_⟩
-  change ∀ v (i k : Index a), ends G a i v = ends G a k v ↔
+  change ∀ v (i k : Labels a), ends G a i v = ends G a k v ↔
     word (m := m) (n := m) (G e).1 (G e).2 (g i) (g i) v =
     word (m := m) (n := m) (G e).1 (G e).2 (g k) (g k) v
   intro v i k

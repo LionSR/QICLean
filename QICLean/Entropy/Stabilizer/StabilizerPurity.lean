@@ -109,10 +109,6 @@ theorem expectation_re_pow_four (ψ : (V → ZMod 2) → ℂ) (a b : V → ZMod 
     split_ifs <;> simp [expectation]
   rw [← h2, h1]; ring
 
-omit [Fintype V] [DecidableEq V] in
-private theorem add_self (e : V → ZMod 2) : e + e = 0 :=
-  funext fun _ ↦ CharTwo.add_self_eq_zero _
-
 private theorem expectation_pauliString (ψ : (V → ZMod 2) → ℂ) (a b : V → ZMod 2) :
     expectation ψ (pauliString a b) = ∑ τ, bitSign (b ⬝ᵥ τ) * (conj (ψ (τ + a)) * ψ τ) := by
   simp only [expectation, dotProduct, mulVec, pauliString_apply, Finset.mul_sum, Pi.star_apply]
@@ -161,7 +157,7 @@ private theorem sum_normSq_sq (g : (V → ZMod 2) → ℂ) :
   · rw [← Finset.sum_mul]
     have hz : x + (x + u) + (x + v) + (x + u + v) = 0 := by
       rw [show x + (x + u) + (x + v) + (x + u + v) = (x + x) + (x + x) + (u + u) + (v + v) by abel]
-      simp only [add_self, add_zero]
+      simp only [ZModModule.add_self]
     simp only [Equiv.coe_addLeft, hz, dotProduct_zero, bitSign_zero, Finset.sum_const,
       Finset.card_univ, Fintype.card_pi, ZMod.card, Finset.prod_const, nsmul_eq_mul, mul_one,
       Nat.cast_pow, Nat.cast_ofNat]
@@ -173,7 +169,7 @@ private theorem sum_normSq_sq (g : (V → ZMod 2) → ℂ) :
       have : t = (x + (x + u) + (x + v) + t) + (x + u + v) := by
         rw [show x + (x + u) + (x + v) + t + (x + u + v) =
           (x + x) + (x + x) + (u + u) + (v + v) + t by abel]
-        simp only [add_self, zero_add]
+        simp only [ZModModule.add_self, zero_add]
       rw [this, h, zero_add]
     have hsum := sum_bitSign_dotProduct (x + (x + u) + (x + v) + t)
     rw [ite_eq_right hne] at hsum
@@ -288,7 +284,7 @@ theorem sum_cubes_eq_of_range (ι : (V → ZMod 2) →+ (W → ZMod 2)) (hι : F
     rw [cubePoint_two] at hv'
     rw [cubePoint_four] at hw
     have hs (z : V → ZMod 2) (k : Fin 4) (hz : ι z = p 0 + p k) : ι (x + z) = p k := by
-      rw [map_add, hx, hz, ← add_assoc, add_self, zero_add]
+      rw [map_add, hx, hz, ← add_assoc, ZModModule.add_self, zero_add]
     refine ⟨![x, x + u, x + v, x + w], by simp, funext fun k ↦ ?_⟩
     fin_cases k
     exacts [hx, hs u 1 hu, hs v 2 hv', hs w 3 hw]

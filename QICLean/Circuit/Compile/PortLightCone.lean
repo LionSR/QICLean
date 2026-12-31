@@ -388,8 +388,8 @@ def ringBoundaryCount (N : ℕ) (S₀ : Finset (Fin N)) : ℕ :=
   (Finset.univ.filter fun i : Fin N ↦
     (i ∈ S₀ ∧ finRotate N i ∉ S₀) ∨ (i ∉ S₀ ∧ finRotate N i ∈ S₀)).card
 
-omit [NeZero W] in
-private theorem val_finRotate (x : Fin N) :
+/-- The value of the cyclic successor of `x : Fin N`, for every `N`. -/
+theorem _root_.Fin.val_finRotate {N : ℕ} (x : Fin N) :
     (finRotate N x).val = if x.val + 1 = N then 0 else x.val + 1 := by
   obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by have := x.pos; omega⟩
   simp only [coe_finRotate, Fin.ext_iff, Fin.val_last, Nat.add_right_cancel_iff]
@@ -401,7 +401,8 @@ private theorem ringBoundaryCount_interval_le (a b : ℕ) :
   rw [ringBoundaryCount, Finset.filter_or]
   refine (Finset.card_union_le _ _).trans (Nat.add_le_add (b := 1) (d := 1) ?_ ?_) <;>
   · refine Finset.card_le_one.mpr fun x hx y hy ↦ Fin.ext ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_interval, val_finRotate] at hx hy
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_interval, Fin.val_finRotate]
+      at hx hy
     have := x.isLt
     have := y.isLt
     split_ifs at hx hy <;> omega
@@ -414,7 +415,7 @@ theorem ringBoundaryCount_singleton_zero (hN : 2 ≤ N) :
   ext i
   have := i.isLt
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Finset.mem_insert,
-    Fin.ext_iff, val_finRotate]
+    Fin.ext_iff, Fin.val_finRotate]
   split_ifs <;> simp <;> omega
 
 /-- On the ring, a crossing cell is a boundary bond of `S₀` and contributes the port of its end

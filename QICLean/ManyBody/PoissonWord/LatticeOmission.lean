@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
 public import QICLean.ManyBody.PoissonWord.SpatialOmission
 public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Dynamics.ChannelWord.GroundVectors
@@ -42,16 +43,6 @@ open scoped BigOperators Kronecker ENNReal NNReal Matrix.Norms.L2Operator Matrix
 open ManyBody (graphBall graphNeighborhood planeDomainGraph)
 
 namespace ManyBody
-
-/-- The Euclidean norm of a product vector is the product of the two norms. -/
-private theorem norm_toLp_prod_vector {n m : Type*} [Fintype n] [Fintype m]
-    (Ω : n → ℂ) (ξ : m → ℂ) :
-    ‖WithLp.toLp 2 (fun p : n × m => Ω p.1 * ξ p.2)‖ =
-      ‖WithLp.toLp 2 Ω‖ * ‖WithLp.toLp 2 ξ‖ := by
-  rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity), mul_pow,
-    EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
-    Fintype.sum_prod_type, Finset.sum_mul_sum]
-  simp [mul_pow]
 
 variable {C μ c α : ℝ} {q : ℕ} {Λ : Finset (ℤ × ℤ)} {κ : Type*} [Fintype κ]
   {a : κ → ↥Λ} {k : κ → Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
@@ -105,7 +96,7 @@ theorem domainConstraintWord_omission
         (G := planeDomainGraph Λ) (S := S) (l := r) hi hs) t
   have hunit : ‖WithLp.toLp 2 (fun x : (↥Λ → Fin q) × Aux =>
       WithLp.ofLp Ω x.1 * ξ x.2)‖ = 1 := by
-    rw [norm_toLp_prod_vector, hξ, mul_one]
+    rw [EuclideanSpace.norm_toLp_prod_mul, hξ, mul_one]
     exact hΩ
   have hpt (w : PoissonWord.Word κ) :
       F w ≤ channelWordOmissionDefect k P (List.ofFn w.2) B := by

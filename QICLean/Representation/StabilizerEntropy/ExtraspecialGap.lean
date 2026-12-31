@@ -207,7 +207,7 @@ theorem loop_projection_eq [Fintype (loopGraph.OrbitSpace (Extraspecial n))]
       rw [h1, Finset.card_product, Finset.card_singleton, mul_one, Finset.card_univ, ZMod.card]
   rw [GaugeGraph.gaugeIsometry, blockIsometry_mul_conjTranspose, hcard,
     centralPairIsometry_mul_conjTranspose]
-  simp only [orbitOf_loop_eq_iff, signTwo_mul]
+  simp only [orbitOf_loop_eq_iff, bitSign_mul_eq_ite]
   by_cases hz : z = 0
   · by_cases hz' : z' = 0
     · by_cases hc : c = c' <;> simp [hz, hz', hc]

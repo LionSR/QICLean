@@ -507,11 +507,6 @@ private def dualAsPrimalMap (T : V →ₗ[ℝ] V') : WithLp 2 (V' × V) →ₗ[�
   (T.toContinuousLinearMap.adjoint.toLinearMap.coprod LinearMap.id).comp
     (WithLp.linearEquiv 2 ℝ (V' × V)).toLinearMap
 
-@[simp]
-private theorem dualAsPrimalMap_apply (T : V →ₗ[ℝ] V') (w : WithLp 2 (V' × V)) :
-    dualAsPrimalMap T w = T.toContinuousLinearMap.adjoint w.fst + w.snd :=
-  rfl
-
 /-- **Primal Slater attainment, corrected.** If Wolf's primal problem is strictly feasible and
 has the finite real optimum `p`, then the dual supremum is attained at objective value `p`.
 

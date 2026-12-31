@@ -54,7 +54,7 @@ theorem exists_eq_bitSign_of_mul {μ : (V → ZMod 2) → ℂ} (h0 : μ 0 = 1)
     · right; linear_combination h1
   let c : V → ZMod 2 := fun v ↦ if μ (Pi.single v 1) = 1 then 0 else 1
   have hsingle (v : V) (t : ZMod 2) : μ (Pi.single v t) = bitSign (c v * t) := by
-    rcases zmod_two_cases' t with rfl | rfl
+    rcases ZMod.eq_zero_or_one t with rfl | rfl
     · simp [h0]
     · simp only [c, mul_one]
       rcases hsq v with h | h

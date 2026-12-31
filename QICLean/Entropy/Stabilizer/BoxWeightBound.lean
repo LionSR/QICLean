@@ -66,9 +66,6 @@ private theorem boxWeight_one_le {L L' : Fin 8 → Finset (Fin n → ZMod 2)}
   rw [hp]
   exact h p (fun j ↦ hp j ▸ hl j) j
 
-private theorem add_self (e : Fin n → ZMod 2) : e + e = 0 :=
-  funext fun _ ↦ CharTwo.add_self_eq_zero _
-
 /-- The point of a cube at the fourth vertex of a plane is the sum of the three other points. -/
 theorem cubePoint_planeVertex (p : Fin 4 → Fin n → ZMod 2) (a b c : Fin 8) :
     cubePoint p (planeVertex a b c) = cubePoint p a + cubePoint p b + cubePoint p c := by
@@ -78,7 +75,7 @@ theorem cubePoint_planeVertex (p : Fin 4 → Fin n → ZMod 2) (a b c : Fin 8) :
   simp only [frameCube, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   rw [show cubePoint p a + (cubePoint p a + cubePoint p b) + (cubePoint p a + cubePoint p c) =
     (cubePoint p a + cubePoint p a) + (cubePoint p a + cubePoint p b + cubePoint p c) by abel,
-    add_self, zero_add]
+    ZModModule.add_self, zero_add]
 
 /-! ### Greedy frames -/
 
@@ -506,22 +503,6 @@ private theorem exists_order (κ : ℕ → ℕ) (h01 : κ 0 ≤ κ 1) (h12 : κ 
     simp
     omega
 
-private theorem testBit_add_pow_of_lt {k i : ℕ} (hk : k < 2 ^ i) (j : ℕ) :
-    (k + 2 ^ i).testBit j = (k.testBit j || decide (i = j)) := by
-  rw [Nat.add_comm, show 2 ^ i = 2 ^ i * 1 from (Nat.mul_one _).symm,
-    Nat.testBit_two_pow_mul_add 1 hk j]
-  split_ifs with hji
-  · have : i ≠ j := by omega
-    simp [this]
-  · have hk0 : k.testBit j = false :=
-      Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hk
-        (Nat.pow_le_pow_right (n := 2) (by decide) (by omega)))
-    rw [hk0, Bool.false_or]
-    by_cases h : i = j
-    · subst h; simp
-    · have h1 : (1 : ℕ) < 2 ^ (j - i) := Nat.one_lt_two_pow (by omega)
-      simp [h, Nat.testBit_lt_two_pow h1]
-
 private theorem check_three_lt {a b c i : ℕ} (hab : a < b) (hbc : b < c) :
     ((2 ^ a + 2 ^ b + 2 ^ c).testBit i = true ↔ i = a ∨ i = b ∨ i = c) := by
   have h1 : 2 ^ a < 2 ^ b := Nat.pow_lt_pow_right (by omega) hab
@@ -530,7 +511,7 @@ private theorem check_three_lt {a b c i : ℕ} (hab : a < b) (hbc : b < c) :
       rw [← Nat.two_mul, ← Nat.pow_succ']
       exact Nat.pow_le_pow_right (by omega) hbc
     omega
-  rw [testBit_add_pow_of_lt h2, testBit_add_pow_of_lt h1, Nat.testBit_two_pow]
+  rw [Nat.testBit_add_two_pow_of_lt h2, Nat.testBit_add_two_pow_of_lt h1, Nat.testBit_two_pow]
   simp only [Bool.or_eq_true, decide_eq_true_eq, or_assoc]
   constructor
   · rintro (h | h | h)

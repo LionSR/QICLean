@@ -98,8 +98,6 @@ theorem IsFiniteRoundLOCC.sample {X Y : V → Type} [∀ v, Fintype (X v)]
 
 namespace PairNetwork
 
-attribute [local instance] Coherent.Network.finiteNonempty
-
 variable [Fintype E] [DecidableEq E] {G : E → V × V} {s t : V} {d : E → ℕ+}
   {m n D : ℕ+}
 

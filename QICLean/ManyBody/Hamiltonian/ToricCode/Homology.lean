@@ -72,8 +72,6 @@ theorem base_of_plaquette_ne_zero {p : ZMod L × ZMod L} {e : Qubit L} (h : plaq
   rw [Pi.single_eq_of_ne, Pi.single_eq_of_ne, Pi.single_eq_of_ne, Pi.single_eq_of_ne] <;>
     [simp; skip; skip; skip; skip] <;> rintro rfl <;> simp at h
 
-private theorem isNear_neg_one : IsNear 1 (-1 : ZMod L) := isNear_neg.mpr isNear_one
-
 /-- The base points of the edges of a star differ from its vertex by at most one. -/
 theorem isNear_of_star_ne_zero {s : ZMod L × ZMod L} {e : Qubit L} (h : star s e ≠ 0) :
     IsNear 1 (e.1.1 - s.1) ∧ IsNear 1 (e.1.2 - s.2) := by

@@ -105,7 +105,7 @@ theorem exists_localUnitary_graphState {ψ : (V → ZMod 2) → ℂ} (hψ : IsSt
   have hMlin (a : V → ZMod 2) (u : V) : M a u = ∑ v, a v * M (Pi.single v 1) u := by
     let Mh : (V → ZMod 2) →+ (V → ZMod 2) := { toFun := M, map_zero' := hM0, map_add' := hMadd }
     have hsingle (v : V) (t : ZMod 2) : M (Pi.single v t) = fun u ↦ t * M (Pi.single v 1) u := by
-      rcases zmod_two_cases' t with rfl | rfl
+      rcases ZMod.eq_zero_or_one t with rfl | rfl
       · funext u; simp [hM0]
       · funext u; simp
     have hsum : M a = ∑ v, M (Pi.single v (a v)) := by
@@ -126,7 +126,7 @@ theorem exists_localUnitary_graphState {ψ : (V → ZMod 2) → ℂ} (hψ : IsSt
       by_cases hw : w = u
       · subst hw; simp [G, d]
       · simp only [G, hw, ite_false, add_zero, Ne.symm hw, ne_eq, not_false_eq_true, true_and]
-        rcases zmod_two_cases' (M (Pi.single w 1) u) with h | h <;> simp [h]
+        rcases ZMod.eq_zero_or_one (M (Pi.single w 1) u) with h | h <;> simp [h]
     rw [hMlin, Finset.sum_congr rfl fun w _ ↦ hterm w, Finset.sum_add_distrib,
       Finset.sum_ite_eq']
     simp only [Finset.mem_univ, ite_true]
@@ -162,7 +162,7 @@ theorem exists_localUnitary_graphState {ψ : (V → ZMod 2) → ℂ} (hψ : IsSt
     · by_cases hv : d v = 1 <;> simp [hv]
     · dsimp only
       rw [← hadj a v]
-      rcases zmod_two_cases' (d v) with hv | hv <;> simp [hv, add_comm]
+      rcases ZMod.eq_zero_or_one (d v) with hv | hv <;> simp [hv, add_comm]
   have hback : ψ = (piKronecker U₁)ᴴ *ᵥ ((piKronecker U₂)ᴴ *ᵥ ψ₂) := by
     simp only [ψ₂, ψ₁, conjTranspose_mulVec_cancel hU₂, conjTranspose_mulVec_cancel hU₁]
   have hψ₂ne : ψ₂ ≠ 0 := by

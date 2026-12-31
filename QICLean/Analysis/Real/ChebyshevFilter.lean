@@ -56,7 +56,7 @@ private theorem eval_T_eq_cosh (n : ℕ) {x : ℝ} (hx : 1 ≤ x) :
     (congrArg (fun z : ℝ ↦ (T ℝ (n : ℤ)).eval z) (Real.cosh_arcosh hx)).symm
 
 /-- `T_n` is monotone on `[1, ∞)`. -/
-private theorem eval_T_le_eval_T (n : ℕ) {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
+theorem eval_T_le_eval_T (n : ℕ) {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
     (T ℝ (n : ℤ)).eval x ≤ (T ℝ (n : ℤ)).eval y := by
   have hy := hx.trans hxy
   rw [eval_T_eq_cosh n hx, eval_T_eq_cosh n hy, Real.cosh_le_cosh,

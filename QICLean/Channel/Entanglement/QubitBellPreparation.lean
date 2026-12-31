@@ -38,9 +38,7 @@ def mixture (w : Fin 4 → ℝ) : Pair 2 :=
 
 theorem bell_entry (b : BellBit) (i j k l : Fin 2) :
     bellProj b (i, j) (k, l) = (2 : ℂ)⁻¹ * (bellPauli b i j * star (bellPauli b k l)) := by
-  have hs : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
-    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-    norm_num
+  have hs := Complex.ofReal_sqrt_two_inv_mul_self
   simp only [bellProj, vecMulVec_apply, Pi.star_apply, bellVec, bellPauli, of_apply]
   split_ifs <;> simp [← hs]
   ring

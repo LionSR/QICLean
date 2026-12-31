@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Gap.FiniteRangeKnabe
 import QICLean.Algebra.Combinatorics.FinSum
@@ -63,12 +64,6 @@ open scoped MatrixOrder ComplexOrder
 namespace ManyBody.Interaction
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-/-- Two matrices commute exactly when their Euclidean operators commute. -/
-private theorem commute_toEuclideanLin_iff {n : Type*} [Fintype n] [DecidableEq n]
-    {A B : Matrix n n ℂ} : Commute (toEuclideanLin A) (toEuclideanLin B) ↔ Commute A B :=
-  commute_map_iff (f := toLpLinAlgEquiv (R := ℂ) (n := n) 2) (toLpLinAlgEquiv 2).injective
-    (x := A) (y := B)
 
 section Restrict
 

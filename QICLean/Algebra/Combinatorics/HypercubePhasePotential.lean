@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Combinatorics.ZModTwo
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.ZMod.Defs
 public import QICLean.Init.EmptyIndex
@@ -88,11 +89,6 @@ theorem vecCons_add_single_succ {r : ℕ} (a : ZMod 2) (γ : Fin r → ZMod 2) (
   · intro m
     simp [Pi.single_apply, Fin.succ_inj]
 
-/-- Every element of `ZMod 2` is zero or one. -/
-theorem zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 /-- **Flat phases have a potential.** If a family of edge phases on the hypercube
 $\mathbb F_2^r$ is involutive along every edge and commutes around every square,
 then there is a function $\Phi$ with $\Phi(0)=1$ and
@@ -126,7 +122,7 @@ theorem exists_potential_of_flat {M : Type*} [CommGroup M] :
       generalize vecTail γ = γ'
       refine Fin.cases ?_ ?_ j
       · rw [vecCons_add_single_zero]
-        rcases zmod_two_eq_zero_or_one a with rfl | rfl
+        rcases ZMod.eq_zero_or_one a with rfl | rfl
         · simp
         · have h := hinv 0 (vecCons 0 γ')
           rw [vecCons_add_single_zero, zero_add] at h
@@ -137,7 +133,7 @@ theorem exists_potential_of_flat {M : Type*} [CommGroup M] :
         rw [vecCons_add_single_succ]
         simp only [cons_val_zero, tail_cons]
         rw [hΦ' k γ']
-        rcases zmod_two_eq_zero_or_one a with rfl | rfl
+        rcases ZMod.eq_zero_or_one a with rfl | rfl
         · simp
         · have h := hflat k.succ 0 (vecCons 0 γ')
           rw [vecCons_add_single_succ, vecCons_add_single_zero, zero_add] at h

@@ -250,10 +250,6 @@ theorem rank_circ_replicaBlock [Finite V] :
     · simp [hA]
   rw [hblock, Matrix.rank_mul_mul_eq_of_mul_eq_one hD hD']
 
-theorem bitSign_eq_sgn (t : ZMod 2) : bitSign t = ((BinaryGaussSum.sgn t : ℤ) : ℂ) := by
-  have h (x : ZMod 2) : x = 0 ∨ x = 1 := by revert x; decide
-  rcases h t with rfl | rfl <;> simp [BinaryGaussSum.sgn]
-
 /-- The square of the Gauss sum of the replica phase. -/
 theorem sq_sum_sgn_replicaPhase :
     (∑ x, BinaryGaussSum.sgn (replicaPhase G p x)) ^ 2 =

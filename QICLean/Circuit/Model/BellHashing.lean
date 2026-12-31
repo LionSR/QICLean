@@ -192,9 +192,7 @@ private theorem parityLayer_branch_bellTensorProj {m : ℕ}
   set z := cnotAction s (fun j ↦ cliffordAction (s j) (x j))
   by_cases h : xor (fin2ToBool a) (fin2ToBool b) = (z (hashPivot s)).2
   · simp only [h, ↓reduceIte, smul_smul]
-    have hsq2 : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
-      rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-      norm_num
+    have hsq2 := Complex.ofReal_sqrt_two_inv_mul_self
     have hph : (∏ j : Fin (m + 1), cliffordPhase (s j) (x j)) *
         star (∏ j : Fin (m + 1), cliffordPhase (s j) (x j)) = 1 := by
       rw [star_prod, ← Finset.prod_mul_distrib]

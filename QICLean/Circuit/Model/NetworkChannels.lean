@@ -33,8 +33,6 @@ open scoped Matrix Kronecker
 
 open ChoiRectangular
 
-attribute [local instance] Coherent.Network.finiteNonempty
-
 variable {V E I : Type} [Fintype V] [DecidableEq V]
 
 /-- An instrument on one factor of a site, reporting its original

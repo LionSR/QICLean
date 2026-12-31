@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Algebra.Kronecker.PauliString
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
@@ -62,26 +63,19 @@ namespace ManyBody
 
 section Design
 
+open QuantumInfo (zSign zSign_mul_self star_zSign)
+
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The labels of the signed translations of the basis `n`: a sign at every basis vector and a
 translation of the enumeration of `n`. -/
 private abbrev Label (n : Type*) [Fintype n] := (n → Bool) × Fin (Fintype.card n)
 
-/-- The sign `±1` of a Boolean. -/
-private def sgn (b : Bool) : ℂ := if b then -1 else 1
-
-private theorem sgn_mul_self (b : Bool) : sgn b * sgn b = 1 := by
-  cases b <;> simp [sgn]
-
-private theorem star_sgn (b : Bool) : star (sgn b) = sgn b := by
-  cases b <;> simp [sgn]
-
 /-- The signed translation with label `l`: it maps the basis vector `j` to `± i`, where `i` is
 `j` translated by `l.2` in the enumeration of `n`, with the sign `l.1 i`. -/
 private noncomputable def signedShift (l : Label n) : Matrix n n ℂ :=
   Matrix.of fun i j ↦
-    if Fintype.equivFin n i = Fintype.equivFin n j + l.2 then sgn (l.1 i) else 0
+    if Fintype.equivFin n i = Fintype.equivFin n j + l.2 then zSign (l.1 i) else 0
 
 omit [DecidableEq n] in
 /-- Translating the enumeration is injective: `i` is the translate of at most one `j`. -/
@@ -109,7 +103,7 @@ private theorem signedShift_mul_star (l : Label n) : signedShift l * star (signe
   · simp only [signedShift, Matrix.star_apply, Matrix.of_apply, ite_eq_left hj₀]
     by_cases hii' : i = i'
     · subst hii'
-      rw [ite_eq_left hj₀, ite_eq_left rfl, star_sgn, sgn_mul_self]
+      rw [ite_eq_left hj₀, ite_eq_left rfl, star_zSign, zSign_mul_self]
     · rw [ite_eq_right hii']
       split_ifs with h'
       · exact absurd ((Fintype.equivFin n).injective (hj₀.trans h'.symm)) hii'
@@ -123,26 +117,27 @@ private theorem signedShift_mem_unitary (l : Label n) :
 
 /-- A sum of products of two signs over all sign vectors vanishes unless the two positions
 coincide. -/
-private theorem sum_sgn_mul_sgn (i i' : n) :
-    ∑ s : n → Bool, sgn (s i) * sgn (s i') =
+private theorem sum_zSign_mul_zSign (i i' : n) :
+    ∑ s : n → Bool, zSign (s i) * zSign (s i') =
       if i = i' then (Fintype.card (n → Bool) : ℂ) else 0 := by
   split_ifs with h
   · subst h
-    simp [sgn_mul_self]
+    simp [zSign_mul_self]
   · -- Flipping the sign at `i` negates every term.
     let e : (n → Bool) ≃ (n → Bool) :=
       { toFun := fun s ↦ Function.update s i (!s i)
         invFun := fun s ↦ Function.update s i (!s i)
         left_inv := fun s ↦ by ext x; by_cases hx : x = i <;> simp [hx]
         right_inv := fun s ↦ by ext x; by_cases hx : x = i <;> simp [hx] }
-    have hneg : ∀ s, sgn (e s i) * sgn (e s i') = -(sgn (s i) * sgn (s i')) := by
+    have hneg : ∀ s, zSign (e s i) * zSign (e s i') =
+        -(zSign (s i) * zSign (s i')) := by
       intro s
       simp only [e, Equiv.coe_fn_mk, Function.update_self,
         Function.update_of_ne (Ne.symm h)]
       generalize s i = a
       generalize s i' = b
-      cases a <;> cases b <;> simp [sgn]
-    have hsum := e.sum_comp fun s ↦ sgn (s i) * sgn (s i')
+      cases a <;> cases b <;> simp [zSign]
+    have hsum := e.sum_comp fun s ↦ zSign (s i) * zSign (s i')
     simp only [hneg, Finset.sum_neg_distrib] at hsum
     linear_combination (-(1 : ℂ) / 2) * hsum
 
@@ -155,13 +150,13 @@ private theorem sum_signedShift_mul_star (i j i' j' : n) :
       signedShift (s, k) i j * star (signedShift (s, k) i' j') =
         (if Fintype.equivFin n i = Fintype.equivFin n j + k ∧
             Fintype.equivFin n i' = Fintype.equivFin n j' + k then 1 else 0) *
-          (sgn (s i) * sgn (s i')) := by
+          (zSign (s i) * zSign (s i')) := by
     simp only [signedShift, Matrix.of_apply]
-    split_ifs <;> simp_all [star_sgn]
+    split_ifs <;> simp_all [star_zSign]
   rw [Fintype.sum_prod_type]
   simp only [hterm]
   rw [Finset.sum_comm]
-  simp only [← Finset.sum_mul, ← Finset.mul_sum, sum_sgn_mul_sgn]
+  simp only [← Finset.sum_mul, ← Finset.mul_sum, sum_zSign_mul_zSign]
   by_cases hii' : i = i'
   · subst hii'
     have : Nonempty n := ⟨i⟩

@@ -81,7 +81,7 @@ theorem le_of_pow_le_const_mul_pow {x y C : ℝ} (hy : 0 ≤ y)
 
 /-- The arithmetic–geometric mean bound at the optimal scale: a number below `λ a + λ⁻¹ b` for
 every `λ > 0` is at most `2 √(a b)`. It covers `a = 0` and `b = 0`. -/
-private theorem le_two_mul_sqrt_of_forall_le {a b x : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+theorem le_two_mul_sqrt_of_forall_le {a b x : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (h : ∀ lam : ℝ, 0 < lam → x ≤ lam * a + lam⁻¹ * b) : x ≤ 2 * Real.sqrt (a * b) := by
   by_contra! hx
   have hx0 : 0 < x := (by positivity : 0 ≤ 2 * Real.sqrt (a * b)).trans_lt hx

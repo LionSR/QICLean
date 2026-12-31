@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import QICLean.Analysis.Order.LowEnergyPerturbation
@@ -115,16 +116,6 @@ end Submodule
 namespace Matrix
 
 open Matrix
-
-/-- Shifting a matrix by a scalar shifts its Euclidean action by the same
-scalar. Supporting ALVV, arXiv:1602.08828v2, the canonical energy shift of
-Theorem `t:aisgapless`, lines 1027–1041. -/
-private theorem toEuclideanCLM_sub_smul_one_apply {σ : Type*} [Fintype σ] [DecidableEq σ]
-    (H : Matrix σ σ ℂ) (c : ℂ) (x : EuclideanSpace ℂ σ) :
-    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (H - c • 1) x =
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) H x - c • x := by
-  apply WithLp.ofLp_injective 2
-  simp
 
 /-- A space `R` that is `δ`-close to the original window `G(c)` contains the
 projection of the window, of the same dimension and `δ`-close to the window in

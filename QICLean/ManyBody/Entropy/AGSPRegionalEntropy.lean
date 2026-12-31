@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Algebra.Order.Field.GeomSum
 public import QICLean.Entropy.VonNeumann.Entropy
 public import Mathlib.Algebra.Order.Floor.Semiring
-public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.Channel.Schmidt.Rank
 public import QICLean.ManyBody.Sites.RegionState
@@ -51,13 +51,6 @@ section CappedGeometricSum
 open scoped BigOperators
 
 namespace Real
-
-/-- The finite geometric sum is bounded uniformly by its positive denominator. -/
-private theorem finite_geometric_sum_le {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ < 1)
-    (M : ℕ) : (∑ i ∈ Finset.range M, δ ^ i) ≤ 1 / (1 - δ) := by
-  apply (le_div_iff₀ (sub_pos.mpr hδ1)).2
-  rw [geom_sum_mul_neg]
-  exact sub_le_self _ (pow_nonneg hδ0 M)
 
 /-- The geometric remainder has the scale of the inverse logarithmic decay. -/
 private theorem inv_one_sub_le_log {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
@@ -111,7 +104,9 @@ theorem sum_min_one_mul_pow_le (A δ : ℝ) (hA : 0 ≤ A)
       rw [Finset.sum_const, Finset.card_range, nsmul_one, ← Finset.mul_sum]
       gcongr
       · exact (by positivity : 0 ≤ A * δ ^ a).trans hr
-      · exact (finite_geometric_sum_le hδ0.le hδ1 M).trans (inv_one_sub_le_log hδ0 hδ1)
+      · have hgeom : ∑ i ∈ Finset.range M, δ ^ i ≤ 1 / (1 - δ) := by
+          simpa using geom_sum_Ico_le_of_lt_one (m := 0) (n := M) hδ0.le hδ1
+        exact hgeom.trans (inv_one_sub_le_log hδ0 hδ1)
     _ ≤ (log (1 + A) / (-log δ) + 1) + (1 + log (1 + A) / (-log δ)) := by
       rw [mul_add, mul_one, mul_one_div]
       gcongr

@@ -24,7 +24,7 @@ anticommutation of the products.
 
 ## Main definitions
 
-* `Matrix.fermionSign`, `Matrix.fermionLower` — the matrices `Z` and `σ` of one mode.
+* `Matrix.fermionSign`, `Matrix.qubitLowering` — the matrices `Z` and `σ` of one mode.
 * `Matrix.annihilation a` — the annihilation operator `c_a`.
 * `Matrix.fermionParity` — the parity `P`.
 
@@ -70,11 +70,12 @@ end PiKronecker
 /-- The sign `Z = diag(1, -1)` of one fermionic mode, `0` empty and `1` occupied. -/
 def fermionSign : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
 
-/-- The lowering matrix `σ = |0⟩⟨1|` of one fermionic mode. -/
-def fermionLower : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
+/-- The lowering matrix `σ = |0⟩⟨1|` of one two-level mode: a fermionic mode, or a hard-core
+boson. -/
+def qubitLowering : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
 
-theorem conjTranspose_fermionLower : fermionLowerᴴ = !![0, 0; 1, 0] := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [fermionLower, conjTranspose_apply]
+theorem conjTranspose_qubitLowering : qubitLoweringᴴ = !![0, 0; 1, 0] := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [qubitLowering, conjTranspose_apply]
 
 theorem fermionSign_mul_self : fermionSign * fermionSign = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [fermionSign]
@@ -82,22 +83,22 @@ theorem fermionSign_mul_self : fermionSign * fermionSign = 1 := by
 theorem conjTranspose_fermionSign : fermionSignᴴ = fermionSign := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [fermionSign]
 
-theorem fermionSign_mul_fermionLower :
-    fermionSign * fermionLower = -(fermionLower * fermionSign) := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [fermionSign, fermionLower]
+theorem fermionSign_mul_qubitLowering :
+    fermionSign * qubitLowering = -(qubitLowering * fermionSign) := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [fermionSign, qubitLowering]
 
-theorem fermionSign_mul_conjTranspose_fermionLower :
-    fermionSign * fermionLowerᴴ = -(fermionLowerᴴ * fermionSign) := by
-  rw [conjTranspose_fermionLower]
+theorem fermionSign_mul_conjTranspose_qubitLowering :
+    fermionSign * qubitLoweringᴴ = -(qubitLoweringᴴ * fermionSign) := by
+  rw [conjTranspose_qubitLowering]
   ext i j; fin_cases i <;> fin_cases j <;> simp [fermionSign]
 
-theorem fermionLower_mul_self : fermionLower * fermionLower = 0 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [fermionLower]
+theorem qubitLowering_mul_self : qubitLowering * qubitLowering = 0 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [qubitLowering]
 
-theorem fermionLower_mul_conjTranspose_add :
-    fermionLower * fermionLowerᴴ + fermionLowerᴴ * fermionLower = 1 := by
-  rw [conjTranspose_fermionLower]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [fermionLower]
+theorem qubitLowering_mul_conjTranspose_add :
+    qubitLowering * qubitLoweringᴴ + qubitLoweringᴴ * qubitLowering = 1 := by
+  rw [conjTranspose_qubitLowering]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [qubitLowering]
 
 /-! ### The Jordan–Wigner operators -/
 
@@ -123,7 +124,7 @@ variable [LinearOrder α]
 /-- The factor of the Jordan–Wigner string of `a` at the mode `b`: `Z` before `a`, `σ` at `a`,
 the identity after `a`. -/
 def jordanWignerFactor (a b : α) : Matrix (Fin 2) (Fin 2) ℂ :=
-  if b < a then fermionSign else if b = a then fermionLower else 1
+  if b < a then fermionSign else if b = a then qubitLowering else 1
 
 /-- **The annihilation operator** `c_a = Z ⊗ ⋯ ⊗ Z ⊗ σ ⊗ 1 ⊗ ⋯ ⊗ 1` of the mode `a`. -/
 def annihilation (a : α) : Matrix (α → Fin 2) (α → Fin 2) ℂ :=
@@ -137,7 +138,7 @@ theorem conjTranspose_annihilation (a : α) :
 theorem fermionParity_mul_annihilation (a : α) :
     fermionParity * annihilation a = -(annihilation a * fermionParity) := by
   refine piKronecker_mul_anticomm a ?_ fun k hk ↦ ?_
-  · simp [jordanWignerFactor, fermionSign_mul_fermionLower]
+  · simp [jordanWignerFactor, fermionSign_mul_qubitLowering]
   · unfold jordanWignerFactor
     split_ifs <;> simp_all
 
@@ -154,12 +155,12 @@ theorem annihilation_mul_self (a : α) : annihilation a * annihilation a = 0 := 
   ext x y
   simp only [piKronecker_apply]
   exact Finset.prod_eq_zero (Finset.mem_univ a)
-    (by simp [jordanWignerFactor, fermionLower_mul_self])
+    (by simp [jordanWignerFactor, qubitLowering_mul_self])
 
 theorem annihilation_mul_annihilation_of_lt {a b : α} (h : a < b) :
     annihilation a * annihilation b = -(annihilation b * annihilation a) := by
   refine piKronecker_mul_anticomm a ?_ fun k hk ↦ ?_
-  · simp [jordanWignerFactor, h, fermionSign_mul_fermionLower]
+  · simp [jordanWignerFactor, h, fermionSign_mul_qubitLowering]
   · unfold jordanWignerFactor
     split_ifs <;> first | order | simp_all
 
@@ -176,11 +177,11 @@ theorem annihilation_mul_creation_of_ne {a b : α} (h : a ≠ b) :
   rw [conjTranspose_annihilation, annihilation]
   rcases h.lt_or_gt with h | h
   · refine piKronecker_mul_anticomm a ?_ fun k hk ↦ ?_
-    · simp [jordanWignerFactor, h, fermionSign_mul_fermionLower, conjTranspose_fermionSign]
+    · simp [jordanWignerFactor, h, fermionSign_mul_qubitLowering, conjTranspose_fermionSign]
     · unfold jordanWignerFactor
       split_ifs <;> first | order | simp_all [conjTranspose_fermionSign]
   · refine piKronecker_mul_anticomm b ?_ fun k hk ↦ ?_
-    · simp [jordanWignerFactor, h, fermionSign_mul_conjTranspose_fermionLower]
+    · simp [jordanWignerFactor, h, fermionSign_mul_conjTranspose_qubitLowering]
     · unfold jordanWignerFactor
       split_ifs <;> first | order | simp_all [conjTranspose_fermionSign]
 
@@ -190,7 +191,7 @@ theorem annihilation_mul_creation_add_self (a : α) :
   have h (f : Matrix (Fin 2) (Fin 2) ℂ → Matrix (Fin 2) (Fin 2) ℂ → Matrix (Fin 2) (Fin 2) ℂ)
       (hf : f fermionSign fermionSignᴴ = 1) (hf1 : f 1 1ᴴ = 1) :
       (fun k ↦ f (jordanWignerFactor a k) (jordanWignerFactor a k)ᴴ) =
-        Function.update (1 : α → Matrix (Fin 2) (Fin 2) ℂ) a (f fermionLower fermionLowerᴴ) := by
+        Function.update (1 : α → Matrix (Fin 2) (Fin 2) ℂ) a (f qubitLowering qubitLoweringᴴ) := by
     funext k
     rcases eq_or_ne k a with rfl | hk
     · simp [jordanWignerFactor]
@@ -200,7 +201,7 @@ theorem annihilation_mul_creation_add_self (a : α) :
   rw [conjTranspose_annihilation, annihilation, piKronecker_mul, piKronecker_mul,
     h (· * ·) (by rw [conjTranspose_fermionSign, fermionSign_mul_self]) (by simp),
     h (fun A B ↦ B * A) (by rw [conjTranspose_fermionSign, fermionSign_mul_self]) (by simp),
-    ← piKronecker_update_add, fermionLower_mul_conjTranspose_add]
+    ← piKronecker_update_add, qubitLowering_mul_conjTranspose_add]
   exact (congrArg piKronecker (Function.update_eq_self a (1 : α → Matrix (Fin 2) (Fin 2) ℂ))).trans
     piKronecker_one
 

@@ -527,7 +527,7 @@ def fundamentalGroupSO3EquivZMod2 : FundamentalGroup SO3 1 ≃* Multiplicative (
       rcases (mem_ker_spinHalfCoverSO3_iff x.unop.val).mp x.unop.property with hx | hx <;>
         rcases (mem_ker_spinHalfCoverSO3_iff y.unop.val).mp y.unop.property with hy | hy <;>
         simp [hx, hy, negOneSU2_ne_one, show negOneSU2 * negOneSU2 = 1 by rw [← sq, negOneSU2_sq],
-          ← ofAdd_add, ZMod.zmod2_one_add_one]⟩
+          ← ofAdd_add, CharTwo.add_self_eq_zero]⟩
 
 /-! ### Unique lift and `ℤ₂` lifting obstruction of continuous `SO(3) →* PU(D)` -/
 
@@ -773,7 +773,7 @@ def homOfCommutingInvolutions {G : Type*} [Group G] (x y : G)
     rcases Multiplicative.zmod2sq_cases g with rfl | rfl | rfl | rfl <;>
       rcases Multiplicative.zmod2sq_cases h with rfl | rfl | rfl | rfl <;>
       simp only [one_mul, mul_one, toAdd_one, toAdd_ofAdd, toAdd_mul, Prod.fst_zero, Prod.snd_zero,
-        Prod.mk_add_mk, add_zero, zero_add, ZMod.zmod2_one_add_one, one_ne_zero, ↓reduceIte,
+        Prod.mk_add_mk, add_zero, zero_add, CharTwo.add_self_eq_zero, one_ne_zero, ↓reduceIte,
         hx, hy] <;>
       first | exact hxy | rw [← mul_assoc, hx, one_mul] | rw [hxy, ← mul_assoc, hy, one_mul]
             | rw [hxy, mul_assoc, hx, mul_one] | rw [mul_assoc, hy, mul_one]

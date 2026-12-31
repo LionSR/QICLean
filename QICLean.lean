@@ -82,6 +82,7 @@ public import QICLean.Algebra.Combinatorics.TwoWindowSum
 public import QICLean.Algebra.Combinatorics.ZModCyclicSums
 public import QICLean.Algebra.Combinatorics.ZModDisplacement
 public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import QICLean.Algebra.Combinatorics.ZModTwo
 public import QICLean.Algebra.DimensionFlow.Circulation
 public import QICLean.Algebra.DimensionFlow.Cuts
 public import QICLean.Algebra.DimensionFlow.Feedback

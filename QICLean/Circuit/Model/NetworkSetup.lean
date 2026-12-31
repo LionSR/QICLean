@@ -31,14 +31,9 @@ open QuantumInfo.Repeater (amp)
 
 variable {V E Z A : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
-attribute [local instance] Coherent.Network.finiteNonempty
-
 namespace PairNetwork
 
 variable (G : E → V × V) (d : E → ℕ+)
-
-/-- One basis label on each edge. -/
-abbrev Index := (e : E) → Fin (d e)
 
 /-- A half of a pair at each end of each edge. Both halves are
 included even when the endpoints coincide. -/
@@ -46,11 +41,11 @@ def systems : Bundle V where
   basis v := ((e : E) → v = (G e).1 → Fin (d e)) × ((e : E) → v = (G e).2 → Fin (d e))
 
 /-- The computational term with a common symbol at the two ends. -/
-def ends (i : Index d) : (systems G d).Label :=
+def ends (i : Labels d) : (systems G d).Label :=
   fun _ ↦ (fun e _ ↦ i e, fun e _ ↦ i e)
 
 omit [Fintype V] in
-theorem ends_eq (v : V) (i j : Index d) :
+theorem ends_eq (v : V) (i j : Labels d) :
     ends G d i v = ends G d j v ↔
       ∀ e, v = (G e).1 ∨ v = (G e).2 → (i e).val = (j e).val := by
   constructor
@@ -65,7 +60,7 @@ theorem ends_eq (v : V) (i j : Index d) :
 
 /-- Tensor product of the edge pairs, in site order. -/
 def resource : (systems G d).Ket :=
-  ∑ i, amp (Fintype.card (Index d)) • ket (ends G d i)
+  ∑ i, amp (Fintype.card (Labels d)) • ket (ends G d i)
 
 end PairNetwork
 
@@ -105,13 +100,13 @@ abbrev Info (S : Finset E) (t : V) :=
 
 /-- Distributed state during the control-distribution part of the circuit. -/
 def stage (S : Finset E) : Packet V A :=
-  Packet.observe (fun a ↦ Index (size L d r s S a))
+  Packet.observe (fun a ↦ Labels (size L d r s S a))
     (T := fun t ↦ Info (A := A) L S t × ((e : E) → Near L t e → ℕ))
     (fun t a i ↦ (memory L s S t a, look L t fun e ↦ (i e).val))
 
 omit [Fintype V] [DecidableEq V] in
 theorem stage_eq {S : Finset E} (t : V) {a b : A}
-    (i : Index (size L d r s S a)) (j : Index (size L d r s S b)) :
+    (i : Labels (size L d r s S a)) (j : Labels (size L d r s S b)) :
     (stage L d r s S).code a i t = (stage L d r s S).code b j t ↔
       Knows L s S t a b ∧ ∀ e, Near L t e → (i e).val = (j e).val := by
   unfold stage
@@ -122,11 +117,11 @@ and only the source has the input. -/
 theorem start_stage [Nonempty A] {G : E → V × V} (ho : Orients G L.edge) :
     Sends (fun a ↦ tensor (ket (pin L.source a)) (resource G d)) (stage L d r s ∅).state := by
   classical
-  let x (i : A × Index d) := PureLOCC.pair (pin L.source i.1) (ends G d i.2)
+  let x (i : A × Labels d) := PureLOCC.pair (pin L.source i.1) (ends G d i.2)
   have hd (a : A) : size L d r s ∅ a = d := by funext e; simp [size]
-  let f (a : A) : Index d ≃ Index (size L d r s ∅ a) :=
+  let f (a : A) : Labels d ≃ Labels (size L d r s ∅ a) :=
     Equiv.piCongrRight fun e ↦ finCongr (congrArg (fun k : E → ℕ+ ↦ (k e).val) (hd a).symm)
-  have h (t : V) (i j : A × Index d) :
+  have h (t : V) (i j : A × Labels d) :
       x i t = x j t ↔ (stage L d r s ∅).code i.1 (f i.1 i.2) t =
         (stage L d r s ∅).code j.1 (f j.1 j.2) t := by
     have hn (e) : Near L t e ↔ t = (G e).1 ∨ t = (G e).2 := by
@@ -137,13 +132,13 @@ theorem start_stage [Nonempty A] {G : E → V × V} (ho : Orients G L.edge) :
     simp only [x, PureLOCC.pair, Prod.mk.injEq, pin_eq, ends_eq, Knows, hn, notMem_empty,
       false_implies, implies_true, and_true]
     rfl
-  have g := (Sends.relabel x _ h).linear (B := A) (D := fun _ ↦ Index d)
-    (fun _ _ ↦ amp (Fintype.card (Index d))) Prod.mk
+  have g := (Sends.relabel x _ h).linear (B := A) (D := fun _ ↦ Labels d)
+    (fun _ _ ↦ amp (Fintype.card (Labels d))) Prod.mk
   simp only [resource, tensor_sum_right, tensor_smul_right, tensor_ket]
   apply g.mono
   refine fun _ ↦ ⟨(), 1, fun a ↦ ?_⟩
   rw [one_smul, Packet.state]
-  let e : Index d ≃ (stage L d r s ∅).Hidden a := f a
+  let e : Labels d ≃ (stage L d r s ∅).Hidden a := f a
   rw [← e.sum_comp, Fintype.card_congr e]
   rfl
 
@@ -174,13 +169,13 @@ private theorem rest_eq {a b : A} (t : V) (i : restIndex L d r s S e a)
 private def separate (a : A) (T : Finset E) (n : ℕ+)
     (he : size L d r s T a e = n)
     (ho : ∀ j, j ≠ e → size L d r s T a j = size L d r s S a j) :
-    Index (size L d r s T a) ≃ Fin n × restIndex L d r s S e a :=
+    Labels (size L d r s T a) ≃ Fin n × restIndex L d r s S e a :=
   (Equiv.piSplitAt e (fun j ↦ Fin (size L d r s T a j))).trans
     ((finCongr (congrArg PNat.val he)).prodCongr
       (Equiv.piCongrRight fun j ↦ finCongr (congrArg PNat.val (ho j.val j.property))))
 
 omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] [Fintype A] [DecidableEq A] in
-private theorem isolate {D D' : E → ℕ+} (i : Index D) (j : Index D') (t : V) :
+private theorem isolate {D D' : E → ℕ+} (i : Labels D) (j : Labels D') (t : V) :
     (∀ k, Near L t k → (i k).val = (j k).val) ↔
       (Near L t e → (i e).val = (j e).val) ∧
       ∀ k : Others e, Near L t k.val → (i k.val).val = (j k.val).val := by

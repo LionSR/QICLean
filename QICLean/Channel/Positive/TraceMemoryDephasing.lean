@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Algebra.Hermitian.FrameOperator
 public import QICLean.Channel.Positive.StateMinorization
 public import QICLean.Channel.Positive.TraceMemoryRates
@@ -71,33 +72,30 @@ theorem binaryPinchMap_fixes_projections {ι : Type*} [Fintype ι] [DecidableEq 
 local notation "Qubit" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "QubitMap" => Qubit →ₗ[ℂ] Qubit
 
-/-- The computational-basis projector onto the first coordinate. -/
-def qubitZDephasingProjection : Qubit := !![1, 0; 0, 0]
-
 /-- The Hadamard-basis projector onto the symmetric unit vector. -/
 def qubitXDephasingProjection : Qubit := !![1 / 2, 1 / 2; 1 / 2, 1 / 2]
 
 /-- Complete dephasing in the computational basis. -/
-def qubitZDephasing : QubitMap := binaryPinchMap qubitZDephasingProjection
+def qubitZDephasing : QubitMap := binaryPinchMap qubitZeroProjection
 
 /-- Complete dephasing in the Hadamard basis. -/
 def qubitXDephasing : QubitMap := binaryPinchMap qubitXDephasingProjection
 
-private theorem qubitZDephasingProjection_hermitian :
-    qubitZDephasingProjection.IsHermitian := by
+private theorem qubitZeroProjection_hermitian :
+    qubitZeroProjection.IsHermitian := by
   ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [qubitZDephasingProjection, conjTranspose_apply]
+  fin_cases i <;> fin_cases j <;> norm_num [qubitZeroProjection, conjTranspose_apply]
 
 private theorem qubitXDephasingProjection_hermitian :
     qubitXDephasingProjection.IsHermitian := by
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [qubitXDephasingProjection, conjTranspose_apply]
 
-private theorem qubitZDephasingProjection_mul_self :
-    qubitZDephasingProjection * qubitZDephasingProjection = qubitZDephasingProjection := by
+private theorem qubitZeroProjection_mul_self :
+    qubitZeroProjection * qubitZeroProjection = qubitZeroProjection := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [qubitZDephasingProjection, Matrix.mul_apply, Fin.sum_univ_two]
+    norm_num [qubitZeroProjection, Matrix.mul_apply, Fin.sum_univ_two]
 
 private theorem qubitXDephasingProjection_mul_self :
     qubitXDephasingProjection * qubitXDephasingProjection = qubitXDephasingProjection := by
@@ -107,7 +105,7 @@ private theorem qubitXDephasingProjection_mul_self :
 
 /-- Computational-basis dephasing is completely positive and trace preserving. -/
 theorem qubitZDephasing_isChannel : IsChannel qubitZDephasing :=
-  binaryPinchMap_isChannel qubitZDephasingProjection_hermitian qubitZDephasingProjection_mul_self
+  binaryPinchMap_isChannel qubitZeroProjection_hermitian qubitZeroProjection_mul_self
 
 /-- Hadamard-basis dephasing is completely positive and trace preserving. -/
 theorem qubitXDephasing_isChannel : IsChannel qubitXDephasing :=
@@ -132,14 +130,14 @@ private theorem traceMemoryCoefficient_binaryPinch_eq_one {D : Qubit} (hD : D.Is
     (fun X hX => ⟨hK.map_posSemidef hX.1, (hK.tp X).trans hX.2⟩)
     hP hQ hne hFP hFQ
 
-private theorem qubitZDephasingProjection_trace_ne :
-    qubitZDephasingProjection.trace = 1 ∧
-      qubitZDephasingProjection ≠ 1 - qubitZDephasingProjection := by
+private theorem qubitZeroProjection_trace_ne :
+    qubitZeroProjection.trace = 1 ∧
+      qubitZeroProjection ≠ 1 - qubitZeroProjection := by
   constructor
-  · norm_num [Matrix.trace, qubitZDephasingProjection, Fin.sum_univ_two]
+  · norm_num [Matrix.trace, qubitZeroProjection, Fin.sum_univ_two]
   · intro h
     have h00 := congrArg (fun A : Qubit => A 0 0) h
-    norm_num [qubitZDephasingProjection, Matrix.sub_apply] at h00
+    norm_num [qubitZeroProjection, Matrix.sub_apply] at h00
 
 private theorem qubitXDephasingProjection_trace_ne :
     qubitXDephasingProjection.trace = 1 ∧
@@ -152,9 +150,9 @@ private theorem qubitXDephasingProjection_trace_ne :
 
 /-- Each computational-basis outcome state is unchanged, so the coefficient is one. -/
 theorem traceMemoryCoefficient_qubitZDephasing : traceMemoryCoefficient qubitZDephasing = 1 :=
-  traceMemoryCoefficient_binaryPinch_eq_one qubitZDephasingProjection_hermitian
-    qubitZDephasingProjection_mul_self qubitZDephasingProjection_trace_ne.1
-    qubitZDephasingProjection_trace_ne.2
+  traceMemoryCoefficient_binaryPinch_eq_one qubitZeroProjection_hermitian
+    qubitZeroProjection_mul_self qubitZeroProjection_trace_ne.1
+    qubitZeroProjection_trace_ne.2
 
 /-- Each Hadamard-basis outcome state is unchanged, so the coefficient is one. -/
 theorem traceMemoryCoefficient_qubitXDephasing : traceMemoryCoefficient qubitXDephasing = 1 :=
@@ -165,11 +163,11 @@ theorem traceMemoryCoefficient_qubitXDephasing : traceMemoryCoefficient qubitXDe
 /-- Computational-basis dephasing deletes the off-diagonal entries. -/
 theorem qubitZDephasing_apply (A : Qubit) :
     qubitZDephasing A = !![A 0 0, 0; 0, A 1 1] := by
-  rw [qubitZDephasing, binaryPinchMap_apply qubitZDephasingProjection_hermitian]
+  rw [qubitZDephasing, binaryPinchMap_apply qubitZeroProjection_hermitian]
   ext i j
   simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two]
   fin_cases i <;> fin_cases j <;>
-    norm_num [qubitZDephasingProjection, Matrix.mul_apply, Matrix.sub_apply,
+    norm_num [qubitZeroProjection, Matrix.mul_apply, Matrix.sub_apply,
       Matrix.one_apply, Fin.sum_univ_two]
 
 /-- Hadamard-basis dephasing averages the two diagonal entries and averages
@@ -312,7 +310,7 @@ private theorem qubitBasisDephasing_preserves_mixed (b : Bool) :
       binaryPinchMap D maximallyMixedOn = maximallyMixedOn := by
     rw [maximallyMixedOn, map_smul, binaryPinchMap_apply_one hD hDD]
   cases b
-  · exact h _ qubitZDephasingProjection_hermitian qubitZDephasingProjection_mul_self
+  · exact h _ qubitZeroProjection_hermitian qubitZeroProjection_mul_self
   · exact h _ qubitXDephasingProjection_hermitian qubitXDephasingProjection_mul_self
 
 /-- After an internal basis switch, the full chronological product is
@@ -340,17 +338,17 @@ theorem traceMemoryCoefficient_qubitBasisDephasing_of_constant
     (b : ℤ → Bool) (s : ℤ) (n : ℕ)
     (h : ∀ j < n, b (s + (j : ℤ)) = b s) :
     traceMemoryCoefficient (channelTimeWindow (qubitBasisDephasing ∘ b) s n) = 1 := by
-  let D : Qubit := if b s then qubitXDephasingProjection else qubitZDephasingProjection
+  let D : Qubit := if b s then qubitXDephasingProjection else qubitZeroProjection
   have hDh : D.IsHermitian := by
     dsimp only [D]
     split
     · exact qubitXDephasingProjection_hermitian
-    · exact qubitZDephasingProjection_hermitian
+    · exact qubitZeroProjection_hermitian
   have hDD : D * D = D := by
     dsimp only [D]
     split
     · exact qubitXDephasingProjection_mul_self
-    · exact qubitZDephasingProjection_mul_self
+    · exact qubitZeroProjection_mul_self
   have heq : qubitBasisDephasing (b s) = binaryPinchMap D := by
     simp only [qubitBasisDephasing, D]
     split <;> rfl
@@ -365,7 +363,7 @@ theorem traceMemoryCoefficient_qubitBasisDephasing_of_constant
     dsimp only [D]
     split
     · exact qubitXDephasingProjection_trace_ne
-    · exact qubitZDephasingProjection_trace_ne
+    · exact qubitZeroProjection_trace_ne
   obtain ⟨hP, hQ⟩ := qubitProjection_mem_density hDh hDD hDtrace.1
   obtain ⟨hFP, hFQ⟩ := binaryPinchMap_fixes_projections hDh hDD
   exact traceMemoryCoefficient_eq_one_of_fixed_pair
