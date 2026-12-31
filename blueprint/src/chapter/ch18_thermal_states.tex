@@ -2728,3 +2728,64 @@ eigenvalues.
     almost surely by injectivity of the exponential. Conversely apply
     the equality case of Lemma~\ref{lem:thermal_contact_error}.
 \end{proof}
+
+\subsection{Stability in matrix order}
+
+\begin{lemma}[Joint comparison of filters]
+    \label{lem:thermal_joint_filter}
+    \lean{Matrix.IsHermitian.cfc_sum_le_affine_exp,
+        ManyBody.sum_forwardCorrelation_filterTransition_le}
+    \leanok
+    \uses{def:thermal_filter}
+    Suppose that on the spectrum of the dimensionless relative generator
+    $X$ one has $\sum_j w_j|f_j(x)|^2\le u+vx+be^{-x}$
+    for a finite family of functions and real coefficients. Write
+    $A_f=A(f(X)a)$. Then
+    \begin{align}
+       \sum_j w_j A_{f_j} \le u A(a)+v\beta C(a)+b(Z_K/Z_H) B(a).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:thermal_transition_gram, thm:thermal_filter}
+    Multiply the scalar inequality by $e^x$, apply functional
+    calculus and compress with the thermal columns. Divide by $Z_H$.
+\end{proof}
+
+\begin{theorem}[Joint stability and the range of a test]
+    \label{thm:thermal_joint_stability}
+    \lean{ManyBody.lowerEnergyRay, ManyBody.energyWindowAmplitude,
+        ManyBody.gibbs_energyWindow_stability,
+        ManyBody.trace_mul_gibbs_energyWindow_stability,
+        ManyBody.trace_mul_forwardCorrelation_gibbs_nonpos_iff,
+        ManyBody.filterTransition_eq_zero_of_expWindowBound_eq}
+    \leanok
+    \uses{def:thermal_contact_point, lem:thermal_joint_filter,
+        thm:thermal_optimal_window}
+    For $y=x-t$ take $f_1(x)=\mathbf 1_{\{|y|\ge r\}}$,
+    $f_2(x)=\mathbf 1_{\{y\le-r\}}$ and
+    $f_3(x)=e^{-y/2}-e^{-T(y)/2}$. Then
+    \begin{align}
+       e^z F(r+z) A_{f_1}+\lambda A_{f_2}+A_{f_3}
+         \le e^z\big((z-1-t)A(a)+\beta C(a)\big)+c B(a).
+    \end{align}
+    Under the assumptions on $P$ in Theorem~\ref{thm:thermal_optimal_window},
+    take $z$ from Definition~\ref{def:thermal_optimal_window}, so
+    $z=pr/(1-p)$ if $pr<(1-p)k$ and $z=k$ otherwise. Then
+    \begin{align}
+       \Phi_r(p)\tr(PA(a))+\lambda\tr(PA_{f_2})+\tr(PA_{f_3})
+         \le c\tr(PB(a)).
+    \end{align}
+    Equality in the bound of Theorem~\ref{thm:thermal_optimal_window}
+    forces $(f_3(X)a)P=0$. If $z\ne k$ it also forces $(f_2(X)a)P=0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_joint_filter, lem:thermal_contact_error,
+        lem:thermal_combination}
+    Apply Lemma~\ref{lem:thermal_joint_filter} to
+    (\ref{eq:thermal_contact_error}) and insert the two constraints
+    after taking the trace against $P$. The forward correlation is the
+    Gram matrix of $a_i e^{-\beta H/2}$ divided by $Z_H$. The right
+    factor is invertible. Thus a vanishing tested forward weight
+    forces the family multiplied by $P$ to vanish. Apply this to
+    each error with positive coefficient.
+\end{proof}

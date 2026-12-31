@@ -74,6 +74,54 @@ two distinct Gibbs states with different partition functions.
    `trace_mul_le_gibbsPartition_ratio`, reducing to the exact matrix identity
    `forwardCorrelation_eq_of_energy_transfer` when $K a_i - a_i H = u a_i$.
 
+6. **Matrix-order tangent error bounds and exact equality characterization**
+   ([`TransitionError.lean`](../../QICLean/ManyBody/Thermal/TransitionError.lean),
+   [`TransitionEquality.lean`](../../QICLean/ManyBody/Thermal/TransitionEquality.lean)):
+   The energy-transfer residual and thermal amplitude difference satisfy the
+   two-sided matrix-order tangent inequality
+   $G(U) \le \beta C(a) - (1+t)A(a) + e^t B(a) \le \tfrac{1}{3}A(W) + \tfrac{1}{6}e^t B(W)$
+   (`ManyBody.energyChange_tangent_bounds`). For separately normalized Gibbs
+   states with $c = e^t Z_K / Z_H$, $P \ge 0$, and $\beta\operatorname{Tr}(PC) \le t\operatorname{Tr}(PA)$,
+   equality $\operatorname{Tr}(PA) = c\operatorname{Tr}(PB)$ holds if and only
+   if $\beta(Kb_i - b_i H) = t b_i$ for all $i$ where $b = aP$, with no kernel
+   restriction on $P$ (`ManyBody.trace_mul_eq_gibbsPartition_ratio_iff`).
+
+7. **Spectral filtering, real-time phase errors, and sharp exterior window bounds**
+   ([`Phase.lean`](../../QICLean/Analysis/Exponential/Phase.lean),
+   [`TransitionFilter.lean`](../../QICLean/ManyBody/Thermal/TransitionFilter.lean),
+   [`TransitionWindow.lean`](../../QICLean/ManyBody/Thermal/TransitionWindow.lean)):
+   Static Gibbs tangent deficits control arbitrary spectrally filtered
+   transitions (`ManyBody.gibbsTransitionDeficit_filter_bounds`) and real-time
+   Heisenberg evolution errors $b_i = e^{iu\beta K}a_i e^{-iu\beta H} - e^{iut}a_i$
+   with explicit constants $2u^2 + 2|u|$ and $2u^2 + 4|u| + 4$
+   (`ManyBody.gibbsTransitionDeficit_evolution_bounds`,
+   `ManyBody.trace_mul_gibbs_evolution_error_le`), whose order is matched by
+   scalar lower bounds (`Real.phase_tangent_constants_gt`,
+   `Real.two_mul_sq_le_phase_tangent_constant`). For transitions retaining
+   energy transfers outside $[l, h]$, the sharp endpoint constants
+   $\min(F(l-t), F(h-t))$ and $\min(G(l-t), G(h-t))$ hold in matrix order
+   (`ManyBody.gibbsTransitionDeficit_outside_bounds`,
+   `ManyBody.trace_mul_outsideEnergyWindow_le`).
+
+8. **Optimal exterior mass comparison and joint stability**
+   ([`OptimalWindow.lean`](../../QICLean/ManyBody/Thermal/OptimalWindow.lean),
+   [`WindowConcentration.lean`](../../QICLean/Probability/Concentration/WindowConcentration.lean),
+   [`WindowError.lean`](../../QICLean/ManyBody/Thermal/WindowError.lean)):
+   Whenever $\beta\operatorname{Tr}(PC(a)) \le t\operatorname{Tr}(PA(a))$ and
+   the exterior weight outside $(t-r, t+r)$ is at least $p\operatorname{Tr}(PA(a))$,
+   the optimal comparison $\Phi_r(p)\operatorname{Tr}(PA(a)) \le c\operatorname{Tr}(PB(a))$
+   holds and is attained sharply for every $(t, r, p)$
+   (`ManyBody.expWindowBound_mul_trace_le_gibbsPartition_ratio`,
+   `ManyBody.expWindowBound_le_iff_exists`). For real random variables with
+   $\mathbb{E}Y \le 0$ and $\mathbb{P}(|Y| \ge r) \ge p$, the exponential moment
+   satisfies $\mathbb{E}e^{-Y} \ge \Phi_r(p) + \mathbb{E}R(Y)$ with exact
+   equality characterization (`ProbabilityTheory.expWindowBound_add_error_le_integral`,
+   `ProbabilityTheory.integral_exp_neg_eq_expWindowBound_iff`), lifting to
+   joint matrix-order stability and an equality range test for Gibbs transitions
+   (`ManyBody.gibbs_energyWindow_stability`,
+   `ManyBody.trace_mul_gibbs_energyWindow_stability`,
+   `ManyBody.filterTransition_eq_zero_of_expWindowBound_eq`).
+
 ## Scope and limitations
 
 - All operators are finite-dimensional matrices; infinite-volume KMS states
@@ -81,4 +129,5 @@ two distinct Gibbs states with different partition functions.
 - No priority claim is made over Fawzi–Fawzi–Scalet (arXiv:2311.18706) or
   Hiai–Mosonyi (arXiv:1604.03089v4); the additions here are the unified
   singular-support formulation, positive-map closure, noncommuting variational
-  stability, and rectangular two-Hamiltonian partition-function comparisons.
+  stability, rectangular two-Hamiltonian partition-function comparisons, and
+  sharp static/real-time energy-window stability bounds.
