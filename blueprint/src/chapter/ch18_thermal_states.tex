@@ -2457,3 +2457,81 @@ and $c=e/N$. Thus the estimate gives uniform control of $cB(b)$.
 The trace test measures a weighted sum of errors. To bound individual
 errors on the range of $P$ one must also account for its positive
 eigenvalues.
+
+\subsection{Thermal weights outside an interval}
+
+\begin{lemma}[Scalar costs of an energy displacement]
+    \label{lem:thermal_scalar_costs}
+    \lean{Real.expForwardCost, Real.expBackwardCost, Real.expBackwardCost_eq,
+        Real.expForwardCost_nonneg, Real.expBackwardCost_nonneg,
+        Real.expForwardCost_pos, Real.expBackwardCost_pos, Real.expCosts_factor,
+        Real.expCosts_mono, Real.expCosts_outside, Real.expCosts_symmetric}
+    \leanok
+    \uses{lem:thermal_exp_tangent}
+    Set $F(y)=e^{-y}-1+y$ and $G(y)=1+(y-1)e^y$.
+    For $y=x-t$ we have $D_t(x)=e^x F(y)=e^t G(y)$.
+    Both costs vanish at zero, are positive elsewhere and increase on
+    either ray from zero. For $r\ge 0$ we have $F(r)\le F(-r)$
+    and $G(-r)\le G(r)$.
+\end{lemma}
+\begin{proof}\leanok
+    The factorization and positivity follow from $1+y\le e^y$,
+    strict for $y\ne 0$. For monotonicity use
+    \begin{align}
+       F(y)-F(z) &= e^{-z} F(y-z)+(1-e^{-z})(y-z),\\
+       G(y)-G(z) &= e^y F(y-z)+z(e^y-e^z).
+    \end{align}
+    Finally $\tanh r\le r\le \sinh r$ gives the comparison of the two rays.
+\end{proof}
+
+\begin{lemma}[Linear combinations of filtered correlations]
+    \label{lem:thermal_weighted_filter}
+    \lean{Matrix.IsHermitian.weighted_cfc_le_exp_tangent_error,
+        ManyBody.weighted_filter_le_gibbsTransitionDeficit}
+    \leanok
+    \uses{def:thermal_filter}
+    Let $p,q,d$ be real. If
+    $|f(x)|^2(pe^x+qe^t)\le d D_t(x)$ on the spectrum of $X$,
+    then for $b=f(X)a$ we have $pA(b)+qcB(b)\le dD$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:thermal_transition_gram}
+    Functional calculus gives the same inequality with
+    $f(X)^\dagger (pe^X+qe^tI)f(X)$ on the left. Compress with the
+    thermal columns and divide by $Z_H$.
+\end{proof}
+
+\begin{theorem}[Exterior weights]
+    \label{thm:thermal_outside}
+    \lean{ManyBody.outsideEnergyWindow, ManyBody.outsideEnergyWindow_costs,
+        ManyBody.outsideEnergyWindow_coefficients_le,
+        ManyBody.gibbsTransitionDeficit_outside_bounds,
+        ManyBody.gibbsTransitionDeficit_symmetric_bounds,
+        ManyBody.trace_mul_outsideEnergyWindow_le}
+    \leanok
+    \uses{def:thermal_filter, lem:thermal_scalar_costs}
+    Fix $l\le t\le h$ and let $b$ retain all transfers $x\le l$
+    or $x\ge h$ in $a$, including the two endpoints. Write
+    $m_J(t)=\min(J(l-t),J(h-t))$ for $J=F,G$. Then
+    \begin{align}
+         m_F(t)A(b)&\le D,& m_G(t)cB(b)&\le D.
+    \end{align}
+    The scalar constants are best possible. For an interval of
+    radius $r$ about $t$ they are $F(r)$ and $G(-r)$ respectively.
+
+    If $P\ge 0$ and $\beta\tr(PC(a))\le t\tr(PA(a))$, then for
+    every $s$ with $l\le t+s\le h$ we have
+    \begin{align}
+       (1+s)\tr(PA(a))+m_F(t+s)\tr(PA(b))\le e^s c\tr(PB(a)).
+       \label{eq:thermal_shifted_window}
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_weighted_filter, lem:thermal_scalar_costs}
+    Take the indicator of the exterior and apply the two lemmas.
+    On the exterior the two scalar minima occur at endpoints, which
+    also proves necessity of the two constants. Inside the interval
+    use nonnegativity. Finally move the point of comparison to $t+s$,
+    leaving the interval fixed. Test the first estimate with $P$ and
+    insert the mean energy bound.
+\end{proof}

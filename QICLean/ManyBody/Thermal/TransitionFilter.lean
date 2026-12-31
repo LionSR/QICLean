@@ -123,6 +123,37 @@ theorem gibbsTransitionDeficit_eq_gram (β t : ℝ) (H : Matrix α α ℂ) (hK :
 
 variable [Nonempty α]
 
+/-- A scalar inequality on the energy differences of the two systems
+bounds the corresponding linear combination of filtered correlations.
+No sign condition is required on the coefficients. -/
+theorem weighted_filter_le_gibbsTransitionDeficit (β t : ℝ)
+    (hH : H.IsHermitian) (hK : K.IsHermitian) (a : ι → Matrix δ α ℂ)
+    (f : ℂ → ℂ) (p q d : ℝ)
+    (hf : ∀ x ∈ spectrum ℝ (β • transitionGenerator H K),
+      ‖f x‖ ^ 2 * (p * Real.exp x + q * Real.exp t) ≤
+        d * (Real.exp x * x - (1 + t) * Real.exp x + Real.exp t)) :
+    let b := filterTransition β H K f a
+    let c := Real.exp t * (gibbsPartition β K / gibbsPartition β H)
+    p • forwardCorrelation (gibbsState β H) b +
+      q • (c • backwardCorrelation (gibbsState β K) b) ≤ d • gibbsTransitionDeficit β t H K a := by
+  let V := thermalColumns β K a
+  let X := β • transitionGenerator H K
+  let z := (gibbsPartition β H)⁻¹
+  have hh : X.IsHermitian := (transitionGenerator_isHermitian hH hK).smul (IsSelfAdjoint.all β)
+  have hm {B C : Matrix (α × δ) (α × δ) ℂ} (h : B ≤ C) :
+      z • (Vᴴ * B * V) ≤ z • (Vᴴ * C * V) := by
+    rw [Matrix.le_iff, ← smul_sub, ← Matrix.sub_mul, ← Matrix.mul_sub]
+    exact ((Matrix.le_iff.mp h).conjTranspose_mul_mul_same V).smul
+      (inv_nonneg.mpr (gibbsPartition_pos β hH).le)
+  have hp := hm (hh.weighted_cfc_le_exp_tangent_error t f p q d hf)
+  obtain ⟨ha, hb, _⟩ := thermalColumns_gibbs_gram β H hK (filterTransition β H K f a)
+  dsimp only
+  rw [ha, mul_smul (Real.exp t), hb, thermalColumns_filterTransition β hH hK,
+    gibbsTransitionDeficit_eq_gram β t H hK, smul_comm (Real.exp t) z, smul_comm p z,
+    smul_comm q z, ← smul_add, smul_comm d z]
+  simpa only [X, V, z, conjTranspose_mul, Matrix.mul_add, Matrix.add_mul,
+    Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc] using hp
+
 /-- Every filter bounded by `M` and dominated by `L` times the distance
 to `t` on the transfer spectrum has its forward correlation and its
 backward correlation weighted by `c` controlled by the same deficit. -/
@@ -136,26 +167,16 @@ theorem gibbsTransitionDeficit_filter_bounds (β t : ℝ)
     let c := Real.exp t * (gibbsPartition β K / gibbsPartition β H)
     forwardCorrelation (gibbsState β H) b ≤ (2 * L ^ 2 + L * M) • D ∧
     c • backwardCorrelation (gibbsState β K) b ≤ (2 * L ^ 2 + 2 * L * M + M ^ 2) • D := by
-  let V := thermalColumns β K a
-  let X := β • transitionGenerator H K
-  let z := (gibbsPartition β H)⁻¹
-  have hh : X.IsHermitian := (transitionGenerator_isHermitian hH hK).smul (IsSelfAdjoint.all β)
-  have hm {B C : Matrix (α × δ) (α × δ) ℂ} (h : B ≤ C) :
-      z • (Vᴴ * B * V) ≤ z • (Vᴴ * C * V) := by
-    rw [Matrix.le_iff, ← smul_sub, ← Matrix.sub_mul, ← Matrix.mul_sub]
-    exact ((Matrix.le_iff.mp h).conjTranspose_mul_mul_same V).smul
-      (inv_nonneg.mpr (gibbsPartition_pos β hH).le)
-  obtain ⟨hl, hr⟩ := hh.cfc_le_exp_tangent_error t f hL hf
-  have hp := hm hl
-  have hq := hm hr
-  obtain ⟨ha, hb, _⟩ := thermalColumns_gibbs_gram β H hK (filterTransition β H K f a)
-  dsimp only
-  rw [ha, mul_smul (Real.exp t), hb, thermalColumns_filterTransition β hH hK,
-    gibbsTransitionDeficit_eq_gram β t H hK, smul_comm (Real.exp t) z,
-    smul_comm (2 * L ^ 2 + L * M) z, smul_comm (2 * L ^ 2 + 2 * L * M + M ^ 2) z]
-  simpa only [X, V, z, conjTranspose_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
-    using And.intro hp hq
-
+  have hh (x : ℝ) (hx : x ∈ spectrum ℝ (β • transitionGenerator H K)) :=
+    Real.sq_le_exp_tangent_error_of_le hL (norm_nonneg _) (hf x hx).1 (hf x hx).2
+  constructor
+  · have h := weighted_filter_le_gibbsTransitionDeficit β t hH hK a f 1 0 (2 * L ^ 2 + L * M)
+      (fun x hx ↦ by simpa only [one_mul, zero_mul, add_zero] using (hh x hx).1)
+    simpa only [one_smul, zero_smul, add_zero] using h
+  · have h := weighted_filter_le_gibbsTransitionDeficit β t hH hK a f 0 1
+      (2 * L ^ 2 + 2 * L * M + M ^ 2)
+      (fun x hx ↦ by simpa only [one_mul, zero_mul, zero_add] using (hh x hx).2)
+    simpa only [one_smul, zero_smul, zero_add] using h
 
 omit [Nonempty α] [Nonempty δ] in
 /-- The unitary path of the dimensionless generator acts by ordinary
