@@ -2306,3 +2306,79 @@ Take $\beta=1$, $H=0$ on a one-dimensional space, $K=\operatorname{diag}(0,1)$,
 $a=(1,1)^{\mathsf T}$ and $P=1$. Then $A=2$ and $B=C=1$.
 Equality $A=cB$ holds at $t=\log(2/(1+e^{-1}))<1/2$,
 although $a$ has two distinct energy transfers.
+
+\subsection{Spectral concentration and time evolution}
+
+\begin{lemma}[Weighted errors]
+    \label{lem:thermal_weighted_error}
+    \lean{Real.exp_tangent_error_lower_bounds,
+        Real.sq_le_exp_tangent_error_of_le,
+        Matrix.IsHermitian.cfc_le_exp_tangent_error}
+    \leanok
+    \uses{lem:thermal_exp_tangent}
+    Let $X$ be Hermitian and put $Y=f(X)$ for a complex function on
+    its spectrum. Suppose that $L\ge 0$ and that
+    $|f(x)|\le \min(L|x-t|,M)$ on the spectrum. Then
+    \begin{align}
+        Y^\dagger e^X Y &\le (2L^2+LM)D_t(X),\\
+        e^t Y^\dagger Y &\le (2L^2+2LM+M^2)D_t(X).
+        \label{eq:thermal_weighted_error}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Put $y=x-t$ and $d(y)=1+(y-1)e^y$. We have
+    \begin{align}
+        y^2 e^y &\le (2+|y|)d(y),&
+        y^2 &\le (2+2|y|+y^2)d(y).
+    \end{align}
+    For $y\ge 0$, the difference in the first estimate has derivative
+    $d(y)\ge 0$ and vanishes at zero. Since $2e^y\ge 2+y$,
+    we also have $y^2\le 2d(y)$. For $y\le 0$ both estimates
+    follow from $1-y+y^2/2\le e^{-y}$.
+    Multiply by $e^t|f(x)|^2$. Bound $|f(x)|^2$ by $L^2y^2$,
+    $LM|y|$ and $M^2$ in the constant, linear and quadratic terms
+    respectively. Divide by $y^2$ when $y\ne 0$. At zero the result
+    is immediate. The matrix statement follows by functional calculus.
+\end{proof}
+
+\begin{theorem}[Two choices of the function]
+    \label{thm:thermal_phase_bound}
+    \lean{Real.norm_exp_mul_I_sub_le,
+        Matrix.IsHermitian.outside_le_exp_tangent_error,
+        Matrix.IsHermitian.hermitianUnitaryPath_le_exp_tangent_error}
+    \leanok
+    \uses{lem:thermal_weighted_error}
+    For the spectral projection onto $|X-tI|\ge r$ with $r>0$
+    take $L=1/r$ and $M=1$. For $Y=e^{iuX}-e^{iut}I$ one has
+    \begin{align}
+        Y^\dagger e^X Y &\le (2u^2+2|u|)D_t(X),\\
+        e^tY^\dagger Y &\le (2u^2+4|u|+4)D_t(X).
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_weighted_error}
+    In the first case apply the bounds to the indicator function.
+    In the second case the chord is bounded by the diameter and
+    by the length of the arc, so one may take $M=2$ and $L=|u|$.
+\end{proof}
+
+\begin{theorem}[Necessary size of the phase constants]
+    \label{thm:thermal_phase_constants}
+    \lean{Real.phase_tangent_constants_gt, Real.two_mul_sq_le_phase_tangent_constant}
+    \leanok
+    \uses{thm:thermal_phase_bound}
+    For $u>0$ let $c,b$ be any two constants valid in place of
+    $2u^2+2|u|,2u^2+4|u|+4$ for every scalar $X$ and $t=0$.
+    Then $c>4u/\pi$, $b>4$ and $\min(c,b)\ge 2u^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_exp_tangent}
+    Take $X=\pi/u$ for $c$ and $X=-\pi/u$ for $b$.
+    The squared chord is four in either case. For $x>0$ we have
+    $d(x)<xe^x$, and for $x<0$ we have $d(x)<1$.
+    Finally divide each inequality by $x^2$ and let $x$ tend to zero.
+    The squared chord divided by $x^2$ tends to $u^2$, and the upper
+    bound of Lemma~\ref{lem:thermal_exp_tangent} divided by $x^2$ tends to
+    $1/2$. This last argument works for every weight continuous at
+    zero with value one.
+\end{proof}

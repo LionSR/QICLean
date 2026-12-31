@@ -398,6 +398,7 @@ public import QICLean.Analysis.Exponential.MixedEndpoint
 public import QICLean.Analysis.Exponential.MixedError
 public import QICLean.Analysis.Exponential.MixedTwist
 public import QICLean.Analysis.Exponential.NormTail
+public import QICLean.Analysis.Exponential.Phase
 public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.Analysis.Exponential.ProductFormulaGrowth
 public import QICLean.Analysis.Exponential.ProjectedEvolution
@@ -760,6 +761,7 @@ public import QICLean.Analysis.Real.EntropyTaylor
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.Analysis.Real.ExponentialPhase
 public import QICLean.Analysis.Real.ExponentialTangent
 public import QICLean.Analysis.Real.FactorialCutoff
 public import QICLean.Analysis.Real.FalkBruchFunction
