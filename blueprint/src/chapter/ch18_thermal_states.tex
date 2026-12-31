@@ -2382,3 +2382,78 @@ although $a$ has two distinct energy transfers.
     $1/2$. This last argument works for every weight continuous at
     zero with value one.
 \end{proof}
+
+\begin{definition}[Filtering a transition]
+    \label{def:thermal_filter}
+    \lean{ManyBody.filterTransition, ManyBody.gibbsTransitionDeficit}
+    \leanok
+    \uses{def:thermal_transition_generator, def:thermal_gibbs_partition,
+        def:thermal_transition_correlations}
+    Set $X=\beta L$ with $L$ the relative generator. The filtered
+    family $b=f(X)a$ is defined by $\operatorname{vec}(b_i)=
+    f(X)\operatorname{vec}(a_i)$. Using the two normalized Gibbs
+    states set $c=e^t Z_K/Z_H$ and
+    $D=\beta C(a)-(1+t)A(a)+c B(a)$.
+\end{definition}
+
+\begin{theorem}[Thermal weights of filtered transitions]
+    \label{thm:thermal_filter}
+    \lean{ManyBody.vec_filterTransition, ManyBody.thermalColumns_filterTransition,
+        ManyBody.thermalColumns_gibbs_gram, ManyBody.gibbsTransitionDeficit_eq_gram,
+        ManyBody.gibbsTransitionDeficit_filter_bounds}
+    \leanok
+    \uses{def:thermal_filter, lem:thermal_weighted_error}
+    Suppose $|f(x)|\le \min(l|x-t|,M)$ on the spectrum of $X$,
+    where $l\ge 0$. The filtered transitions satisfy
+    \begin{align}
+       A(b)&\le (2l^2+lM)D,&
+       cB(b)&\le (2l^2+2lM+M^2)D.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_weighted_error, thm:thermal_transition_gram}
+    The matrix $I\otimes e^{-\beta K/2}$ commutes with $X$ and
+    hence with $f(X)$. Thus the thermal columns of $b$ are $f(X)V$.
+    By the Gram identities, $D=V^\dagger D_t(X)V/Z_H$,
+    $A(a)=V^\dagger e^X V/Z_H$ and $cB(a)=e^t V^\dagger V/Z_H$.
+    Apply Lemma~\ref{lem:thermal_weighted_error} and use the Gram
+    identities again for $b$.
+\end{proof}
+
+\begin{theorem}[Real-time error from a static comparison]
+    \label{thm:thermal_filtered_evolution}
+    \lean{ManyBody.complex_exp_transitionGenerator_mulVec,
+        Matrix.IsHermitian.cfc_exp_mul_I_sub,
+        ManyBody.hermitianUnitaryPath_transitionGenerator_mulVec,
+        ManyBody.filterTransition_phase, ManyBody.gibbsTransitionDeficit_evolution_bounds,
+        ManyBody.trace_mul_gibbsTransitionDeficit_le, ManyBody.trace_mul_gibbs_evolution_error_le}
+    \leanok
+    \uses{def:thermal_filter}
+    At physical time $u\beta$ put
+    $b_i=e^{iu\beta K}a_i e^{-iu\beta H}-e^{iut}a_i$.
+    Then $A(b)\le (2u^2+2|u|)D$ and $c B(b)\le (2u^2+4|u|+4)D$.
+    If $P\ge 0$ and $\beta\tr(PC(a))\le t\tr(PA(a))$, write
+    $\varepsilon=c\tr(PB(a))-\tr(PA(a))$. Then
+    \begin{align}
+        \tr(PA(b)) &\le (2u^2+2|u|)\varepsilon,\\
+        c\tr(PB(b)) &\le (2u^2+4|u|+4)\varepsilon.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:thermal_filter, thm:thermal_phase_bound, thm:thermal_transition_gram}
+    Exponentiating the two commuting parts of the relative
+    generator with complex parameter $s$ gives left multiplication
+    by $e^{sK}$ and right multiplication by $e^{-sH}$. Thus $b$ is
+    the filtered family for $f(x)=e^{iux}-e^{iut}$.
+    Take $l=|u|$ and $M=2$ in Theorem~\ref{thm:thermal_filter}.
+    For the last two estimates use $\tr(PD)\le \varepsilon$.
+\end{proof}
+
+The factor $c$ matters when comparing families of systems.
+For example, take $H=0$ on $N$ dimensions, $K=-1$ on one dimension,
+$\beta=1$, $t=0$, $a=(1,0,\ldots,0)$ and $P=1$. The mean energy
+bound holds and $\varepsilon=(e-1)/N$. At $u=\pi$ we have $B(b)=4$
+and $c=e/N$. Thus the estimate gives uniform control of $cB(b)$.
+The trace test measures a weighted sum of errors. To bound individual
+errors on the range of $P$ one must also account for its positive
+eigenvalues.

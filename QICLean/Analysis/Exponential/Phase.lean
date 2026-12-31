@@ -97,6 +97,17 @@ theorem IsHermitian.outside_le_exp_tangent_error (hA : A.IsHermitian) (t : ℝ)
   simpa only [he, mul_one, one_pow] using
     hA.cfc_le_exp_tangent_error t f (L := r⁻¹) (M := 1) (by positivity) (fun x _ ↦ hf x)
 
+/-- The difference between a unitary evolution and a reference phase as
+a function of its Hermitian generator. -/
+theorem IsHermitian.cfc_exp_mul_I_sub (hA : A.IsHermitian) (t u : ℝ) :
+    _root_.cfc (fun z : ℂ ↦ Complex.exp (u * Complex.I * z) - Complex.exp (u * Complex.I * t)) A =
+      hermitianUnitaryPath A u - Complex.exp (u * Complex.I * t) • 1 := by
+  have hn := hA.isSelfAdjoint.isStarNormal
+  rw [cfc_sub .., cfc_const .., Algebra.algebraMap_eq_smul_one,
+    cfc_comp' Complex.exp (fun z : ℂ ↦ u * Complex.I * z) A,
+    cfc_const_mul .., cfc_id' ℂ A, CFC.complex_exp_eq_normedSpace_exp (IsStarNormal.smul _ _),
+    mul_smul, Complex.coe_smul, hermitianUnitaryPath]
+
 /-- The distance between the unitary evolution and a fixed phase, in
 both exponential weights, is controlled by one tangent error. -/
 theorem IsHermitian.hermitianUnitaryPath_le_exp_tangent_error (hA : A.IsHermitian) (t u : ℝ) :
@@ -106,14 +117,7 @@ theorem IsHermitian.hermitianUnitaryPath_le_exp_tangent_error (hA : A.IsHermitia
     Yᴴ * NormedSpace.exp A * Y ≤ (2 * u ^ 2 + 2 * |u|) • D ∧
     Real.exp t • (Yᴴ * Y) ≤ (2 * u ^ 2 + 4 * |u| + 4) • D := by
   let f := fun z : ℂ ↦ Complex.exp (u * Complex.I * z) - Complex.exp (u * Complex.I * t)
-  have hn := hA.isSelfAdjoint.isStarNormal
-  have he : _root_.cfc f A =
-      hermitianUnitaryPath A u - Complex.exp (u * Complex.I * t) • 1 := by
-    unfold f
-    rw [cfc_sub .., cfc_const .., Algebra.algebraMap_eq_smul_one,
-      cfc_comp' Complex.exp (fun z : ℂ ↦ u * Complex.I * z) A,
-      cfc_const_mul .., cfc_id' ℂ A, CFC.complex_exp_eq_normedSpace_exp (IsStarNormal.smul _ _),
-      mul_smul, Complex.coe_smul, hermitianUnitaryPath]
+  have he := hA.cfc_exp_mul_I_sub t u
   have h := hA.cfc_le_exp_tangent_error t f (abs_nonneg u)
     (fun x _ ↦ Real.norm_exp_mul_I_sub_le u x t)
   dsimp only at h

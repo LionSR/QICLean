@@ -3069,6 +3069,7 @@ public import QICLean.ManyBody.Thermal.ThermalResponse
 public import QICLean.ManyBody.Thermal.ThermalResponseBond
 public import QICLean.ManyBody.Thermal.TransitionEquality
 public import QICLean.ManyBody.Thermal.TransitionError
+public import QICLean.ManyBody.Thermal.TransitionFilter
 public import QICLean.ManyBody.Thermal.TransitionPartition
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein

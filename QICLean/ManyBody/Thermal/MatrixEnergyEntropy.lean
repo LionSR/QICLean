@@ -95,7 +95,7 @@ theorem transitionGenerator_mulVec (H : Matrix α α ℂ) (K : Matrix δ δ ℂ)
 
 /-- Exponentiating gives left and right multiplication by exponentials.
 No commutation relation between the Hamiltonians and the observable is needed. -/
-theorem exp_transitionGenerator_mulVec (β : ℝ) (H : Matrix α α ℂ) (K : Matrix δ δ ℂ)
+theorem complex_exp_transitionGenerator_mulVec (β : ℂ) (H : Matrix α α ℂ) (K : Matrix δ δ ℂ)
     (a : Matrix δ α ℂ) :
     exp (β • transitionGenerator H K) *ᵥ vec a =
       vec (exp (β • K) * a * exp (-β • H)) := by
@@ -105,6 +105,14 @@ theorem exp_transitionGenerator_mulVec (β : ℝ) (H : Matrix α α ℂ) (K : Ma
       neg_smul, add_comm, sub_eq_add_neg]
   rw [he, exp_kronecker_sum, exp_transpose, kronecker_mulVec_vec, transpose_transpose]
 
+
+/-- Real parameters give the two oppositely signed thermal factors. -/
+theorem exp_transitionGenerator_mulVec (β : ℝ) (H : Matrix α α ℂ) (K : Matrix δ δ ℂ)
+    (a : Matrix δ α ℂ) :
+    exp (β • transitionGenerator H K) *ᵥ vec a =
+      vec (exp (β • K) * a * exp (-β • H)) := by
+  simpa only [← Complex.ofReal_neg, Complex.coe_smul] using
+    complex_exp_transitionGenerator_mulVec (β : ℂ) H K a
 
 /-- The `i`-th column is the vectorization of `exp (-β K / 2) * a i`. -/
 noncomputable def thermalColumns (β : ℝ) (K : Matrix δ δ ℂ) (a : ι → Matrix δ α ℂ) :
