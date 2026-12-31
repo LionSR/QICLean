@@ -620,3 +620,62 @@
     two bases follow by substitution. Minimize on a nonempty finite
     sublevel set.
 \end{proof}
+
+\begin{definition}[Heat semigroup in an eigenbasis]\label{def:heat_semigroup}
+    \lean{HilbertBasis.IsHeatSemigroup}
+    \leanok
+    For a real Hilbert basis $v$ and a nonnegative function $d$ on
+    its indices, let $S_t$ for $t\ge0$ act by multiplication by
+    $e^{-t d_j}$ in coordinate $j$.
+\end{definition}
+
+\begin{theorem}[Heat evolution and the generator]\label{thm:heat_semigroup}
+    \lean{HilbertBasis.tendsto_of_repr_dominated, HilbertBasis.exists_heatSemigroup,
+      HilbertBasis.IsHeatSemigroup.zero, HilbertBasis.IsHeatSemigroup.add,
+      HilbertBasis.IsHeatSemigroup.symmetric, HilbertBasis.IsHeatSemigroup.norm_le,
+      HilbertBasis.IsHeatSemigroup.continuousOn, HilbertBasis.IsHeatSemigroup.basis,
+      HilbertBasis.IsHeatSemigroup.hasDerivWithinAt,
+      HilbertBasis.IsHeatSemigroup.hasDerivWithinAt_zero_iff,
+      HilbertBasis.IsHeatSemigroup.exists_limit, HilbertBasis.IsHeatSemigroup.norm_le_iff}
+    \leanok
+    \uses{def:heat_semigroup, thm:hilbert_multiplier}
+    Such operators exist and form a strongly continuous symmetric
+    contraction semigroup with $S_0=1$. The strong right derivative
+    of $S_t x$ at zero is $-y$ if and only if $y_j=d_jx_j$ in this
+    basis. In that case the derivative at $t>0$ is $-S_t y$.
+    The orbit converges in norm to its zero-energy component as
+    $t\to\infty$.
+    For any index $i$, the estimate
+    $\|S_t x\|\le e^{-mt}\|x\|$ for all $t\ge0$ and $x\perp v_i$
+    is equivalent to $d_j\ge m$ for every $j\ne i$.
+\end{theorem}
+\begin{proof}\leanok
+    Multiply coordinates. Coordinatewise convergence under a fixed
+    square summable majorant implies norm convergence by dominated
+    convergence of the series for the squared distance. For a heat
+    orbit take $|x_j|$ as majorant and for the difference quotients
+    take $|y_j|$, by the mean value theorem. Conversely evaluate the
+    derivative on each coordinate. The last equivalence follows by
+    comparing coordinates in one direction and testing on $v_j$ in
+    the other.
+\end{proof}
+
+\begin{theorem}[Coordinate heat equation]\label{thm:coordinate_heat}
+    \lean{HilbertBasis.IsConfiningSpectrum.generator_iff,
+      HilbertBasis.IsConfiningSpectrum.coordinate_heat}
+    \leanok
+    \uses{thm:confining_spectrum, thm:heat_semigroup}
+    Given the discrete diagonalization of $V-B$, take $d_j=e_j-a\ge0$.
+    The strong right derivative at zero is $-y$ exactly when
+    $y_i+(Bx)_i=(V_i-a)x_i$ for all original coordinates.
+    If $B$ is symmetric, for every $x$ and $t\ge0$,
+    \[
+        \frac{d}{dt}(S_t x)_i=(BS_t x)_i-(V_i-a)(S_t x)_i ,
+    \]
+    with a right derivative at zero, even when $x$ is outside the domain.
+\end{theorem}
+\begin{proof}\leanok
+    The first assertion is the graph identity. For the second,
+    move $S_t$ across the inner product to the original basis vector
+    $b_i$, which lies in the domain, and differentiate there.
+\end{proof}
