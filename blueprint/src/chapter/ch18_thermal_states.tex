@@ -2651,3 +2651,80 @@ eigenvalues.
     indicated components. Take $E_j=t+y_j$ with the three atoms and
     weights of Lemma~\ref{lem:thermal_extremizer}.
 \end{proof}
+
+\subsection{Stability for probability laws}
+
+\begin{definition}[Assignment to contact points]
+    \label{def:thermal_contact_point}
+    \lean{Real.expWindowAtom, Real.expWindowLeftCost,
+        ProbabilityTheory.expWindowAmplitudeError}
+    \leanok
+    \uses{def:thermal_optimal_window}
+    For $0\le z\le k$ assign to $y$ the value
+    \begin{align}
+       T(y)&=\begin{cases}
+           -r&y\le-r,\\
+           -z&-r< y<r,\\
+            r&y\ge r.
+       \end{cases}
+    \end{align}
+    Set $R(y)=(e^{-y/2}-e^{-T(y)/2})^2$ and
+    $\lambda=2(\sinh r-r e^z)$.
+\end{definition}
+
+\begin{lemma}[Cost of the assignment]
+    \label{lem:thermal_contact_error}
+    \lean{Real.expWindowLeftCost_nonneg, Real.expWindowLeftCost_eq_zero_iff,
+        Real.expWindow_error, Real.expWindow_eq_at_atom}
+    \leanok
+    \uses{def:thermal_contact_point}
+    We have $\lambda\ge0$, with equality precisely at $z=k$, and
+    \begin{align}
+        e^{-y} \ge e^z\left(1-z-y+
+            F(r+z)\mathbf 1_{\{|y|\ge r\}}\right)
+        +\lambda\mathbf 1_{\{y\le-r\}}+R(y).
+        \label{eq:thermal_contact_error}
+    \end{align}
+    Equality holds when $T(y)=y$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:thermal_exp_tangent, lem:thermal_extremizer}
+    The tangent line to the negative exponential at $T(y)$ lies
+    above the first two terms on the right, with difference
+    $(e^z-e^{-T(y)})(y-T(y))\ge0$. At the left endpoint use
+    $\lambda=e^z(F(-r+z)-F(r+z))$.
+    The gap from the tangent line is at least $R(y)$ by
+    Lemma~\ref{lem:thermal_exp_tangent}.
+\end{proof}
+
+\begin{theorem}[Stability of the exponential moment]
+    \label{thm:thermal_window_stability}
+    \lean{ProbabilityTheory.integral_expWindow_error,
+        ProbabilityTheory.expWindowBound_add_error_le_integral,
+        ProbabilityTheory.integral_exp_neg_eq_expWindowBound_iff}
+    \leanok
+    \uses{def:thermal_contact_point, def:thermal_optimal_window}
+    Let $Y$ be a real random variable such that $Y$ and $e^{-Y}$
+    are integrable. Then $R(Y)$ is integrable and
+    (\ref{eq:thermal_contact_error}) holds in expectation.
+    Assume $\mathbb E Y\le0$ and $\mathbb P(|Y|\ge r)\ge p$.
+    Choose $z$ as in Definition~\ref{def:thermal_optimal_window}. Then
+    \begin{align}
+      \mathbb E e^{-Y}\ge \Phi_r(p)+\mathbb E R(Y).
+    \end{align}
+    In particular $\mathbb E e^{-Y}=\Phi_r(p)$ if and only if
+    $\mathbb E Y=0$, $\mathbb P(|Y|\ge r)=p$, $Y=T(Y)$ almost surely
+    and either $z=k$ or $\mathbb P(Y\le-r)=0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:thermal_contact_error}
+    All the terms except $R(Y)$ in (\ref{eq:thermal_contact_error})
+    are integrable by hypothesis. This gives an integrable majorant
+    for the nonnegative $R(Y)$. Integrate the inequality. The slack
+    in the mean constraint has coefficient $e^z$ and the slack in
+    the tail constraint has coefficient $e^z F(r+z)$, both positive.
+    Equality forces both slacks, the left ray penalty and the expected
+    amplitude error to vanish. The last condition gives $Y=T(Y)$
+    almost surely by injectivity of the exponential. Conversely apply
+    the equality case of Lemma~\ref{lem:thermal_contact_error}.
+\end{proof}

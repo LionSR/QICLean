@@ -765,6 +765,7 @@ public import QICLean.Analysis.Real.ExponentialCost
 public import QICLean.Analysis.Real.ExponentialPhase
 public import QICLean.Analysis.Real.ExponentialTangent
 public import QICLean.Analysis.Real.ExponentialWindow
+public import QICLean.Analysis.Real.ExponentialWindowError
 public import QICLean.Analysis.Real.FactorialCutoff
 public import QICLean.Analysis.Real.FalkBruchFunction
 public import QICLean.Analysis.Real.FiniteCycles
@@ -3081,6 +3082,7 @@ public import QICLean.Probability.Concentration.MatrixBernsteinOneSided
 public import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
 public import QICLean.Probability.Concentration.MatrixSecondMoment
 public import QICLean.Probability.Concentration.WeightedSourceError
+public import QICLean.Probability.Concentration.WindowConcentration
 public import QICLean.Probability.FiniteUniformConditioning
 public import QICLean.Probability.Gaussian.Basic
 public import QICLean.Probability.Gaussian.Covariance
