@@ -383,6 +383,7 @@ public import QICLean.Analysis.Exponential.HalfExponential
 public import QICLean.Analysis.Exponential.HermitianDilation
 public import QICLean.Analysis.Exponential.HermitianProductFormula
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import QICLean.Analysis.Exponential.Intertwining
 public import QICLean.Analysis.Exponential.InvariantExponentialComparison
 public import QICLean.Analysis.Exponential.Involution
 public import QICLean.Analysis.Exponential.KroneckerExponential
@@ -3064,6 +3065,7 @@ public import QICLean.ManyBody.Thermal.SpectralAreaLaw
 public import QICLean.ManyBody.Thermal.SwitchedCut
 public import QICLean.ManyBody.Thermal.ThermalResponse
 public import QICLean.ManyBody.Thermal.ThermalResponseBond
+public import QICLean.ManyBody.Thermal.TransitionEquality
 public import QICLean.ManyBody.Thermal.TransitionError
 public import QICLean.ManyBody.Thermal.TransitionPartition
 public import QICLean.Probability.Concentration.IndependentCovariance

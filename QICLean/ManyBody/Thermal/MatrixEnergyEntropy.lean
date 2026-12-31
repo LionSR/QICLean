@@ -204,6 +204,25 @@ private theorem smul_trace_entries {ν ι : Type*} [Fintype ν] (c : ℝ)
   ext i j
   rw [Matrix.smul_apply, of_apply, of_apply, Matrix.smul_mul, trace_smul]
 
+omit [DecidableEq α] [DecidableEq δ] [Fintype ι] [DecidableEq ι] in
+/-- Scaling the source weight scales the forward correlation. -/
+theorem forwardCorrelation_smul (c : ℝ) (ρ : Matrix α α ℂ) (a : ι → Matrix δ α ℂ) :
+    forwardCorrelation (c • ρ) a = c • forwardCorrelation ρ a :=
+  smul_trace_entries c ρ (fun i j ↦ (a i)ᴴ * a j)
+
+omit [DecidableEq α] [DecidableEq δ] [Fintype ι] [DecidableEq ι] in
+/-- Scaling the target weight scales the backward correlation. -/
+theorem backwardCorrelation_smul (c : ℝ) (σ : Matrix δ δ ℂ) (a : ι → Matrix δ α ℂ) :
+    backwardCorrelation (c • σ) a = c • backwardCorrelation σ a :=
+  smul_trace_entries c σ (fun i j ↦ a j * (a i)ᴴ)
+
+omit [DecidableEq α] [DecidableEq δ] [Fintype ι] [DecidableEq ι] in
+/-- Scaling the source weight scales the matrix of energy changes. -/
+theorem energyChange_smul (c : ℝ) (ρ H : Matrix α α ℂ) (K : Matrix δ δ ℂ)
+    (a : ι → Matrix δ α ℂ) :
+    energyChange (c • ρ) H K a = c • energyChange ρ H K a :=
+  smul_trace_entries c ρ (fun i j ↦ (a i)ᴴ * (K * a j - a j * H))
+
 /-- The same bound with a common nonnegative prefactor for the two
 Gibbs weights. -/
 theorem energyEntropyBound_smul_exp (β : ℝ) (hH : H.IsHermitian) (hK : K.IsHermitian)
@@ -211,8 +230,7 @@ theorem energyEntropyBound_smul_exp (β : ℝ) (hH : H.IsHermitian) (hK : K.IsHe
     EnergyEntropyBound β (forwardCorrelation (c • exp (-β • H)) a)
       (backwardCorrelation (c • exp (-β • K)) a)
       (energyChange (c • exp (-β • H)) H K a) := by
-  unfold forwardCorrelation backwardCorrelation energyChange
-  rw [smul_trace_entries, smul_trace_entries, smul_trace_entries]
+  rw [forwardCorrelation_smul, backwardCorrelation_smul, energyChange_smul]
   exact (energyEntropyBound_exp β hH hK a).smul hc
 
 /-- **Matrix energy–entropy inequality.** Finite-dimensional case of
