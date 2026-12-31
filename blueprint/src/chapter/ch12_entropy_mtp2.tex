@@ -385,3 +385,60 @@
     is increasing. At a zero at positive time the derivative of
     $u(t,x)$ vanishes and each incoming term of positive rate must vanish.
 \end{proof}
+
+\begin{theorem}[A single jump]\label{thm:mtp2_jump}
+    \lean{ProbabilityTheory.IsMTP2.average, ProbabilityTheory.isMTP2_exp_neg,
+      ProbabilityTheory.submodular_sq_difference, ProbabilityTheory.IsMTP2.of_generator}
+    \leanok
+    \uses{def:mtp2_mass, thm:jump_invariance}
+    Suppose $\sigma$ is an order automorphism of a distributive lattice.
+    Suppose sorting $\sigma x,y$ by meet and join gives either
+    $\sigma(x\wedge y),x\vee y$ or $x\wedge y,\sigma(x\vee y)$.
+    If $f$ is MTP$_2$, so is $af+bf\circ\sigma$ for $a,b\ge0$.
+
+    If $V$ is submodular then $e^{-tV}$ is MTP$_2$ for $t\ge0$.
+    In particular $(a-c+s)^2$ is submodular in $a,c$ for every
+    fixed offset $s$. In the jump equation with such sorting rules,
+    submodular $V\ge0$ and the weight condition above, bounded solutions
+    starting in the MTP$_2$ functions with values in $[0,1]$ stay there.
+    The solution bound need only hold on each finite time interval.
+\end{theorem}
+\begin{proof}\leanok
+    In the product of the two averages let $A,B$ be the two coefficients
+    of $ab$ before sorting and $C,D$ those after sorting. The rule gives
+    $A,B\le\max(C,D)$, while the two unmixed inequalities give
+    $AB\le CD$. Thus $A+B\le C+D$, as follows by expanding
+    $(\max(C,D)-A)(\max(C,D)-B)\ge0$ when the maximum is positive.
+    The case of zero is immediate. The inequality for the square follows
+    by expanding in each of the four possible orders. Apply invariance
+    to the closed subset of the unit cube given by MTP$_2$.
+\end{proof}
+
+\begin{definition}[Integer height kernel]\label{def:height_kernel}
+    \lean{ProbabilityTheory.heightStep, ProbabilityTheory.IsHeightKernel}
+    \leanok
+    \uses{def:jump_generator}
+    On $\mathbf Z^I$ for finite $I$, the jumps add or subtract one at
+    a single site, with a constant rate for each site and direction.
+    A kernel $K_t(x,y)$ starts at $\mathbf 1_{x=y}$, solves
+    $\partial_t K_t= L_x K_t$ for $t\ge0$ and is bounded uniformly in
+    $x,y$ on every bounded time interval. The derivative at zero is
+    taken from the right.
+\end{definition}
+
+\begin{theorem}[Order of the height kernel]\label{thm:height_kernel}
+    \lean{ProbabilityTheory.IsHeightKernel.eq, ProbabilityTheory.IsHeightKernel.isMTP2,
+      ProbabilityTheory.IsHeightKernel.pos}
+    \leanok
+    \uses{def:height_kernel, thm:mtp2_jump, thm:jump_invariance}
+    With nonnegative rates and $V\ge0$ the height kernel is unique if
+    it exists. For submodular $V$ it takes values in $[0,1]$ and is
+    MTP$_2$ jointly in the two endpoints. If in addition all rates are
+    positive, then $K_t(x,y)>0$ for every $t>0$.
+\end{theorem}
+\begin{proof}\leanok
+    Use $1+\|x\|_1+\|y\|_1$ as weight. The diagonal is a sublattice.
+    A unit shift cannot pass a different integer, so the sorting rule
+    holds. Positivity persists on the diagonal and propagates to every
+    entry by finitely many unit jumps.
+\end{proof}
