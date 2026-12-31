@@ -61,6 +61,49 @@
     the last identity.
 \end{proof}
 
+\begin{theorem}[Comparing covariances by ordered increments]\label{thm:mtp2_rank_cov}
+    \lean{ProbabilityTheory.distribLatticeIcc,
+      ProbabilityTheory.tendsto_sum_Icc_of_summable,
+      ProbabilityTheory.IsMTP2.sum_mul_sum_le,
+      ProbabilityTheory.IsMTP2.abs_cov_le,
+      ProbabilityTheory.IsMTP2.tsum_mul_tsum_le,
+      ProbabilityTheory.IsMTP2.abs_tsum_cov_le,
+      ProbabilityTheory.IsMTP2.abs_cov_le_rank,
+      ProbabilityTheory.IsMTP2.abs_sub_prod_le_rank,
+      ProbabilityTheory.IsMTP2.abs_cond_sub_le_rank,
+      ProbabilityTheory.IsMTP2.eq_prod_of_rank,
+      ProbabilityTheory.sum_int_add_one_le_of_lt}
+    \leanok
+    Let $p$ be a log-supermodular probability mass on a distributive
+    lattice with finite order intervals. Suppose that for $x\le y$,
+    \[
+        |f(y)-f(x)|\le u(y)-u(x),\qquad
+        |g(y)-g(x)|\le v(y)-v(x).
+    \]
+    If the four functions and the products $fg,uv$ are integrable, then
+    $|\operatorname{Cov}(f,g)|\le\operatorname{Cov}(u,v)$.
+    In particular, suppose $(X,Y)$ has such a joint mass and $r,s$
+    increase by at least one on strictly ordered pairs in the respective
+    lattices. Then
+    \[
+      |\Pr(X\in A,Y\in B)-\Pr(X\in A)\Pr(Y\in B)|
+                    \le\operatorname{Cov}(r(X),s(Y))
+    \]
+    whenever the covariance exists. For a conditional probability given
+    a point in the first lattice divide the bound by the mass of that
+    point, assumed positive. Vanishing covariance implies independence.
+    For finitely many integer coordinates one may use their sum as rank.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:mtp2_mass}
+    On a finite lattice subtract lower bounds from two increasing functions
+    before applying the FKG inequality. Constants do not affect covariance.
+    Apply the result to the four pairs $u\pm f,v\pm g$ and add in pairs
+    to cancel the mixed terms. Multiply by the squared total mass and
+    pass to the limit over finite order intervals. For the last assertion
+    apply the comparison to indicators and then to singleton events.
+\end{proof}
+
 \begin{definition}[Binary entropy bound and real ensembles]\label{def:mtp2_cap}
     \lean{Entropy.cappedBinaryEntropy, Entropy.realOuter, ProbabilityTheory.realEnsemble}
     \leanok
