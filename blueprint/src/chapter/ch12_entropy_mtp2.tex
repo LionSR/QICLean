@@ -565,3 +565,58 @@
     the lower bound follow by pairing the equation with a second
     solution and with $y$ itself, respectively.
 \end{proof}
+
+\begin{theorem}[A compact symmetric operator]\label{thm:compact_hilbert_basis}
+    \lean{HilbertBasis.finite_large_coordinates, IsCompactOperator.exists_injective_eigenbasis}
+    \leanok
+    For every compact set of vectors and every $\varepsilon>0$ only
+    finitely many coordinates in a Hilbert basis have modulus at least
+    $\varepsilon$ anywhere on the set. A compact injective symmetric
+    operator on a real or complex Hilbert space admits a Hilbert basis
+    of eigenvectors with nonzero eigenvalues. Only finitely many of the
+    eigenvalues, counted with multiplicity, have modulus at least
+    $\varepsilon$.
+\end{theorem}
+\begin{proof}\leanok
+    Cover the compact set by finitely many balls of radius
+    $\varepsilon/2$ and use square summability at each centre.
+    The spectral theorem gives a dense sum of mutually orthogonal
+    eigenspaces. Each has finite dimension, the kernel being trivial.
+    Take the union of their orthonormal bases and apply the first
+    assertion to the closure of the image of the unit ball.
+\end{proof}
+
+\begin{definition}[Diagonalization of the full graph]\label{def:confining_spectrum}
+    \lean{HilbertBasis.IsConfiningSpectrum}
+    \leanok
+    In the notation of Theorem~\ref{thm:confining_resolvent} let $b$
+    denote the original Hilbert basis. A discrete diagonalization is a
+    Hilbert basis $v$ and a real energy list $e$ with finite sublevel
+    sets such that for every $x,y$,
+    \[
+        y_i+(Bx)_i=V_i x_i\ \text{for all }i
+        \quad\Longleftrightarrow\quad
+        \langle v_j,y\rangle=e_j\langle v_j,x\rangle\ \text{for all }j .
+    \]
+\end{definition}
+
+\begin{theorem}[Spectrum of a confining diagonal with hopping]\label{thm:confining_spectrum}
+    \lean{HilbertBasis.exists_confining_spectrum,
+      HilbertBasis.IsConfiningSpectrum.coordinate,
+      HilbertBasis.IsConfiningSpectrum.eigenvector,
+      HilbertBasis.IsConfiningSpectrum.exists_least}
+    \leanok
+    \uses{def:confining_spectrum, thm:compact_hilbert_basis, thm:confining_resolvent}
+    A nonnegative confining diagonal minus bounded symmetric hopping
+    admits a discrete diagonalization. Each $b_i$ is in the domain
+    with image $V_i b_i-Bb_i$, and each $v_j$ is in the domain with
+    image $e_jv_j$. If the original index set is nonempty then a least
+    energy occurs.
+\end{theorem}
+\begin{proof}\leanok
+    Take an eigenbasis of the shifted resolvent. Its eigenvalues $d_j$
+    are positive. In this basis the equation $R(y+sx)=x$ gives the
+    asserted equivalence with $e_j=d_j^{-1}-s$. The claims about the
+    two bases follow by substitution. Minimize on a nonempty finite
+    sublevel set.
+\end{proof}
