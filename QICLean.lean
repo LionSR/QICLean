@@ -575,6 +575,7 @@ public import QICLean.Analysis.Norm.SchwingerDysonLimit
 public import QICLean.Analysis.Norm.SchwingerDysonPositivity
 public import QICLean.Analysis.Norm.SchwingerDysonRate
 public import QICLean.Analysis.Norm.SkewMultiplier
+public import QICLean.Analysis.Norm.StationaryPair
 public import QICLean.Analysis.Norm.SwapExpansion
 public import QICLean.Analysis.Norm.TailMultiplier
 public import QICLean.Analysis.Norm.TraceOrthogonal
@@ -3145,6 +3146,7 @@ public import QICLean.Probability.PoissonWord.Semigroup
 public import QICLean.Probability.PoissonWord.Thinning
 public import QICLean.Probability.PoissonWord.UniformOrder
 public import QICLean.Probability.PoissonWord.WeightedGrowth
+public import QICLean.Probability.PositiveKernel
 public import QICLean.Probability.RankCovariance
 public import QICLean.Probability.RankDecay
 public import QICLean.Probability.Sampling.CompressionSampling
