@@ -562,6 +562,7 @@ public import QICLean.Analysis.Norm.ObservableDiameter
 public import QICLean.Analysis.Norm.OrthogonalPart
 public import QICLean.Analysis.Norm.PhaseArc
 public import QICLean.Analysis.Norm.PiKroneckerNorm
+public import QICLean.Analysis.Norm.PowerDecay
 public import QICLean.Analysis.Norm.ProjectiveValue
 public import QICLean.Analysis.Norm.ReflectionPositivityBound
 public import QICLean.Analysis.Norm.ReflectionPositivityMonomial
@@ -3102,6 +3103,7 @@ public import QICLean.Probability.Gibbs.Z2Gauge
 public import QICLean.Probability.Gibbs.Z2GaugeBootstrap
 public import QICLean.Probability.Gibbs.Z2GaugeLoops
 public import QICLean.Probability.Gibbs.Z2GaugeStrip
+public import QICLean.Probability.GramCovariance
 public import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
 public import QICLean.Probability.Haar.Projection
 public import QICLean.Probability.Haar.SchwingerDysonLattice
@@ -3141,6 +3143,7 @@ public import QICLean.Probability.PoissonWord.Thinning
 public import QICLean.Probability.PoissonWord.UniformOrder
 public import QICLean.Probability.PoissonWord.WeightedGrowth
 public import QICLean.Probability.RankCovariance
+public import QICLean.Probability.RankDecay
 public import QICLean.Probability.Sampling.CompressionSampling
 public import QICLean.Probability.Sampling.IntervalSamplingSchedule
 public import QICLean.Probability.Sampling.RankUnitaryProductHaar
