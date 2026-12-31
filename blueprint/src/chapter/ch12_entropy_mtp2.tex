@@ -322,3 +322,66 @@
     ratios to coincide. This identifies the fixed line of $U$, so
     the preceding theorem applies.
 \end{proof}
+
+\subsection{Heat equations on an infinite set}
+
+\begin{theorem}[Comparison with a growing weight]\label{thm:coordinate_barrier}
+    \lean{IsCompact.mem_of_coordinate_ode}
+    \leanok
+    Let $K\subset\mathbf R^I$ be compact in the product topology.
+    At each $f\in K$ suppose there is a curve starting at $f$, in $K$
+    for small positive times, with coordinate right derivatives $Lf$.
+    Let $w>0$ have finite sublevel sets. Suppose that for some $A\ge0$,
+    all $f,g\in\mathbf R^I$, and all $c>0$,
+    \[
+        f-g\le c w,\qquad f_i-g_i=cw_i
+        \quad\Longrightarrow\quad (Lf)_i-(Lg)_i<cAw_i.
+    \]
+    Suppose $u'=Lu$ coordinatewise on $[0,\infty)$ and $u(0)\in K$.
+    If $|f_i-u_i(t)|$ is bounded uniformly in $i$, $f\in K$ and
+    $0\le t\le T$, then $u(T)\in K$.
+\end{theorem}
+\begin{proof}\leanok
+    For fixed $\varepsilon>0$ consider the times $t$ at which
+    $|f-u(t)|\le\varepsilon e^{At}w$ for some $f\in K$. This condition
+    is closed by compactness. At each such time, follow the curve
+    through $f$. At equality the derivative gives strict improvement,
+    and at strict inequality continuity suffices. Outside a finite set
+    the bound holds automatically. Thus the condition persists to the
+    right and so holds throughout $[0,T]$. Let $\varepsilon$ decrease
+    to zero and use compactness again.
+\end{proof}
+
+\begin{definition}[Jumps and killing]\label{def:jump_generator}
+    \lean{JumpEvolution.generator}
+    \leanok
+    For finitely many maps $\sigma_j:I\to I$, rates $r_j\ge0$, and
+    a function $V:I\to[0,\infty)$, put
+    \[
+        Lf(x)=\sum_j r_j\big(f(\sigma_j x)-f(x)\big)-V(x)f(x).
+    \]
+\end{definition}
+
+\begin{theorem}[Invariance and positivity]\label{thm:jump_invariance}
+    \lean{JumpEvolution.mem_of_generator, JumpEvolution.eq_of_initial,
+      JumpEvolution.pos_of_initial, JumpEvolution.pos_of_jump}
+    \leanok
+    \uses{def:jump_generator, thm:coordinate_barrier}
+    Suppose $w$ is as above and $w(\sigma_j x)\le Cw(x)$ for some
+    $C\ge0$. In the preceding theorem it suffices that $K$ be preserved
+    by multiplication by $e^{-tV}$ for $t\ge0$ and by the averages
+    $(1-p)f+p f\circ\sigma_j$, $0\le p\le1$. Solutions with the same
+    initial data and bounded difference on $[0,T]$ agree at $T$.
+
+    For any nonnegative solution, positivity at a site persists.
+    At each positive time, positivity at $\sigma_j x$ implies positivity
+    at $x$ if $r_j>0$. These last assertions require no weight.
+\end{theorem}
+\begin{proof}\leanok
+    Compose the multiplication and the averages with $p=tr_j$.
+    The initial velocity is $Lf$, and $A=1+C\sum_j r_j$ gives the
+    comparison. Apply the result to the difference with $K=\{0\}$
+    for uniqueness. For positivity, $e^{(V(x)+\sum_j r_j)t}u(t,x)$
+    is increasing. At a zero at positive time the derivative of
+    $u(t,x)$ vanishes and each incoming term of positive rate must vanish.
+\end{proof}
