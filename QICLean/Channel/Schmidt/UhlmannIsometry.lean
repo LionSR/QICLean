@@ -65,14 +65,6 @@ theorem exists_isIsometry_eq_mul_conjTranspose_of_mul_conjTranspose_eq
   refine ⟨T, hT, ?_⟩
   rw [← conjTranspose_conjTranspose X, hXT, conjTranspose_mul, conjTranspose_conjTranspose]
 
-/-- The entrywise complex conjugate of an isometry is an isometry. -/
-private theorem isIsometry_map_star {S R : Type*} [Fintype S] [DecidableEq R]
-    {T : Matrix S R ℂ} (hT : T.IsIsometry) : (T.map star).IsIsometry := by
-  have hT' : Tᴴ * T = 1 := hT
-  unfold IsIsometry
-  rw [← conjTranspose_transpose, conjTranspose_transpose_eq_transpose_conjTranspose,
-    conjTranspose_conjTranspose, ← transpose_mul, hT', transpose_one]
-
 /-- **Uhlmann's theorem, isometry form** (Lemma 2.2 `lem:fidelity`, purification clause).
 Let `ψ` purify `ρ` on `A × R` and `φ` purify `σ` on `A × S`, where `S` has at least as
 many states as `A` and as `R`.  Then an isometry `V` from `R` to `S` realizes
@@ -119,7 +111,7 @@ theorem exists_isIsometry_star_dotProduct_eq_rootFidelity
       Matrix.one_mul, hsρ]
   obtain ⟨T₂, hT₂, hXT⟩ :=
     exists_isIsometry_eq_mul_conjTranspose_of_mul_conjTranspose_eq X₀ Ψ hX₀ hRS
-  refine ⟨T₂.map star, isIsometry_map_star hT₂, ?_⟩
+  refine ⟨T₂.map star, hT₂.map_star, ?_⟩
   have htrans : (T₂.map star)ᵀ = T₂ᴴ := rfl
   rw [star_dotProduct_eq_trace_conjTranspose_mul, schmidtCoeffMatrix_one_kronecker_mulVec]
   change (Φᴴ * (Ψ * (T₂.map star)ᵀ)).trace = _

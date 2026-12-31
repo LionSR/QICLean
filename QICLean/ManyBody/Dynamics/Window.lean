@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.ManyBody.Sites.RegionProjection
 public import QICLean.ManyBody.Dynamics.Pulse
 import QICLean.ManyBody.Dynamics.CommutatorRecursion
 import QICLean.ManyBody.Sites.Twirl
@@ -75,35 +76,6 @@ variable {V I : Type*} [Fintype V] [DecidableEq V] [Finite I]
 
 local notation "Op" => Matrix (Config X) (Config X) ℂ
 
-private theorem expectation_inter {D S : Finset V} {A : Op}
-    (hA : A ∈ supportedOperators X S) :
-    regionExpectation D A ∈ supportedOperators X (D ∩ S) := by
-  let B := regionExpectation D A
-  have he : ‖B - regionExpectation (D ∩ S) B‖ ≤ 0 := by
-    have h := norm_sub_regionExpectation_le (D ∩ S) B 0 fun y hy U hU _ ↦ by
-      by_cases hd : y ∈ D
-      · have hs : y ∉ S := fun h ↦ hy (Finset.mem_inter.mpr ⟨hd, h⟩)
-        have hc := commute_of_mem_supportedOperators_of_disjoint hA hU
-          (Finset.disjoint_singleton_right.mpr hs)
-        have hU' := supportedOperators_mono (Finset.singleton_subset_iff.mpr hd) hU
-        have h₁ := regionExpectation_mul_mul (A := A) hU' (one_mem _)
-        have h₂ := regionExpectation_mul_mul (A := A) (one_mem _) hU'
-        rw [← hc.eq, mul_one, mul_one] at h₁
-        rw [one_mul, one_mul] at h₂
-        change ‖B * U - U * B‖ ≤ 0
-        unfold B
-        rw [← h₁, ← h₂, sub_self, norm_zero]
-      have hc := commute_of_mem_supportedOperators_of_disjoint
-        (regionExpectation_mem_supportedOperators D A) hU
-        (Finset.disjoint_singleton_right.mpr hd)
-      rw [hc.eq, sub_self, norm_zero]
-      exact le_rfl
-    simpa using h
-  have h := sub_eq_zero.mp (norm_le_zero_iff.mp he)
-  change B ∈ supportedOperators X (D ∩ S)
-  rw [h]
-  exact regionExpectation_mem_supportedOperators _ _
-
 omit [Finite I] in
 private theorem localize_cover (A : Op) (D : I → Finset V) (s : Finset I) (δ : I → ℝ)
     (h : ∀ i ∈ s, ‖A - regionExpectation (D i)ᶜ A‖ ≤ δ i) :
@@ -114,7 +86,7 @@ private theorem localize_cover (A : Op) (D : I → Finset V) (s : Finset I) (δ 
   | @insert i s hi ih =>
     obtain ⟨B, hB, hb⟩ := ih (fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
     rw [Finset.biUnion_insert, Finset.compl_union, Finset.sum_insert hi]
-    refine ⟨_, expectation_inter hB, ?_⟩
+    refine ⟨_, regionExpectation_mem_inter hB, ?_⟩
     let K := (D i)ᶜ
     refine (norm_sub_le_norm_sub_add_norm_sub A (regionExpectation K A) _).trans ?_
     rw [← regionExpectation_sub]
@@ -408,7 +380,7 @@ private theorem errorAt_le {y : V} {S : Finset V} {δ : ℝ}
   let D := ({y} : Finset V)ᶜ
   obtain ⟨C,hc,h⟩ := localize_sites B (S.erase y) δ fun z hz ↦ hb z (Finset.mem_of_mem_erase hz)
   have he : regionExpectation D C ∈ supportedOperators X Sᶜ := by
-    refine supportedOperators_mono ?_ (expectation_inter hc)
+    refine supportedOperators_mono ?_ (regionExpectation_mem_inter hc)
     intro z hz
     simp only [D, Finset.mem_inter, Finset.mem_compl, Finset.mem_singleton,
       Finset.mem_erase] at hz
@@ -552,7 +524,7 @@ theorem Test.edge_le {S D : Finset V} {x : V} {c : ℝ}
     Real.exp (W.level i) * ‖A * F - F * A‖ ≤
       4 * c * min 1 (2 * Real.exp (s - W.radius i x)) * ‖K‖ * W.gauge A := by
   have hh : regionExpectation {x}ᶜ B ∈ supportedOperators X Sᶜ := by
-    refine supportedOperators_mono ?_ (expectation_inter (D := {x}ᶜ) h.1)
+    refine supportedOperators_mono ?_ (regionExpectation_mem_inter (D := {x}ᶜ) h.1)
     intro y hy
     obtain ⟨hy, hy'⟩ := Finset.mem_inter.mp hy
     exact Finset.mem_compl.mpr fun he ↦

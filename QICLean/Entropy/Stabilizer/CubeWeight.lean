@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import Mathlib.Algebra.Module.ZMod
 public import QICLean.Init.EmptyIndex
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Basic.Complex.BigOperators
@@ -238,9 +239,6 @@ theorem vertexBit_xor : ∀ (i j : Fin 8) (k : Fin 3),
   simp only [vertexBit, fin8_val_xor, Nat.testBit_xor]
   cases i.val.testBit k <;> cases j.val.testBit k <;> decide
 
-private theorem add_self (e : Fin n → ZMod 2) : e + e = 0 :=
-  funext fun _ ↦ CharTwo.add_self_eq_zero _
-
 /-- The linear part of the parametrization of a cube. -/
 private def side (p : Fin 4 → Fin n → ZMod 2) (j : Fin 8) : Fin n → ZMod 2 :=
   vertexBit j 0 • p 1 + vertexBit j 1 • p 2 + vertexBit j 2 • p 3
@@ -277,7 +275,7 @@ theorem cubePoint_frameMap (a b c d : Fin 8) (p : Fin 4 → Fin n → ZMod 2) (j
   have h (y : Fin 8) : cubePoint p a + cubePoint p y = side p a + side p y := by
     rw [cubePoint_eq_side, cubePoint_eq_side,
       show p 0 + side p a + (p 0 + side p y) = (p 0 + p 0) + (side p a + side p y) by abel,
-      add_self, zero_add]
+      ZModModule.add_self, zero_add]
   rw [cubePoint_eq (frameCube a b c d p), cubePoint_eq_side, frameMap]
   simp only [side_xor, side_ite, frameCube, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val, h]
@@ -392,7 +390,7 @@ private theorem boxWeight_eq (U : Fin 8 → Matrix (Fin n → ZMod 2) (Fin n →
   exact Finset.sum_congr rfl fun p _ ↦ Finset.sum_comm
 
 private theorem add_add_self (x y : Fin n → ZMod 2) : x + (x + y) = y := by
-  rw [← add_assoc, add_self, zero_add]
+  rw [← add_assoc, ZModModule.add_self, zero_add]
 
 /-- The cubes are parametrized by their points at the vertices `0, 1, 2, 4`. -/
 private def cornerEquiv : (Fin 4 → Fin n → ZMod 2) ≃ (Fin 4 → Fin n → ZMod 2) where
@@ -511,7 +509,7 @@ private theorem boxWeight_corner_plane
       rw [cubePoint_four, cubePoint_five, cubePoint_six, cubePoint_seven,
         show r 0 + r 1 + r 3 + (r 0 + r 2 + r 3) + (r 0 + r 1 + r 2 + r 3) =
           (r 0 + r 0) + (r 1 + r 1) + (r 2 + r 2) + (r 3 + r 3) + (r 0 + r 3) by abel]
-      simp only [add_self, zero_add]
+      simp only [ZModModule.add_self, zero_add]
     rw [e4 p, e4 q, e5, e6, e7]
   have hbox (M : Fin 8 → Finset (Fin n → ZMod 2)) (hM : ∀ j, j ≠ 4 → M j = L j) :
       (boxWeight U M : ℂ) = ∑ p : Fin 4 → Fin n → ZMod 2, ∑ q : Fin 4 → Fin n → ZMod 2,

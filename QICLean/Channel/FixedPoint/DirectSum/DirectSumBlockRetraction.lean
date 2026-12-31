@@ -65,13 +65,6 @@ private theorem reindex_symm_reindex (e : α ≃ β) (A : Matrix α α ℂ) :
     Matrix.symm_reindexLinearEquiv] using
     (Matrix.reindexLinearEquiv ℂ ℂ e e).symm_apply_apply A
 
-omit [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] in
-private theorem reindex_reindex {γ : Type*} (e : α ≃ β) (f : β ≃ γ)
-    (A : Matrix α α ℂ) :
-    Matrix.reindex f f (Matrix.reindex e e A) =
-      Matrix.reindex (e.trans f) (e.trans f) A := by
-  rfl
-
 end Matrix
 
 namespace Matrix
@@ -198,7 +191,7 @@ theorem IsPositiveDirectSumMap.exists_block_densities_of_fixedPoints
     show Matrix.reindex e e (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k) =
       Matrix.reindex efin.symm efin.symm
         (Matrix.reindex eClass eClass (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k)) from
-      (reindex_reindex eClass efin.symm _).symm]
+      rfl]
   exact (Matrix.reindex efin.symm efin.symm).injective.eq_iff.symm
 
 end Matrix

@@ -70,9 +70,9 @@ theorem stripSite_injective {a b : ℕ} (ha : a < L) (hb : b < L)
 def plaqUnit (σ : Config 2 L) (x : Site 2 L) : ℤˣ :=
   σ (x, 0) * σ (x + e 0, 1) * σ (x + e 1, 0) * σ (x, 1)
 
-theorem v_plaqUnit (σ : Config 2 L) (x : Site 2 L) :
-    PlaquetteChain.v (plaqUnit σ x) = plaq σ x 0 1 := by
-  simp [PlaquetteChain.v, plaqUnit, plaq, sv]
+theorem signReal_plaqUnit (σ : Config 2 L) (x : Site 2 L) :
+    FlipEquations.signReal (plaqUnit σ x) = plaq σ x 0 1 := by
+  simp [FlipEquations.signReal, plaqUnit, plaq, sv]
 
 /-- The plaquette signs of the strip of length `n`. -/
 def stripPlaq (n : ℕ) (σ : Config 2 L) : Fin n → ℤˣ := fun k ↦ plaqUnit σ (stripSite k)
@@ -172,11 +172,11 @@ theorem wilson_stripLoop {n : ℕ} (B : Finset (Fin n)) (σ : Config 2 L) :
   simp only [sv_mul_self, prod_const_one, mul_one]
   rw [← Fin.prod_univ_eq_prod_range (fun k ↦ if memB B k then plaq σ (stripSite k) 0 1 else 1) n]
   have hB : PlaquetteChain.chi B (stripPlaq n σ) =
-      ∏ k : Fin n, if k ∈ B then PlaquetteChain.v (stripPlaq n σ k) else 1 := by
+      ∏ k : Fin n, if k ∈ B then FlipEquations.signReal (stripPlaq n σ k) else 1 := by
     rw [PlaquetteChain.chi, ← Finset.prod_filter, Finset.filter_mem_eq_inter, univ_inter]
   rw [hB]
   refine prod_congr rfl fun i _ ↦ ?_
-  simp [memB, i.isLt, stripPlaq, v_plaqUnit]
+  simp [memB, i.isLt, stripPlaq, signReal_plaqUnit]
 
 /-! ### Link flips inside the strip -/
 
@@ -228,10 +228,10 @@ theorem sv_mul_staple_stripLink (σ : Config 2 L) (k : ℕ) :
 
 theorem flipFactor_stripLink (J : ℝ) {n k : ℕ} (hk : k + 1 < n) (σ : Config 2 L) :
     flipFactor J (stripLink k) σ =
-      Real.exp (-2 * J * (PlaquetteChain.v (stripPlaq n σ ⟨k, by omega⟩) +
-        PlaquetteChain.v (stripPlaq n σ ⟨k + 1, hk⟩))) := by
+      Real.exp (-2 * J * (FlipEquations.signReal (stripPlaq n σ ⟨k, by omega⟩) +
+        FlipEquations.signReal (stripPlaq n σ ⟨k + 1, hk⟩))) := by
   rw [flipFactor, mul_assoc, sv_mul_staple_stripLink]
-  simp only [stripPlaq, v_plaqUnit]
+  simp only [stripPlaq, signReal_plaqUnit]
 
 /-! ### The bootstrap restricted to the strip -/
 
@@ -297,15 +297,15 @@ theorem abs_stripRestrict_parity_le [NeZero L] {n m : ℕ} (hm : 12 * n ≤ m)
     {ω : LoopSpace 2 L m →ₗ[ℝ] ℝ} (hone : ω ⟨1, one_mem_loopSpace m 0⟩ = 1)
     (hpos : IsSquarePositive m ω) :
     |stripRestrict (n := n) (show 6 * n ≤ m by omega) ω
-      fun q ↦ PlaquetteChain.v (PlaquetteChain.parity q)| ≤ 1 := by
+      fun q ↦ FlipEquations.signReal (PlaquetteChain.parity q)| ≤ 1 := by
   set W := stripLoop (n := n) univ
-  have hW : (fun q ↦ PlaquetteChain.v (PlaquetteChain.parity q)) ∘ stripPlaq n =
+  have hW : (fun q ↦ FlipEquations.signReal (PlaquetteChain.parity q)) ∘ stripPlaq n =
       fun σ : Config 2 L ↦ wilson σ 0 W := by
     funext σ
-    simp only [Function.comp_apply, W, wilson_stripLoop, PlaquetteChain.v_parity,
+    simp only [Function.comp_apply, W, wilson_stripLoop, PlaquetteChain.signReal_parity,
       PlaquetteChain.chi]
   set t := stripRestrict (n := n) (show 6 * n ≤ m by omega) ω
-    fun q ↦ PlaquetteChain.v (PlaquetteChain.parity q)
+    fun q ↦ FlipEquations.signReal (PlaquetteChain.parity q)
   let p : Fin 2 → List (Step 2) := ![[], W]
   have hend : ∀ i j, endpoint (0 : Site 2 L) (p i) = endpoint 0 (p j) := by
     intro i j

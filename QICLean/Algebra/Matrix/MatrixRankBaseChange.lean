@@ -250,9 +250,7 @@ section
 
 open scoped Matrix BigOperators
 
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-
-private def detPolar : LinearMap.BilinForm ℂ QubitMatrix :=
+private def detPolar : LinearMap.BilinForm ℂ (Matrix (Fin 2) (Fin 2) ℂ) :=
   LinearMap.mk₂ ℂ
     (fun A B => A 0 0 * B 1 1 + A 1 1 * B 0 0 - A 0 1 * B 1 0 - A 1 0 * B 0 1)
     (by intro A B C; simp only [Matrix.add_apply]; ring)
@@ -260,11 +258,11 @@ private def detPolar : LinearMap.BilinForm ℂ QubitMatrix :=
     (by intro A B C; simp only [Matrix.add_apply]; ring)
     (by intro c A B; simp only [Matrix.smul_apply, smul_eq_mul]; ring)
 
-private theorem detPolar_symm (A B : QubitMatrix) : detPolar A B = detPolar B A := by
+private theorem detPolar_symm (A B : Matrix (Fin 2) (Fin 2) ℂ) : detPolar A B = detPolar B A := by
   simp only [detPolar, LinearMap.mk₂_apply]
   ring
 
-private theorem detPolar_left_nondegenerate (A : QubitMatrix)
+private theorem detPolar_left_nondegenerate (A : Matrix (Fin 2) (Fin 2) ℂ)
     (hA : ∀ B, detPolar A B = 0) : A = 0 := by
   have h00 := hA (Matrix.single 1 1 1)
   have h01 := hA (Matrix.single 1 0 1)
@@ -305,7 +303,7 @@ theorem finrank_le_two_of_forall_det_eq_zero_fin_two
     change B 0 0 * A 1 1 + B 1 1 * A 0 0 - B 0 1 * A 1 0 - B 1 0 * A 0 1 = 0
     linear_combination hAB - hA' - hB'
   have hDim := Submodule.finrank_mono hLe
-  have hTotal : Module.finrank ℂ QubitMatrix = 4 := by simp [Module.finrank_matrix]
+  have hTotal : Module.finrank ℂ (Matrix (Fin 2) (Fin 2) ℂ) = 4 := by simp [Module.finrank_matrix]
   rw [LinearMap.BilinForm.finrank_orthogonal hNondeg, hTotal] at hDim
   change Module.finrank ℂ S ≤ 4 - Module.finrank ℂ S at hDim
   omega

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Combinatorics.ZModTwo
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Order.Interval.Finset.Basic
@@ -49,14 +50,12 @@ def supp (r : Fin m → ZMod 2) : Finset (Fin m) := univ.filter fun i ↦ r i �
 /-- The indicator vector of a set of indices. -/
 def ind (T : Finset (Fin m)) : Fin m → ZMod 2 := fun i ↦ if i ∈ T then 1 else 0
 
-theorem zmod_two_cases (t : ZMod 2) : t = 0 ∨ t = 1 := by revert t; decide
-
 @[simp] theorem supp_ind (T : Finset (Fin m)) : supp (ind T) = T := by
   ext i; by_cases h : i ∈ T <;> simp [supp, ind, h]
 
 @[simp] theorem ind_supp (r : Fin m → ZMod 2) : ind (supp r) = r := by
   funext i
-  rcases zmod_two_cases (r i) with h | h <;> simp [supp, ind, h]
+  rcases ZMod.eq_zero_or_one (r i) with h | h <;> simp [supp, ind, h]
 
 /-- The functions on the indices with values in `F_2` are the subsets of the indices. -/
 def suppEquiv : (Fin m → ZMod 2) ≃ Finset (Fin m) where
@@ -71,7 +70,7 @@ theorem mem_supp_add_single (r : Fin m → ZMod 2) (a i : Fin m) :
     i ∈ supp (r + Pi.single a 1) ↔ (i ∈ supp r ↔ i ≠ a) := by
   by_cases hi : i = a
   · subst hi
-    rcases zmod_two_cases (r i) with h | h <;>
+    rcases ZMod.eq_zero_or_one (r i) with h | h <;>
       simp only [supp, Finset.mem_filter, Finset.mem_univ, true_and, Pi.add_apply,
         Pi.single_eq_same, h, ne_eq] <;> decide
   · simp [supp, hi, Pi.single_apply]

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Combinatorics.ZModTwo
 public import QICLean.Algebra.Kronecker.PiKronecker
 import Mathlib.Tactic.LinearCombination
 
@@ -48,9 +49,8 @@ def bitSign (x : ZMod 2) : ℂ := if x = 0 then 1 else -1
 @[simp] theorem bitSign_one : bitSign 1 = -1 := by simp [bitSign]
 
 theorem bitSign_add (x y : ZMod 2) : bitSign (x + y) = bitSign x * bitSign y := by
-  have h (x : ZMod 2) : x = 0 ∨ x = 1 := by revert x; decide
-  rcases h x with rfl | rfl <;> rcases h y with rfl | rfl <;>
-    simp [show (1 + 1 : ZMod 2) = 0 from rfl]
+  rcases ZMod.eq_zero_or_one x with rfl | rfl <;> rcases ZMod.eq_zero_or_one y with rfl | rfl <;>
+    simp [CharTwo.add_self_eq_zero]
 
 @[simp] theorem bitSign_mul_self (x : ZMod 2) : bitSign x * bitSign x = 1 := by
   rw [← bitSign_add, CharTwo.add_self_eq_zero, bitSign_zero]
@@ -64,6 +64,29 @@ theorem bitSign_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, bitSign_add, ih]
+
+end Matrix
+
+namespace QuantumInfo
+
+/-- The sign `(-1)^b` of a bit given as a Boolean. -/
+def zSign (b : Bool) : ℂ := if b then -1 else 1
+
+@[simp] theorem zSign_false : zSign false = 1 := rfl
+@[simp] theorem zSign_true : zSign true = -1 := rfl
+
+theorem zSign_xor (a b : Bool) : zSign (xor a b) = zSign a * zSign b := by
+  cases a <;> cases b <;> simp [zSign]
+
+theorem zSign_mul_self (a : Bool) : zSign a * zSign a = 1 := by
+  cases a <;> simp [zSign]
+
+@[simp] theorem star_zSign (a : Bool) : star (zSign a) = zSign a := by
+  cases a <;> simp [zSign]
+
+end QuantumInfo
+
+namespace Matrix
 
 variable {V : Type*} [Fintype V]
 

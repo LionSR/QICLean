@@ -81,8 +81,6 @@ abbrev V := p.L × p.R
 abbrev H := p.A × p.B
 abbrev K := p.C × p.E
 
-local instance letters (d : ℕ+) : Nonempty (Fin d) := ⟨⟨0, d.pos⟩⟩
-
 /-- Physical input. At a relay the last factor includes both the
 original bridge and the borrowed bridge pair. -/
 def before : Party → Type

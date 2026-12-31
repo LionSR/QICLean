@@ -162,6 +162,24 @@ theorem regionUnionEquiv_symm_swap (R T : Finset V) (h : Disjoint R T)
   · have hvT : (v : V) ∈ T := (Finset.mem_union.mp v.property).resolve_right hvR
     simp [configurationCongr_apply, regionUnionEquiv, hvR, hvT]
 
+omit [Fintype V] [∀ v, Fintype (β v)] in
+/-- Reassociating three disjoint regions reassociates their union coordinates. -/
+theorem regionUnionEquiv_symm_assoc (X Z C : Finset V)
+    (hXZ : Disjoint X Z) (hXC : Disjoint X C) (hZC : Disjoint Z C)
+    (x : RegionConfig β X) (z : RegionConfig β Z)
+        (c : RegionConfig β C) :
+    configurationCongr β (Finset.union_assoc X Z C)
+      ((regionUnionEquiv (β := β) (Finset.disjoint_union_left.mpr ⟨hXC, hZC⟩)).symm
+        ((regionUnionEquiv (β := β) hXZ).symm (x, z), c)) =
+      (regionUnionEquiv (β := β) (Finset.disjoint_union_right.mpr ⟨hXZ, hXC⟩)).symm
+        (x, (regionUnionEquiv (β := β) hZC).symm (z, c)) := by
+  funext v
+  by_cases hx : (v : V) ∈ X
+  · simp [configurationCongr_apply, regionUnionEquiv, hx]
+  · by_cases hz : (v : V) ∈ Z
+    · simp [configurationCongr_apply, regionUnionEquiv, hx, hz]
+    · simp [configurationCongr_apply, regionUnionEquiv, hx, hz]
+
 /-- Rewriting the region only reindexes its reduced matrix. -/
 theorem regionMatrix_congr_region
     (ρ : Matrix ((v : V) → β v) ((v : V) → β v) ℂ)

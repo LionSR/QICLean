@@ -256,7 +256,8 @@ private theorem has_pow_two (m i : ℕ) : has m (2 ^ i) = m.testBit i := by
     rw [Nat.testBit_two_pow, decide_eq_true_eq] at hk
     exact hk ▸ h
 
-private theorem testBit_add_pow_of_lt {k i : ℕ} (hk : k < 2 ^ i) (j : ℕ) :
+/-- Adding `2 ^ i` to a number below `2 ^ i` sets its bit `i` and keeps the others. -/
+theorem _root_.Nat.testBit_add_two_pow_of_lt {k i : ℕ} (hk : k < 2 ^ i) (j : ℕ) :
     (k + 2 ^ i).testBit j = (k.testBit j || decide (i = j)) := by
   rw [Nat.add_comm, show 2 ^ i = 2 ^ i * 1 from (Nat.mul_one _).symm,
     Nat.testBit_two_pow_mul_add 1 hk j]
@@ -278,10 +279,10 @@ private theorem has_add_pow_of_lt (m : ℕ) {k i : ℕ} (hk : k < 2 ^ i) :
   rw [Bool.and_eq_true, has_iff, has_iff]
   constructor
   · intro h
-    refine ⟨fun j hj ↦ h j (by rw [testBit_add_pow_of_lt hk, hj, Bool.true_or]),
-      h i (by rw [testBit_add_pow_of_lt hk]; simp)⟩
+    refine ⟨fun j hj ↦ h j (by rw [Nat.testBit_add_two_pow_of_lt hk, hj, Bool.true_or]),
+      h i (by rw [Nat.testBit_add_two_pow_of_lt hk]; simp)⟩
   · rintro ⟨hk', hi⟩ j hj
-    rw [testBit_add_pow_of_lt hk, Bool.or_eq_true, decide_eq_true_eq] at hj
+    rw [Nat.testBit_add_two_pow_of_lt hk, Bool.or_eq_true, decide_eq_true_eq] at hj
     rcases hj with hj | rfl
     · exact hk' j hj
     · exact hi

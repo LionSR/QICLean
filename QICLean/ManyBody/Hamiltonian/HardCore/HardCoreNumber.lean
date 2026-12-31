@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Kronecker.JordanWigner
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import Mathlib.Analysis.CStarAlgebra.Projection
@@ -47,9 +48,6 @@ open Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace MatrixOrder ComplexOrder
 
 namespace ManyBody.HardCore
-
-/-- The actual qubit lowering matrix in the occupation basis `0,1`. -/
-noncomputable def qubitLowering : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 0, 0]
 
 theorem qubitLowering_number : qubitLoweringᴴ * qubitLowering =
     diagonal (fun j : Fin 2 ↦ ((j : ℕ) : ℂ)) := by

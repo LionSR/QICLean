@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Analysis.Norm.SchattenNorm
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -186,15 +187,6 @@ theorem exists_unit_outerProduct_reference_schmidt (v : a × r → ℂ)
     trace_vecMulVec, trace_vecMulVec, dotProduct_comm w, dotProduct_comm v, hv] at htr
   exact ⟨V, w, hV, htr, hout.symm⟩
 
-private theorem exists_reference_isometry {r s : ℕ} (hrs : r ≤ s) :
-    ∃ V : Matrix (Fin s) (Fin r) ℂ, Vᴴ * V = 1 := by
-  let V : Matrix (Fin s) (Fin r) ℂ :=
-    Matrix.of fun i j ↦ if i = j.castLE hrs then 1 else 0
-  refine ⟨V, ?_⟩
-  ext i j
-  rw [Matrix.mul_apply, Matrix.one_apply]
-  simp [conjTranspose_apply, V, Fin.castLE_inj, eq_comm]
-
 variable {d b k : ℕ}
 
 /-- On joint states, worst-case trace-norm bounds are monotone under enlarging
@@ -208,7 +200,7 @@ theorem tensorMapId_density_bound_of_le
     ∀ X : Matrix (Fin d × Fin r) (Fin d × Fin r) ℂ,
       X.PosSemidef → X.trace = 1 → traceNorm (tensorMapId T X) ≤ c := by
   intro X hX ht
-  obtain ⟨V, hV⟩ := exists_reference_isometry hrs
+  obtain ⟨V, hV⟩ := exists_fin_isometry hrs
   let K := (1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ V
   have hK : Kᴴ * K = 1 := one_kronecker_reference_isometry V hV
   have hp : (K * X * Kᴴ).PosSemidef := hX.mul_mul_conjTranspose_same K

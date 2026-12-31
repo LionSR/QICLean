@@ -276,11 +276,6 @@ private theorem double {d : Bool → ℕ+} {b c : Bool} (h : b = c)
   subst c
   simp [Fin.val_inj]
 
-local instance finiteNonempty (d : ℕ+) : Nonempty (Fin d) := ⟨⟨0, d.pos⟩⟩
-
-local instance sigmaNonempty {D : Bool → Type} [∀ b, Nonempty (D b)] :
-    Nonempty (Sigma D) := ⟨⟨false, Classical.arbitrary _⟩⟩
-
 private abbrev H (m : Bool → ℕ+) (b : Bool) := Fin (m b)
 
 variable {u v : V} (s : A → Z)

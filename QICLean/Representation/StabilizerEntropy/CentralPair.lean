@@ -5,6 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Kronecker.PauliString
+import QICLean.Analysis.Real.ComplexSqrt
 public import QICLean.Representation.StabilizerEntropy.WeylAverage
 
 /-!
@@ -124,26 +126,6 @@ section CentralPair
 
 variable {Y : Type*} [AddCommGroup Y] [Fintype Y] [DecidableEq Y]
 
-/-- The sign `(-1)^c`. -/
-def signTwo (c : ZMod 2) : ℂ := if c = 0 then 1 else -1
-
-theorem signTwo_zero : signTwo 0 = 1 := rfl
-
-theorem signTwo_one : signTwo 1 = -1 := rfl
-
-theorem signTwo_one_add (c : ZMod 2) : signTwo (1 + c) = -signTwo c := by
-  fin_cases c
-  · change signTwo 1 = -signTwo 0
-    rw [signTwo_zero, signTwo_one]
-  · change signTwo 0 = -signTwo 1
-    rw [signTwo_zero, signTwo_one, neg_neg]
-
-theorem signTwo_mul_self (c : ZMod 2) : signTwo c * signTwo c = 1 := by
-  unfold signTwo; split_ifs <;> norm_num
-
-theorem star_signTwo (c : ZMod 2) : star (signTwo c) = signTwo c := by
-  unfold signTwo; split_ifs <;> simp
-
 omit [Fintype Y] [DecidableEq Y] in
 /-- The characters of a group of exponent two have values `1` and `-1`. -/
 theorem addChar_mul_self (hY : ∀ y : Y, y + y = 0) (χ : AddChar Y ℂ) (y : Y) : χ y * χ y = 1 := by
@@ -163,24 +145,24 @@ noncomputable def centralPairIsometry (Y : Type*) [AddCommGroup Y] [DecidableEq 
     Matrix (ZMod 2 × Y) (Option Y) ℂ :=
   Matrix.of fun x w ↦ match w with
     | some y => if x.2 = y then ((√2 : ℝ) : ℂ)⁻¹ else 0
-    | none => if x.2 = 0 then ((√2 : ℝ) : ℂ)⁻¹ * signTwo x.1 else 0
+    | none => if x.2 = 0 then ((√2 : ℝ) : ℂ)⁻¹ * bitSign x.1 else 0
 
 private theorem inv_sqrt_two_mul : ((√2 : ℝ) : ℂ)⁻¹ * ((√2 : ℝ) : ℂ)⁻¹ = 1 / 2 := by
-  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-  norm_num
+  rw [one_div]
+  exact Complex.ofReal_sqrt_two_inv_mul_self
 
 /-- The compression of a Weyl operator with `χ(1, 0) = 1`. -/
 def codeBlock (χ : Y → ℂ) (s : ZMod 2) (t : Y) : Matrix (Option Y) (Option Y) ℂ :=
   Matrix.of fun i j ↦ match i, j with
     | some y', some y => if y' = y + t then χ y else 0
-    | none, none => if t = 0 then signTwo s else 0
+    | none, none => if t = 0 then bitSign s else 0
     | _, _ => 0
 
 /-- The compression of a Weyl operator with `χ(1, 0) = -1`. -/
 def flipBlock (χ : Y → ℂ) (s : ZMod 2) (t : Y) : Matrix (Option Y) (Option Y) ℂ :=
   Matrix.of fun i j ↦ match i, j with
     | some y', none => if y' = t then 1 else 0
-    | none, some y => if y + t = 0 then signTwo s * χ y else 0
+    | none, some y => if y + t = 0 then bitSign s * χ y else 0
     | _, _ => 0
 
 /-- The compression of a Weyl operator, with `u = χ(1, 0)`. -/
@@ -206,21 +188,21 @@ theorem compression_centralPair (s : ZMod 2) (t : Y) (χ : AddChar (ZMod 2 × Y)
   have hs2 : (univ : Finset (ZMod 2)) = {0, 1} := rfl
   cases i <;> cases j <;>
     simp only [centralPairIsometry, codeBlock, flipBlock, of_apply, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul, apply_ite star, star_zero, star_mul', star_signTwo, hsq]
+      Matrix.smul_apply, smul_eq_mul, apply_ite star, star_zero, star_mul', star_bitSign, hsq]
   all_goals
     simp only [mul_ite, ite_mul, mul_zero, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
       hs2, Finset.sum_pair (zero_ne_one : (0 : ZMod 2) ≠ 1), hχ, hχ0, zero_add, mul_one]
   · split_ifs
-    · rw [signTwo_one_add, signTwo_zero, signTwo_one]
-      linear_combination (1 + u) * signTwo s * h2
+    · rw [bitSign_add, bitSign_one, neg_one_mul, bitSign_zero]
+      linear_combination (1 + u) * bitSign s * h2
     · simp
   · split_ifs
-    · rw [signTwo_one_add]
-      linear_combination (1 - u) * signTwo s * χ (0, _) * h2
+    · rw [bitSign_add, bitSign_one, neg_one_mul]
+      linear_combination (1 - u) * bitSign s * χ (0, _) * h2
     · simp
   · simp only [eq_comm (a := t)]
     split_ifs
-    · rw [signTwo_zero, signTwo_one]
+    · rw [bitSign_zero, bitSign_one]
       linear_combination (1 - u) * h2
     · simp
   · simp only [eq_comm (b := (_ : Y) + t)]
@@ -245,7 +227,7 @@ theorem codeBlock_spec (hY : ∀ y : Y, y + y = 0) (χ : AddChar Y ℂ) (s : ZMo
       cases j with
       | none =>
         simp only [conjTranspose_apply, codeBlock, of_apply, Matrix.smul_apply, smul_eq_mul,
-          apply_ite star, star_signTwo, star_zero]
+          apply_ite star, star_bitSign, star_zero]
         by_cases h : t = 0 <;> simp [h, hχ0]
       | some y => simp [codeBlock]
     | some y' =>
@@ -263,9 +245,9 @@ theorem codeBlock_spec (hY : ∀ y : Y, y + y = 0) (χ : AddChar Y ℂ) (s : ZMo
     | none =>
       cases j with
       | none =>
-        simp only [codeBlock, of_apply, apply_ite star, star_signTwo, star_zero, mul_zero,
+        simp only [codeBlock, of_apply, apply_ite star, star_bitSign, star_zero, mul_zero,
           Finset.sum_const_zero, add_zero, diagonal_apply_eq]
-        by_cases h : t = 0 <;> simp [h, signTwo_mul_self]
+        by_cases h : t = 0 <;> simp [h, bitSign_mul_self]
       | some y => simp [codeBlock]
     | some y' =>
       cases j with
@@ -279,13 +261,13 @@ theorem codeBlock_spec (hY : ∀ y : Y, y + y = 0) (χ : AddChar Y ℂ) (s : ZMo
 
 /-- The second block is Hermitian up to a sign, and its square is a projection. -/
 theorem flipBlock_spec (hY : ∀ y : Y, y + y = 0) (χ : AddChar Y ℂ) (s : ZMod 2) (t : Y) :
-    (flipBlock χ s t)ᴴ = (signTwo s * χ t) • flipBlock χ s t ∧
+    (flipBlock χ s t)ᴴ = (bitSign s * χ t) • flipBlock χ s t ∧
       flipBlock χ s t * (flipBlock χ s t)ᴴ =
         diagonal fun i ↦ match i with | some y => if y = t then 1 else 0 | none => 1 := by
   have h0 (y : Y) : y + t = 0 ↔ y = t := by
     rw [eq_comm, eq_add_iff hY, zero_add]
-  have hσ : signTwo s * χ t * (signTwo s * χ t) = 1 := by
-    linear_combination χ t * χ t * signTwo_mul_self s + addChar_mul_self hY χ t
+  have hσ : bitSign s * χ t * (bitSign s * χ t) = 1 := by
+    linear_combination χ t * χ t * bitSign_mul_self s + addChar_mul_self hY χ t
   constructor
   · ext i j
     cases i with
@@ -302,7 +284,7 @@ theorem flipBlock_spec (hY : ∀ y : Y, y + y = 0) (χ : AddChar Y ℂ) (s : ZMo
       cases j with
       | none =>
         simp only [conjTranspose_apply, flipBlock, of_apply, Matrix.smul_apply, smul_eq_mul,
-          apply_ite star, star_mul', star_signTwo, star_addChar hY, star_zero, h0]
+          apply_ite star, star_mul', star_bitSign, star_addChar hY, star_zero, h0]
         by_cases h : y' = t
         · rw [ite_eq_left h, ite_eq_left h, h, mul_one]
         · rw [ite_eq_right h, ite_eq_right h, mul_zero]
@@ -313,7 +295,7 @@ theorem flipBlock_spec (hY : ∀ y : Y, y + y = 0) (χ : AddChar Y ℂ) (s : ZMo
     | none =>
       cases j with
       | none =>
-        simp only [flipBlock, of_apply, apply_ite star, star_mul', star_signTwo,
+        simp only [flipBlock, of_apply, apply_ite star, star_mul', star_bitSign,
           star_addChar hY, star_zero, h0, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
           ite_true, zero_add, hσ, diagonal_apply_eq]
       | some y => simp [flipBlock]
@@ -340,35 +322,36 @@ theorem centralPairIsometry_conjTranspose_mul_self :
   rw [h]
   ext i j
   cases i <;> cases j <;>
-    simp [codeBlock, Matrix.one_apply, signTwo_zero, one_add_one_eq_two]
+    simp [codeBlock, Matrix.one_apply, bitSign_zero, one_add_one_eq_two]
 
 /-- The projection onto the subspace. -/
 theorem centralPairIsometry_mul_conjTranspose (x y : ZMod 2 × Y) :
     (centralPairIsometry Y * (centralPairIsometry Y)ᴴ) x y =
       1 / 2 * ((if x.2 = y.2 then 1 else 0) +
-        if x.2 = 0 ∧ y.2 = 0 then signTwo x.1 * signTwo y.1 else 0) := by
+        if x.2 = 0 ∧ y.2 = 0 then bitSign x.1 * bitSign y.1 else 0) := by
   have h2 := inv_sqrt_two_mul
   have hsq : star (((√2 : ℝ) : ℂ)⁻¹) = ((√2 : ℝ) : ℂ)⁻¹ := by simp
   simp only [Matrix.mul_apply, conjTranspose_apply, Fintype.sum_option, centralPairIsometry,
-    of_apply, apply_ite star, star_zero, star_mul', star_signTwo, hsq, ite_mul, zero_mul, mul_ite,
+    of_apply, apply_ite star, star_zero, star_mul', star_bitSign, hsq, ite_mul, zero_mul, mul_ite,
     mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true, h2]
   by_cases h3 : x.2 = 0 <;> by_cases h4 : y.2 = 0
   · simp only [h3, h4, ite_true, and_self]
-    linear_combination signTwo x.1 * signTwo y.1 * h2
+    linear_combination bitSign x.1 * bitSign y.1 * h2
   · simp [h3, h4, Ne.symm h4]
   · simp [h3, h4]
   · simp only [h3, h4, ite_false, and_self, zero_add, add_zero, eq_comm (a := x.2)]
     split_ifs <;> simp
 
 /-- The product of two signs is one if and only if the labels agree. -/
-theorem signTwo_mul (c d : ZMod 2) : signTwo c * signTwo d = if c = d then 1 else -1 := by
+theorem _root_.Matrix.bitSign_mul_eq_ite (c d : ZMod 2) :
+    bitSign c * bitSign d = if c = d then 1 else -1 := by
   fin_cases c <;> fin_cases d
-  · exact signTwo_mul_self 0
-  · change signTwo 0 * signTwo 1 = -1
-    rw [signTwo_zero, signTwo_one, one_mul]
-  · change signTwo 1 * signTwo 0 = -1
-    rw [signTwo_zero, signTwo_one, mul_one]
-  · exact signTwo_mul_self 1
+  · exact bitSign_mul_self 0
+  · change bitSign 0 * bitSign 1 = -1
+    rw [bitSign_zero, bitSign_one, one_mul]
+  · change bitSign 1 * bitSign 0 = -1
+    rw [bitSign_zero, bitSign_one, mul_one]
+  · exact bitSign_mul_self 1
 
 /-- The trace and the norm of the compression of every Weyl operator, and its fourth-moment trace.
 The number `J` is one for the Weyl operators that act on the subspace as unitary diagonal
@@ -410,7 +393,7 @@ private theorem compression_values (hY : ∀ y : Y, y + y = 0)
       by_cases h : t = 0 <;> simp [h, M, add_comm]
     by_cases ht : t = 0
     · subst ht
-      have hT : A.trace = signTwo s + ∑ y, χ' y := by
+      have hT : A.trace = bitSign s + ∑ y, χ' y := by
         rw [hA', Matrix.trace, Fintype.sum_option]
         simp [codeBlock]
       rw [ite_eq_left rfl] at hS
@@ -440,7 +423,7 @@ private theorem compression_values (hY : ∀ y : Y, y + y = 0)
         · subst hs
           have hq : q = (M + 1) ^ 2 := by
             have : A.trace = ((M + 1 : ℝ) : ℂ) := by
-              rw [hT, signTwo_zero]; push_cast [M]; ring
+              rw [hT, bitSign_zero]; push_cast [M]; ring
             change ‖A.trace‖ ^ 2 = _
             rw [this, Complex.norm_real, Real.norm_eq_abs, sq_abs]
           have h0 : δ₀ = 1 := ite_eq_left rfl
@@ -454,7 +437,7 @@ private theorem compression_values (hY : ∀ y : Y, y + y = 0)
           subst hs'
           have hq : q = (M - 1) ^ 2 := by
             have : A.trace = ((M - 1 : ℝ) : ℂ) := by
-              rw [hT, signTwo_one]; push_cast [M]; ring
+              rw [hT, bitSign_one]; push_cast [M]; ring
             change ‖A.trace‖ ^ 2 = _
             rw [this, Complex.norm_real, Real.norm_eq_abs, sq_abs]
           have h0 : δ₀ = 0 := ite_eq_right fun h ↦
@@ -465,7 +448,7 @@ private theorem compression_values (hY : ∀ y : Y, y + y = 0)
         have hq : q = 1 := by
           change ‖A.trace‖ ^ 2 = 1
           rw [hT]
-          unfold signTwo
+          unfold bitSign
           split_ifs <;> simp
         have hne : χ ≠ 0 := mt hχ0.mp h'
         have h0 : δ₀ = 0 := ite_eq_right fun h ↦ hne (congrArg Prod.snd h)
@@ -486,7 +469,7 @@ private theorem compression_values (hY : ∀ y : Y, y + y = 0)
     obtain ⟨hh, hR⟩ := flipBlock_spec hY χ' s t
     rw [← hA'] at hh hR
     refine ⟨fourthMomentTrace_of_partialIsometry ?_ hh ?_, ?_⟩
-    · linear_combination χ' t * χ' t * signTwo_mul_self s + addChar_mul_self hY χ' t
+    · linear_combination χ' t * χ' t * bitSign_mul_self s + addChar_mul_self hY χ' t
     · rw [hR, diagonal_mul_diagonal]
       congr 1; funext i
       cases i <;> simp

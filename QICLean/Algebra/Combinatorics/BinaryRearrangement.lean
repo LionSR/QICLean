@@ -5,6 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
+import Mathlib.Algebra.Module.Pi
+public import Mathlib.Algebra.Module.ZMod
+public import QICLean.Algebra.Combinatorics.ZModTwo
 public import QICLean.Init.EmptyIndex
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Field.ZMod
@@ -77,8 +80,6 @@ def linearFormSum (L : J → κ → ZMod 2) (f : J → (Fin n → ZMod 2) → �
 
 /-! ### The binary order -/
 
-private theorem bit_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by revert x; decide
-
 theorem testBit_binaryIndex (x : Fin n → ZMod 2) (i : Fin n) :
     (binaryIndex x : ℕ).testBit i = decide (x i = 1) := by
   have h : x i = (binaryIndex.symm (binaryIndex x)) i := by rw [Equiv.symm_apply_apply]
@@ -86,7 +87,7 @@ theorem testBit_binaryIndex (x : Fin n → ZMod 2) (i : Fin n) :
     conv_lhs => rw [h]
     rfl
   rw [Nat.testBit_eq_decide_div_mod_eq, ← h2]
-  rcases bit_cases (x i) with h | h <;> rw [h] <;> decide
+  rcases ZMod.eq_zero_or_one (x i) with h | h <;> rw [h] <;> decide
 
 theorem testBit_binaryIndex_of_le (x : Fin n → ZMod 2) {i : ℕ} (hi : n ≤ i) :
     (binaryIndex x : ℕ).testBit i = false :=
@@ -117,7 +118,7 @@ theorem exists_highest_bit_of_lt {x y : Fin n → ZMod 2} (h : binaryIndex x < b
   have habove (k : Fin n) (hk : i < k) : x k = y k := by
     by_contra hxy
     exact absurd (hmax k (by simpa using hxy)) (not_le.mpr hk)
-  rcases bit_cases (x i) with hx | hx <;> rcases bit_cases (y i) with hy | hy
+  rcases ZMod.eq_zero_or_one (x i) with hx | hx <;> rcases ZMod.eq_zero_or_one (y i) with hy | hy
   · exact absurd (hx.trans hy.symm) hi'
   · exact ⟨i, hx, hy, habove⟩
   · exact absurd (binaryIndex_lt i hy hx fun k hk ↦ (habove k hk).symm) h.asymm
@@ -152,7 +153,7 @@ theorem eq_of_isBinaryDecreasing {f g : (Fin n → ZMod 2) → ℝ} (hf : IsBina
 private def sgn (x : ZMod 2) : ℝ := if x = 0 then 1 else -1
 
 private theorem sgn_add (x y : ZMod 2) : sgn (x + y) = sgn x * sgn y := by
-  rcases bit_cases x with rfl | rfl <;> rcases bit_cases y with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one x with rfl | rfl <;> rcases ZMod.eq_zero_or_one y with rfl | rfl <;>
     simp [sgn, show (1 + 1 : ZMod 2) = 0 from rfl]
 
 private theorem sgn_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
@@ -162,11 +163,8 @@ private theorem sgn_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
   | empty => simp [sgn]
   | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, sgn_add, ih]
 
-private theorem add_self (e : Fin n → ZMod 2) : e + e = 0 :=
-  funext fun _ ↦ CharTwo.add_self_eq_zero _
-
 private theorem add_add_self (x e : Fin n → ZMod 2) : x + e + e = x := by
-  rw [add_assoc, add_self, add_zero]
+  rw [add_assoc, ZModModule.add_self, add_zero]
 
 /-- The function `f` sorted on every pair `{x, x + e}`: the larger value is at the string whose
 `i`-th bit vanishes. -/
@@ -208,7 +206,7 @@ private theorem diff_add {e : Fin n → ZMod 2} {i : Fin n} (he : e i = 1)
 
 private theorem smul_cases (e : Fin n → ZMod 2) (g : (Fin n → ZMod 2) → ℝ)
     (hg : ∀ x, g (x + e) = g x) (c : ZMod 2) (x : Fin n → ZMod 2) : g (x + c • e) = g x := by
-  rcases bit_cases c with rfl | rfl <;> simp [hg]
+  rcases ZMod.eq_zero_or_one c with rfl | rfl <;> simp [hg]
 
 /-- The sum of a product that is invariant under the translation of every variable, against the
 sign of a linear form, vanishes unless the form is zero. Hence it increases with the product. -/
@@ -220,7 +218,7 @@ private theorem sum_mul_sgn_le {e : Fin n → ZMod 2} {i : Fin n} (he : e i = 1)
   · refine Finset.sum_le_sum fun x _ ↦ ?_
     simpa [hℓ, sgn] using hGH x
   · obtain ⟨k, hk⟩ := Function.ne_iff.mp hℓ
-    have hk1 : ℓ k = 1 := (bit_cases (ℓ k)).resolve_left hk
+    have hk1 : ℓ k = 1 := (ZMod.eq_zero_or_one (ℓ k)).resolve_left hk
     have key (F : (κ → Fin n → ZMod 2) → ℝ) (hF : ∀ x k, F (x + Pi.single k e) = F x) :
         ∑ x, F x * sgn ((∑ k, ℓ k • x k) i) = 0 := by
       have h1 : ∑ x, F x * sgn ((∑ k, ℓ k • x k) i) = ∑ x, -(F x * sgn ((∑ k, ℓ k • x k) i)) := by
@@ -352,7 +350,7 @@ private theorem moment_pairSort {e : Fin n → ZMod 2} {i : Fin n} (he : e i = 1
         (binaryIndex x : ℝ) * f x + (binaryIndex (x + e) : ℝ) * f (x + e) := by
       rw [term0 x hx, sub_le_self_iff]
       exact mul_nonneg (sub_nonneg.mpr (hlt x hx).le) (sub_nonneg.mpr (le_max_left _ _))
-    rcases bit_cases (x i) with hx | hx
+    rcases ZMod.eq_zero_or_one (x i) with hx | hx
     · exact main x hx
     · have := main (x + e) (by rw [Pi.add_apply, hx, he]; rfl)
       rw [add_add_self] at this
@@ -393,7 +391,7 @@ theorem linearFormSum_le_of_isBinaryDecreasing (L : J → κ → ZMod 2)
     have he : (x + y) i = 1 := by simp [hx, hy]
     have htop (k : Fin n) (hk : i < k) : (x + y) k = 0 := by
       rw [Pi.add_apply, habove k hk]; exact CharTwo.add_self_eq_zero _
-    have hye : x + (x + y) = y := by rw [← add_assoc, add_self, zero_add]
+    have hye : x + (x + y) = y := by rw [← add_assoc, ZModModule.add_self, zero_add]
     let ρ : J → Equiv.Perm (Fin n → ZMod 2) := fun j ↦ (swapPerm he (f j ∘ τ j)).trans (τ j)
     have hρ (j : J) : f j ∘ ρ j = pairSort (x + y) i (f j ∘ τ j) := by
       rw [← comp_swapPerm he]; rfl

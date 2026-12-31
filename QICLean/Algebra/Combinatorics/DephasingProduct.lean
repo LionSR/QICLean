@@ -49,34 +49,32 @@ def budget (d : ℕ) (a : Fin n → ℝ) : ℝ := ∏ i, weight d (a i)
 private def fuse (d l : ℕ) : Fin (d ^ l) × Fin d ≃ Fin (d ^ (l + 1)) :=
   finProdFinEquiv.trans (finCongr (pow_succ d l).symm)
 
-private abbrev Two (d : ℕ) := Fin d × Fin d
-
-private def shuffle (e : Equiv.Perm (Two d)) :
-    Address d g l × Fin d ≃ Fin (d ^ g) × Two d × Fin (d ^ l) where
+private def shuffle (e : Equiv.Perm (Square d)) :
+    Address d g l × Fin d ≃ Fin (d ^ g) × Square d × Fin (d ^ l) where
   toFun x := (x.1.1, e (x.1.2.1, x.2), x.1.2.2)
   invFun y := ((y.1, (e.symm y.2.1).1, y.2.2), (e.symm y.2.1).2)
   left_inv x := by simp
   right_inv x := by simp
 
 private def fresh (d g l : ℕ) :
-    Fin (d ^ g) × Two d × Fin (d ^ l) ≃ Address d (g + 1) l where
+    Fin (d ^ g) × Square d × Fin (d ^ l) ≃ Address d (g + 1) l where
   toFun x := (fuse d g (x.1, x.2.1.1), x.2.1.2, x.2.2)
   invFun y := (((fuse d g).symm y.1).1, (((fuse d g).symm y.1).2, y.2.1), y.2.2)
   left_inv x := by simp
   right_inv y := by simp
 
 private def full (d g l : ℕ) :
-    Fin (d ^ g) × Two d × Fin (d ^ l) ≃ Address d g (l + 1) where
+    Fin (d ^ g) × Square d × Fin (d ^ l) ≃ Address d g (l + 1) where
   toFun x := (x.1, x.2.1.1, fuse d l (x.2.2, x.2.1.2))
   invFun y := (y.1, (y.2.1, ((fuse d l).symm y.2.2).2), ((fuse d l).symm y.2.2).1)
   left_inv x := by simp
   right_inv y := by simp
 
-private def surround (g l : ℕ) (K : Matrix (Two d) (Two d) ℝ) :
-    Matrix (Fin (d ^ g) × Two d × Fin (d ^ l)) (Fin (d ^ g) × Two d × Fin (d ^ l)) ℝ :=
+private def surround (g l : ℕ) (K : Matrix (Square d) (Square d) ℝ) :
+    Matrix (Fin (d ^ g) × Square d × Fin (d ^ l)) (Fin (d ^ g) × Square d × Fin (d ^ l)) ℝ :=
   of fun x y ↦ if x.1 = y.1 then K x.2.1 y.2.1 else 0
 
-private theorem append_mix {K : Matrix (Two d) (Two d) ℝ}
+private theorem append_mix {K : Matrix (Square d) (Square d) ℝ}
     (h : Mix (letter d p ⊗ₖ letter d q) K) :
     Mix (canonical d g l p ⊗ₖ letter d q) (surround g l K) := by
   obtain ⟨I, _, w, e, hw, hs, he⟩ := h

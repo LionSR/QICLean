@@ -55,23 +55,6 @@ private theorem partialTraceLeft_submatrix_right
   ext i j
   simp only [Matrix.partialTraceLeft_apply, Matrix.submatrix_apply, Prod.map_apply, id_eq]
 
-omit [Fintype V] [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)] in
-private theorem union_associate (X Z C : Finset V)
-    (hXZ : Disjoint X Z) (hXC : Disjoint X C) (hZC : Disjoint Z C)
-    (x : RegionConfig β X) (z : RegionConfig β Z)
-        (c : RegionConfig β C) :
-    configurationCongr β (Finset.union_assoc X Z C)
-      ((regionUnionEquiv (β := β) (Finset.disjoint_union_left.mpr ⟨hXC, hZC⟩)).symm
-        ((regionUnionEquiv (β := β) hXZ).symm (x, z), c)) =
-      (regionUnionEquiv (β := β) (Finset.disjoint_union_right.mpr ⟨hXZ, hXC⟩)).symm
-        (x, (regionUnionEquiv (β := β) hZC).symm (z, c)) := by
-  funext v
-  by_cases hx : (v : V) ∈ X
-  · simp [configurationCongr_apply, regionUnionEquiv, hx]
-  · by_cases hz : (v : V) ∈ Z
-    · simp [configurationCongr_apply, regionUnionEquiv, hx, hz]
-    · simp [configurationCongr_apply, regionUnionEquiv, hx, hz]
-
 private theorem entropy_ssa {ρ : Matrix ((v : V) → β v) ((v : V) → β v) ℂ} (hρ : ρ.PosSemidef)
     (X Z C : Finset V) (hXZ : Disjoint X Z) (hXC : Disjoint X C)
     (hZC : Disjoint Z C) :
@@ -115,8 +98,8 @@ private theorem entropy_ssa {ρ : Matrix ((v : V) → β v) ((v : V) → β v) �
         (x', (regionUnionEquiv (β := β) hZC).symm (z', c'))) =
       regionMatrix ρ ((X ∪ Z) ∪ C) (u.symm (v.symm (x, z), c))
         (u.symm (v.symm (x', z'), c'))
-    rw [← union_associate β X Z C hXZ hXC hZC x z c,
-      ← union_associate β X Z C hXZ hXC hZC x' z' c']
+    rw [← regionUnionEquiv_symm_assoc β X Z C hXZ hXC hZC x z c,
+      ← regionUnionEquiv_symm_assoc β X Z C hXZ hXC hZC x' z' c']
     exact congrArg (fun M ↦ M (u.symm (v.symm (x, z), c))
       (u.symm (v.symm (x', z'), c')))
       (regionMatrix_congr_region β ρ (Finset.union_assoc X Z C))

@@ -77,6 +77,12 @@ theorem norm_toEuclideanCLM_le_of_norm_le_one {A : Matrix n n ℂ} (hA1 : ‖A�
     (x : EuclideanSpace ℂ n) : ‖toEuclideanCLM (n := n) (𝕜 := ℂ) A x‖ ≤ ‖x‖ := by
   simpa only [one_mul] using (toEuclideanCLM (n := n) (𝕜 := ℂ) A).le_of_opNorm_le hA1 x
 
+/-- Two matrices commute exactly when their Euclidean operators commute. -/
+theorem commute_toEuclideanLin_iff {n : Type*} [Fintype n] [DecidableEq n]
+    {A B : Matrix n n ℂ} : Commute (toEuclideanLin A) (toEuclideanLin B) ↔ Commute A B :=
+  commute_map_iff (f := toLpLinAlgEquiv (R := ℂ) (n := n) 2) (toLpLinAlgEquiv 2).injective
+    (x := A) (y := B)
+
 /-- The identity matrix acts as the identity. -/
 theorem toEuclideanLin_one_apply {m : Type*} [Fintype m] [DecidableEq m]
     (x : EuclideanSpace ℂ m) : toEuclideanLin (1 : Matrix m m ℂ) x = x := by

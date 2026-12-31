@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 public import Mathlib.Analysis.Convex.Jensen
 public import QICLean.Analysis.Majorization.DensityMatrixMajorization
 public import QICLean.Channel.Basic
@@ -144,11 +145,6 @@ theorem IsPositiveMap.trace_concave_le
 
 namespace Matrix.IsHermitian
 
-private lemma sum_eigenvalues_trace_one {A : Matrix n n ℂ} (hA : A.IsHermitian)
-    (htr : trace A = 1) : ∑ i, hA.eigenvalues i = 1 := by
-  have hs := congrArg Complex.re (hA.trace_eq_sum_eigenvalues.symm.trans htr)
-  simpa using hs
-
 /-- Uniform Jensen bounds the concave trace of a Hermitian trace-one matrix by the
 value at the maximally mixed state, as used in Wolf Eq. (8.22). -/
 theorem trace_concave_le_uniform [Nonempty n]
@@ -160,7 +156,7 @@ theorem trace_concave_le_uniform [Nonempty n]
   have hw : ∑ _ : n, (Fintype.card n : ℝ)⁻¹ = 1 := by simp [ne_of_gt hN]
   have hj := hh.le_map_sum (t := Finset.univ) (p := hA.eigenvalues)
     (fun _ _ ↦ (inv_pos.mpr hN).le) hw (fun _ _ ↦ Set.mem_univ _)
-  simp only [smul_eq_mul, ← Finset.mul_sum, hA.sum_eigenvalues_trace_one htr,
+  simp only [smul_eq_mul, ← Finset.mul_sum, hA.sum_eigenvalues_eq_one htr,
     mul_one] at hj
   rw [← RCLike.re_eq_complex_re, hA.trace_cfc_eq_sum_re]
   exact (inv_mul_le_iff₀ hN).mp hj
@@ -176,7 +172,7 @@ theorem eq_smul_one_of_trace_strictConcaveOn_ge [Nonempty n]
       (trace (hA.cfc h)).re) :
     A = (Fintype.card n : ℝ)⁻¹ • (1 : Matrix n n ℂ) := by
   have hN : (0 : ℝ) < Fintype.card n := Nat.cast_pos.mpr Fintype.card_pos
-  have hs := hA.sum_eigenvalues_trace_one htr
+  have hs := hA.sum_eigenvalues_eq_one htr
   have hw : ∑ _ : n, (Fintype.card n : ℝ)⁻¹ = 1 := by
     simp [ne_of_gt hN]
   have havg : ∑ i, (Fintype.card n : ℝ)⁻¹ • hA.eigenvalues i =

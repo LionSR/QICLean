@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import Mathlib.Algebra.Module.ZMod
 public import QICLean.Entropy.MultiEntropy.RenyiTwo
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -80,23 +81,21 @@ theorem polar_twoPhase_eq (x y : (Fin m → ZMod 2) → V → ZMod 2) :
   simp only [adjDot]
   ring
 
-theorem vec_add_self (c : Fin m → ZMod 2) : c + c = 0 :=
-  funext fun i ↦ CharTwo.add_self_eq_zero (c i)
-
 /-- Reindexing the pairs of copies with `r + a = s + b`. -/
 theorem sum_sum_ite_add_eq (a b : Fin m → ZMod 2)
     (f : (Fin m → ZMod 2) → (Fin m → ZMod 2) → ZMod 2) :
     ∑ r, ∑ s, (if r + a = s + b then f r s else 0) = ∑ t, f (t + a) (t + b) := by
   have h (r : Fin m → ZMod 2) : (∑ s, if r + a = s + b then f r s else 0) = f r (r + a + b) := by
     rw [Finset.sum_eq_single (r + a + b)]
-    · rw [ite_eq_left_iff.mpr fun h ↦ absurd (by rw [add_assoc (r + a), vec_add_self, add_zero]) h]
+    · rw [ite_eq_left_iff.mpr fun h ↦ absurd
+        (by rw [add_assoc (r + a), ZModModule.add_self, add_zero]) h]
     · intro s _ hs
       refine ite_eq_right_iff.mpr fun h ↦ absurd ?_ hs
-      rw [h, add_assoc, vec_add_self, add_zero]
+      rw [h, add_assoc, ZModModule.add_self, add_zero]
     · simp
   simp only [h]
   exact Fintype.sum_equiv (Equiv.addRight a) _ _ fun r ↦ by
-    simp only [Equiv.coe_addRight, add_assoc, vec_add_self, add_zero]
+    simp only [Equiv.coe_addRight, add_assoc, ZModModule.add_self, add_zero]
 
 omit [LinearOrder V] in
 theorem flat_dotProduct_bigGraph (x y : (Fin m → ZMod 2) → V → ZMod 2) :
@@ -229,7 +228,7 @@ theorem replicaContraction_two_graphState_eq_rank :
     (sq_eq_sq₀ hSpos (by positivity)).mp (hsqR.trans key)
   rw [replicaContraction_graphState]
   change _ * ∑ x : W, bitSign (twoPhase G p x) = _
-  simp only [bitSign_eq_sgn']
+  simp only [bitSign_eq_sgn]
   rw [← Int.cast_sum, ← hS, show ((S : ℤ) : ℂ) = ((S : ℝ) : ℂ) by push_cast; rfl, hS2]
   push_cast
   have hcard : Fintype.card V * 2 ^ m = N := by

@@ -106,7 +106,8 @@ same block of a partition into d blocks of size d. -/
 def blocks (d : ℕ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℝ :=
   of fun x y ↦ if x.1 = y.1 then 1 else 0
 
-private abbrev Square (d : ℕ) := Fin d × Fin d
+/-- The two-site alphabet: pairs of letters of a `d`-letter alphabet. -/
+abbrev Square (d : ℕ) := Fin d × Fin d
 
 private def mean (x y : Square d) : ℝ :=
   (Fintype.card (Equiv.Perm (Square d)) : ℝ)⁻¹ *

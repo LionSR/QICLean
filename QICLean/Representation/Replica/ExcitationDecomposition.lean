@@ -53,29 +53,6 @@ def replicaExcitationProjection (Ω : A → ℂ) (k : ℕ) (B : Finset (Fin k)) 
   piKronecker (fun j : Fin k ↦
     if j ∈ B then 1 - vecMulVec Ω (star Ω) else vecMulVec Ω (star Ω))
 
-private theorem cfc_mul_of_mul_eq_smul {D R : Matrix A A ℂ}
-    (hD : D.IsHermitian) (r : ℝ) (hR : D * R = (r : ℂ) • R) (f : ℝ → ℝ) :
-    cfc f D * R = (f r : ℂ) • R := by
-  rw [hD.cfc_eq, hD.cfc_form]
-  have hR' := congrArg
-    (fun M : Matrix A A ℂ ↦ star (hD.eigenvectorUnitary : Matrix A A ℂ) * M) hR
-  conv at hR' => lhs; rhs; lhs; rw [hD.spectral_form]
-  simp only [← mul_assoc, Unitary.coe_star_mul_self, one_mul, mul_smul_comm] at hR'
-  have hf : diagonal (fun i ↦ (f (hD.eigenvalues i) : ℂ)) *
-      (star (hD.eigenvectorUnitary : Matrix A A ℂ) * R) =
-      (f r : ℂ) • (star (hD.eigenvectorUnitary : Matrix A A ℂ) * R) := by
-    ext i j
-    have hij := congrArg (fun M : Matrix A A ℂ ↦ M i j) hR'
-    simp only [mul_assoc, diagonal_mul, Matrix.smul_apply, smul_eq_mul] at hij ⊢
-    rcases mul_eq_mul_right_iff.mp hij with heig | hzero
-    · exact congrArg
-        (fun x : ℝ ↦ (f x : ℂ) * (star (hD.eigenvectorUnitary : Matrix A A ℂ) * R) i j)
-        (Complex.ofReal_injective heig)
-    · simp only [hzero, mul_zero]
-  simpa only [← mul_assoc, mul_smul_comm, Unitary.mul_star_self_of_mem
-    hD.eigenvectorUnitary.prop, one_mul] using
-    congrArg (fun M : Matrix A A ℂ ↦ (hD.eigenvectorUnitary : Matrix A A ℂ) * M) hf
-
 omit [DecidableEq A] in
 private theorem ground_isStarProjection (Ω : A → ℂ)
     (hΩ : ‖WithLp.toLp 2 Ω‖ = 1) : IsStarProjection (vecMulVec Ω (star Ω)) := by
@@ -176,7 +153,7 @@ theorem cfc_replicaDefectCount_eq_sum_replicaExcitationProjection (Ω : A → �
       if (B.card : ℝ) ≤ t then replicaExcitationProjection Ω k B else 0 := by
     simpa only [apply_ite (fun r : ℝ ↦ (r : ℂ)), Complex.ofReal_one,
       Complex.ofReal_zero, ite_smul, one_smul, zero_smul] using
-      cfc_mul_of_mul_eq_smul hN (B.card : ℝ) (hmul B)
+      hN.cfc_mul_of_mul_eq_smul (B.card : ℝ) (hmul B)
         (fun r : ℝ ↦ if r ≤ t then 1 else 0)
   calc
     cfc (fun r : ℝ ↦ if r ≤ t then 1 else 0) (replicaDefectCount Ω k) =

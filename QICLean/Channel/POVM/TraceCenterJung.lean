@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Channel.POVM.Helstrom
 public import QICLean.Channel.POVM.ProjectiveDiameter
 public import QICLean.Channel.Positive.TraceMemoryCoefficient
 import QICLean.Analysis.Optimization.JungRadius
@@ -36,20 +37,17 @@ variable {d n : ℕ} (E : POVM d n)
 
 local notation "Mat " m:max => Matrix (Fin m) (Fin m) ℂ
 
-private def probabilities (P : Mat d) : Fin n → ℝ :=
-  fun i ↦ (E.ops i * P).trace.re
-
-private theorem probabilities_mem {P : Mat d} (hP : P ∈ densityMatrices d) :
-    E.probabilities P ∈ probabilitySimplex _ := by
+private theorem outcomeProb_mem_probabilitySimplex {P : Mat d} (hP : P ∈ densityMatrices d) :
+    E.outcomeProb P ∈ probabilitySimplex _ := by
   exact ⟨fun i ↦ (Complex.nonneg_iff.mp ((E.posSemidef i).trace_mul_nonneg hP.1)).1,
     E.sum_effectReadout_probabilities hP⟩
 
 private theorem traceNorm_readout_sub_diagonal_eq_l1 {P : Mat d} (hP : P ∈ densityMatrices d)
     (p : Fin n → ℝ) :
     traceNorm (effectReadoutMap E.ops P - diagonal (fun i ↦ (p i : ℂ))) =
-      ProbabilitySimplex.l1Distance (E.probabilities P) p := by
+      ProbabilitySimplex.l1Distance (E.outcomeProb P) p := by
   rw [E.effectReadoutMap_apply_density hP, diagonal_sub]
-  change traceNorm (diagonal (fun i ↦ ((E.probabilities P i : ℂ) - (p i : ℂ)))) = _
+  change traceNorm (diagonal (fun i ↦ ((E.outcomeProb P i : ℂ) - (p i : ℂ)))) = _
   simp only [← Complex.ofReal_sub, traceNorm_diagonal_ofReal, ProbabilitySimplex.l1Distance]
 
 /-- Every bound on the pairwise output diameter gives a diagonal density
@@ -62,10 +60,10 @@ theorem exists_diagonal_density_center_of_diameter [Nonempty (Fin n)]
       ∀ P ∈ densityMatrices d,
         traceNorm (effectReadoutMap E.ops P - diagonal (fun i ↦ (p i : ℂ))) ≤
           (1 - 1 / (n : ℝ)) * D := by
-  let S := E.probabilities '' densityMatrices d
+  let S := E.outcomeProb '' densityMatrices d
   have hs : S ⊆ probabilitySimplex _ := by
     rintro _ ⟨P, hP, rfl⟩
-    exact E.probabilities_mem hP
+    exact E.outcomeProb_mem_probabilitySimplex hP
   obtain ⟨p, hp, hclose⟩ := ProbabilitySimplex.exists_probability_jung_center hs hD (by
     rintro _ ⟨P, hP, rfl⟩ _ ⟨Q, hQ, rfl⟩
     rw [← E.traceNorm_readout_sub_diagonal_eq_l1 hP]
@@ -74,7 +72,7 @@ theorem exists_diagonal_density_center_of_diameter [Nonempty (Fin n)]
     rw [← E.effectReadoutMap_apply_density hQ]
     exact hdiam P hP Q hQ)
   refine ⟨p, diagonal_ofReal_mem_densityMatrices hp.1 hp.2, fun P hP ↦ ?_⟩
-  have hh := hclose (E.probabilities P) ⟨P, hP, rfl⟩
+  have hh := hclose (E.outcomeProb P) ⟨P, hP, rfl⟩
   rw [E.traceNorm_readout_sub_diagonal_eq_l1 hP]
   rw [ProbabilitySimplex.l1Distance_comm]
   simpa only [Fintype.card_fin] using hh

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Analysis.Exponential.Quadratic
@@ -40,35 +41,33 @@ theorem hermitianUnitaryPath_smul_involution {n : Type*} [Fintype n] [DecidableE
     ← Complex.cosh_mul_I]
   rfl
 
-private abbrev Two := Matrix (Fin 2) (Fin 2) ℂ
+private noncomputable def flipAxis : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
 
-private noncomputable def flipAxis : Two := !![0, 1; 1, 0]
-
-private noncomputable def firstLine : Two := !![1, 0; 0, 0]
-
-private noncomputable def generator (a : ℝ) : Two := (a / (2 * π)) • flipAxis
+private noncomputable def generator (a : ℝ) : Matrix (Fin 2) (Fin 2) ℂ := (a / (2 * π)) • flipAxis
 
 private theorem flip_sq : flipAxis ^ 2 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [flipAxis, sq, Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem flip_comm : ‖flipAxis * firstLine - firstLine * flipAxis‖ = 1 := by
-  have h : flipAxis * firstLine - firstLine * flipAxis ∈ unitaryGroup (Fin 2) ℂ := by
+private theorem flip_comm :
+    ‖flipAxis * qubitZeroProjection - qubitZeroProjection * flipAxis‖ = 1 := by
+  have h : flipAxis * qubitZeroProjection - qubitZeroProjection * flipAxis ∈
+      unitaryGroup (Fin 2) ℂ := by
     rw [mem_unitaryGroup_iff']
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [flipAxis, firstLine, Matrix.mul_apply, Fin.sum_univ_two]
+      simp [flipAxis, qubitZeroProjection, Matrix.mul_apply, Fin.sum_univ_two]
   exact CStarRing.norm_of_mem_unitary h
 
 private theorem pulse (a : ℝ) :
     hermitianUnitaryPath (generator a) (-(2 * π)) =
-      (cos a : ℂ) • (1 : Two) + (-(sin a : ℂ) * Complex.I) • flipAxis := by
+      (cos a : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) + (-(sin a : ℂ) * Complex.I) • flipAxis := by
   rw [generator, hermitianUnitaryPath_smul_involution flip_sq,
     neg_mul, mul_div_cancel₀ _ (by positivity), Real.cos_neg, Real.sin_neg, Complex.ofReal_neg]
 
 private theorem spinAngle {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ π / 2) :
     let U := hermitianUnitaryPath (generator a) (-(2 * π))
-    ‖U * firstLine - firstLine * U‖ = sin a := by
+    ‖U * qubitZeroProjection - qubitZeroProjection * U‖ = sin a := by
   dsimp only
   rw [pulse, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one,
     add_sub_add_left_eq_sub, Matrix.smul_mul, Matrix.mul_smul, ← smul_sub, norm_smul,
@@ -84,14 +83,14 @@ theorem exists_flux_angle_eq {α β : ℝ} (ha : 0 ≤ α) (hab : α ≤ β) (hb
       let W := hermitianUnitaryPath K (-(2 * π))
       ‖W * U * P - P * (W * U)‖ = sin α ∧
       ‖P * W * (1 - P) * U * P‖ = sin β * sin (β - α) ∧ ‖U * P - P * U‖ = sin β := by
-  have hp : IsStarProjection firstLine := by
+  have hp : IsStarProjection qubitZeroProjection := by
     constructor
-    · change firstLine * firstLine = firstLine
+    · change qubitZeroProjection * qubitZeroProjection = qubitZeroProjection
       ext i j
-      fin_cases i <;> fin_cases j <;> simp [firstLine, Matrix.mul_apply, Fin.sum_univ_two]
-    change firstLineᴴ = firstLine
+      fin_cases i <;> fin_cases j <;> simp [qubitZeroProjection, Matrix.mul_apply, Fin.sum_univ_two]
+    change qubitZeroProjectionᴴ = qubitZeroProjection
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [firstLine]
+    fin_cases i <;> fin_cases j <;> simp [qubitZeroProjection]
   have hh : flipAxis.IsHermitian := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [flipAxis]
@@ -100,23 +99,24 @@ theorem exists_flux_angle_eq {α β : ℝ} (ha : 0 ≤ α) (hab : α ≤ β) (hb
     ((Commute.refl flipAxis).smul_left _).smul_right _
   have hs : generator β + generator (α - β) = generator α := by
     rw [generator, generator, generator, ← add_smul, ← add_div, add_sub_cancel]
-  refine ⟨firstLine, generator β, generator (α - β), hp, hg _, hg _, hc, ?_, ?_,
+  refine ⟨qubitZeroProjection, generator β, generator (α - β), hp, hg _, hg _, hc, ?_, ?_,
     ?_, spinAngle (ha.trans hab) hb⟩
   · rw [hs, generator, Matrix.smul_mul, Matrix.mul_smul, ← smul_sub, norm_smul, flip_comm,
       Real.norm_of_nonneg (by positivity), mul_one]
   · rw [← hermitianUnitaryPath_add_of_commute _ _ hc.symm, add_comm, hs]
     exact spinAngle ha (hab.trans hb)
-  have hn : ‖firstLine‖ = 1 := hp.norm_eq_one_iff.mpr fun h ↦ by
-    simpa [firstLine] using congrArg (fun M : Two ↦ M 0 0) h
-  have he : firstLine * hermitianUnitaryPath (generator (α - β)) (-(2 * π)) *
-      (1 - firstLine) * hermitianUnitaryPath (generator β) (-(2 * π)) * firstLine =
-      (sin β * sin (β - α) : ℝ) • firstLine := by
+  have hn : ‖qubitZeroProjection‖ = 1 := hp.norm_eq_one_iff.mpr fun h ↦ by
+    simpa [qubitZeroProjection] using congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 0 0) h
+  have he : qubitZeroProjection * hermitianUnitaryPath (generator (α - β)) (-(2 * π)) *
+      (1 - qubitZeroProjection) * hermitianUnitaryPath (generator β) (-(2 * π)) *
+        qubitZeroProjection =
+      (sin β * sin (β - α) : ℝ) • qubitZeroProjection := by
     rw [pulse, pulse, ← neg_sub β α, Real.sin_neg]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply, Matrix.sub_apply,
         Matrix.smul_apply] <;>
-      simp [firstLine, flipAxis, Complex.real_smul]
+      simp [qubitZeroProjection, flipAxis, Complex.real_smul]
     ring_nf
     simp [Complex.I_sq]
   rw [he, norm_smul, hn, mul_one, Real.norm_of_nonneg]

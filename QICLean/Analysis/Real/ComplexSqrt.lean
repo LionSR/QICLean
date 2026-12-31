@@ -46,11 +46,20 @@ theorem ofReal_sqrt_inv_mul_self (x : ℝ) (hx : 0 ≤ x) :
     (↑(Real.sqrt x) : ℂ)⁻¹ * (↑(Real.sqrt x) : ℂ)⁻¹ = (x : ℂ)⁻¹ := by
   rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt hx]
 
+/-- The case `x = 2` of `Complex.ofReal_sqrt_inv_mul_self`, the normalization of a Bell state. -/
+theorem ofReal_sqrt_two_inv_mul_self :
+    ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
+  simpa using ofReal_sqrt_inv_mul_self 2 zero_le_two
+
+/-- The complex square root of a positive real number is nonzero. -/
+theorem ofReal_sqrt_ne_zero {x : ℝ} (hx : 0 < x) : (Real.sqrt x : ℂ) ≠ 0 :=
+  ofReal_ne_zero.2 (Real.sqrt_ne_zero'.2 hx)
+
 /-- The complex number `1 / √x` of a real number `x`. -/
 noncomputable def invSqrt (x : ℝ) : ℂ := ((Real.sqrt x : ℝ) : ℂ)⁻¹
 
 theorem invSqrt_ne_zero {x : ℝ} (hx : 0 < x) : invSqrt x ≠ 0 :=
-  inv_ne_zero (ofReal_ne_zero.2 (Real.sqrt_ne_zero'.2 hx))
+  inv_ne_zero (ofReal_sqrt_ne_zero hx)
 
 theorem invSqrt_mul_self {x : ℝ} (hx : 0 ≤ x) : invSqrt x * invSqrt x = (x : ℂ)⁻¹ :=
   ofReal_sqrt_inv_mul_self x hx

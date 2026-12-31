@@ -36,16 +36,13 @@ of these representations.
 
 Moved from TNLean, `TNLean/Algebra/ZMod2Representation.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: the declarations are placed in the namespaces `Multiplicative` (the
-cases of the binary groups), `ZMod` (`ZMod.zmod2_one_add_one`) and `Matrix` (the
-representations and multiplication laws).
+cases of the binary groups) and `Matrix` (the representations and multiplication laws), and
+the source's lemma `1 + 1 = 0` in `ZMod 2` is replaced by `CharTwo.add_self_eq_zero`.
 -/
 
 @[expose] public section
 
 open scoped Matrix
-
-/-- In `ZMod 2`, `1 + 1 = 0`. -/
-lemma ZMod.zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
 
 namespace Matrix
 

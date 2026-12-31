@@ -44,15 +44,10 @@ open Finset
 
 namespace PlaquetteChain
 
+open FlipEquations (signReal signReal_one signReal_neg_one signReal_mul_self signReal_neg
+  signReal_eq_one_or)
+
 variable {n : ℕ}
-
-/-- The sign `q ∈ {±1}` as a real number. -/
-def v (x : ℤˣ) : ℝ := ((x : ℤ) : ℝ)
-
-theorem v_mul_self (x : ℤˣ) : v x * v x = 1 := by
-  rcases Int.units_eq_one_or x with h | h <;> simp [v, h]
-
-theorem v_neg (x : ℤˣ) : v (-x) = -v x := by simp [v]
 
 theorem sum_units (f : ℤˣ → ℝ) : ∑ x : ℤˣ, f x = f 1 + f (-1) := by
   refine Fintype.sum_eq_add 1 (-1) (by decide) fun x ⟨h1, h2⟩ ↦ ?_
@@ -142,26 +137,23 @@ theorem reflTransGen_pairFlip : ∀ {n : ℕ} (q q' : Fin n → ℤˣ), parity q
 /-! ### The weight and the parity classes -/
 
 /-- The independent weight `ν(q) = exp (J ∑_k q_k)`. -/
-noncomputable def weight (J : ℝ) (q : Fin n → ℤˣ) : ℝ := Real.exp (J * ∑ k, v (q k))
+noncomputable def weight (J : ℝ) (q : Fin n → ℤˣ) : ℝ := Real.exp (J * ∑ k, signReal (q k))
 
 theorem weight_pos (J : ℝ) (q : Fin n → ℤˣ) : 0 < weight J q := Real.exp_pos _
 
 /-- The character `χ_A(q) = ∏_{k ∈ A} q_k`. -/
-def chi (A : Finset (Fin n)) (q : Fin n → ℤˣ) : ℝ := ∏ k ∈ A, v (q k)
+def chi (A : Finset (Fin n)) (q : Fin n → ℤˣ) : ℝ := ∏ k ∈ A, signReal (q k)
 
-theorem v_parity (q : Fin n → ℤˣ) : v (parity q) = ∏ k, v (q k) := by
-  simp [v, parity]
-
-theorem v_eq_one_or (x : ℤˣ) : v x = 1 ∨ v x = -1 := by
-  rcases Int.units_eq_one_or x with h | h <;> simp [v, h]
+theorem signReal_parity (q : Fin n → ℤˣ) : signReal (parity q) = ∏ k, signReal (q k) := by
+  simp [signReal, parity]
 
 /-- The indicator `(1 + y Y(q))/2` of the parity class `Y = y`. -/
-noncomputable def ind (y : ℤˣ) (q : Fin n → ℤˣ) : ℝ := (1 + v y * v (parity q)) / 2
+noncomputable def ind (y : ℤˣ) (q : Fin n → ℤˣ) : ℝ := (1 + signReal y * signReal (parity q)) / 2
 
 theorem ind_eq (y : ℤˣ) (q : Fin n → ℤˣ) : ind y q = if parity q = y then 1 else 0 := by
   unfold ind
   rcases Int.units_eq_one_or y with h | h <;> rcases Int.units_eq_one_or (parity q) with h' | h' <;>
-    simp [h, h', v]
+    simp [h, h', signReal]
 
 theorem ind_nonneg (y : ℤˣ) (q : Fin n → ℤˣ) : 0 ≤ ind y q := by
   rw [ind_eq]; split_ifs <;> norm_num
@@ -170,23 +162,24 @@ theorem sum_ind (q : Fin n → ℤˣ) : ∑ y : ℤˣ, ind y q = 1 := by
   rw [sum_units]
   rcases Int.units_eq_one_or (parity q) with h | h <;> simp [ind_eq, h]
 
-theorem ind_mul_v_parity (y : ℤˣ) (q : Fin n → ℤˣ) :
-    ind y q * v (parity q) = ind y q * v y := by
+theorem ind_mul_signReal_parity (y : ℤˣ) (q : Fin n → ℤˣ) :
+    ind y q * signReal (parity q) = ind y q * signReal y := by
   rw [ind_eq]; split_ifs with h <;> simp [h]
 
 /-- The product formula `∑_q ν(q) ∏_k f_k(q_k) = ∏_k ∑_x e^{J x} f_k(x)`. -/
 theorem sum_weight_mul_prod (J : ℝ) (f : Fin n → ℤˣ → ℝ) :
     ∑ q : Fin n → ℤˣ, weight J q * ∏ k, f k (q k) =
-      ∏ k, ∑ x : ℤˣ, Real.exp (J * v x) * f k x := by
+      ∏ k, ∑ x : ℤˣ, Real.exp (J * signReal x) * f k x := by
   rw [Fintype.prod_sum]
   refine sum_congr rfl fun q _ ↦ ?_
   rw [weight, mul_sum, Real.exp_sum, ← prod_mul_distrib]
 
-theorem sum_exp_v (J : ℝ) : ∑ x : ℤˣ, Real.exp (J * v x) = 2 * Real.cosh J := by
-  rw [sum_units, Real.cosh_eq]; simp [v]; ring
+theorem sum_exp_signReal (J : ℝ) : ∑ x : ℤˣ, Real.exp (J * signReal x) = 2 * Real.cosh J := by
+  rw [sum_units, Real.cosh_eq]; simp [signReal]; ring
 
-theorem sum_exp_v_mul_v (J : ℝ) : ∑ x : ℤˣ, Real.exp (J * v x) * v x = 2 * Real.sinh J := by
-  rw [sum_units, Real.sinh_eq]; simp [v]; ring
+theorem sum_exp_signReal_mul_signReal (J : ℝ) :
+    ∑ x : ℤˣ, Real.exp (J * signReal x) * signReal x = 2 * Real.sinh J := by
+  rw [sum_units, Real.sinh_eq]; simp [signReal]; ring
 
 theorem prod_ite_card (A : Finset (Fin n)) (a b : ℝ) :
     ∏ k, (if k ∈ A then a else b) = a ^ A.card * b ^ (n - A.card) := by
@@ -196,56 +189,57 @@ theorem prod_ite_card (A : Finset (Fin n)) (a b : ℝ) :
 
 theorem sum_weight_chi (J : ℝ) (A : Finset (Fin n)) :
     ∑ q, weight J q * chi A q = (2 * Real.sinh J) ^ A.card * (2 * Real.cosh J) ^ (n - A.card) := by
-  have : ∀ q : Fin n → ℤˣ, chi A q = ∏ k, (if k ∈ A then v (q k) else 1) := fun q ↦ by
+  have : ∀ q : Fin n → ℤˣ, chi A q = ∏ k, (if k ∈ A then signReal (q k) else 1) := fun q ↦ by
     rw [chi, ← Finset.prod_filter, Finset.filter_mem_eq_inter, univ_inter]
   simp only [this]
-  have hp := sum_weight_mul_prod J (fun k x ↦ if k ∈ A then v x else 1)
+  have hp := sum_weight_mul_prod J (fun k x ↦ if k ∈ A then signReal x else 1)
   rw [hp]
-  have h : ∀ k : Fin n, ∑ x : ℤˣ, Real.exp (J * v x) * (if k ∈ A then v x else 1) =
+  have h : ∀ k : Fin n, ∑ x : ℤˣ, Real.exp (J * signReal x) * (if k ∈ A then signReal x else 1) =
       if k ∈ A then 2 * Real.sinh J else 2 * Real.cosh J := fun k ↦ by
     split_ifs
-    · exact sum_exp_v_mul_v J
-    · simpa using sum_exp_v J
+    · exact sum_exp_signReal_mul_signReal J
+    · simpa using sum_exp_signReal J
   simp only [h, prod_ite_card]
 
 theorem sum_weight_chi_mul_parity (J : ℝ) (A : Finset (Fin n)) :
-    ∑ q, weight J q * (chi A q * v (parity q)) =
+    ∑ q, weight J q * (chi A q * signReal (parity q)) =
       (2 * Real.cosh J) ^ A.card * (2 * Real.sinh J) ^ (n - A.card) := by
-  have : ∀ q : Fin n → ℤˣ, chi A q * v (parity q) = ∏ k, (if k ∈ A then 1 else v (q k)) :=
+  have : ∀ q : Fin n → ℤˣ, chi A q * signReal (parity q) = ∏ k,
+        (if k ∈ A then 1 else signReal (q k)) :=
     fun q ↦ by
-      have hA : ∏ k ∈ A, v (q k) = ∏ k, (if k ∈ A then v (q k) else 1) := by
+      have hA : ∏ k ∈ A, signReal (q k) = ∏ k, (if k ∈ A then signReal (q k) else 1) := by
         rw [← Finset.prod_filter, Finset.filter_mem_eq_inter, univ_inter]
-      rw [chi, v_parity, hA, ← prod_mul_distrib]
+      rw [chi, signReal_parity, hA, ← prod_mul_distrib]
       refine prod_congr rfl fun k _ ↦ ?_
-      split_ifs <;> simp [v_mul_self]
+      split_ifs <;> simp [signReal_mul_self]
   simp only [this]
-  have hp := sum_weight_mul_prod J (fun k x ↦ if k ∈ A then 1 else v x)
+  have hp := sum_weight_mul_prod J (fun k x ↦ if k ∈ A then 1 else signReal x)
   rw [hp]
-  have h : ∀ k : Fin n, ∑ x : ℤˣ, Real.exp (J * v x) * (if k ∈ A then 1 else v x) =
+  have h : ∀ k : Fin n, ∑ x : ℤˣ, Real.exp (J * signReal x) * (if k ∈ A then 1 else signReal x) =
       if k ∈ A then 2 * Real.cosh J else 2 * Real.sinh J := fun k ↦ by
     split_ifs
-    · simpa using sum_exp_v J
-    · exact sum_exp_v_mul_v J
+    · simpa using sum_exp_signReal J
+    · exact sum_exp_signReal_mul_signReal J
   simp only [h, prod_ite_card]
 
 theorem sum_ind_mul (q : Fin n → ℤˣ) (G : ℤˣ → ℝ) : ∑ y, ind y q * G y = G (parity q) := by
   rw [sum_units]
   rcases Int.units_eq_one_or (parity q) with h | h <;> simp [ind_eq, h]
 
-theorem v_one : v 1 = 1 := by simp [v]
-theorem v_neg_one : v (-1) = -1 := by simp [v]
 
 /-- The class sums `∑_q [Y(q) = y] ν(q) χ_A(q)`, with `u = tanh J`. -/
 theorem sum_ind_weight_chi (J : ℝ) (y : ℤˣ) (A : Finset (Fin n)) (hA : A.card ≤ n) :
     ∑ q, ind y q * weight J q * chi A q =
-      (2 * Real.cosh J) ^ n / 2 * (Real.tanh J ^ A.card + v y * Real.tanh J ^ (n - A.card)) := by
+      (2 * Real.cosh J) ^ n / 2 * (Real.tanh J ^ A.card +
+        signReal y * Real.tanh J ^ (n - A.card)) := by
   have h1 := sum_weight_chi J A
   have h2 := sum_weight_chi_mul_parity J A
   have hc : Real.cosh J ≠ 0 := (Real.cosh_pos J).ne'
   have hs : Real.sinh J = Real.tanh J * Real.cosh J := by
     rw [Real.tanh_eq_sinh_div_cosh]; field_simp
   have : ∑ q, ind y q * weight J q * chi A q =
-      ((∑ q, weight J q * chi A q) + v y * ∑ q, weight J q * (chi A q * v (parity q))) / 2 := by
+      ((∑ q, weight J q * chi A q) +
+          signReal y * ∑ q, weight J q * (chi A q * signReal (parity q))) / 2 := by
     rw [mul_sum, ← sum_add_distrib, sum_div]
     refine sum_congr rfl fun q _ ↦ ?_
     simp only [ind]; ring
@@ -263,7 +257,7 @@ tex line 381) and `|ω(∏_k q_k)| ≤ 1` (square positivity, eq. `sqmatrix`, te
 theorem abs_sub_tanh_pow_le (hn : 1 ≤ n) (J : ℝ) (ω : ((Fin n → ℤˣ) → ℝ) →ₗ[ℝ] ℝ)
     (h1 : ω 1 = 1)
     (hflip : ∀ k, k + 1 < n → FlipEquations.SatisfiesFlip (weight J) (pairFlip k) ω)
-    (hY : |ω fun q ↦ v (parity q)| ≤ 1) (A : Finset (Fin n)) :
+    (hY : |ω fun q ↦ signReal (parity q)| ≤ 1) (A : Finset (Fin n)) :
     |ω (chi A) - Real.tanh J ^ A.card| ≤
       |Real.tanh J| ^ (n - A.card) / (1 - |Real.tanh J| ^ n) := by
   classical
@@ -314,64 +308,65 @@ theorem abs_sub_tanh_pow_le (hn : 1 ≤ n) (J : ℝ) (ω : ((Fin n → ℤˣ) �
     refine sum_congr rfl fun q _ ↦ ?_
     ring
   -- the class sums
-  have hZ : ∀ y, Z y = (2 * Real.cosh J) ^ n / 2 * (1 + v y * u ^ n) := fun y ↦ by
+  have hZ : ∀ y, Z y = (2 * Real.cosh J) ^ n / 2 * (1 + signReal y * u ^ n) := fun y ↦ by
     have := sum_ind_weight_chi J y ∅ (Nat.zero_le n)
     simpa [chi, Z] using this
   have hu1 : |u| < 1 := Real.abs_tanh_lt_one J
   have hun : |u| ^ n < 1 := pow_lt_one₀ (abs_nonneg u) hu1 (by omega)
-  have hden : ∀ y, 1 - |u| ^ n ≤ 1 + v y * u ^ n := fun y ↦ by
-    have : |v y * u ^ n| = |u| ^ n := by
-      rcases v_eq_one_or y with h | h <;> simp [h, abs_pow]
-    have := neg_abs_le (v y * u ^ n)
+  have hden : ∀ y, 1 - |u| ^ n ≤ 1 + signReal y * u ^ n := fun y ↦ by
+    have : |signReal y * u ^ n| = |u| ^ n := by
+      rcases signReal_eq_one_or y with h | h <;> simp [h, abs_pow]
+    have := neg_abs_le (signReal y * u ^ n)
     linarith
   have hZne : ∀ y, Z y ≠ 0 := fun y ↦ by
     rw [hZ]
-    have : 0 < 1 + v y * u ^ n := lt_of_lt_of_le (by linarith) (hden y)
+    have : 0 < 1 + signReal y * u ^ n := lt_of_lt_of_le (by linarith) (hden y)
     positivity
   have hE1 : ∀ y, E y 1 = 1 := fun y ↦ by
     simp only [E, Pi.one_apply, mul_one]; exact div_self (hZne y)
-  have hEY : ∀ y, E y (fun q ↦ v (parity q)) = v y := fun y ↦ by
+  have hEY : ∀ y, E y (fun q ↦ signReal (parity q)) = signReal y := fun y ↦ by
     simp only [E]
-    have : ∑ q : Fin n → ℤˣ, ind y q * weight J q * v (parity q) = v y * Z y := by
+    have : ∑ q : Fin n → ℤˣ, ind y q * weight J q * signReal (parity q) = signReal y * Z y := by
       simp only [Z, mul_sum]
       refine sum_congr rfl fun q _ ↦ ?_
-      rw [mul_right_comm, ind_mul_v_parity]; ring
+      rw [mul_right_comm, ind_mul_signReal_parity]; ring
     rw [this, mul_div_assoc, div_self (hZne y), mul_one]
-  have hEA : ∀ y, E y (chi A) = (u ^ A.card + v y * u ^ (n - A.card)) / (1 + v y * u ^ n) :=
+  have hEA : ∀ y, E y (chi A) = (u ^ A.card + signReal y * u ^ (n - A.card)) /
+        (1 + signReal y * u ^ n) :=
     fun y ↦ by
       simp only [E]
       rw [sum_ind_weight_chi J y A (by simpa using card_le_univ A), hZ]
       have hc : (2 * Real.cosh J) ^ n ≠ 0 := pow_ne_zero _ (by positivity)
-      have : 1 + v y * u ^ n ≠ 0 := (lt_of_lt_of_le (by linarith) (hden y)).ne'
+      have : 1 + signReal y * u ^ n ≠ 0 := (lt_of_lt_of_le (by linarith) (hden y)).ne'
       field_simp
       ring
   -- the class masses
   have ha1 : a 1 + a (-1) = 1 := by
     have := hω 1; rw [h1, sum_units, hE1, hE1] at this; linarith
-  have hat : a 1 - a (-1) = ω fun q ↦ v (parity q) := by
-    rw [hω, sum_units, hEY, hEY, v_one, v_neg_one]; ring
+  have hat : a 1 - a (-1) = ω fun q ↦ signReal (parity q) := by
+    rw [hω, sum_units, hEY, hEY, signReal_one, signReal_neg_one]; ring
   rw [abs_le] at hY
   have ha1n : 0 ≤ a 1 := by linarith [hY.2]
   have ha2n : 0 ≤ a (-1) := by linarith [hY.1]
   -- the error in each class
   have herr : ∀ y, |E y (chi A) - u ^ A.card| ≤ |u| ^ (n - A.card) / (1 - |u| ^ n) := by
     intro y
-    have hpos : 0 < 1 + v y * u ^ n := lt_of_lt_of_le (by linarith) (hden y)
+    have hpos : 0 < 1 + signReal y * u ^ n := lt_of_lt_of_le (by linarith) (hden y)
     have hk : A.card ≤ n := by simpa using card_le_univ A
     rw [hEA, div_sub' hpos.ne', abs_div, abs_of_pos hpos]
-    have hnum : u ^ A.card + v y * u ^ (n - A.card) - (1 + v y * u ^ n) * u ^ A.card =
-        v y * u ^ (n - A.card) * (1 - u ^ (2 * A.card)) := by
+    have hnum : u ^ A.card + signReal y * u ^ (n - A.card) - (1 + signReal y * u ^ n) * u ^ A.card =
+        signReal y * u ^ (n - A.card) * (1 - u ^ (2 * A.card)) := by
       have : u ^ n = u ^ (n - A.card) * u ^ A.card := by rw [← pow_add, Nat.sub_add_cancel hk]
       rw [this]; ring_nf
     rw [hnum]
-    have hv : |v y| = 1 := by rcases v_eq_one_or y with h | h <;> simp [h]
+    have hv : |signReal y| = 1 := by rcases signReal_eq_one_or y with h | h <;> simp [h]
     have h2k : |1 - u ^ (2 * A.card)| ≤ 1 := by
       have h0 : 0 ≤ u ^ (2 * A.card) := by rw [pow_mul]; positivity
       have h1' : u ^ (2 * A.card) ≤ 1 := by
         rw [pow_mul]; exact pow_le_one₀ (sq_nonneg u) (by nlinarith [abs_lt.mp hu1])
       rw [abs_le]; constructor <;> linarith
     rw [abs_mul, abs_mul, hv, one_mul, abs_pow]
-    calc |u| ^ (n - A.card) * |1 - u ^ (2 * A.card)| / (1 + v y * u ^ n)
+    calc |u| ^ (n - A.card) * |1 - u ^ (2 * A.card)| / (1 + signReal y * u ^ n)
         ≤ |u| ^ (n - A.card) * 1 / (1 - |u| ^ n) := by
           apply div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left h2k (by positivity))
             (by linarith) (hden y)
@@ -394,19 +389,20 @@ theorem abs_sub_tanh_pow_le (hn : 1 ≤ n) (J : ℝ) (ω : ((Fin n → ℤˣ) �
 
 theorem sum_chi_mul_chi (q q' : Fin n → ℤˣ) :
     ∑ A : Finset (Fin n), chi A q * chi A q' = if q = q' then 2 ^ n else 0 := by
-  have hprod : ∑ A : Finset (Fin n), chi A q * chi A q' = ∏ k, (v (q k) * v (q' k) + 1) := by
+  have hprod : ∑ A : Finset (Fin n), chi A q * chi A q' =
+      ∏ k, (signReal (q k) * signReal (q' k) + 1) := by
     rw [Finset.prod_add, ← Finset.powerset_univ]
     refine sum_congr rfl fun A _ ↦ ?_
     simp [chi, prod_mul_distrib]
   rw [hprod]
   split_ifs with h
   · subst h
-    simp only [v_mul_self]
+    simp only [signReal_mul_self]
     norm_num [prod_const, card_univ]
   · obtain ⟨k, hk⟩ := Function.ne_iff.mp h
     refine prod_eq_zero (mem_univ k) ?_
     rcases Int.units_eq_one_or (q k) with h1 | h1 <;>
-      rcases Int.units_eq_one_or (q' k) with h2 | h2 <;> simp_all [v]
+      rcases Int.units_eq_one_or (q' k) with h2 | h2 <;> simp_all [signReal]
 
 /-- The character coefficient `Ĝ(A) = 2^{-n} ∑_q G(q) χ_A(q)`. -/
 noncomputable def coeff (G : (Fin n → ℤˣ) → ℝ) (A : Finset (Fin n)) : ℝ :=
@@ -425,26 +421,29 @@ theorem eq_sum_coeff_smul_chi (G : (Fin n → ℤˣ) → ℝ) : G = ∑ A, coeff
 /-- Flipping the pair `k, k+1` multiplies the weight by `exp (-2J (q_k + q_{k+1}))`. -/
 theorem weight_pairFlip (J : ℝ) {k : ℕ} (hk : k + 1 < n) (q : Fin n → ℤˣ) :
     weight J (pairFlip k q) / weight J q =
-      Real.exp (-2 * J * (v (q ⟨k, by omega⟩) + v (q ⟨k + 1, hk⟩))) := by
+      Real.exp (-2 * J * (signReal (q ⟨k, by omega⟩) + signReal (q ⟨k + 1, hk⟩))) := by
   rw [weight, weight, ← Real.exp_sub]
   congr 1
-  have : ∑ j, v (pairFlip k q j) =
-      ∑ j, v (q j) - 2 * (v (q ⟨k, by omega⟩) + v (q ⟨k + 1, hk⟩)) := by
-    have hsplit : ∀ j : Fin n, v (pairFlip k q j) = v (q j) -
-        2 * ((if (j : ℕ) = k then v (q j) else 0) + (if (j : ℕ) = k + 1 then v (q j) else 0)) := by
+  have : ∑ j, signReal (pairFlip k q j) =
+      ∑ j, signReal (q j) - 2 * (signReal (q ⟨k, by omega⟩) + signReal (q ⟨k + 1, hk⟩)) := by
+    have hsplit : ∀ j : Fin n, signReal (pairFlip k q j) = signReal (q j) -
+        2 * ((if (j : ℕ) = k then signReal (q j) else 0) +
+            (if (j : ℕ) = k + 1 then signReal (q j) else 0)) := by
       intro j
       rw [pairFlip_apply]
       by_cases h1 : (j : ℕ) = k
       · have : (j : ℕ) ≠ k + 1 := by omega
-        simp [h1, v_neg]; ring
+        simp [h1, signReal_neg]; ring
       · by_cases h2 : (j : ℕ) = k + 1
-        · simp [h2, v_neg]; ring
+        · simp [h2, signReal_neg]; ring
         · simp [h1, h2]
-    have hk1 : ∑ j : Fin n, (if (j : ℕ) = k then v (q j) else 0) = v (q ⟨k, by omega⟩) := by
+    have hk1 : ∑ j : Fin n, (if (j : ℕ) = k then signReal (q j) else 0) =
+        signReal (q ⟨k, by omega⟩) := by
       rw [sum_eq_single ⟨k, by omega⟩ (fun j _ hj ↦ by
         exact ite_eq_right_iff.mpr fun h ↦ absurd (Fin.ext h) hj) (by simp)]
       simp
-    have hk2 : ∑ j : Fin n, (if (j : ℕ) = k + 1 then v (q j) else 0) = v (q ⟨k + 1, hk⟩) := by
+    have hk2 : ∑ j : Fin n, (if (j : ℕ) = k + 1 then signReal (q j) else 0) =
+        signReal (q ⟨k + 1, hk⟩) := by
       rw [sum_eq_single ⟨k + 1, hk⟩ (fun j _ hj ↦ by
         exact ite_eq_right_iff.mpr fun h ↦ absurd (Fin.ext h) hj) (by simp)]
       simp

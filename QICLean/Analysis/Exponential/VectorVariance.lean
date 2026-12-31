@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import QICLean.Analysis.FunctionalCalculus.CfcComplex
 public import QICLean.Analysis.Norm.ApproximateProjector
@@ -228,12 +229,6 @@ private theorem sub_smul_one_apply_eigenvectorBasis {A : Matrix n n ℂ} (hA : A
   rw [map_sub, map_smul, map_one, _root_.sub_apply, h, Complex.ofReal_sub, sub_smul]
   rfl
 
-/-- The vector `(B - c) x`. -/
-private theorem sub_smul_one_apply (B : Matrix n n ℂ) (c : ℂ) (x : EuclideanSpace ℂ n) :
-    T (B - c • 1) x = T B x - c • x := by
-  rw [map_sub, map_smul, map_one]
-  rfl
-
 /-- **The variance of a function of a Hermitian matrix.** For `f : ℝ → ℂ` with Lipschitz constant
 `K`, the variance of `f(A)` is at most `K²` times that of `A`. Bachmann, Bols, De Roeck and Fraas,
 arXiv:1810.07351, Lemma `lma:varf`, where `f` is continuously differentiable and `K` bounds its
@@ -249,8 +244,8 @@ theorem vectorVariance_cfcC_le (hψ : ‖ψ‖ = 1) {A : Matrix n n ℂ} (hA : A
     have hr (g : ℝ → ℝ) : T (cfc g A) (hA.eigenvectorBasis i) =
         (g (hA.eigenvalues i) : ℂ) • hA.eigenvectorBasis i :=
       WithLp.ofLp_injective 2 (hA.cfc_mulVec_eigenvectorBasis g i)
-    rw [sub_smul_one_apply, cfcC, map_add, map_smul, _root_.add_apply, _root_.smul_apply, hr, hr,
-      smul_smul, ← add_smul, ← sub_smul]
+    rw [toEuclideanCLM_sub_smul_one_apply, cfcC, map_add, map_smul, _root_.add_apply,
+      _root_.smul_apply, hr, hr, smul_smul, ← add_smul, ← sub_smul]
     congr 2
     rw [mul_comm]
     exact Complex.re_add_im _
@@ -258,7 +253,7 @@ theorem vectorVariance_cfcC_le (hψ : ‖ψ‖ = 1) {A : Matrix n n ℂ} (hA : A
     (sub_smul_one_apply_eigenvectorBasis hA l) (fun i ↦ by
       rw [Complex.norm_real, ← dist_eq_norm, ← dist_eq_norm]
       exact hf.dist_le_mul _ _) ψ
-  rw [sub_smul_one_apply, sub_smul_one_apply, hreal] at h
+  rw [toEuclideanCLM_sub_smul_one_apply, toEuclideanCLM_sub_smul_one_apply, hreal] at h
   calc vectorVariance ψ (cfcC A f) ≤ ‖T (cfcC A f) ψ - f l • ψ‖ ^ 2 := vectorVariance_le hψ _ _
     _ ≤ (K * ‖T A ψ - ⟪ψ, T A ψ⟫_ℂ • ψ‖) ^ 2 := by gcongr
     _ = _ := mul_pow _ _ _
@@ -278,7 +273,7 @@ theorem norm_hermitianUnitaryPath_apply_sub_le {A : Matrix n n ℂ} (hA : A.IsHe
         Complex.exp (t * hA.eigenvalues i * Complex.I) • hA.eigenvectorBasis i :=
       WithLp.ofLp_injective 2
         (SpectralFilter.hermitianUnitaryPath_mulVec (hA.mulVec_eigenvectorBasis i) t)
-    rw [sub_smul_one_apply, h, sub_smul]
+    rw [toEuclideanCLM_sub_smul_one_apply, h, sub_smul]
   have h := norm_apply_le_of_eigenvectors hA.eigenvectorBasis (abs_nonneg t) hM
     (sub_smul_one_apply_eigenvectorBasis hA l) (fun i ↦ by
       have h1 : Complex.exp (t * hA.eigenvalues i * Complex.I) - Complex.exp (t * l * Complex.I) =
@@ -291,6 +286,6 @@ theorem norm_hermitianUnitaryPath_apply_sub_le {A : Matrix n n ℂ} (hA : A.IsHe
       rw [h1, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real,
         ← Real.norm_eq_abs t, ← norm_mul]
       exact Real.norm_exp_I_mul_ofReal_sub_one_le) x
-  rwa [sub_smul_one_apply, sub_smul_one_apply] at h
+  rwa [toEuclideanCLM_sub_smul_one_apply, toEuclideanCLM_sub_smul_one_apply] at h
 
 end Matrix

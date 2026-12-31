@@ -7,6 +7,7 @@ module
 
 public import QICLean.Representation.StabilizerGraph.StabilizerLabels
 import Mathlib.Tactic.FinCases
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Single-qubit Clifford unitaries and the labels of Pauli strings
@@ -49,10 +50,6 @@ def phaseOne : Matrix (ZMod 2) (ZMod 2) ℂ :=
 
 theorem sum_zmod_two (f : ZMod 2 → ℂ) : ∑ u, f u = f 0 + f 1 := Fin.sum_univ_two f
 
-theorem zmod_two_cases' (t : ZMod 2) : t = 0 ∨ t = 1 := by revert t; decide
-
-@[simp] theorem zmod_two_one_add_one : (1 : ZMod 2) + 1 = 0 := rfl
-
 @[simp] theorem zmod_two_zero_ne_one : (0 : ZMod 2) ≠ 1 := by decide
 
 @[simp] theorem zmod_two_one_ne_zero : (1 : ZMod 2) ≠ 0 := by decide
@@ -64,28 +61,28 @@ theorem sqrt_half_mul_self : ((√(1 / 2) : ℝ) : ℂ) * ((√(1 / 2) : ℝ) : 
 theorem pauliOne_mul_hadamardOne (a b : ZMod 2) :
     pauliOne b a * hadamardOne = bitSign (a * b) • (hadamardOne * pauliOne a b) := by
   ext s t
-  rcases zmod_two_cases' a with rfl | rfl <;> rcases zmod_two_cases' b with rfl | rfl <;>
-    rcases zmod_two_cases' s with rfl | rfl <;> rcases zmod_two_cases' t with rfl | rfl <;>
-    simp [pauliOne, hadamardOne, Matrix.mul_apply, sum_zmod_two, bitSign]
+  rcases ZMod.eq_zero_or_one a with rfl | rfl <;> rcases ZMod.eq_zero_or_one b with rfl | rfl <;>
+    rcases ZMod.eq_zero_or_one s with rfl | rfl <;> rcases ZMod.eq_zero_or_one t with rfl | rfl <;>
+    simp [pauliOne, hadamardOne, Matrix.mul_apply, sum_zmod_two, bitSign, CharTwo.add_self_eq_zero]
 
 /-- `S X^a Z^b S† = i^a X^a Z^{a+b}`. -/
 theorem pauliOne_mul_phaseOne (a b : ZMod 2) :
     pauliOne a (a + b) * phaseOne = (if a = 1 then -I else 1) • (phaseOne * pauliOne a b) := by
   ext s t
-  rcases zmod_two_cases' a with rfl | rfl <;> rcases zmod_two_cases' b with rfl | rfl <;>
-    rcases zmod_two_cases' s with rfl | rfl <;> rcases zmod_two_cases' t with rfl | rfl <;>
-    simp [pauliOne, phaseOne, Matrix.mul_apply, bitSign]
+  rcases ZMod.eq_zero_or_one a with rfl | rfl <;> rcases ZMod.eq_zero_or_one b with rfl | rfl <;>
+    rcases ZMod.eq_zero_or_one s with rfl | rfl <;> rcases ZMod.eq_zero_or_one t with rfl | rfl <;>
+    simp [pauliOne, phaseOne, Matrix.mul_apply, bitSign, CharTwo.add_self_eq_zero]
 
 theorem hadamardOne_unitary : hadamardOneᴴ * hadamardOne = 1 := by
   have hs : ((√2 : ℝ) : ℂ)⁻¹ * ((√2 : ℝ) : ℂ)⁻¹ = 1 / 2 := by
-    rw [← mul_inv, ← ofReal_mul, Real.mul_self_sqrt (by norm_num)]; norm_num
+    rw [one_div]; exact Complex.ofReal_sqrt_two_inv_mul_self
   ext s t
-  rcases zmod_two_cases' s with rfl | rfl <;> rcases zmod_two_cases' t with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one s with rfl | rfl <;> rcases ZMod.eq_zero_or_one t with rfl | rfl <;>
     norm_num [hadamardOne, Matrix.mul_apply, sum_zmod_two, bitSign, conj_ofReal, hs]
 
 theorem phaseOne_unitary : phaseOneᴴ * phaseOne = 1 := by
   ext s t
-  rcases zmod_two_cases' s with rfl | rfl <;> rcases zmod_two_cases' t with rfl | rfl <;>
+  rcases ZMod.eq_zero_or_one s with rfl | rfl <;> rcases ZMod.eq_zero_or_one t with rfl | rfl <;>
     simp [phaseOne, Matrix.mul_apply]
 
 variable {V : Type*} [Fintype V] [DecidableEq V]

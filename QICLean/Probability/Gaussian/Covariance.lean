@@ -48,9 +48,6 @@ omit [Fintype ι] in
 theorem delta_comm (a b : ι) : delta a b = delta b a := by
   simp only [delta, eq_comm]
 
-private theorem sqrt_two_complex_ne_zero : (Real.sqrt 2 : ℂ) ≠ 0 := by
-  exact_mod_cast Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2)
-
 private theorem inner_coordinateVectors (a b : ι) (r s : Fin 2) :
     ⟪coordinateVectors a r, coordinateVectors b s⟫ = if a = b ∧ r = s then 1 else 0 := by
   change ⟪EuclideanSpace.basisFun (ι × Fin 2) ℝ (a, r),
@@ -79,7 +76,7 @@ private theorem pairing_coordinate_conj (a b : ι) :
   · subst b
     simp [pairing, Fin.sum_univ_two, inner_coordinateVectors,
       coordinateCoefficients, delta]
-    field_simp [sqrt_two_complex_ne_zero]
+    field_simp [Complex.ofReal_sqrt_ne_zero (two_pos : (0 : ℝ) < 2)]
     norm_num [Complex.I_sq, Complex.ofReal_sqrt_sq 2 (by norm_num)]
   · simp [pairing, inner_coordinateVectors,
       coordinateCoefficients, delta, h]
@@ -91,7 +88,7 @@ private theorem pairing_conj_coordinate (a b : ι) :
   · subst b
     simp [pairing, Fin.sum_univ_two, inner_coordinateVectors,
       coordinateCoefficients, delta]
-    field_simp [sqrt_two_complex_ne_zero]
+    field_simp [Complex.ofReal_sqrt_ne_zero (two_pos : (0 : ℝ) < 2)]
     norm_num [Complex.I_sq, Complex.ofReal_sqrt_sq 2 (by norm_num)]
   · simp [pairing, inner_coordinateVectors,
       coordinateCoefficients, delta, h]

@@ -696,7 +696,9 @@ private theorem star_inner_matrix (A : Matrix n n ℂ)
     star ⟪x, L A y⟫_ℂ = ⟪y, L Aᴴ x⟫_ℂ :=
   (inner_adjoint_matrix A y x).symm
 
-private theorem inner_cutoff_limit
+/-- On eigenvectors with energies `E` and `E'`, the matrix elements of the regularized
+negative-frequency operator tend to the Gaussian cutoff of `E - E'` times those of `A`. -/
+theorem tendsto_inner_gaussianNegativeFrequencyOperator
     {q Δ : ℝ} (hq : 0 < q) (hΔ : 0 < Δ)
     {H : Matrix n n ℂ} (hH : H.IsHermitian) (A : Matrix n n ℂ)
     {v w : EuclideanSpace ℂ n} {E E' : ℝ}
@@ -764,13 +766,13 @@ theorem exists_gaussianNegativeFrequency_ground_limits
       H *ᵥ WithLp.ofLp (b i) = (hH.eigenvalues i : ℂ) • WithLp.ofLp (b i) :=
     SpectralFilter.mulVec_eigenvectorBasis_complex hH i
   have hψ' := mem_groundSpace_iff_mulVec.mp hψ
-  have hplus (i : n) := inner_cutoff_limit hq hΔ hH A (hb i) hψ'
+  have hplus (i : n) := tendsto_inner_gaussianNegativeFrequencyOperator hq hΔ hH A (hb i) hψ'
   have hminus (i : n) :
       Tendsto (fun ε : ℝ ↦ ⟪b i, L (F ε)ᴴ ψ⟫_ℂ)
         (nhdsWithin 0 (Set.Ioi 0))
         (𝓝 ((gaussianNegativeFrequencyCutoff q Δ (E₀ - hH.eigenvalues i) : ℂ) *
           ⟪b i, L Aᴴ ψ⟫_ℂ)) := by
-    have h := (inner_cutoff_limit hq hΔ hH A hψ' (hb i)).star
+    have h := (tendsto_inner_gaussianNegativeFrequencyOperator hq hΔ hH A hψ' (hb i)).star
     simpa only [star_mul', star_inner_matrix, Complex.star_def, Complex.conj_ofReal,
       mul_comm] using h
   obtain ⟨ξ, hξ, hξcoef⟩ := exists_vector_limit_of_inner_limits b

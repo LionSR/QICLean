@@ -88,8 +88,6 @@ open PureLOCC
 variable {V E Z : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   [Fintype Z] [DecidableEq Z] {a b : Shape V Z} {p : ℕ+}
 
-attribute [local instance] finiteNonempty
-
 /-- Data and the conditional pair resources at the start of a program. -/
 def launch (L : Layout V E Z) (a : Shape V Z) (r : Price E) : Packet V (Letters a) :=
   load L r Sigma.fst (fun i ↦ sheet L a i.1 i.2)

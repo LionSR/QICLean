@@ -734,3 +734,14 @@ theorem Matrix.commute_sub_smul_one {n : Type*} [Fintype n] [DecidableEq n]
 theorem Matrix.mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero {n R : Type*} [Fintype n] [DecidableEq n]
     [Ring R] {P A : Matrix n n R} (h : (1 - P) * A * P = 0) : A * P = P * A * P := by
   rwa [Matrix.sub_mul, Matrix.one_mul, Matrix.sub_mul, sub_eq_zero] at h
+
+/-- The density matrix `|0⟩⟨0|` of the first computational basis vector of a qubit. -/
+def Matrix.qubitZeroProjection : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, 0]
+
+/-- Shifting a matrix by a scalar shifts its Euclidean action by the same scalar. -/
+theorem Matrix.toEuclideanCLM_sub_smul_one_apply {σ : Type*} [Fintype σ] [DecidableEq σ]
+    (H : Matrix σ σ ℂ) (c : ℂ) (x : EuclideanSpace ℂ σ) :
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (H - c • 1) x =
+      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) H x - c • x := by
+  apply WithLp.ofLp_injective 2
+  simp

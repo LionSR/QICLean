@@ -32,8 +32,6 @@ open scoped Matrix Kronecker
 
 open QuantumInfo.Repeater (amp)
 
-attribute [local instance] Coherent.Network.finiteNonempty
-
 variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   {G : E → V × V} {s t : V} {d : E → ℕ+} {m n : ℕ+}
 
@@ -81,7 +79,7 @@ theorem branch_factor (hst : s ≠ t)
     K v (word (m := n) (n := m) s t i j v) (ends G d (fill l) v)
   let T : Tensors G d ℂ := fun v ↦ f v p o
   let L : Matrix (Legs G d s) (Fin n) ℂ :=
-    of fun u i ↦ amp (Fintype.card (Index d)) * f s i o u
+    of fun u i ↦ amp (Fintype.card (Labels d)) * f s i o u
   let U : Matrix (Fin m) (Legs G d t) ℂ := of fun j u ↦ f t p j u
   refine ⟨T, L, U, ?_⟩
   ext j i
