@@ -3113,6 +3113,7 @@ public import QICLean.Probability.Haar.Projection
 public import QICLean.Probability.Haar.SchwingerDysonLattice
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import QICLean.Probability.HeightCorrelation
 public import QICLean.Probability.HeightKernel
 public import QICLean.Probability.HilbertKernel
 public import QICLean.Probability.LatticeCovariance

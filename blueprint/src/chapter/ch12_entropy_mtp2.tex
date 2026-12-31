@@ -442,3 +442,79 @@
     holds. Positivity persists on the diagonal and propagates to every
     entry by finitely many unit jumps.
 \end{proof}
+
+\begin{theorem}[Two families of vectors]\label{thm:mtp2_inner_monotone}
+    \lean{ProbabilityTheory.IsMTP2.inner_mono_of_hasSum,
+      ProbabilityTheory.IsMTP2.inner_cov_nonneg, HilbertBasis.tendsto_diagonal_even}
+    \leanok
+    \uses{def:mtp2_mass, thm:mtp2_stationary}
+    Let $a_i,b_i$ be two families of vectors in a real Hilbert space,
+    indexed by a distributive lattice with finite intervals. Suppose
+    $(\langle a_i,b_j\rangle)_{i,j}$ is MTP$_2$. For increasing real
+    $f,g$ suppose the sums
+    \[
+        x=\sum_i a_i,\quad y=\sum_i b_i,\quad
+        u=\sum_i f_i a_i,\quad v=\sum_i g_i b_i
+    \]
+    converge unconditionally. Then
+    $\langle u,y\rangle\langle x,v\rangle\le\langle x,y\rangle\langle u,v\rangle$.
+    In particular the connected correlation of two increasing
+    observations is nonnegative for a symmetric MTP$_2$ kernel fixing
+    a unit vector with MTP$_2$ amplitudes.
+    For a symmetric contraction whose square fixes only the line of
+    this vector, the diagonal entries of the even powers converge to
+    the squares of its amplitudes.
+\end{theorem}
+\begin{proof}\leanok
+    Apply FKG to a finite interval in both indices and take limits of
+    inner products. For the application, multiply each basis vector by
+    its stationary amplitude to obtain the first family and apply the
+    kernel to it to obtain the second. The last assertion follows by
+    taking diagonal entries of the strong limit of even powers.
+\end{proof}
+
+\begin{definition}[Symmetric height evolution]\label{def:height_evolution}
+    \lean{ProbabilityTheory.IsHeightEvolution}
+    \leanok
+    \uses{def:height_kernel}
+    Take positive rates equal in the two directions at each site, and a
+    nonnegative, even, submodular $V$. Let $(S_t)_{t\ge0}$ be a semigroup
+    of bounded symmetric operators with $S_0=1$, in a real Hilbert
+    basis $(b_x)$ indexed by the heights. Suppose for some real $c$
+    that $e^{-ct}\langle b_x,S_t b_y\rangle$ is a height kernel.
+    Suppose also that $S_t$ fixes a unit vector $w$ with nonnegative
+    coordinates $w_x$.
+\end{definition}
+
+\begin{theorem}[Two-time height correlations]\label{thm:height_correlations}
+    \lean{ProbabilityTheory.IsHeightKernel.neg,
+      ProbabilityTheory.IsHeightEvolution.isMTP2, ProbabilityTheory.IsHeightEvolution.pos,
+      ProbabilityTheory.IsHeightEvolution.invariant, ProbabilityTheory.IsHeightEvolution.amplitude_neg,
+      ProbabilityTheory.IsHeightEvolution.inner_eq_zero,
+      ProbabilityTheory.IsHeightEvolution.correlation_nonneg,
+      ProbabilityTheory.IsHeightEvolution.correlations}
+    \leanok
+    \uses{def:height_evolution, thm:height_kernel, thm:mtp2_inner_monotone, thm:mtp2_positive}
+    For a symmetric height evolution, $S_t$ has an MTP$_2$ kernel,
+    strictly positive when $t>0$. The stationary amplitudes are strictly
+    positive, MTP$_2$ and even. Increasing observations have nonnegative
+    correlation if the first is odd, provided both products with $w$
+    are square summable.
+
+    In particular suppose $(u_i)_x=x_i w_x$ defines a vector for each
+    site. Then $\langle u_i,S_tu_j\rangle\ge0$ for every pair of sites $i,j$
+    and every $t\ge0$. For every $m\in\mathbf R$ the
+    two bounds below are equivalent.
+    \[
+        \|S_t y\|\le e^{-mt}\|y\|\quad (y\perp w,\ t\ge0),\qquad
+        \sum_{i,j}\langle u_i,S_t u_j\rangle\le C e^{-mt}\quad (t\ge0)
+    \]
+    for some finite $C$ in the second bound.
+\end{theorem}
+\begin{proof}\leanok
+    Uniqueness gives invariance of the heat kernel under simultaneous
+    inversion, so its normalized diagonal has the same limit at $x$
+    and $-x$ along even integer times. Positivity gives $w_x=w_{-x}$.
+    An odd observation therefore has mean zero. Apply the preceding
+    covariance inequality, then the rank criterion with $r(x)=\sum_i x_i$.
+\end{proof}

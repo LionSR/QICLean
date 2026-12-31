@@ -31,9 +31,9 @@ namespace ProbabilityTheory
 
 variable {α E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private theorem sum_pair_inner [Fintype α] (a : α → E) (f g : α → ℝ) :
-    (∑ z : α × α, ⟪a z.1, a z.2⟫_ℝ * (f z.1 * g z.2)) =
-      ⟪∑ i, f i • a i, ∑ i, g i • a i⟫_ℝ := by
+private theorem sum_pair_inner [Fintype α] (a b : α → E) (f g : α → ℝ) :
+    (∑ z : α × α, ⟪a z.1, b z.2⟫_ℝ * (f z.1 * g z.2)) =
+      ⟪∑ i, f i • a i, ∑ i, g i • b i⟫_ℝ := by
   rw [Fintype.sum_prod_type, sum_inner]
   refine sum_congr rfl fun i _ ↦ ?_
   rw [inner_sum]
@@ -48,14 +48,27 @@ private theorem sum_pair_variance [Fintype α] (a : α → E) (f : α → ℝ) :
         (∑ z : α × α, ⟪a z.1, a z.2⟫_ℝ * f z.2) =
       ‖∑ i, a i‖ ^ 2 * ‖∑ i, f i • a i‖ ^ 2 -
         ⟪∑ i, a i, ∑ i, f i • a i⟫_ℝ ^ 2 := by
-  have h₀ := sum_pair_inner a (fun _ ↦ 1) (fun _ ↦ 1)
-  have h₁ := sum_pair_inner a f (fun _ ↦ 1)
-  have h₂ := sum_pair_inner a (fun _ ↦ 1) f
+  have h₀ := sum_pair_inner a a (fun _ ↦ 1) (fun _ ↦ 1)
+  have h₁ := sum_pair_inner a a f (fun _ ↦ 1)
+  have h₂ := sum_pair_inner a a (fun _ ↦ 1) f
   simp only [one_mul, mul_one, one_smul] at h₀ h₁ h₂
-  rw [h₀, sum_pair_inner a f f, h₁, h₂, real_inner_self_eq_norm_sq,
+  rw [h₀, sum_pair_inner a a f f, h₁, h₂, real_inner_self_eq_norm_sq,
     real_inner_self_eq_norm_sq, real_inner_comm (∑ i, a i), sq ⟪_, _⟫_ℝ]
 
 variable [DistribLattice α] {a : α → E} {r : α → ℝ}
+
+private theorem inner_mono_finite [Fintype α] {b : α → E}
+    (hp : IsMTP2 (fun z : α × α ↦ ⟪a z.1, b z.2⟫_ℝ))
+    {f g : α → ℝ} (hf : Monotone f) (hg : Monotone g) :
+    ⟪∑ i, f i • a i, ∑ i, b i⟫_ℝ * ⟪∑ i, a i, ∑ i, g i • b i⟫_ℝ ≤
+      ⟪∑ i, a i, ∑ i, b i⟫_ℝ * ⟪∑ i, f i • a i, ∑ i, g i • b i⟫_ℝ := by
+  have H := hp.sum_mul_sum_le (f := fun z ↦ f z.1) (g := fun z ↦ g z.2)
+    (fun _ _ h ↦ hf h.1) (fun _ _ h ↦ hg h.2)
+  have h₀ := sum_pair_inner a b (fun _ ↦ 1) (fun _ ↦ 1)
+  have h₁ := sum_pair_inner a b f (fun _ ↦ 1)
+  have h₂ := sum_pair_inner a b (fun _ ↦ 1) g
+  simp only [one_mul, mul_one, one_smul] at h₀ h₁ h₂
+  rwa [h₁, h₂, h₀, sum_pair_inner] at H
 
 /-- The Gram determinant with the total vector is bounded by the
 determinant for the rank-weighted sum, for every member of the family. -/
@@ -76,6 +89,31 @@ theorem IsMTP2.gram_le_rank [Fintype α]
   exact (le_abs_self _).trans H
 
 attribute [local instance] distribLatticeIcc
+
+/-- FKG for a weight given by two families of vectors. Only four
+vector sums need to converge, with no hypothesis on a double series. -/
+theorem IsMTP2.inner_mono_of_hasSum [LocallyFiniteOrder α] {b : α → E}
+    (hp : IsMTP2 (fun z : α × α ↦ ⟪a z.1, b z.2⟫_ℝ))
+    {f g : α → ℝ} (hf : Monotone f) (hg : Monotone g) {x y u v : E}
+    (ha : HasSum a x) (hb : HasSum b y)
+    (hu : HasSum (fun i ↦ f i • a i) u) (hv : HasSum (fun i ↦ g i • b i) v) :
+    ⟪u, y⟫_ℝ * ⟪x, v⟫_ℝ ≤ ⟪x, y⟫_ℝ * ⟪u, v⟫_ℝ := by
+  cases isEmpty_or_nonempty α with
+  | inl he =>
+    rw [← ha.tsum_eq, ← hb.tsum_eq]
+    simp
+  | inr he =>
+    have H {k : α → E} {z : E} (h : HasSum k z) :
+        Tendsto (fun p : α × α ↦ ∑ i : Set.Icc p.1 p.2, k i)
+          (atBot ×ˢ atTop) (𝓝 z) := by
+      simpa only [h.tsum_eq] using tendsto_sum_Icc_of_summable h.summable
+    refine le_of_tendsto_of_tendsto'
+      (((H hu).inner (𝕜 := ℝ) (H hb)).mul ((H ha).inner (𝕜 := ℝ) (H hv)))
+      (((H ha).inner (𝕜 := ℝ) (H hb)).mul ((H hu).inner (𝕜 := ℝ) (H hv))) fun p ↦ ?_
+    exact inner_mono_finite (a := fun i : Set.Icc p.1 p.2 ↦ a i)
+      (b := fun i ↦ b i) (f := fun i ↦ f i) (g := fun i ↦ g i)
+      ⟨fun z ↦ hp.1 (z.1, z.2), fun z z' ↦ hp.2 (z.1, z.2) (z'.1, z'.2)⟩
+      (fun _ _ h ↦ hf h) (fun _ _ h ↦ hg h)
 
 /-- Transverse norm comparison with no finiteness hypothesis on the
 number of vectors. The two sums converge in the Hilbert space. -/
