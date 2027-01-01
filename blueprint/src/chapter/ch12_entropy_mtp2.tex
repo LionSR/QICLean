@@ -268,3 +268,26 @@
     by the stationary amplitudes preserves the inequality and gives
     the joint mass. Strict positivity gives density of the span.
 \end{proof}
+
+\begin{theorem}[Stationary amplitudes from even powers]\label{thm:mtp2_stationary}
+    \lean{ContinuousLinearMap.re_inner_even_pow,
+      ContinuousLinearMap.cauchySeq_even_pow,
+      ContinuousLinearMap.tendsto_even_pow_of_fixed_line,
+      ProbabilityTheory.IsMTP2.stationary}
+    \leanok
+    \uses{thm:mtp2_hilbert_kernel}
+    Let $T$ be a symmetric contraction on a Hilbert space, fixing a unit
+    vector $w$. Suppose the fixed space of $T^2$ is the line through
+    $w$. Then $T^{2n}$ converges strongly to the projection onto this
+    line. In a real Hilbert basis indexed by a distributive lattice
+    with finite intervals, if the kernel of $T$ is MTP$_2$ and $w$
+    has nonnegative coordinates, then these coordinates are MTP$_2$.
+\end{theorem}
+\begin{proof}\leanok
+    Set $a_n=\|T^nx\|^2$. The squared distance between $T^{2m}x$
+    and $T^{2n}x$ equals $a_{2m}-2a_{m+n}+a_{2n}$. This tends to
+    zero as $m,n\to\infty$ since $a_n$ decreases to a limit. The limit
+    vector is fixed by $T^2$ and has the same inner product with $w$
+    as $x$. Pass to the limit in the MTP$_2$ inequality on the
+    diagonal and take nonnegative square roots.
+\end{proof}

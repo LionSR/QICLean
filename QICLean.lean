@@ -534,6 +534,7 @@ public import QICLean.Analysis.Norm.CompactRatio
 public import QICLean.Analysis.Norm.ComplexGruss
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.Norm.DiagonalWeights
+public import QICLean.Analysis.Norm.EvenPowers
 public import QICLean.Analysis.Norm.ExpectationOverlap
 public import QICLean.Analysis.Norm.FrequencySelection
 public import QICLean.Analysis.Norm.FrobeniusHilbert
@@ -3155,6 +3156,7 @@ public import QICLean.Probability.Sampling.ViableSubspaceMinimum
 public import QICLean.Probability.Sampling.ViableSubspaceNestedSampling
 public import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
 public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
+public import QICLean.Probability.StationaryAmplitude
 public import QICLean.Probability.ThresholdCovariance
 public import QICLean.Probability.ThresholdEntropy
 public import QICLean.Representation.Bell.LabelDimensionRemainder
