@@ -11,15 +11,20 @@ of products of **exactly** $k$ letters. There are two operational tests.
   has a positive definite Choi matrix. The same product span tests whether a
   block of $k$ sites of a matrix product state resolves all virtual matrices.
 
-**The exact worst strict-positivity index is $D^2-D+1$.** Over all
-primitive quantum channels on $D\ge2$ levels we prove
+**Both worst-case indices equal $D^2-D+1$.** For primitive quantum
+channels on $D\ge2$ complex levels,
 
 $$
-\max q=D^2-D+1\ \le\ \max i\ \le\ D^2-1.
+\max q=\max i=D^2-D+1.
 $$
 
-The two-Kraus example below attains the maximum of $q$ for every $D$.
-The bound on $i$ improves to $D^2-D+1$ if the Kraus span contains a rank-one
+The two-Kraus example below attains both maxima in every such dimension.
+QICLean proves the general strict-positivity upper bound. TNLean proves
+the [unrestricted complex injectivity upper bound](../audits/2027-01-01_normal_mps_injectivity.md)
+using the same word-span definitions.
+
+Within QICLean the general bound on $i$ is $D^2-1$ over any field.
+The direct arguments below give $D^2-D+1$ if the complex Kraus span contains a rank-one
 matrix, consists entirely of singular matrices, or is of the form
 $S=\mathcal A A$ with $\mathcal A$ a unital algebra and $A$ invertible.
 The latter includes projective measurement after a unitary, with any
@@ -30,16 +35,18 @@ letter, an invertible combination and a nonorthogonal idempotent.
 [Cirac, Garre-Rubio and Pérez-García, Question 2](https://arxiv.org/pdf/1903.09439)
 asks for the worst $q$, with the usual restriction to nonzero positive
 inputs. The Lean theorem `isGreatest_positivityImprovingIndex` states
-this exact optimization. Their Question 3 and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf)
-ask for the optimal exact word bound. Our upper bound on $i$ improves
-the [published $D^2+2D-3$ bound](https://doi.org/10.1007/s00023-026-01728-6)
-by $2D-2$. The unrestricted bounds on $i$ leave an additive gap of $D-2$.
+this exact optimization. For their Question 3 on complex MPS tensors,
+[TNLean's maximum theorem](https://github.com/LionSR/TNLean/blob/7ca94d587a7cdc49d73387649133ca175acdd921/TNLean/MPS/Examples/Wielandt/CompanionChannel.lean#L59)
+closes the $D-2$ gap between QICLean's general bound and its lower example.
+For [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf), QICLean's
+$D^2-1$ bound improves the [published $D^2+2D-3$ bound](https://doi.org/10.1007/s00023-026-01728-6)
+by $2D-2$ over any field. The sharp theorem in TNLean uses algebraic closure
+and characteristic zero.
 In dimension three an [independent Lean proof](https://www.trureturing.org/research/shitov-2023-size-three-exact-word-length/)
 already gives the exact word bound seven. In this library the
 [qutrit argument](../../QICLean/Kraus/Wielandt/Inequality/Qutrit.lean)
 uses [quadratic growth](../../QICLean/Kraus/Wielandt/Inequality/BinaryGrowth.lean)
 to cover the remaining two-dimensional complex spans.
-The general $D^2-1$ bound works for any matrix space over any field.
 The all-singular and rank-one special cases use an infinite field.
 
 ## A coherent reset with classical population dynamics
@@ -308,7 +315,8 @@ the upper bound.
 
 The proof uses the closed set of inputs missing a direction. A proper
 matrix space can still send every nonzero input onto a spanning set,
-so this step leaves open the exact unrestricted injectivity length.
+so the general injectivity bound needs [a separate argument](../audits/2027-01-01_normal_mps_injectivity.md)
+that removes the final trace obstruction.
 
 ## Verification
 
