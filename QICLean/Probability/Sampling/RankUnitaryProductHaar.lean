@@ -292,9 +292,7 @@ about a varying arbitrary choice of orthonormal basis is used.
 
 This is an auxiliary to ALVV, arXiv:1602.08828v2, Definition `d:vs`,
 lines 433–440, Lemma `l:rs`, lines 530–558, and the merge analysis,
-lines 1777–1817. **Local fix (complex sphere net count):** The estimate
-retains the corrected complex sphere-net exponent documented in
-`docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
+lines 1777–1817.
 -/
 
 open scoped TensorProduct Matrix.Norms.L2Operator

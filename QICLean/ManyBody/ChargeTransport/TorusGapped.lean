@@ -43,6 +43,14 @@ state is the case of rank one.
 * Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Section `sec: case of gapped`, Proposition
   `prop:Ks`, and Theorem `thm:main`.
 * Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Theorem `thm:Index`.
+
+**Scope restriction (spin systems):** the torus index theorems
+`ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange`,
+`ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus`, and
+`ManyBody.exists_hasRapidDecay_transportedCharge_of_isGapped` are stated for spin systems (with
+the charges of Section `sec:charge` in the bounded-range form), whereas the source treats spin
+systems and lattice fermions on the same footing. See
+`docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`.
 -/
 
 @[expose] public section
@@ -130,11 +138,7 @@ the charge `Q_Γ` of the half torus through its two boundaries by `T₋` and `T�
 Fraas, arXiv:2001.06458, Theorem `thm:Index`, for the torus.
 
 The growth parameters are free. The default values preserve the earlier API.
-Use `Kg := max 1 (2 * d : ℝ)` and `kg := d - 1` with `isUniformlyLocal_torusGraph_of_arity`.
-
-**Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
-same footing; this is the statement for spin systems, with the charges of Section `sec:charge`. See
-`docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
+Use `Kg := max 1 (2 * d : ℝ)` and `kg := d - 1` with `isUniformlyLocal_torusGraph_of_arity`. -/
 theorem exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange (d : ℕ) {w γ : ℝ}
     (hγ0 : 0 < γ) (hγ : 2 * w < γ) {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) (Rq : ℕ)
     {f : ℕ → ℝ} (hf : HasRapidDecay f) (C : ℝ)
@@ -168,11 +172,7 @@ charge. Let `U` be a unitary operator that is almost local, almost commutes with
 charge through the two boundaries of the half torus by `T₋` and `T₊`, see `IsChargeTransport`. Then
 `tr(P T₋)` is within `g(L)` of an integer. The case `R_q = 0` of
 `exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange`. Bachmann, Bols, De Roeck
-and Fraas, arXiv:2001.06458, Theorem `thm:Index`, for the torus.
-
-**Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
-same footing; this is the statement for spin systems. See
-`docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
+and Fraas, arXiv:2001.06458, Theorem `thm:Index`, for the torus. -/
 theorem exists_hasRapidDecay_trace_transportedCharge_torus (d : ℕ) {w γ : ℝ} (hγ0 : 0 < γ)
     (hγ : 2 * w < γ) {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) {f : ℕ → ℝ}
     (hf : HasRapidDecay f) (C : ℝ)
@@ -209,11 +209,7 @@ Then `⟨Ω, T₋ Ω⟩` is within `g(L)` of an integer. Bachmann, Bols, De Roec
 arXiv:1810.07351, Theorem `thm:main` and Proposition `prop:Ks`.
 
 The growth parameters are free. The default values preserve the earlier API.
-Use `Kg := max 1 (2 * d : ℝ)` and `kg := d - 1` with `isUniformlyLocal_torusGraph_of_arity`.
-
-**Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
-same footing; this is the statement for spin systems. See
-`docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
+Use `Kg := max 1 (2 * d : ℝ)` and `kg := d - 1` with `isUniformlyLocal_torusGraph_of_arity`. -/
 theorem exists_hasRapidDecay_transportedCharge_of_isGapped (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
     (b₀ m : ℝ) {f : ℕ → ℝ} (hf : HasRapidDecay f) (C : ℝ)
     (Kg : ℝ := 2 ^ d) (kg : ℕ := d) :

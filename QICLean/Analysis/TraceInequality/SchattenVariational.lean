@@ -386,12 +386,7 @@ theorem l2_opNorm_eq_sSup_norm_inner (A : Matrix n n ℂ) :
 
 /-- **Wolf's Eq. (8.13), corrected.** For `P ≥ 0` and Hölder conjugate `p, q` (so `p > 1`),
 `‖P‖_p^p / p` is the greatest value of `tr[PX] − ‖X‖_q^q / q` over `X ≥ 0`, attained at
-`X = P^{p-1}`.
-
-**Local fix (constant):** Wolf prints `‖P‖_p^p = (1/p) sup_{X ≥ 0}[tr[PX] − ‖X‖_q^q / q]`;
-the factor `1/p` belongs to the left-hand side, as the case `d = 1` shows. Documented in
-`docs/paper-gaps/wolf_ch8_variational_pnorm_constant.tex`. Wolf, `ch08_distance_measures.tex`
-lines 178--194. -/
+`X = P^{p-1}`. Source: Wolf, `ch08_distance_measures.tex`, lines 178--194. -/
 theorem isGreatest_re_trace_mul_sub_schattenNorm_rpow {P : Matrix n n ℂ} (hP : P.PosSemidef)
     {p q : ℝ} (hpq : p.HolderConjugate q) :
     IsGreatest {r | ∃ X : Matrix n n ℂ, X.PosSemidef ∧

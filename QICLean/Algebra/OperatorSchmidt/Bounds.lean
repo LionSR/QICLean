@@ -33,6 +33,12 @@ arXiv:1301.1162v1, Lemma l:agsp, lines 598–662, and ALVV,
 arXiv:1602.08828v2, Proposition prop:Cheby-AGSP-eff, lines 1324–1332.
 No locality or spectral assumptions enter these algebraic inequalities.
 
+**Local fix (count):** In the local- and tripartite-polynomial coefficient sections
+(`Matrix.operatorSchmidtRank_coeff_coeff_pow_left_add_right_le`,
+`Matrix.operatorSchmidtRank_middle_coeff_coeff_pow_le`, and related tripartite bounds),
+the exponent-tuple counts retain the additional `+1` omitted from AKLV, Lemma `l:agsp`,
+as recorded in `docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
+
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Gates/SchmidtSpanCuts.lean` at commit `021ba0bd19`
 (Apache-2.0).
 
@@ -233,10 +239,6 @@ The crossing operator and the left-local ordinary operator are constant in
 that variable. A commuting-gap expansion then has a finite family of left
 factors independent of the inner variable. Taking any inner coefficient
 therefore preserves the length bound on this family.
-
-**Local fix (count):** The exponent-tuple count retains the additional `+1`
-missing from AKLV, Lemma l:agsp. The correction and its stars-and-bars derivation
-are recorded in `docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
 
 Supporting algebra for AKLV, arXiv:1301.1162v1, Lemma l:agsp,
 lines 604–617 and 646–653, and ALVV, arXiv:1602.08828v2,
@@ -466,10 +468,6 @@ coefficient counting both distinguished occurrences. Its middle-versus-exterior
 operator Schmidt rank is bounded by the product of the two commuting-gap counts
 and the corresponding powers of the crossing ranks. Finite factors of dimension
 zero are included.
-
-**Local fix (count):** The exponent-tuple counts retain the additional `+1`
-missing from AKLV, Lemma l:agsp. The corrected count is recorded in
-`docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
 
 Supporting algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7,
 prop:Cheby-AGSP-eff, lines 1316–1332, especially the simultaneous boundary

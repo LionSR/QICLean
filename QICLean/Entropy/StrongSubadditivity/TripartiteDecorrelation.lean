@@ -45,6 +45,13 @@ support absorption, and the resulting support-product identities.
 ## References
 
 * arXiv:1606.00608, Appendix D.2, lines 2187--2289.
+
+**Local fix (`docs/paper-gaps/cpsv16_decorrelation_slice_expansion_fix.tex`):** For
+`TripartiteDecorrelation.IsDecorrelated.supports_mul_complement_mul_eq_zero` and
+`TripartiteDecorrelation.IsDecorrelated.reverse_supports_mul_complement_mul_eq_zero`,
+a basis vector of a marginal support need not be one partial contraction; the
+reduced-operator expansion and reciprocal-on-support factorization replace the
+unsupported single-contraction step at source lines 2236--2252.
 -/
 
 @[expose] public section
@@ -521,12 +528,7 @@ The proof uses the matrix-unit expansions of the two reduced operators and
 then factors each support projector through its reduced operator.  This
 repairs the unsupported single-slice assertion in arXiv:1606.00608,
 Appendix D.2, lines 2236--2252, while retaining the calculation in lines
-2253--2258.
-
-**Local fix (`docs/paper-gaps/cpsv16_decorrelation_slice_expansion_fix.tex`):**
-A basis vector of a marginal support need not be one partial contraction.  The
-reduced-operator expansion and reciprocal-on-support factorization above
-replace that step. -/
+2253--2258. -/
 theorem IsDecorrelated.supports_mul_complement_mul_eq_zero
     {P : Matrix (A × (X × B)) (A × (X × B)) ℂ}
     (hPherm : P.IsHermitian) (hdec : IsDecorrelated P) :
@@ -555,12 +557,7 @@ theorem IsDecorrelated.supports_mul_complement_mul_eq_zero
         Matrix.zero_mul]
 
 /-- The reverse-order product of the two marginal support projectors through
-the complement of \(P\) also vanishes.
-
-**Local fix (`docs/paper-gaps/cpsv16_decorrelation_slice_expansion_fix.tex`):**
-As in the forward-order theorem, the reduced-operator expansion and
-reciprocal-on-support factorization replace the unsupported single-contraction
-step at source lines 2236--2252. -/
+the complement of \(P\) also vanishes. -/
 theorem IsDecorrelated.reverse_supports_mul_complement_mul_eq_zero
     {P : Matrix (A × (X × B)) (A × (X × B)) ℂ}
     (hPherm : P.IsHermitian) (hdec : IsDecorrelated P) :

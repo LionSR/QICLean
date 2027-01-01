@@ -27,8 +27,9 @@ bounded by one full-slice cardinality times the two boundary rank bounds.
 The scalar recovery uses the same evaluation points for both boundaries.
 Empty frequency slices and factors of dimension zero are included.
 
-**Local fix (count):** The binomial factors retain the additional `+1` in
-AKLV's exponent-tuple count, as recorded in
+**Local fix (count):** Throughout this module (including the commuting-gap and
+one-marker weighted frequency bounds), the stars-and-bars binomial factors retain
+the additional `+1` omitted from AKLV's exponent-tuple count, as recorded in
 `docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
 
 It also contains the following results.
@@ -364,9 +365,6 @@ this common rank bound times the size of the indexed family.
 Supporting algebra for AKLV, arXiv:1301.1162v1, Lemma l:agsp,
 lines 604–617 and 646–657. The Hamiltonian coefficient identification,
 local supports, and geometric movement of the chain cut are separate steps.
-
-**Local fix (count):** The count includes the additional `+1` omitted in the source.
-See `docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
 -/
 
 private theorem rank_pow_le_one {l n : Type*} [Fintype l] [Fintype n]
@@ -447,10 +445,6 @@ The actual ordered-word coefficient family on one distinguished frequency slice 
 a common interpolation and commuting-gap rank bound. Arbitrary scalar weights are
 allowed, including selected subsums. No independence or nonvanishing of operator
 coefficients is assumed.
-
-**Local fix (count):** The stars-and-bars factor retains the additional `+1` missing
-from AKLV's printed count, as recorded in
-`docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
 
 Supporting algebra for AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`),
 source lines 626--662. The local tensor form is explicit in this algebraic auxiliary;

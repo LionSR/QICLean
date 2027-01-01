@@ -39,6 +39,19 @@ It also contains the following results.
 * `Entropy.canonicalHalfSamplingParent_joint_probability_of_threshold`: the probability that every
   state of the stopped run, and the complete native parent after its terminal image and trim, stay
   close to the original target.
+
+**Local fix (sampling constants):** The fixed-input sampling estimates in
+`RankUnitaryHalfSampling` (`Entropy.exists_measurable_half_sample_reference_trim_event`,
+`Entropy.exists_measurable_randomRangeSubspace_half_trim_event`) retain the corrected
+complex-sphere net constants documented in
+`docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
+
+**Scope restriction (one fixed-input sampling step):** In the single-step sampling
+sections (`RankUnitaryHalfSampling` and `ViableHalfSamplingTrimming`), one
+half-dimensional sample is drawn from a fixed input space and the success event is
+chosen for that input, as in the proof of `prop:albootstrap-dg`, lines 1065–1074;
+no measurable choice of these events as the input matrix varies is asserted. See
+`docs/paper-gaps/alvv16_bootstrap_constants.tex`.
 -/
 
 @[expose] public section
@@ -58,15 +71,6 @@ hull or comparing two arbitrary bases.
 This is an auxiliary for ALVV, arXiv:1602.08828v2, the resampling description
 at lines 749–755, the bootstrap at lines 1065–1074, and the reference
 argument at lines 1801–1813.
-
-**Local fix (sampling constants):** The probability retains the corrected
-constants documented in `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
-**Scope restriction (one fixed-input sampling step):** one
-half-dimensional sample is drawn from a fixed input space and the success
-event is chosen for that input, as in the proof of `prop:albootstrap-dg`,
-lines 1065–1074; see `docs/paper-gaps/alvv16_bootstrap_constants.tex`.
-No measurable choice of these events as the input matrix varies is
-asserted.
 -/
 
 section ViableHalfSamplingTrimming
@@ -82,10 +86,6 @@ The same sampled space, operator image and trimming projections are retained.
 This supports ALVV, arXiv:1602.08828v2, the resampling description at
 lines 749–755, the bootstrap at lines 1065–1074, and the reference argument
 at lines 1801–1813.
-**Scope restriction (one fixed-input sampling step):** one
-half-dimensional sample is drawn from a fixed input space and the success
-event is chosen for that input, as in the proof of `prop:albootstrap-dg`,
-lines 1065–1074; see `docs/paper-gaps/alvv16_bootstrap_constants.tex`.
 -/
 
 open MeasureTheory Module
