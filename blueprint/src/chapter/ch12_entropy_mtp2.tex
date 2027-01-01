@@ -104,6 +104,54 @@
     apply the comparison to indicators and then to singleton events.
 \end{proof}
 
+\begin{theorem}[A single correlation determines the decay rate]\label{thm:mtp2_rank_decay}
+    \lean{ContinuousLinearMap.norm_apply_sq_le_norm_mul_norm_apply_apply,
+      ContinuousLinearMap.norm_apply_le_of_pow_le,
+      ContinuousLinearMap.norm_apply_le_of_pow_le_on_total,
+      ProbabilityTheory.IsMTP2.gram_le_rank,
+      ProbabilityTheory.IsMTP2.gram_le_rank_of_hasSum,
+      ProbabilityTheory.norm_pow_sub_sq,
+      ProbabilityTheory.norm_le_iff_rank_decay,
+      ProbabilityTheory.norm_le_iff_rank_decay_semigroup}
+    \leanok
+    \uses{def:mtp2_mass}
+    Let $S(t)$, $t\ge0$, be a semigroup of bounded symmetric operators
+    on a real Hilbert space, with $S(0)=I$ and $S(t)w=w$, $\|w\|=1$.
+    Let $(a_i)$ have dense linear span, indexed by a distributive lattice
+    with finite intervals. Suppose $r(i)+1\le r(j)$ for $i<j$ and that
+    \[
+        w=\sum_i a_i,\qquad u=\sum_i r(i)a_i
+    \]
+    converge unconditionally. Assume that $(i,j)\mapsto
+    \langle a_i,S(t)a_j\rangle$ is MTP$_2$ for every $t>0$. Then for
+    each real $m$ the following assertions are equivalent.
+    \begin{enumerate}
+        \item $\|S(t)y\|\le e^{-mt}\|y\|$ for all $t\ge0$ and $y\perp w$.
+        \item There exists $C$ such that
+          $\langle u,S(t)u\rangle-\langle w,u\rangle^2\le Ce^{-mt}$
+          for all $t\ge0$.
+    \end{enumerate}
+    For powers of one symmetric operator $T$ fixing $w$ it suffices to
+    impose the hypotheses on the masses at even positive times. A bound
+    $Cq^{2n}$ at times $2n$, $q\ge0$, is equivalent to
+    $\|Ty\|\le q\|y\|$ for $y\perp w$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mtp2_rank_cov}
+    Write $P$ for the orthogonal projection onto $w^\perp$. At time
+    $2n$ the masses form the Gram matrix of $T^na_i$. Compare the
+    indicator of $i$ to $r$ on finite intervals and pass to the limit
+    in the two vector sums. This gives
+    $\|T^nPa_i\|^2\le\|T^nPu\|^2$ for $n>0$. The right side is the
+    connected correlation. A bound on it gives
+    $\|T^nPy\|\le C_y q^n$ on the linear span of the $a_i$.
+    By Cauchy--Schwarz the norms along each orbit are log-convex.
+    Thus $\|TPy\|>q\|Py\|$ would force faster geometric growth.
+    Pass to the closure. The converse follows by iteration.
+    For the semigroup take $T=S(t)$ at each $t>0$, and for the
+    converse use $\|S(t/2)Pu\|^2$.
+\end{proof}
+
 \begin{definition}[Binary entropy bound and real ensembles]\label{def:mtp2_cap}
     \lean{Entropy.cappedBinaryEntropy, Entropy.realOuter, ProbabilityTheory.realEnsemble}
     \leanok
