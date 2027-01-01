@@ -201,10 +201,7 @@ theorem vectorSubmajorized_tfae (x y : Fin d → ℝ) :
   tfae_finish
 
 /-- **Wolf, Submajorization, clause 2 for nonnegative vectors.** For nonnegative `x, y`,
-`x ≺_w y` iff `x = M y` for a doubly substochastic matrix `M`.
-
-**Local fix (nonnegative vectors):** the printed clause is stated for all real vectors and fails
-for negative entries; see `docs/paper-gaps/wolf_ch8_submajorization_nonnegative.tex`. -/
+`x ≺_w y` iff `x = M y` for a doubly substochastic matrix `M`. -/
 theorem vectorSubmajorized_iff_exists_doublySubstochastic {x y : Fin d → ℝ} (hx : ∀ i, 0 ≤ x i)
     (hy : ∀ i, 0 ≤ y i) :
     VectorSubmajorized x y ↔ ∃ M ∈ doublySubstochastic (Fin d), x = M *ᵥ y := by

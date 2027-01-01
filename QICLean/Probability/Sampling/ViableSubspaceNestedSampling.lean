@@ -29,10 +29,12 @@ The source is ALVV, arXiv:1602.08828v2, Proposition `prop:albootstrap-ld`,
 lines 1112–1128, using Lemma `l:rs`, lines 532–552, and Theorem `t:aisgapless`,
 lines 1027–1041.
 
-**Local fix (strict dimension decrease and sampling constants):** the integer
-sample size is `p / (2 * D^2)`, so the actual image has dimension at most `p/2`.
-The branch `p ≥ 4D²` makes the sample nonzero. The corrected complex-sphere
-exponent is retained. See `docs/paper-gaps/alvv16_low_density_sampling.tex` and
+**Local fix (strict dimension decrease and sampling constants):** Throughout this
+module, the integer sample size is `p / (2 * D^2)` (with `p` the previous minimum
+in the dyadic bootstrap rather than the dimension of the next optimal space), so
+the actual image has dimension at most `p/2` (strictly below `p`), the branch
+`p ≥ 4D²` makes the sample nonzero, and the corrected complex-sphere exponent is
+retained. See `docs/paper-gaps/alvv16_low_density_sampling.tex` and
 `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 
 It also contains the following results.
@@ -146,12 +148,6 @@ The sample dimension is the actual natural quotient, rather than an
 independently supplied real parameter. The count comparison and calibrated
 suppression then imply both numerical sampling conditions. This supports
 ALVV, arXiv:1602.08828v2, Proposition `prop:albootstrap-ld`, lines 1112–1128.
-
-**Local fix (strict decrease and complex sphere nets):** The half-size
-quotient permits an image of dimension at most half the lower viable
-dimension. The corrected complex-sphere exponent is retained. See
-`docs/paper-gaps/alvv16_low_density_sampling.tex` and
-`docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 -/
 
 namespace Real
@@ -234,11 +230,6 @@ family. The conclusion retains the actual Haar unitary, sample and image.
 This supports ALVV, arXiv:1602.08828v2, Proposition `prop:albootstrap-ld`,
 lines 1112–1128. The physical target comparisons and improving family
 remain hypotheses of this abstract auxiliary.
-
-**Local fix (strict dimension decrease):** The sample has dimension
-`p / (2 * D^2)`, and its image has dimension at most `p/2`. See
-`docs/paper-gaps/alvv16_low_density_sampling.tex` and the complex-sphere
-correction in `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 -/
 
 open scoped TensorProduct InnerProductSpace
@@ -314,11 +305,6 @@ This is an auxiliary to ALVV, arXiv:1602.08828v2, Proposition
 `prop:albootstrap-ld`, lines 1112–1128. The nested improving families,
 count comparisons and a finite count cap are explicit premises here.
 Their derivation from a physical Hamiltonian is a separate theorem.
-
-**Local fix (strict dimension decrease):** The actual sample size is
-`p / (2 * D^2)`, with `p` the previous minimum, rather than the
-dimension of the next optimal space. Its image has dimension below `p`.
-See `docs/paper-gaps/alvv16_low_density_sampling.tex`.
 -/
 
 open scoped TensorProduct InnerProductSpace

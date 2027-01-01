@@ -176,11 +176,7 @@ the orthonormal basis `b` indexed by `ι`, with `q = #ι`, let `A ⊆ ι` have `
 at most `0`, every subspace is `(1 - δ')`-viable, and the bound holds trivially.
 
 Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Lemma `l:rs` (lines 532–547), with
-`H_L ⊗ H_R` grouped into `F` (Definition `d:vs` up to the associator and the swap of factors).
-
-**Local fix (failure probability of Lemma `l:rs`):** the source prints
-`η = (1 + 4 √(q / ((1 - δ) s)))^r q e^{-s/16}`, undercounting the net of the unit sphere of the
-real `2r`-dimensional space `T`; see `docs/paper-gaps/alvv16_random_sampling_net_count.tex`. -/
+`H_L ⊗ H_R` grouped into `F` (Definition `d:vs` up to the associator and the swap of factors). -/
 theorem unitaryHaar_not_isViable_randomSubspace_le (b : OrthonormalBasis ι ℂ W) (A : Finset ι)
     {δ : ℝ} {T : Submodule ℂ (M ⊗[ℂ] F)} (hT : IsViable δ W T) :
     unitaryHaar ι {U | ¬ IsViable (1 - (1 - δ) * A.card / (8 * Fintype.card ι))

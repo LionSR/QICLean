@@ -33,6 +33,15 @@ It also contains the following results.
 * `Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank`,
   `Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_traceNorm`: Rényi lower
   bounds for low-rank approximation.
+
+**Local fix (error-term sign):** In the `MassBound` and `RankLowerBound` sections
+(`Entropy.log_card_bound_of_renyi_mass`, `Entropy.renyi_mass_sub_error_le_log_card`,
+`Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank`,
+`Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_traceNorm`), the displayed
+lower bound of Schuch–Wolf–Verstraete–Cirac (arXiv:0705.0292v2, `paper_v2.tex`,
+lines 333–345) has an erroneous plus sign before the absolute logarithm, whereas the
+power-sum inequality gives the minus sign proved here; see TNLean's
+[Rényi bond-dimension sign note](https://github.com/LionSR/TNLean/commit/ebf04b6495d29691ddefac5c85dd70ca6ba3bad6#diff-83cdf7e9f9eb1a229f1f7c212c73baa355968807efb4cef898c364519490b75a).
 -/
 
 @[expose] public section
@@ -228,9 +237,6 @@ Source: Schuch, Wolf, Verstraete and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 333–345. The displayed lower bound in the source has an
 incorrect plus sign before the absolute logarithm; the preceding power-sum
 inequality gives the minus sign proved here.
-
-**Local fix (error-term sign):** the correction is documented in TNLean's
-[Rényi bond-dimension sign note](https://github.com/LionSR/TNLean/commit/ebf04b6495d29691ddefac5c85dd70ca6ba3bad6#diff-83cdf7e9f9eb1a229f1f7c212c73baa355968807efb4cef898c364519490b75a).
 -/
 
 open scoped BigOperators
@@ -297,9 +303,6 @@ section RankLowerBound
 The order-greater-than-one bound in SWVC08, arXiv:0705.0292v2, lines 333–345,
 with the corrected sign of the logarithmic error term. Only the original
 positive matrix is normalized; the Hermitian approximant may have arbitrary trace.
-
-**Local fix (error-term sign):** the correction is documented in TNLean’s
-[Rényi bond-dimension sign note](https://github.com/LionSR/TNLean/commit/ebf04b6495d29691ddefac5c85dd70ca6ba3bad6#diff-83cdf7e9f9eb1a229f1f7c212c73baa355968807efb4cef898c364519490b75a).
 -/
 
 open scoped ComplexOrder

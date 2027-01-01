@@ -29,6 +29,14 @@ recorded at every site of its supports, and at one anchor site carries the matri
 The last section takes even powers (eq. `mplt`, lines 1303–1317): `ρ(β, l)^m` is in product form
 and positive semidefinite for even `m`.
 
+**Local fix (positivity at every temperature):** For the even-power results
+(`ManyBody.HasProductForm.pow_of_even`,
+`ManyBody.ClusterExpansion.hasProductForm_truncatedExp_pow_of_even`,
+`ManyBody.ClusterExpansion.hasProductForm_truncatedExp_pow_of_even_of_dist_le`), the source
+states positive definiteness, which would require the base to be invertible; the statements
+here establish positive semidefiniteness, as documented in
+`docs/paper-gaps/hastings05_mplt_positivity.tex`.
+
 ## Main results
 
 * `ManyBody.ClusterExpansion.truncatedExp_eq_mul`: the terms acting on no site split off.
@@ -63,11 +71,7 @@ open scoped MatrixOrder ComplexOrder
 /-- **Eq. `mplt` keeps the matrix product form.** For a Hermitian `ρ` in product form and
 even `m`, the power `ρ^m` is positive semidefinite and in product form with the same
 coefficient neighbourhoods, the `m` indices at each site being grouped into one.
-Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1303–1317.
-
-**Local fix (positivity at every temperature):** the source states positive definiteness,
-which would need the base to be invertible; the statement here is positive
-semidefiniteness, as documented in `docs/paper-gaps/hastings05_mplt_positivity.tex`. -/
+Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1303–1317. -/
 theorem HasProductForm.pow_of_even {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type u}
     [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {near : V → V → Prop}
     {ρ : Matrix (Config X) (Config X) ℂ} (hρ : HasProductForm X near ρ) (hH : ρ.IsHermitian)
@@ -694,9 +698,6 @@ positive and in the matrix product form of eq. `mpf`, the `n` indices at each si
 into one. This file proves both for the actual truncated operator of the cluster expansion: it is
 in product form of range `l` (`hasProductForm_truncatedExp`) and Hermitian when the terms are
 (`isHermitian_truncatedExp`), so `HasProductForm.pow_of_even` applies.
-
-**Local fix (positivity at every temperature):** the source states positive definiteness; the
-result is positive semidefiniteness. Documented in `docs/paper-gaps/hastings05_mplt_positivity.tex`.
 
 The product form holds on every nonempty finite site set with reflexive locality, and
 therefore on every finite metric lattice. The local index ranges of its powers are proved
