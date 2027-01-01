@@ -383,6 +383,7 @@ public import QICLean.Analysis.Exponential.EntrywiseNonneg
 public import QICLean.Analysis.Exponential.ExpConjugation
 public import QICLean.Analysis.Exponential.ExponentialSeries
 public import QICLean.Analysis.Exponential.HalfExponential
+public import QICLean.Analysis.Exponential.HeatSemigroup
 public import QICLean.Analysis.Exponential.HermitianDilation
 public import QICLean.Analysis.Exponential.HermitianProductFormula
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
@@ -3310,6 +3311,7 @@ public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 public import QICLean.Spectral.Eigenvalue.EigenspaceMap
 public import QICLean.Spectral.Eigenvalue.GlobalGap
 public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Spectral.Eigenvalue.HeatEquation
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Spectral.Eigenvalue.HermitianNilpotent
 public import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
