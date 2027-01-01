@@ -741,3 +741,29 @@
     equality in the norm bound only on its span. Apply this to each
     basis vector of least energy and use orthogonality.
 \end{proof}
+
+\begin{theorem}[Weights on height eigenvectors]\label{thm:height_moments}
+    \lean{ProbabilityTheory.exists_weighted_height, ProbabilityTheory.exists_mul_height,
+      ProbabilityTheory.abs_height_le_step, ProbabilityTheory.exists_exp_height,
+      ProbabilityTheory.exists_exp_sum_heights, ProbabilityTheory.IsHeightSpectrum.exists_heights}
+    \leanok
+    \uses{def:height_hopping, thm:height_vacuum, thm:hilbert_multiplier}
+    Suppose $r_i\ge0$ and $(V-a)u=Bu$. Put $D=1+\|B\|$.
+    Let $f\ge0$ satisfy $f(x)\le C f(x\pm\delta_i)$ with $C\ge1$.
+    If $f\le M$ on $\{V\le a+CD\}$ and $M\ge0$, then
+    $\|f |u|\|\le DM\|u\|$.
+    If $V$ has finite sublevel sets, every function bounded in
+    absolute value by such an $f$ multiplies $u$ into the Hilbert
+    space. This includes each height in the vacuum and
+    $\exp(\sum_i t_i|x_i|)$ for arbitrary $t_i\ge0$.
+\end{theorem}
+\begin{proof}\leanok
+    Replace $f$ by $f_n=\min(f,n)$, which satisfies the same step
+    bound. For $y=f_n|u|$ the eigenvalue equation and the triangle
+    inequality give $(V-a)y\le CBy$. Outside the indicated sublevel
+    set this absorbs $Dy$ into $By$. Thus everywhere
+    $Dy\le DM|u|+By$. Taking norms leaves the claimed estimate for
+    $y$, uniformly in $n$. Pass to the pointwise limit.
+    The absolute value of each height changes by at most one per
+    step, so the exponential weight satisfies the step bound.
+\end{proof}
