@@ -291,3 +291,34 @@
     as $x$. Pass to the limit in the MTP$_2$ inequality on the
     diagonal and take nonnegative square roots.
 \end{proof}
+
+\begin{theorem}[A strictly positive kernel]\label{thm:mtp2_positive}
+    \lean{HilbertBasis.stationary_pair_le,
+      HilbertBasis.norm_le_and_eq_of_positive,
+      ProbabilityTheory.IsMTP2.stationary_of_pos,
+      ProbabilityTheory.norm_le_iff_rank_decay_of_pos,
+      ProbabilityTheory.norm_le_iff_rank_decay_of_pos_semigroup}
+    \leanok
+    \uses{thm:mtp2_stationary, thm:mtp2_hilbert_kernel}
+    Suppose a bounded symmetric operator $T$ in a real Hilbert basis
+    has strictly positive entries and fixes a nonnegative unit vector
+    $w$. Then $w_i>0$, and $\|Tx\|\le\|x\|$ with equality only on the
+    line through $w$. If the basis is indexed by a distributive lattice
+    with finite intervals and the kernel is MTP$_2$, so is $w$. Thus
+    in the discrete rank criterion one need only assume nonnegativity
+    of the stationary amplitudes. In the semigroup version with MTP$_2$
+    kernels at all positive times, strict positivity at time one suffices.
+\end{theorem}
+\begin{proof}\leanok
+    Strict positivity follows from $Tw=w$. Write $U=T^2$ and $f_i=x_i/w_i$.
+    For each pair $i,j$,
+    \[
+        w_i w_j U_{ij}(f_i-f_j)^2
+            \le 2\big(\|x\|^2-\langle x,Ux\rangle\big).
+    \]
+    Indeed sum the left side over a finite square containing the pair.
+    Expand and use $\sum_{l\in F}U_{kl}w_l\le w_k$ for each finite $F$,
+    then pass to the limit. Equality of the norms forces all the
+    ratios to coincide. This identifies the fixed line of $U$, so
+    the preceding theorem applies.
+\end{proof}
