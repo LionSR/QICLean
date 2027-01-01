@@ -1,0 +1,69 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{The velocity of a confined string in the quantum Ising chain}
+\author{}
+\date{2026-12-26}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{open}
+
+Lerose, Surace, Mazza, Perfetto, Collura and Gambassi,
+\href{https://arxiv.org/abs/1911.07877}{arXiv:1911.07877}, reduce an isolated string of the
+confined quantum Ising chain to a Wannier--Stark ladder on the half line (supplement,
+\texttt{supmat.tex}, eq.\ \texttt{eq:single\_string}, line 542):
+\[
+  2hn\,\psi_n + 2g\cos K\,(\psi_{n-1}+\psi_{n+1}) = E\,\psi_n,\qquad n\ge1,\quad \psi_0=0,
+\]
+with $\xi_{\rm loc}=g/h$. They state, for the $j$-th level (eq.\ \texttt{eq:correction},
+line 567),
+\[
+  E_j(K) = 2hj + \delta E_j(K),\qquad
+  \delta E_j(K)\simeq-\frac{2(g\cos K)^{2j}}{j!\,(j-1)!\,h^{2j-1}},
+\]
+which agrees with the leading root of the exact condition
+$J_{-E/2h}(2\xi_{\rm loc}\cos K)=0$ (line 593): near $\nu=-j$ the series of $J_\nu$ gives
+$\nu=-j+(\xi_{\rm loc}\cos K)^{2j}/(j!\,(j-1)!)$ to leading order.
+
+\section*{The maximal velocity}
+
+From $\delta E_j$, the maximum over $K$ of $|\partial_K\,\delta E_j|$ is attained at
+$\tan^2K=1/(2j-1)$, where $\cos^{2j-1}K\,\sin K=\bigl(\tfrac{2j-1}{2j}\bigr)^{(2j-1)/2}(2j)^{-1/2}
+\simeq e^{-1/2}(2j)^{-1/2}$, so
+\[
+  v_j^{\max}\simeq h\,\frac{(2j)^{3/2}}{(j!)^2}\Bigl(\frac{g}{h}\Bigr)^{2j}e^{-1/2}.
+\]
+The supplement prints (line 604)
+$v_j^{\max}\simeq h\,(2j)^{3/2}(j!)^{-2}\,(g/2h)^{2j}e^{-1/2}$: the base $g/2h$ should be
+$g/h=\xi_{\rm loc}$, a factor $4^{-j}$. The main text (eq.\ \texttt{eq:Tdel},
+\texttt{arxiv\_v2.tex} line 659) has $T_{\rm dloc}\sim g^{-1}(\ell!)^2\ell^{-3/2}\xi_{\rm loc}^{-2\ell+1}$,
+consistent with $g/h$; only the printed supplement formula is affected. This is a local
+correction: the corrected formula follows from the source's own eq.\ \texttt{eq:correction}.
+
+\section*{Three regime statements}
+
+The source states the validity of these estimates in three different regimes:
+\begin{itemize}
+\item $j\gg\xi_{\rm loc}^2$, for the last approximation in eq.\ \texttt{eq:correction}
+  (line 572) and for $v_j^{\max}$ (line 602); main text $\ell\gtrsim\xi_{\rm loc}^2$ (line 650);
+\item $j\gtrsim2\xi_{\rm loc}$, for the accuracy of the first estimate
+  $-2g\cos K\,J_j J_{j-1}$ (line 576);
+\item $j\gg g/h$, for the velocities dropping to zero (line 606);
+\end{itemize}
+and the main text calls the result ``nonperturbative in $g/h$ and hence valid for arbitrarily
+large values of this ratio'' (line 666). These are compatible as asymptotic statements but are
+not stated as bounds.
+
+\section*{What is formalized}
+
+For $|\xi_{\rm loc}\cos K|\le1/2$ the eigenvalue near $2hj$ of the truncated ladder
+$n=1,\dots,N$ ($N\ge2j$) is $2hj-2(g\cos K)^{2j}/(j!\,(j-1)!\,h^{2j-1})\,(1+r)$ with an explicit
+bound on $|r|$ independent of $N$. This is a scope restriction of the source's claim, which is
+asserted for every $\xi_{\rm loc}$ when $j\gg\xi_{\rm loc}^2$; a proof for that regime on paper
+(Kato--Temple inequality with the full-line Bessel eigenvector) is recorded in
+\path{docs/conjectures/stark_meson_band.md} and is not formalized.
+
+\end{document}
