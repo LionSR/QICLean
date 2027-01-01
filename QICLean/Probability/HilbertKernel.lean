@@ -69,6 +69,28 @@ private theorem hasSum_weighted {r : α → ℝ} {u : E}
     HasSum (fun i ↦ r i • b.repr w i • b i) u := by
   simpa only [hu, mul_smul] using b.hasSum_repr u
 
+/-- The connected correlation of two increasing observations is
+nonnegative. Their products with the stationary amplitude are vectors
+in the Hilbert space, and the observations may have either sign. -/
+theorem IsMTP2.inner_cov_nonneg
+    (hK : IsMTP2 (fun z : α × α ↦ ⟪b z.1, T (b z.2)⟫_ℝ))
+    (hT : T.toLinearMap.IsSymmetric) (hTw : T w = w) (hw : ‖w‖ = 1)
+    (hw' : IsMTP2 (fun i ↦ b.repr w i))
+    {f g : α → ℝ} (hf : Monotone f) (hg : Monotone g)
+    {u v : E} (hu : ∀ i, b.repr u i = f i * b.repr w i)
+    (hv : ∀ i, b.repr v i = g i * b.repr w i) :
+    ⟪w, u⟫_ℝ * ⟪w, v⟫_ℝ ≤ ⟪u, T v⟫_ℝ := by
+  let a := fun i ↦ b.repr w i • b i
+  have hp : IsMTP2 (fun z : α × α ↦ ⟪a z.1, T (a z.2)⟫_ℝ) := by
+    simpa only [a, map_smul, real_inner_smul_left, real_inner_smul_right, mul_left_comm] using
+      hK.endpoints hw' hw'
+  have Hv : HasSum (fun i ↦ g i • T (a i)) (T v) := by
+    simpa only [map_smul, a] using (hasSum_weighted hv).mapL T
+  have H := hp.inner_mono_of_hasSum (a := a) (b := fun i ↦ T (a i)) hf hg
+    (b.hasSum_repr w) ((b.hasSum_repr w).mapL T) (hasSum_weighted hu) Hv
+  rwa [hTw, ← hT.apply_clm, hTw, real_inner_self_eq_norm_sq, hw, one_pow, one_mul,
+    real_inner_comm w u] at H
+
 /-- A one-step kernel criterion for decay. The hypotheses on the coordinates
 of `u` amount to square integrability of the rank for the stationary mass.
 No positivity of the operator as a quadratic form is assumed. -/
