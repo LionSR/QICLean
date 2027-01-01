@@ -518,3 +518,50 @@
     An odd observation therefore has mean zero. Apply the preceding
     covariance inequality, then the rank criterion with $r(x)=\sum_i x_i$.
 \end{proof}
+
+\subsection{Confining potentials}
+
+\begin{theorem}[Diagonal multiplication]\label{thm:hilbert_multiplier}
+    \lean{HilbertBasis.norm_le_mul_of_repr, HilbertBasis.exists_multiplier,
+      HilbertBasis.multiplier_basis, HilbertBasis.isCompactOperator_of_multiplier,
+      HilbertBasis.hasSum_repr_mul_repr, HilbertBasis.inner_eq_of_repr_mul,
+      HilbertBasis.le_inner_of_repr_mul}
+    \leanok
+    In a Hilbert basis, $|x_i|\le C|y_i|$ for all $i$ and $C\ge0$
+    implies $\|x\|\le C\|y\|$. If $|d_i|\le C$, multiplication by
+    $d_i$ defines a bounded operator of norm at most $C$ acting on
+    each basis vector by $d_i$. It is compact if the set
+    $\{i:|d_i|\ge\varepsilon\}$ is finite for each $\varepsilon>0$.
+    In a real Hilbert space, the identity
+    $\langle x,y\rangle=\sum_i x_i y_i$ also gives symmetry of an
+    unbounded real diagonal $D$ on its domain and
+    $\langle x,Dx\rangle\ge s\|x\|^2$ if $d_i\ge s$ for every $i$.
+\end{theorem}
+\begin{proof}\leanok
+    Pass to square summable coordinates by the basis isometry.
+    For compactness retain only the finitely many entries of modulus
+    at least $\varepsilon$. The error in norm is at most $\varepsilon$.
+    For the unbounded case apply the inner product identity to pairs
+    of vectors for which the indicated products are defined.
+\end{proof}
+
+\begin{theorem}[A compact resolvent]\label{thm:confining_resolvent}
+    \lean{HilbertBasis.exists_confining_resolvent}
+    \leanok
+    \uses{thm:hilbert_multiplier}
+    Let $V_i\ge0$ have finite sublevel sets in a real Hilbert basis.
+    If $B$ is bounded and symmetric and $s>\|B\|$, there is an
+    injective compact symmetric operator $R$ such that
+    \[
+        Rx=y\quad\Longleftrightarrow\quad
+        x_i+(By)_i=(V_i+s)y_i\quad\text{for every }i .
+    \]
+    Moreover $\langle Rx,x\rangle\ge(s-\|B\|)\|Rx\|^2$.
+\end{theorem}
+\begin{proof}\leanok
+    Write $D$ for multiplication by $(V_i+s)^{-1}$. It is compact
+    and $\|DB\|<1$, so $R=(1-DB)^{-1}D$ is compact and has the
+    asserted equation. The equation gives injectivity. Symmetry and
+    the lower bound follow by pairing the equation with a second
+    solution and with $y$ itself, respectively.
+\end{proof}

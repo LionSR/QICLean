@@ -456,6 +456,7 @@ public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 public import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
 public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+public import QICLean.Analysis.FunctionalCalculus.HilbertMultiplier
 public import QICLean.Analysis.FunctionalCalculus.Interpolation
 public import QICLean.Analysis.FunctionalCalculus.LeftPolar
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
@@ -910,6 +911,7 @@ public import QICLean.Analysis.Real.VajdaConvexity
 public import QICLean.Analysis.Real.VajdaEndpoint
 public import QICLean.Analysis.Real.WeightedCesaroMean
 public import QICLean.Analysis.Real.WeightedMinkowski
+public import QICLean.Analysis.Resolvent.Confining
 public import QICLean.Analysis.Resolvent.Defect
 public import QICLean.Analysis.Resolvent.DefectIntegral
 public import QICLean.Analysis.Resolvent.FunctionalCalculus
