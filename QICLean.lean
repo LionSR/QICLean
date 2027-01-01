@@ -3109,8 +3109,10 @@ public import QICLean.Probability.Haar.Projection
 public import QICLean.Probability.Haar.SchwingerDysonLattice
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import QICLean.Probability.HilbertKernel
 public import QICLean.Probability.LatticeCovariance
 public import QICLean.Probability.MTP2
+public import QICLean.Probability.MTP2Composition
 public import QICLean.Probability.MTP2Entropy
 public import QICLean.Probability.MTP2Kernel
 public import QICLean.Probability.Measurable.FiniteCoordinateRangeFrame
