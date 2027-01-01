@@ -304,7 +304,9 @@ public import QICLean.Analysis.Calculus.CauchyProfile
 public import QICLean.Analysis.Calculus.CauchyTilt
 public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.Analysis.Calculus.ClusteringRate
+public import QICLean.Analysis.Calculus.CoordinateBarrier
 public import QICLean.Analysis.Calculus.IntegralGronwall
+public import QICLean.Analysis.Calculus.JumpEvolution
 public import QICLean.Analysis.Calculus.Kernel
 public import QICLean.Analysis.Calculus.LinearEvolution
 public import QICLean.Analysis.Calculus.MatrixCoefficientDerivation
