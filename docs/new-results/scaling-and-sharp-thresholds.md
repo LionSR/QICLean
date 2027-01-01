@@ -18,8 +18,8 @@ Starting at length two with dimension four leaves at most five steps.
 In dimension $D\ge 2$ a [two-amplitude reset](../../QICLean/Kraus/Wielandt/Inequality/ShiftReset.lean)
 attains $D^2-D+1$ for both indices whenever both amplitudes are nonzero
 and their squared moduli sum to one. `Kraus.ShiftReset.finrank_wordSpan`
-counts the independent products at each length $n\ge D$. The maximum
-injectivity length in dimensions $D\ge 4$ remains open. The sharp
+counts the independent products at each length $n\ge D$. [TNLean's general upper bound](../audits/2027-01-01_normal_mps_injectivity.md)
+shows that this injectivity length is maximal in every dimension. The sharp
 primitivity index in all dimensions is proved in
 [StrictPositivity](../../QICLean/Kraus/Wielandt/ExactLength/StrictPositivity.lean).
 
