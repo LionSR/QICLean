@@ -352,8 +352,4 @@ theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable :
     exact exists_isIndecomposablePositiveMap_of_isPPT_not_isSeparable
       hρ hρtr hρPPT hρentangled
 
-@[deprecated (since := "2026-12-25")]
-alias exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable_all_dimensions :=
-  exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
-
 end Matrix
