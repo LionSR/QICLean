@@ -679,3 +679,65 @@
     move $S_t$ across the inner product to the original basis vector
     $b_i$, which lies in the domain, and differentiate there.
 \end{proof}
+
+\begin{definition}[Height hopping]\label{def:height_hopping}
+    \lean{ProbabilityTheory.heightTranslation, ProbabilityTheory.heightHopping}
+    \leanok
+    Let $U_i$ read a coordinate at $x+\delta_i$ instead of $x$.
+    For finitely many sites and rates $r_i$, put
+    $B=\sum_i r_i(U_i+U_i^{-1})$.
+\end{definition}
+
+\begin{theorem}[Heat kernel of the height Hamiltonian]\label{thm:height_hopping}
+    \lean{ProbabilityTheory.heightTranslation_repr, ProbabilityTheory.heightTranslation_symm_repr,
+      ProbabilityTheory.heightHopping_repr, ProbabilityTheory.heightHopping_symmetric,
+      ProbabilityTheory.isHeightKernel_of_spectrum}
+    \leanok
+    \uses{def:height_hopping, thm:coordinate_heat, def:height_kernel}
+    The symmetric operator $B$ has coordinates
+    $\sum_i r_i(f(x+\delta_i)+f(x-\delta_i))$.
+    Given a discrete diagonalization of $V-B$, let $S_t$ be its heat
+    evolution with all energies lowered by $a$ and still nonnegative.
+    The matrix of $e^{-(a+2\sum_i r_i)t} S_t$ satisfies the height
+    kernel conditions.
+\end{theorem}
+\begin{proof}\leanok
+    Reindex the Hilbert basis. Each translation is an isometry onto
+    the space with inverse given by the opposite translation.
+    Differentiating the scalar factor supplies the outgoing jump term.
+    Contractivity before this correction gives a bound on every
+    bounded time interval.
+\end{proof}
+
+\begin{definition}[Spectral data for the height model]\label{def:height_spectrum}
+    \lean{ProbabilityTheory.IsHeightSpectrum}
+    \leanok
+    \uses{def:height_evolution, def:height_hopping, def:heat_semigroup}
+    Take a diagonalization of $V-B$ with energies $e_j$, a heat
+    semigroup with energies $e_j-e_o\ge0$, and a symmetric height
+    evolution for this semigroup with stationary amplitude $w$.
+\end{definition}
+
+\begin{theorem}[Positive vacuum]\label{thm:height_vacuum}
+    \lean{ProbabilityTheory.exists_height_vacuum, ProbabilityTheory.exists_height_spectrum,
+      ProbabilityTheory.IsHeightSpectrum.eq_smul, ProbabilityTheory.IsHeightSpectrum.unique,
+      ProbabilityTheory.IsHeightSpectrum.ground, ProbabilityTheory.IsHeightSpectrum.strict,
+      ProbabilityTheory.IsHeightSpectrum.eigenvector}
+    \leanok
+    \uses{def:height_spectrum, thm:height_hopping, thm:confining_spectrum,
+      thm:height_kernel, thm:heat_semigroup, thm:height_correlations}
+    Suppose $V$ is nonnegative, even, submodular and has finite
+    sublevel sets. If all $r_i>0$ then such data exist.
+    The vacuum $w$ is the unique nonnegative unit vector fixed by
+    $S_1$. It satisfies $Vw=e_o w+Bw$ coordinatewise and spans the
+    space of fixed vectors. In particular $e_j>e_o$ for $j\ne o$.
+\end{theorem}
+\begin{proof}\leanok
+    In the discrete diagonalization take $e_o$ least. A configuration
+    vector has nonzero overlap with the corresponding eigenvector.
+    Letting time tend to infinity projects it onto the lowest
+    eigenspace. The height kernel makes this limit nonnegative, so
+    normalize it to obtain $w$. Strict positivity at time one gives
+    equality in the norm bound only on its span. Apply this to each
+    basis vector of least energy and use orthogonality.
+\end{proof}
