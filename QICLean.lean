@@ -3107,6 +3107,7 @@ public import QICLean.Probability.Haar.Projection
 public import QICLean.Probability.Haar.SchwingerDysonLattice
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import QICLean.Probability.LatticeCovariance
 public import QICLean.Probability.MTP2
 public import QICLean.Probability.MTP2Entropy
 public import QICLean.Probability.MTP2Kernel
@@ -3139,6 +3140,7 @@ public import QICLean.Probability.PoissonWord.Semigroup
 public import QICLean.Probability.PoissonWord.Thinning
 public import QICLean.Probability.PoissonWord.UniformOrder
 public import QICLean.Probability.PoissonWord.WeightedGrowth
+public import QICLean.Probability.RankCovariance
 public import QICLean.Probability.Sampling.CompressionSampling
 public import QICLean.Probability.Sampling.IntervalSamplingSchedule
 public import QICLean.Probability.Sampling.RankUnitaryProductHaar
