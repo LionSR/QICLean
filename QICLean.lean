@@ -3298,8 +3298,10 @@ public import QICLean.Spectral.Adiabatic.Sequential
 public import QICLean.Spectral.Adiabatic.SpectralBand
 public import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 public import QICLean.Spectral.Eigenvalue.CommutatorPowers
+public import QICLean.Spectral.Eigenvalue.CompactHilbertBasis
 public import QICLean.Spectral.Eigenvalue.CompactSVD
 public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+public import QICLean.Spectral.Eigenvalue.Confining
 public import QICLean.Spectral.Eigenvalue.ConstantTracePowers
 public import QICLean.Spectral.Eigenvalue.DiagonalExpectation
 public import QICLean.Spectral.Eigenvalue.DiagonalResponse
