@@ -3117,6 +3117,7 @@ public import QICLean.Probability.Haar.SchwingerDysonLattice
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Probability.Haar.VariableRankSampleProjection
 public import QICLean.Probability.HeightCorrelation
+public import QICLean.Probability.HeightGap
 public import QICLean.Probability.HeightHopping
 public import QICLean.Probability.HeightKernel
 public import QICLean.Probability.HeightMoments
@@ -3315,6 +3316,7 @@ public import QICLean.Spectral.Eigenvalue.EigenspaceMap
 public import QICLean.Spectral.Eigenvalue.GlobalGap
 public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 public import QICLean.Spectral.Eigenvalue.HeatEquation
+public import QICLean.Spectral.Eigenvalue.HeatRate
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Spectral.Eigenvalue.HermitianNilpotent
 public import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity

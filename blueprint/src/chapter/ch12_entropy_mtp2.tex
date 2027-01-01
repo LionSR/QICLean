@@ -767,3 +767,63 @@
     The absolute value of each height changes by at most one per
     step, so the exponential weight satisfies the step bound.
 \end{proof}
+
+\begin{theorem}[Leading heat correlation]\label{thm:heat_rate}
+    \lean{HilbertBasis.IsHeatSemigroup.exists_shift, HilbertBasis.IsHeatSemigroup.inner_bounds,
+      HilbertBasis.IsHeatSemigroup.leading_term, HilbertBasis.IsHeatSemigroup.exists_leading_rate,
+      Real.tendsto_neg_log_div_of_exp_mul}
+    \leanok
+    \uses{thm:heat_semigroup}
+    Suppose $x$ has no coordinate at energy $d_j<m$, and let $z$
+    retain just its coordinates at $m$. Then $e^{mt}S_t x\to z$ and
+    \[
+        \|z\|^2\le e^{mt}\langle x,S_t x\rangle\le\|x\|^2,\qquad
+        e^{mt}\langle x,S_t x\rangle\to\|z\|^2.
+    \]
+    If $x\ne0$ and the energies have finite sublevel sets, taking
+    $m$ least on the support makes $\|z\|^2>0$. In general,
+    $e^{mt}f(t)\to c>0$ implies $-t^{-1}\log f(t)\to m$.
+\end{theorem}
+\begin{proof}\leanok
+    The heat evolution $T_t$ for $\max(d_j-m,0)$ agrees on $x$ with
+    $e^{mt}S_t$. Its limit on $x$ is $z$. By symmetry and the semigroup
+    law $\langle x,T_t x\rangle=\|T_{t/2}x\|^2$ decreases to $\|z\|^2$.
+    For the last assertion take logarithms after rescaling.
+\end{proof}
+
+\begin{definition}[A realization of the height model]\label{def:height_system}
+    \lean{ProbabilityTheory.HeightSystem, ProbabilityTheory.heightCorrelationSum}
+    \leanok
+    \uses{def:height_spectrum}
+    In addition to the spectral data take the vectors $u_i(x)=x_iw(x)$.
+    Put $F(t)=\sum_{i,j}\langle u_i,S_tu_j\rangle$.
+\end{definition}
+
+\begin{theorem}[The gap from the height correlation]\label{thm:height_gap}
+    \lean{ProbabilityTheory.heightCorrelationSum_eq, ProbabilityTheory.IsHeightSpectrum.rate_iff,
+      ProbabilityTheory.IsHeightSpectrum.total_height, ProbabilityTheory.IsHeightSpectrum.gap,
+      ProbabilityTheory.HeightSystem.nonempty, ProbabilityTheory.HeightSystem.nonneg}
+    \leanok
+    \uses{def:height_system, thm:height_vacuum, thm:height_moments,
+      thm:height_correlations, thm:heat_rate}
+    Under the hypotheses of Theorem~\ref{thm:height_vacuum} a realization
+    exists. For every realization all the summands in $F(t)$ are
+    nonnegative. For any $m$, the bound $F(t)\le C e^{-mt}$ for some
+    finite $C$ and every $t\ge0$ holds precisely when every excitation
+    energy is at least $m$. For a nonempty set of sites the first
+    excitation energy $\Delta>0$ is attained on the support of
+    $q=\sum_i u_i$, and for some $c>0$,
+    \[
+        c\le e^{\Delta t}F(t)\le\|q\|^2,\quad
+        e^{\Delta t}F(t)\to c,\quad -t^{-1}\log F(t)\to\Delta.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    Apply the vacuum and moment theorems. The height correlation
+    criterion and the spectral norm criterion give the equivalence.
+    The vector $q$ is orthogonal to the vacuum by inversion and
+    nonzero at the constant configuration of height one. Apply
+    Theorem~\ref{thm:heat_rate} to $F(t)=\langle q,S_tq\rangle$.
+    The bound at the least energy in the support forces all
+    excitation energies to be at least that large.
+\end{proof}
