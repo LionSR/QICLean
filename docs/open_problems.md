@@ -11,7 +11,7 @@ companion file of TNLean, `docs/open_problems.md` there.
 
 ## How to read the status column
 
-The survey dates from 19 December 2026. The PPT squared and word length entries were updated on 30 December 2026.
+The survey dates from 19 December 2026. The PPT squared entry was updated on 30 December 2026 and the word length entry on 1 January 2027.
 
 - **Open**: no proof or refutation is known to the maintainers.
 - **Announced**: a proof or refutation has been made public and has not been
@@ -96,7 +96,6 @@ The notions needed are in the library unless the entry says otherwise.
 
 | Problem | Source | Status |
 |---|---|---|
-| The largest injectivity length of a normal family of $D$-by-$D$ matrices | [Cirac, Garre-Rubio and Pérez-García, Question 3](https://arxiv.org/pdf/1903.09439) and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf) | For $D\ge4$ the maximum lies in $[D^2-D+1,D^2-1]$. See the [proved thresholds](#proved-wielandt-thresholds) and [proof and examples](new-results/exact-word-length.md). |
 | The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open. Between $4$ and $10$ by the qutrit result and [the formalization of Correia's construction](../QICLean/Channel/Entanglement/TenDimensional.lean). |
 | Undistillability of every two-qudit Werner state with non-positive partial transpose that is one-copy undistillable, for every $d\ge3$ | arXiv:quant-ph/9910026; arXiv:quant-ph/9910022 | Open. Two-copy undistillability of the whole range was announced in July 2026 (arXiv:2607.21367 and three independent manuscripts). |
 | Whether a positive map that is neither completely positive nor completely copositive can have all its tensor powers positive | A. Müller-Hermes, D. Reeb, M. M. Wolf, arXiv:1502.05630 | Open. |
@@ -105,6 +104,14 @@ The notions needed are in the library unless the entry says otherwise.
 | The quantum PCP conjecture | D. Aharonov, I. Arad, T. Vidick, arXiv:1309.7495, Section 1.2 | Open. The library has no complexity classes. |
 
 ## Proved Wielandt thresholds
+
+**Proved for all complex bond dimensions $D\ge2$.** The largest
+injectivity index of a normal MPS is $D^2-D+1$. This answers
+[Cirac, Garre-Rubio and Pérez-García, Question 3](https://arxiv.org/pdf/1903.09439#page=12).
+TNLean proves the [exact maximum](https://github.com/LionSR/TNLean/blob/7ca94d587a7cdc49d73387649133ca175acdd921/TNLean/MPS/Examples/Wielandt/CompanionChannel.lean#L59).
+The [audit and proof](audits/2027-01-01_normal_mps_injectivity.md) compare the
+literal boundary map with the library definitions and check the matching
+trace-preserving pair in QICLean.
 
 Here primitivity includes irreducibility. The positivity-improving index
 tests all nonzero positive semidefinite inputs. The word-span index tests
@@ -122,13 +129,13 @@ for primitivity by [`isGreatest_positivityImprovingIndex`](../QICLean/Kraus/Wiel
 The older bound $2(D-1)^2$ quoted in the survey requires a
 [Schwarz hypothesis](paper-gaps/cgp19_primitivity_schwarz.tex).
 
-For injectivity the universal bound
-`Kraus.wielandtIndex_le_sq_sub_one` gives $D^2-1$. The shorter bound
-$D^2-D+1$ holds if the one-letter span consists of singular matrices,
-contains a singular nonnilpotent matrix, or has dimension at least $D$.
-It also holds whenever the span contains a rank-one matrix. Thus a larger index would require an invertible combination, fewer
-than $D$ independent generators and nilpotence of every singular
-combination. See the [proofs](../QICLean/Kraus/Wielandt/Inequality).
+For [Shitov's exact word question](https://rxiv.org/pdf/2308.0028v1.pdf)
+the field matters. The [TNLean matrix theorem](https://github.com/LionSR/TNLean/blob/7ca94d587a7cdc49d73387649133ca175acdd921/TNLean/MPS/Transfer/Primitivity/Growth/Companion.lean#L47)
+assumes an algebraically closed field of characteristic zero. QICLean's
+[general matrix bound](../QICLean/Kraus/Wielandt/ExactLength/Matrix.lean)
+is $D^2-1$ over any field. Its [shorter proofs](../QICLean/Kraus/Wielandt/Inequality)
+give $D^2-D+1$ for several special cases, including complex spans containing
+a rank-one matrix or consisting entirely of singular matrices.
 
 ## Problems suited to a finite certificate
 
