@@ -305,6 +305,7 @@ public import QICLean.Analysis.Calculus.CauchyTilt
 public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.Analysis.Calculus.ClusteringRate
 public import QICLean.Analysis.Calculus.CoordinateBarrier
+public import QICLean.Analysis.Calculus.IntegralDerivWithin
 public import QICLean.Analysis.Calculus.IntegralGronwall
 public import QICLean.Analysis.Calculus.JumpEvolution
 public import QICLean.Analysis.Calculus.Kernel
@@ -2265,6 +2266,11 @@ public import QICLean.ManyBody.ChargeTransport.Wire.Scaling
 public import QICLean.ManyBody.ChargeTransport.Wire.Supports
 public import QICLean.ManyBody.ChargeTransport.Wire.Tags
 public import QICLean.ManyBody.ChargeTransport.Wire.Word
+public import QICLean.ManyBody.Dynamics.AlmostLocal.Basic
+public import QICLean.ManyBody.Dynamics.AlmostLocal.Chain
+public import QICLean.ManyBody.Dynamics.AlmostLocal.Evolution
+public import QICLean.ManyBody.Dynamics.AlmostLocal.SiteChain
+public import QICLean.ManyBody.Dynamics.AlmostLocal.Spread
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Dynamics.BoxSimulation
 public import QICLean.ManyBody.Dynamics.BoxVelocity
@@ -2323,6 +2329,7 @@ public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.GraphPropagation
 public import QICLean.ManyBody.Dynamics.GridVelocity
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.HeisenbergGeneratorDerivative
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.IsingLocalization
@@ -2561,6 +2568,10 @@ public import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
 public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 public import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
 public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+public import QICLean.ManyBody.Hamiltonian.Adiabatic.Average
+public import QICLean.ManyBody.Hamiltonian.Adiabatic.Expansion
+public import QICLean.ManyBody.Hamiltonian.Adiabatic.LocalTheorem
+public import QICLean.ManyBody.Hamiltonian.Adiabatic.Step
 public import QICLean.ManyBody.Hamiltonian.AnalyticCorrelation
 public import QICLean.ManyBody.Hamiltonian.BalancedFilter
 public import QICLean.ManyBody.Hamiltonian.Chain.BootstrapSubsetCounterexample

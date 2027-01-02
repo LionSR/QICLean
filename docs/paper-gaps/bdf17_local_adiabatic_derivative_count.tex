@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\input{command}
+\providecommand{\leanid}[1]{\textsf{\detokenize{#1}}}
+\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+\title{The Number of Derivatives in the Adiabatic Theorem for Local Observables}
+\author{}
+\date{January 2, 2027}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The source statement}
+
+Let $H_s$, $s\in[0,1]$, be a path of gapped Hamiltonians of a $d$-dimensional
+spin system, with an exponentially decaying interaction. Theorem
+\path{thm:mainVector} of~\cite{BachmannDeRoeckFraas2018} (arXiv:1705.02838v4)
+bounds the distance, tested on a local observable, between the solution of
+$i\epsilon\dot\psi=H_s\psi$ and the spectral patch. At a time at which the
+derivatives of $H$ vanish the bound is $C|\operatorname{supp}O|^2\|O\|\epsilon^m$.
+Assumption \path{A:Hamiltonians} asks for $d+m$ continuous derivatives of the
+interaction.
+
+\section{The step that uses one more derivative}
+
+Lemma \path{ConstructPhi} constructs, for $n\le\tilde m=d+m$, operators
+$A_1,\dots,A_n$ and the dressing
+$U_n=\exp(i\sum_{\alpha\le n}\epsilon^\alpha A_\alpha)$, with
+$A_\alpha\in C^{\tilde m-\alpha}$. The dressed projection solves
+$i\epsilon\dot\Pi_n=[H+R_n,\Pi_n]$. Here
+\begin{align}
+    U_n^*R_nU_n=i\epsilon U_n^*\dot U_n-\epsilon K+H-U_n^*HU_n
+    \label{eq:bdf17_remainder}
+\end{align}
+up to an operator that commutes with the projection, and
+$\dot U_n$ contains $\dot A_n$. The proof of the theorem takes $n=d+m=\tilde m$.
+Then the lemma gives $A_n\in C^0$ only, so $\dot A_n$, and with it $R_n$, is not
+defined by the stated assumption. With $n=\tilde m-1$ the remainder is defined,
+but the error obtained is $\epsilon^{m-1}$.
+
+The same count occurs in part (i), where $m=1$ and $n\ge d+1$.
+
+\section{The statement proved}
+
+With $d+m+1$ continuous derivatives, all of which satisfy the decay condition,
+one has $A_\alpha\in C^{d+m+1-\alpha}$, hence $A_{d+m}\in C^1$, and the argument of
+the source applies. The formal theorem assumes $N+1$ derivatives for $N$ steps of
+the expansion and gives the bound $\epsilon^m$ for $d\le\alpha(N-m)$, where the
+interaction decays as $e^{-cr^\alpha}$. For $\alpha=1$ this is $N=d+m$.%
+\footnote{\leanid{ManyBody.LatticeSystem.exists_adiabatic_expectation} in
+\path{QICLean/ManyBody/Hamiltonian/Adiabatic/LocalTheorem.lean}.}
+The derivatives of the orders $1,\dots,N+1$ are assumed to vanish at $s=0$, and at
+the times at which the bound $\epsilon^m$ is claimed.
+
+\section{Conclusion}
+
+The printed proof needs one derivative more than the printed assumption. This
+note does not claim that the theorem fails for $d+m$ derivatives; no
+counterexample is known to us. For smooth paths the two statements agree.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
