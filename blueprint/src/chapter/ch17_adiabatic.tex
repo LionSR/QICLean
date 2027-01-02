@@ -13,7 +13,9 @@ evolutions add up. The source is the Supplemental Material of
 path with two derivatives only, the chapter proves the bound of Jansen, Ruskai
 and Seiler~\cite{Jansen2007Bounds}, whose error is of order $1/\tau$ with explicit
 powers of the gap, and extends it to paths that are only close to a gapped path
-with a one-dimensional kernel.
+with a one-dimensional kernel. The last section proves the adiabatic theorem of
+Bachmann, De Roeck and Fraas~\cite{BachmannDeRoeckFraas2018} for local
+observables, where the error does not depend on the size of the system.
 
 \section{Paths of Gevrey class}
 \label{sec:adiabatic_gevrey}
@@ -451,4 +453,170 @@ with $\tau>0$, and $P_\tau(s)=U(s)P(0)U(s)^*$.
     \leanok
     The evolutions are isometries, so the errors add; the remaining claims are
     elementary estimates of logarithms and exponentials.
+\end{proof}
+
+\section{Local observables of large systems}
+\label{sec:adiabatic_local_observables}
+
+For a large system with an extensive Hamiltonian the evolved state is far in norm
+from the spectral patch, already for independent spins. The expectation values of
+local observables are still those of a state in the patch. Throughout this
+section the systems are finite graphs with the observables of
+Definition~\ref{def:sites_observable_net}, the balls of radius $r$ have at most
+$\kappa(r+1)^D$ sites, and a statement is \emph{uniform} if its constants depend
+neither on the system nor on $s$ and $\varepsilon$.
+
+\begin{definition}[Almost local families]
+    \label{def:almost_local_family}
+    \lean{ManyBody.LatticeSystem, ManyBody.LatticeSystem.HasBallGrowth,
+        ManyBody.LatticeSystem.IsLocalAt, ManyBody.LatticeSystem.IsLocalChain,
+        ManyBody.LatticeSystem.IsSmoothChain}
+    \leanok
+    \uses{def:sites_observable_net, def:sites_local_expectation}
+    A family $K=(K_x)$ of operators indexed by the sites is \emph{almost local}
+    if for every $q$ there is a uniform constant $C_q$ with $\|K_x\|\le C_q$ and
+    \begin{align*}
+        \|K_x-E_{B_l(x)}(K_x)\|\le C_q(l+1)^{-q}\qquad(l\ge0),
+    \end{align*}
+    where $E_{B_l(x)}$ is the expectation onto the ball of radius $l$ about $x$.
+    A path $K(s)$, $0\le s\le1$, is \emph{smooth of order $r$} and vanishes on
+    $Z\subseteq[0,1]$ if its derivatives of order at most $r$ exist, are almost
+    local, and are zero for $s\in Z$.
+\end{definition}
+
+\begin{theorem}[Operations on almost local families]
+    \label{thm:almost_local_operations}
+    \lean{ManyBody.LatticeSystem.IsLocalAt.commutator_sum,
+        ManyBody.LatticeSystem.IsSmoothChain.ad,
+        ManyBody.LatticeSystem.IsSmoothChain.evolve,
+        ManyBody.LatticeSystem.IsSmoothChain.average,
+        ManyBody.LatticeSystem.hasPolynomialSpread_of_hasDecayBound,
+        ManyBody.LatticeSystem.IsLocalChain.hasPolynomialSpread,
+        ManyBody.LatticeSystem.isSmoothChain_siteChain}
+    \leanok
+    \uses{def:almost_local_family, thm:decaying_localization,
+        thm:spectral_flow_kernel_decay, def:stretched_decay_function}
+    Let $K$ and $L$ be smooth of order $r$, and let $G$ be a smooth Hermitian
+    family of order $r$ that comes from an interaction with decay
+    $e^{-cd^\alpha}(d+1)^{-(D+2)}$, $0<\alpha\le1$. The following families are
+    smooth of order $r$: the commutators $[K_x,\sum_yL_y]$; and the averages
+    $\int f(t)\,e^{it\sum_yG_y}K_xe^{-it\sum_yG_y}\,dt$, if all moments of $f$ are
+    finite. For an arbitrary smooth Hermitian family $G$ the second claim holds
+    for $f$ supported in $[-1,1]$. All these families vanish where $K$ does. An
+    interaction with the stated decay gives an almost local family.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    A commutator $[K_x,L_y]$ decays with the distance of $x$ and $y$, and the
+    number of sites at a given distance grows polynomially. By the Lieb--Robinson
+    bound the evolution for the time $t$ enlarges the support of an observable by
+    a distance that is polynomial in $t$ up to an error smaller than every power,
+    so that finite moments of $f$ are sufficient. The derivative of the evolution
+    in $s$ is given by Duhamel's formula, and each of its terms is again of the
+    two kinds.
+\end{proof}
+
+\begin{theorem}[Superadiabatic expansion]
+    \label{thm:superadiabatic_expansion}
+    \lean{ManyBody.superadiabatic_step_pow,
+        ManyBody.dressed_projection_equation,
+        ManyBody.LatticeSystem.AdiabaticPath,
+        ManyBody.LatticeSystem.AdiabaticPath.IsStage,
+        ManyBody.LatticeSystem.AdiabaticPath.exists_isStage_succ,
+        ManyBody.LatticeSystem.AdiabaticPath.exists_isStage}
+    \leanok
+    \uses{thm:almost_local_operations, def:spectral_patch,
+        def:spectral_flow_generator}
+    Let $H(s)=\sum_xG_x(s)$ with $G$ as in
+    Theorem~\ref{thm:almost_local_operations}, with $N+1$ derivatives that vanish
+    on $Z$, and let $P(s)$ be a continuous spectral patch of $H(s)$ with
+    separation $\delta>0$. Put $K=D(H,H')$. For $0\le k\le N$ and
+    $0<\varepsilon\le1$ there are unitaries $V(s)$, equal to $1$ for $s\in Z$, and
+    Hermitian almost local families $t,z$, uniformly in $\varepsilon$, such that
+    $\sum_xz_x$ commutes with $P$ and
+    \begin{align}
+        \varepsilon^{k+1}\sum_xt_x
+        =H-V^\dagger HV+i\varepsilon V^\dagger V'-\varepsilon K
+        +\varepsilon\sum_xz_x.
+        \label{eq:superadiabatic_remainder}
+    \end{align}
+    Consequently $\Pi=VPV^\dagger$ satisfies
+    \begin{align}
+        i\varepsilon\Pi'=\Big[H+\varepsilon^{k+1}V\Big(\sum_xt_x\Big)V^\dagger,
+        \Pi\Big].
+        \label{eq:superadiabatic_projection}
+    \end{align}
+    The families $t$ and $z$ are smooth of order $N-k$. Conjugation by $V$
+    preserves almost local families, and $\|[V,O]\|\le C|X|\,\|O\|\varepsilon$ for
+    an observable $O$ of a region $X$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:spectral_flow_commutator, thm:spectral_patch_derivative,
+        thm:spectral_cutoff_commute, thm:almost_local_operations}
+    For $k=0$ take $V=1$, $z=0$ and $\sum_xt_x=-K$. Given $t$ and $z$, let
+    $A=-D(H,\sum_xt_x)$ and replace $V$ by $Ve^{i\varepsilon^{k+1}A}$. By
+    Theorem~\ref{thm:spectral_flow_commutator}, $i[H,A]$ cancels the part of
+    $\sum_xt_x$ that does not commute with $P$; the filtered operator
+    $\mathcal F_H(\sum_xt_x)$ that is left commutes with $P$; its multiple by
+    $\varepsilon^k$ is subtracted from $\sum_xz_x$. The other terms are averages of commutators with $A$, and $A'$; they
+    carry the factor $\varepsilon^{k+2}$ and use one derivative.
+    Equation~(\ref{eq:superadiabatic_projection}) follows
+    from~(\ref{eq:superadiabatic_remainder}) and $P'=i[K,P]$.
+\end{proof}
+
+\begin{theorem}[Adiabatic theorem for local observables]
+    \label{thm:adiabatic_local_observables}
+    \lean{ManyBody.LatticeSystem.exists_adiabatic_intertwining,
+        ManyBody.LatticeSystem.exists_adiabatic_expectation}
+    \leanok
+    \uses{def:sites_observable_net, def:stretched_decay_function, def:decay_bound,
+        def:spectral_patch}
+    Let $H(s)=\sum_k\Phi_k(s)$, $0\le s\le1$, where the terms are Hermitian,
+    have nonempty supports and are $N+1$ times continuously differentiable. Let
+    the norms of the terms and of these derivatives have a uniform decay bound
+    with the function $e^{-cd^\alpha}(d+1)^{-(D+2)}$,
+    $0<\alpha\le1$. Let $m\ge1$ and $D\le\alpha(N-m)$. Let $P(s)$ be a continuous
+    spectral patch of $H(s)$ with separation $\delta>0$, and let the derivatives
+    of the orders $1,\dots,N+1$ of all terms vanish for $s\in Z$, where $0\in Z$.
+    There is a uniform constant $C$ with the following property. Let
+    $0<\varepsilon\le1$ and let $i\varepsilon\psi'=H\psi$ with a unit vector
+    $\psi(0)$ in the range of $P(0)$. There are unit vectors $\varphi(s)$ in the
+    range of $P(s)$ such that, for every observable $O$ of a region $X$,
+    \begin{align}
+        |\langle\psi(s),O\psi(s)\rangle-\langle\varphi(s),O\varphi(s)\rangle|
+         & \le C|X|^2\|O\|\,\varepsilon\qquad(0\le s\le1),
+        \label{eq:adiabatic_local_first}                       \\
+        |\langle\psi(s),O\psi(s)\rangle-\langle\varphi(s),O\varphi(s)\rangle|
+         & \le C|X|^2\|O\|\,\varepsilon^m\qquad(s\in Z).
+        \label{eq:adiabatic_local_power}
+    \end{align}
+    Moreover $\psi(s)=U(s)\psi(0)$ and $\varphi(s)=W(s)\psi(0)$ with unitaries such
+    that $W(s)P(0)=P(s)W(s)$, and the same bounds hold for
+    $\|U(s)^\dagger OU(s)-W(s)^\dagger OW(s)\|$.
+
+    For $\alpha=1$ and $N=D+m$ this is the main theorem
+    of~\cite{BachmannDeRoeckFraas2018}, with $D+m+1$ derivatives in place of
+    $D+m$: the remainder of the expansion contains the derivative of its last
+    coefficient, which the count in the source leaves out.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:superadiabatic_expansion, thm:decaying_localization,
+        thm:decaying_unitary_evolution}
+    Take $k=N$ in Theorem~\ref{thm:superadiabatic_expansion} and let $Y(s)$ be the
+    evolution with the generator of~(\ref{eq:superadiabatic_projection}), so that
+    $Y(s)P(0)Y(s)^\dagger=\Pi(s)$. Put $W=V^\dagger Y$. The difference of
+    $U^\dagger OU$ and $Y^\dagger OY$ is an integral of commutators of
+    $\varepsilon^NV(\sum_xt_x)V^\dagger$ with $O$ evolved for a time of order
+    $1/\varepsilon$. By the Lieb--Robinson bound the evolved observable is
+    localized, up to an error smaller than every power of the distance, within a
+    distance of order $\varepsilon^{-1/\alpha}$ of $X$, which contains at most
+    $C|X|\varepsilon^{-D/\alpha}$ sites. This gives the error
+    $C|X|^2\|O\|\varepsilon^{N-D/\alpha}$. The difference of $Y^\dagger OY$ and
+    $W^\dagger OW$ has the norm $\|[V,O]\|$, which is of order $\varepsilon$ and
+    vanishes for $s\in Z$.
 \end{proof}
