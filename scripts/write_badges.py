@@ -33,8 +33,13 @@ def blueprint_counts() -> tuple[int, int]:
     r"""Statements with a ``\lean`` tag but no ``\leanok``, and those not fully proved."""
     untagged = unproved = 0
     source = ROOT / "blueprint/src"
-    for path in [*source.glob("chapter/**/*.tex"), *source.glob("appendix/**/*.tex")]:
-        text = path.read_text(encoding="utf-8")
+    paths = sorted([
+        *source.glob("chapter/**/*.tex"),
+        *source.glob("appendix/**/*.tex"),
+        *source.glob("fragment/**/*.tex"),
+    ])
+    for path in paths:
+        text = re.sub(r"(?<!\\)%.*", "", path.read_text(encoding="utf-8"))
         statements = list(STATEMENT.finditer(text))
         ends = [statement.start() for statement in statements[1:]] + [len(text)]
         for statement, end in zip(statements, ends):

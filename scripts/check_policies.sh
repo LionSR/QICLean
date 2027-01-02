@@ -22,8 +22,18 @@ long="$(find QICLean -name '*.lean' -exec awk 'FNR == 1001 { print FILENAME }' {
 # In the print volume a macro of blueprint/src/macros, or an alphabet command, expands to
 # several tokens, so it needs braces as a subscript or superscript: \int_{\R}, not \int_\R.
 macros="$(sed -nE 's/^ *\\(newcommand|DeclareMathOperator)\{\\([A-Za-z]+)\}.*/\2/p' \
-  blueprint/src/macros/*.tex | paste -sd'|')"
-! grep -rnE --include='*.tex' "[_^] *\\\\($macros|math[a-z]+|operatorname)([^A-Za-z]|\$)" \
-  blueprint/src || fail "Put braces around these subscripts and superscripts"
+  blueprint/src/macros/*.tex | paste -sd'|' -)"
+if [ -z "$macros" ]; then
+  fail "Failed to extract macro names from blueprint/src/macros/*.tex"
+else
+  grep -rnE --include='*.tex' "[_^] *\\\\($macros|math[a-z]+|operatorname)([^A-Za-z]|\$)" \
+    blueprint/src
+  rc=$?
+  case "$rc" in
+    0) fail "Put braces around these subscripts and superscripts" ;;
+    1) ;;
+    *) fail "Macro subscript/superscript check failed (grep exit $rc)" ;;
+  esac
+fi
 
 exit $status
